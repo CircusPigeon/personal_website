@@ -200,3 +200,22 @@ footer {
 .arrow-list a:visited {
     color: #1f66a9;
 }
+
+/* Mobile: stack the profile picture above the bio so the text isn't
+   squished into a narrow column beside the image. */
+@media (max-width: 600px) {
+    main {
+        padding: 1.25rem;
+    }
+
+    .about-container {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .about-text {
+        width: 100%;
+        text-align: left;
+    }
+}
