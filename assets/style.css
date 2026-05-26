@@ -1,3 +1,8 @@
+html {
+    overflow-y: scroll; /* Always reserve scrollbar space so centered
+                           content doesn't shift between short/tall pages. */
+}
+
 body {
     font-family: 'Roboto', sans-serif;
     line-height: 1.6;
