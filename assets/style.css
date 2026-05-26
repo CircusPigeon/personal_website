@@ -55,10 +55,10 @@ nav a:hover {
 }
 
 main {
-    padding: 2rem;
+    padding: 2.5rem 3.5rem;
     padding-bottom: 4rem; /* Add extra padding at bottom */
-    max-width: 800px;
-    margin: auto;
+    max-width: 880px;
+    margin: 2rem auto;
     background: #fff;
     border-radius: 5px;
     flex: 1;
@@ -118,30 +118,54 @@ footer {
     text-decoration: underline;
 }
 
-.links-contact-row {
+.footer-block {
+    margin-top: 2em;
+    padding-top: 1.5em;
+    border-top: 1px solid #ddd;
+    text-align: center;
+}
+
+.inline-links {
     display: flex;
-    gap: 2em;
-    align-items: flex-start;
-    margin-top: 2em;
-    padding-top: 2em;
-    border-top: 1px solid #ddd;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4em 1.1em;
+    font-size: 0.97em;
 }
 
-.links-contact-row > section {
-    flex: 1;
-    margin: 0;
-    padding: 0;
-    border: 0;
+.inline-links a {
+    color: #1f66a9;
+    text-decoration: none;
 }
 
-.links-contact-row h2 {
-    margin-top: 0;
+.inline-links a:hover {
+    text-decoration: underline;
 }
 
-.contact {
-    margin-top: 2em;
-    padding-top: 2em;
-    border-top: 1px solid #ddd;
+.inline-links a + a::before {
+    content: "·";
+    color: #bbb;
+    margin-right: 1.1em;
+    margin-left: -1.1em;
+    display: inline-block;
+    text-decoration: none;
+    pointer-events: none;
+}
+
+.inline-email {
+    margin: 0.9em 0 0;
+    font-size: 0.97em;
+    color: #555;
+}
+
+.inline-email a {
+    color: #1f66a9;
+    text-decoration: none;
+}
+
+.inline-email a:hover {
+    text-decoration: underline;
 }
 
 .contact a {
