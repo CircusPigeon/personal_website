@@ -118,6 +118,26 @@ footer {
     text-decoration: underline;
 }
 
+.links-contact-row {
+    display: flex;
+    gap: 2em;
+    align-items: flex-start;
+    margin-top: 2em;
+    padding-top: 2em;
+    border-top: 1px solid #ddd;
+}
+
+.links-contact-row > section {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.links-contact-row h2 {
+    margin-top: 0;
+}
+
 .contact {
     margin-top: 2em;
     padding-top: 2em;
@@ -217,5 +237,10 @@ footer {
     .about-text {
         width: 100%;
         text-align: left;
+    }
+
+    .links-contact-row {
+        flex-direction: column;
+        gap: 1em;
     }
 }
