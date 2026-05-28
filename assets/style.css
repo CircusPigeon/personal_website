@@ -305,6 +305,15 @@ footer {
     line-height: 1.6;
 }
 
+.about-text a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.about-text a:hover {
+    text-decoration: underline;
+}
+
 /* Rotate and scale down the math image on the index page */
 .math-image {
     max-width: 80%; /* Make the image smaller */
