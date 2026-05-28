@@ -88,16 +88,54 @@ footer {
 }
 
 .project-card {
+    position: relative;
     padding: 1.2em;  /* reduced from 1.5em */
     border: 1px solid #ddd;
     border-radius: 8px;
-    transition: transform 0.2s;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     font-family: 'Roboto', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 1.5em;
+    cursor: pointer;
+}
+
+.project-card-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.project-card-image {
+    flex: 0 0 auto;
+    width: 220px;
+    max-width: 40%;
+    height: auto;
+    border-radius: 8px;
+    object-fit: contain;
+    background: #000;
+}
+
+@media (max-width: 600px) {
+    .project-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .project-card-image {
+        width: 100%;
+        max-width: 100%;
+        order: -1; /* image on top when stacked */
+    }
 }
 
 .project-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    border-color: #c8c8c8;
+}
+
+.project-card:hover .project-card-text a {
+    text-decoration: underline;
 }
 
 .project-card h3 {
@@ -121,6 +159,15 @@ footer {
 
 .project-card a:hover {
     text-decoration: underline;
+}
+
+/* Stretched link: make the whole card a click target for its inner anchor.
+   The pseudo-element overlays the card and inherits the link's destination. */
+.project-card-text a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
 }
 
 .footer-block {
