@@ -40,12 +40,42 @@
             </nav>
             <p class="inline-email">
                 <span class="email-icon" aria-hidden="true">✉</span>
-                <a href="mailto:emader@purdue.edu">emader@purdue.edu</a>
+                <button type="button"
+                        class="email-copy"
+                        data-user="emader"
+                        data-domain="purdue.edu"
+                        title="Click to copy"
+                        aria-label="Copy email address to clipboard">emader@purdue.edu</button>
             </p>
         </div>
     </main>
     <footer>
         <p></p>
     </footer>
+    <script>
+        // Reassemble the email at click time so the raw "@" never appears
+        // in the served HTML. Bots scraping for emails come up empty;
+        // humans get a one-click copy.
+        document.querySelectorAll('.email-copy').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var email = btn.dataset.user + '@' + btn.dataset.domain;
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(email);
+                } else {
+                    // Fallback for very old browsers: temp textarea + execCommand
+                    var ta = document.createElement('textarea');
+                    ta.value = email;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'absolute';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); } catch (e) {}
+                    document.body.removeChild(ta);
+                }
+            });
+        });
+    </script>
 </body>
 </html>

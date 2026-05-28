@@ -1,6 +1,15 @@
 html {
-    overflow-y: scroll; /* Always reserve scrollbar space so centered
-                           content doesn't shift between short/tall pages. */
+    /* Hide the scrollbar entirely. The page still scrolls via wheel,
+       keyboard, and touch -- only the visible bar is suppressed. */
+    scrollbar-width: none;        /* Firefox */
+    -ms-overflow-style: none;     /* old Edge / IE */
+    scrollbar-gutter: stable;     /* still reserve the gutter so the
+                                     centered header doesn't shift between
+                                     short and tall pages */
+}
+
+html::-webkit-scrollbar {
+    display: none;                /* Chrome / Safari / new Edge */
 }
 
 body {
@@ -16,7 +25,13 @@ body {
 }
 
 header {
-    background: #333;
+    background-color: #333;
+    /* Subtle skewed grid: horizontal lines stay horizontal, "vertical"
+       lines are tilted slightly to the right (like italic). 24px spacing,
+       6% white opacity -- reads as faint paper-grain. */
+    background-image:
+        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 24px),
+        repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 24px);
     color: #fff;
     padding: 1rem 0;
     text-align: center;
@@ -74,7 +89,11 @@ main {
 footer {
     text-align: center;
     padding: 1rem 0;
-    background: #333;
+    background-color: #333;
+    /* Same skewed grid as the header so the bands feel cohesive. */
+    background-image:
+        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 24px),
+        repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 24px);
     color: #fff;
     width: 100%;
     margin-top: auto;
@@ -225,6 +244,35 @@ footer {
 .inline-email a:hover {
     text-decoration: underline;
 }
+
+/* Email "button" styled to read as a link: strip browser button chrome
+   so it visually matches the surrounding link styling. */
+.email-copy {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: #1f66a9;
+    cursor: pointer;
+}
+
+.email-copy:hover,
+.email-copy:focus-visible {
+    text-decoration: underline;
+}
+
+.email-copy:focus {
+    outline: none;
+}
+
+.email-copy:focus-visible {
+    outline: 2px solid #1f66a9;
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
 
 .contact a {
     color: #1f66a9;
