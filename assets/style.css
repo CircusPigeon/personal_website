@@ -37,10 +37,18 @@ header {
     text-align: center;
 }
 
+/* Site title and page headings share the same serif treatment so the
+   masthead and section titles read as one typographic family. */
+header h1,
+main h2 {
+    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
 header h1 {
     margin: 0;
-    font-family: 'Roboto', sans-serif;
-    font-weight: 700; /* Bold */
+    font-size: 2.4rem; /* slightly larger than the browser default 2rem */
 }
 
 nav a {
@@ -72,6 +80,17 @@ nav a:hover::after {
 
 nav a:hover {
     color: #1f66a9; /* Change color on hover */
+}
+
+/* Active page marker: persistent underline + blue, so a visitor can
+   see at a glance which page they're on. */
+nav a.active {
+    color: #1f66a9;
+}
+
+nav a.active::after {
+    transform: scaleX(1);
+    transform-origin: bottom left;
 }
 
 main {
@@ -261,6 +280,32 @@ footer {
 .email-copy:hover,
 .email-copy:focus-visible {
     text-decoration: underline;
+}
+
+/* Toast notification. A single element is injected into <body> by
+   script.js and re-used for every copy event. Fixed at the bottom
+   center of the viewport, slides up + fades in when shown. */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 2rem;
+    transform: translateX(-50%) translateY(12px);
+    background: #2a2a2a;
+    color: #fff;
+    padding: 0.7em 1.3em;
+    border-radius: 6px;
+    font-size: 0.9em;
+    font-family: 'Roboto', sans-serif;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease, transform 220ms ease;
+    z-index: 1000;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.toast.toast--visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
 }
 
 .email-copy:focus {

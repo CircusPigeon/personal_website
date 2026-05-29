@@ -4,13 +4,37 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ethan Mader</title>
-    <link rel="stylesheet" href="assets/style.css">
+    <meta name="description" content="Ethan Mader is a Computer Science PhD student at Purdue University working on graph algorithms, combinatorial optimization, and randomized algorithms.">
+
+    <!-- Open Graph (LinkedIn, Facebook, Discord, Slack link previews) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Ethan Mader">
+    <meta property="og:description" content="CS PhD student at Purdue working on graph algorithms, combinatorial optimization, and randomized algorithms.">
+    <meta property="og:url" content="https://ethan-mader.com/">
+    <meta property="og:image" content="https://ethan-mader.com/assets/images/prof_pic.jpg">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Ethan Mader">
+    <meta name="twitter:description" content="CS PhD student at Purdue working on graph algorithms, combinatorial optimization, and randomized algorithms.">
+    <meta name="twitter:image" content="https://ethan-mader.com/assets/images/prof_pic.jpg">
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+    <!-- Source Serif 4 for headings; Roboto stays for body. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&display=swap">
+
+    <link rel="stylesheet" href="assets/style.css?v=6">
+    <script defer src="assets/script.js?v=6"></script>
 </head>
 <body>
     <header>
         <h1>Ethan Mader</h1>
         <nav>
-            <a href="index.html">Home</a>
+            <a href="index.html" class="active">Home</a>
             <!-- <a href="publications.html">Publications</a> -->
             <a href="projects.html">Projects</a>
         </nav>
@@ -52,30 +76,5 @@
     <footer>
         <p></p>
     </footer>
-    <script>
-        // Reassemble the email at click time so the raw "@" never appears
-        // in the served HTML. Bots scraping for emails come up empty;
-        // humans get a one-click copy.
-        document.querySelectorAll('.email-copy').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var email = btn.dataset.user + '@' + btn.dataset.domain;
-
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(email);
-                } else {
-                    // Fallback for very old browsers: temp textarea + execCommand
-                    var ta = document.createElement('textarea');
-                    ta.value = email;
-                    ta.setAttribute('readonly', '');
-                    ta.style.position = 'absolute';
-                    ta.style.left = '-9999px';
-                    document.body.appendChild(ta);
-                    ta.select();
-                    try { document.execCommand('copy'); } catch (e) {}
-                    document.body.removeChild(ta);
-                }
-            });
-        });
-    </script>
 </body>
 </html>
