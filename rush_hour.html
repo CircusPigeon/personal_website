@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rush Hour 3D - Ethan Mader</title>
+    <meta name="description" content="A 3D twist on the sliding-block puzzle Rush Hour, played in the browser. Get the white car out of the cube.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Rush Hour 3D | Ethan Mader">
+    <meta property="og:description" content="A 3D twist on the sliding-block puzzle Rush Hour, played in the browser.">
+    <meta property="og:url" content="https://ethan-mader.com/rush_hour.html">
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+
+    <style>
+      html, body {
+        margin: 0; height: 100%; overflow: hidden; background: #0e1018;
+        font-family: 'Roboto', Arial, sans-serif; color: #eef;
+      }
+      /* Full-viewport game stage. */
+      #rh-stage { position: fixed; inset: 0; user-select: none; }
+      #rh-canvas-wrap { position: absolute; inset: 0; }
+      #rh-canvas-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+      .rh-overlay { position: absolute; z-index: 2; pointer-events: none; }
+      #rh-hud { top: 20px; left: 24px; }
+      #rh-title { font-size: 1.45rem; font-weight: 700; line-height: 1.1; }
+      #rh-diff { font-size: 0.72rem; letter-spacing: 0.14em; color: #8a9bc4;
+                 margin-top: 3px; }
+      #rh-moves-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+                        color: #8a93a8; margin-top: 20px; }
+      #rh-moves { font-size: 2.3rem; font-weight: 700; line-height: 1.05; }
+      #rh-best { font-size: 0.85rem; color: #8fe6aa; margin-top: 8px; min-height: 1em; }
+
+      #rh-goal { bottom: 56px; left: 24px; color: #9af0b8; font-size: 0.95rem;
+                 font-weight: 600; }
+      #rh-help { bottom: 22px; left: 24px; right: 24px; color: #c2c6d2;
+                 font-size: 0.76rem; opacity: 0.78; line-height: 1.5; }
+
+      #rh-buttons { top: 18px; right: 20px; display: flex; gap: 9px; pointer-events: auto; }
+      .rh-btn {
+        font: inherit; font-size: 0.85rem; color: #eef; cursor: pointer;
+        background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 6px; padding: 7px 13px;
+      }
+      .rh-btn:hover { background: rgba(255,255,255,0.2); }
+
+      #rh-win-wrap { inset: 0; display: none; align-items: center;
+                     justify-content: center; flex-direction: column; z-index: 3; }
+      #rh-win { font-size: 3rem; font-weight: 700; color: #86f0aa; text-shadow: 0 2px 12px #000; }
+      #rh-win-sub { color: #e8e8e8; margin-top: 8px; font-size: 1.05rem; }
+      #rh-win-hint { color: #c8cad4; font-size: 0.85rem; margin-top: 14px; }
+
+      /* Menu */
+      #rh-menu { position: absolute; inset: 0; display: flex; flex-direction: column;
+                 align-items: center; z-index: 5; background: #0e1018;
+                 padding-top: 7vh; overflow-y: auto; }
+      #rh-menu h3 { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 2.7rem;
+                    font-weight: 700; letter-spacing: 0.06em; margin: 0 0 4px; color: #cfe6ff; }
+      #rh-menu .rh-sub { color: #aab; font-size: 0.95rem; margin-bottom: 26px; }
+      #rh-menu-cols { display: flex; gap: 44px; flex-wrap: wrap; justify-content: center;
+                      padding: 0 16px 24px; }
+      .rh-col { display: flex; flex-direction: column; gap: 8px; min-width: 170px; }
+      .rh-col-title { text-align: center; font-weight: 700; letter-spacing: 0.06em;
+                      margin-bottom: 6px; font-size: 1.05rem; }
+      .rh-col-title.rh-col-puzzles { color: #6f9bf0; }
+      .rh-col-title.rh-col-custom  { color: #b48be0; }
+      .rh-level {
+        font: inherit; font-size: 0.95rem; cursor: pointer; color: #fff; border: none;
+        border-radius: 6px; padding: 10px 16px; min-width: 170px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      }
+      .rh-level.rh-col-puzzles { background: #3f6bcf; }
+      .rh-level.rh-col-custom  { background: #7a5bc0; }
+      .rh-level:hover { filter: brightness(1.15); }
+      .rh-level.rh-solved { box-shadow: inset 0 0 0 2px rgba(120, 230, 150, 0.75); }
+      .rh-best-tag { color: #b6f3c8; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+      .rh-none { color: #889; font-size: 0.85rem; text-align: center; }
+      .rh-legend { color: #99a; font-size: 0.8rem; margin: 8px 0 14px; }
+      #rh-back { position: absolute; top: 18px; left: 22px; color: #9fb0d8;
+                 font-size: 0.9rem; text-decoration: none; }
+      #rh-back:hover { color: #cfe0ff; text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div id="rh-stage">
+        <div id="rh-canvas-wrap"></div>
+
+        <!-- HUD -->
+        <div id="rh-hud" class="rh-overlay">
+            <div id="rh-title">level</div>
+            <div id="rh-diff"></div>
+            <div id="rh-moves-label">moves</div>
+            <div id="rh-moves">0</div>
+            <div id="rh-best"></div>
+        </div>
+        <div id="rh-goal" class="rh-overlay">get the WHITE car out through the glowing exit</div>
+        <div id="rh-help" class="rh-overlay">
+            drag to rotate &nbsp;-&nbsp; scroll to zoom &nbsp;-&nbsp; click a car, then a glowing
+            dot or W A S D Q E to move &nbsp;-&nbsp; T x-ray &nbsp;-&nbsp; R reset &nbsp;-&nbsp; Esc deselect
+        </div>
+        <div id="rh-buttons" class="rh-overlay">
+            <button id="rh-btn-xray" class="rh-btn">X-ray</button>
+            <button id="rh-btn-reset" class="rh-btn">Reset</button>
+            <button id="rh-btn-menu" class="rh-btn">Menu</button>
+        </div>
+
+        <!-- Win banner -->
+        <div id="rh-win-wrap" class="rh-overlay">
+            <div id="rh-win">SOLVED</div>
+            <div id="rh-win-sub"></div>
+            <div id="rh-win-hint">press Menu to pick another, or Reset to replay</div>
+        </div>
+
+        <!-- Menu -->
+        <div id="rh-menu">
+            <a id="rh-back" href="projects.html">&larr; back to site</a>
+            <h3>RUSH HOUR 3D</h3>
+            <div class="rh-sub">pick a puzzle</div>
+            <div id="rh-menu-cols"></div>
+        </div>
+    </div>
+
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    </script>
+    <script type="module" src="./projects/rush_hour/main.js"></script>
+</body>
+</html>

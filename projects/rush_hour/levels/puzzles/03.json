@@ -1,0 +1,241 @@
+{
+  "name": "puzzle-03",
+  "difficulty": "puzzles",
+  "min_moves": 15,
+  "size": 6,
+  "exit_face": "+x",
+  "exit_cell": [
+    2,
+    2
+  ],
+  "cars": [
+    {
+      "id": 0,
+      "color": "white",
+      "length": 2,
+      "axis": "x",
+      "anchor": [
+        0,
+        2,
+        2
+      ],
+      "is_player": true
+    },
+    {
+      "id": 1,
+      "color": "blue",
+      "length": 3,
+      "axis": "z",
+      "anchor": [
+        2,
+        2,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 2,
+      "color": "red",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        3,
+        1,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 3,
+      "color": "lightblue",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        5,
+        2,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 4,
+      "color": "teal",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        4,
+        2,
+        1
+      ],
+      "is_player": false
+    },
+    {
+      "id": 5,
+      "color": "black",
+      "length": 2,
+      "axis": "x",
+      "anchor": [
+        2,
+        2,
+        5
+      ],
+      "is_player": false
+    },
+    {
+      "id": 6,
+      "color": "orange",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        3,
+        0,
+        1
+      ],
+      "is_player": false
+    },
+    {
+      "id": 7,
+      "color": "red",
+      "length": 3,
+      "axis": "y",
+      "anchor": [
+        5,
+        2,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 8,
+      "color": "yellow",
+      "length": 3,
+      "axis": "y",
+      "anchor": [
+        4,
+        1,
+        0
+      ],
+      "is_player": false
+    },
+    {
+      "id": 9,
+      "color": "lightblue",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        4,
+        2,
+        5
+      ],
+      "is_player": false
+    },
+    {
+      "id": 10,
+      "color": "tan",
+      "length": 2,
+      "axis": "x",
+      "anchor": [
+        3,
+        0,
+        3
+      ],
+      "is_player": false
+    },
+    {
+      "id": 11,
+      "color": "gray",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        5,
+        1,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 12,
+      "color": "green",
+      "length": 3,
+      "axis": "x",
+      "anchor": [
+        2,
+        0,
+        0
+      ],
+      "is_player": false
+    },
+    {
+      "id": 13,
+      "color": "orange",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        4,
+        1,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 14,
+      "color": "yellow",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        2,
+        0,
+        3
+      ],
+      "is_player": false
+    },
+    {
+      "id": 15,
+      "color": "purple",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        5,
+        0,
+        3
+      ],
+      "is_player": false
+    },
+    {
+      "id": 16,
+      "color": "olive",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        5,
+        0,
+        0
+      ],
+      "is_player": false
+    },
+    {
+      "id": 17,
+      "color": "brown",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        5,
+        1,
+        1
+      ],
+      "is_player": false
+    },
+    {
+      "id": 18,
+      "color": "pink",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        3,
+        1,
+        0
+      ],
+      "is_player": false
+    }
+  ]
+}

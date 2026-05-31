@@ -120,7 +120,7 @@ footer {
 
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: 1fr;  /* one project per row, stacked top to bottom */
     gap: 1.5em;  /* reduced from 2em */
     margin: 1.5em 0;  /* reduced from 2em */
 }

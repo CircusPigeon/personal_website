@@ -1,0 +1,277 @@
+{
+  "name": "puzzle-09",
+  "difficulty": "puzzles",
+  "min_moves": 16,
+  "size": 6,
+  "exit_face": "+x",
+  "exit_cell": [
+    2,
+    2
+  ],
+  "cars": [
+    {
+      "id": 0,
+      "color": "white",
+      "length": 2,
+      "axis": "x",
+      "anchor": [
+        0,
+        2,
+        2
+      ],
+      "is_player": true
+    },
+    {
+      "id": 1,
+      "color": "lightblue",
+      "length": 3,
+      "axis": "y",
+      "anchor": [
+        4,
+        2,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 2,
+      "color": "green",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        2,
+        2,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 3,
+      "color": "red",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        5,
+        2,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 4,
+      "color": "purple",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        3,
+        1,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 5,
+      "color": "brown",
+      "length": 3,
+      "axis": "x",
+      "anchor": [
+        2,
+        5,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 6,
+      "color": "orange",
+      "length": 3,
+      "axis": "x",
+      "anchor": [
+        1,
+        2,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 7,
+      "color": "pink",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        5,
+        1,
+        1
+      ],
+      "is_player": false
+    },
+    {
+      "id": 8,
+      "color": "black",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        3,
+        0,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 9,
+      "color": "blue",
+      "length": 3,
+      "axis": "z",
+      "anchor": [
+        5,
+        5,
+        0
+      ],
+      "is_player": false
+    },
+    {
+      "id": 10,
+      "color": "teal",
+      "length": 3,
+      "axis": "z",
+      "anchor": [
+        0,
+        2,
+        3
+      ],
+      "is_player": false
+    },
+    {
+      "id": 11,
+      "color": "red",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        5,
+        0,
+        0
+      ],
+      "is_player": false
+    },
+    {
+      "id": 12,
+      "color": "lightblue",
+      "length": 3,
+      "axis": "x",
+      "anchor": [
+        3,
+        0,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 13,
+      "color": "tan",
+      "length": 3,
+      "axis": "y",
+      "anchor": [
+        5,
+        3,
+        3
+      ],
+      "is_player": false
+    },
+    {
+      "id": 14,
+      "color": "gray",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        5,
+        0,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 15,
+      "color": "orange",
+      "length": 2,
+      "axis": "x",
+      "anchor": [
+        1,
+        0,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 16,
+      "color": "olive",
+      "length": 2,
+      "axis": "x",
+      "anchor": [
+        4,
+        2,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 17,
+      "color": "pink",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        2,
+        4,
+        5
+      ],
+      "is_player": false
+    },
+    {
+      "id": 18,
+      "color": "yellow",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        0,
+        3,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 19,
+      "color": "green",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        2,
+        1,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 20,
+      "color": "yellow",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        5,
+        3,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 21,
+      "color": "purple",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        5,
+        2,
+        5
+      ],
+      "is_player": false
+    }
+  ]
+}
