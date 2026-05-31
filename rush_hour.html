@@ -86,6 +86,12 @@
       #rh-back { position: absolute; top: 18px; left: 22px; color: #9fb0d8;
                  font-size: 0.9rem; text-decoration: none; }
       #rh-back:hover { color: #cfe0ff; text-decoration: underline; }
+      /* Sound toggle: top-right of the menu, mirroring the back link. Only
+         shown on the menu (it lives inside #rh-menu), not during a level. */
+      #rh-btn-sound { position: absolute; top: 18px; right: 22px; color: #9fb0d8;
+                      font: inherit; font-size: 0.9rem; background: none; border: none;
+                      padding: 0; cursor: pointer; }
+      #rh-btn-sound:hover { color: #cfe0ff; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -106,7 +112,6 @@
             dot or W A S D Q E to move &nbsp;-&nbsp; T x-ray &nbsp;-&nbsp; R reset &nbsp;-&nbsp; Esc deselect
         </div>
         <div id="rh-buttons" class="rh-overlay">
-            <button id="rh-btn-sound" class="rh-btn">Sound: on</button>
             <button id="rh-btn-xray" class="rh-btn">X-ray</button>
             <button id="rh-btn-reset" class="rh-btn">Reset</button>
             <button id="rh-btn-menu" class="rh-btn">Menu</button>
@@ -122,6 +127,7 @@
         <!-- Menu -->
         <div id="rh-menu">
             <a id="rh-back" href="projects.html">&larr; back to site</a>
+            <button id="rh-btn-sound" type="button">Sound: on</button>
             <h3>RUSH HOUR 3D</h3>
             <div class="rh-sub">pick a puzzle</div>
             <div id="rh-menu-cols"></div>
