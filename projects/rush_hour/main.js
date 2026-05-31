@@ -26,6 +26,52 @@ const goal = $("rh-goal");
 const help = $("rh-help");
 const buttons = $("rh-buttons");
 
+// ---- sound (synthesized via Web Audio; no asset files) --------------------
+let actx = null;
+let muted = localStorage.getItem("rh_muted") === "1";
+function resumeAudio() {
+  if (!actx) {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { actx = null; }
+  }
+  if (actx && actx.state === "suspended") actx.resume();
+}
+function tone(freq, dur, type = "sine", gain = 0.07, when = 0) {
+  if (muted || !actx) return;
+  const t = actx.currentTime + when;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = freq;
+  o.connect(g); g.connect(actx.destination);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function sndSelect() { tone(560, 0.07, "triangle", 0.05); }
+function sndMove() {
+  // a soft "thunk" as a piece settles: low triangle with a quick downward sweep
+  if (muted || !actx) return;
+  const t = actx.currentTime;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = "triangle";
+  o.frequency.setValueAtTime(240, t);
+  o.frequency.exponentialRampToValueAtTime(150, t + 0.1);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.1, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + 0.16);
+}
+function sndWin() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.32, "sine", 0.08, i * 0.11)); }
+function sndClick() { tone(420, 0.05, "square", 0.03); }
+function toggleMute() {
+  muted = !muted;
+  localStorage.setItem("rh_muted", muted ? "1" : "0");
+  const b = $("rh-btn-sound");
+  if (b) b.textContent = muted ? "Sound: off" : "Sound: on";
+  if (!muted) { resumeAudio(); sndClick(); }
+}
+
 // ---- Three.js setup -------------------------------------------------------
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0e1018);
@@ -218,9 +264,11 @@ function setSelected(id) {
     m.material.color.setHex(m.userData.baseColor);
   }
   removeOutline();
+  const isNew = id != null && id !== selectedId;
   selectedId = id;
   clearMarkers();
   if (id != null && carMeshes.has(id)) {
+    if (isNew) sndSelect();
     const m = carMeshes.get(id);
     m.material.color.setHex(lighten(m.userData.baseColor, 0.3));
     // Bright wireframe outline around the selected car (child => follows it).
@@ -246,9 +294,9 @@ function buildMarkers(id) {
   const addAt = (axisCoord, delta, isExit) => {
     const cell = car.anchor.slice();
     cell[ai] = axisCoord;
-    const geo = new THREE.SphereGeometry(0.15, 16, 12);
+    const geo = new THREE.SphereGeometry(isExit ? 0.23 : 0.15, 18, 14);
     const mat = new THREE.MeshBasicMaterial({
-      color: isExit ? 0x9affc0 : 0xbfe9ff, transparent: true, opacity: 0.92,
+      color: isExit ? 0x8dffb4 : 0xbfe9ff, transparent: true, opacity: 0.95,
     });
     const mk = new THREE.Mesh(geo, mat);
     mk.position.set(cell[0] - half, cell[1] - half, cell[2] - half);
@@ -256,15 +304,20 @@ function buildMarkers(id) {
     boardGroup.add(mk);
     moveMarkers.push({ mesh: mk, delta });
   };
-  // Forward: dot at the new leading cell for each reachable stop.
+  // Forward: a dot at the new leading cell for each reachable stop. For the
+  // player sliding out the exit, collapse the half-out stops into one big
+  // "exit" node placed clearly OUTSIDE the cube.
   let cur = board, steps = 0;
   while (cur.canMove(id, +1)) {
     cur = cur.apply(id, +1); steps++;
     const moved = cur.car(id);
-    const exited = cur.isWon();
-    const lead = exited ? size : moved.anchor[ai] + moved.length - 1;
-    addAt(lead, steps, exited && car.isPlayer);
-    if (exited) break;
+    const lead = moved.anchor[ai] + moved.length - 1;
+    if (car.isPlayer && lead >= size) {
+      if (cur.isWon()) { addAt(size + 1, steps, true); break; }
+      if (steps > 14) break;
+      continue;   // skip the half-exited intermediate positions
+    }
+    addAt(lead, steps, false);
     if (steps > 12) break;
   }
   // Backward: dot at the new trailing cell.
@@ -292,6 +345,7 @@ function slideSelected(totalDelta) {
   if (applied === 0) return;
   board = b;
   moveCount += applied;
+  sndMove();
   clearMarkers();
   // Animate to the new position.
   const mesh = carMeshes.get(id);
@@ -347,6 +401,7 @@ function doWin() {
   elWinSub.textContent =
     optimal != null ? `${moveCount} moves  /  optimal ${optimal}` : `${moveCount} moves`;
   elWin.parentElement.style.display = "flex";   // centered overlay, not top-left
+  sndWin();
   // Save best (per puzzle, reset if the layout changed).
   if (levelKey) {
     const prev = parseInt(localStorage.getItem(levelKey) || "0", 10);
@@ -370,6 +425,7 @@ function refreshHud() {
 const LEVELS_BASE = new URL("./levels/", import.meta.url);
 
 async function loadLevel(file, displayName) {
+  resumeAudio();   // the menu click is a user gesture - unlock audio now
   const resp = await fetch(new URL(file, LEVELS_BASE));
   const d = await resp.json();
   meta = d;
@@ -423,7 +479,9 @@ let manifestData = null;
 
 async function ensureMenu() {
   if (!manifestData) {
-    manifestData = await (await fetch(new URL("manifest.json", LEVELS_BASE))).json();
+    // no-store so reordering/renaming puzzles is reflected without a hard refresh
+    manifestData = await (await fetch(new URL("manifest.json", LEVELS_BASE),
+      { cache: "no-store" })).json();
   }
   renderMenu();
 }
@@ -465,23 +523,46 @@ function renderMenu() {
 // ---- input -----------------------------------------------------------------
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
+const pointers = new Map();   // active pointers: id -> {x, y}
 let dragging = false;
 let downPos = null;
 let movedDuringDrag = false;
+let pinching = false;
+let pinchDist = 0;
 
-function pointerNDC(e, rect) {
-  ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-  ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+function pointerNDC(x, y, rect) {
+  ndc.x = ((x - rect.left) / rect.width) * 2 - 1;
+  ndc.y = -((y - rect.top) / rect.height) * 2 + 1;
+}
+function twoFingerDist() {
+  const pts = [...pointers.values()];
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
 }
 
 renderer.domElement.addEventListener("pointerdown", (e) => {
-  dragging = true;
-  movedDuringDrag = false;
-  downPos = { x: e.clientX, y: e.clientY };
+  resumeAudio();
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   renderer.domElement.setPointerCapture(e.pointerId);
+  if (pointers.size === 2) {           // start pinch-zoom (mobile)
+    pinching = true;
+    pinchDist = twoFingerDist();
+    dragging = false;
+  } else if (pointers.size === 1) {
+    dragging = true;
+    movedDuringDrag = false;
+    downPos = { x: e.clientX, y: e.clientY };
+  }
 });
 
 renderer.domElement.addEventListener("pointermove", (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinching && pointers.size >= 2) {
+    const d = twoFingerDist();
+    camRadius = Math.min(30, Math.max(5, camRadius + (pinchDist - d) * 0.03));
+    pinchDist = d;
+    return;
+  }
   if (!dragging) return;
   const dx = e.movementX || 0, dy = e.movementY || 0;
   if (Math.abs(e.clientX - downPos.x) + Math.abs(e.clientY - downPos.y) > 4)
@@ -492,20 +573,27 @@ renderer.domElement.addEventListener("pointermove", (e) => {
   }
 });
 
-renderer.domElement.addEventListener("pointerup", (e) => {
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pinching) {                      // finishing a pinch, not a click
+    if (pointers.size < 2) { pinching = false; dragging = false; }
+    return false;
+  }
   dragging = false;
-  if (movedDuringDrag || won || anim) return;  // it was an orbit drag
-  // Treat as a click: raycast.
+  return true;                         // eligible to be treated as a click
+}
+
+renderer.domElement.addEventListener("pointercancel", endPointer);
+renderer.domElement.addEventListener("pointerup", (e) => {
+  const wasClick = endPointer(e);
+  if (!wasClick || movedDuringDrag || won || anim) return;
   const rect = renderer.domElement.getBoundingClientRect();
-  pointerNDC(e, rect);
+  pointerNDC(e.clientX, e.clientY, rect);
   raycaster.setFromCamera(ndc, camera);
   // Move markers first (so clicking a target moves).
   if (moveMarkers.length) {
     const hits = raycaster.intersectObjects(moveMarkers.map((m) => m.mesh));
-    if (hits.length) {
-      slideSelected(hits[0].object.userData.markerDelta);
-      return;
-    }
+    if (hits.length) { slideSelected(hits[0].object.userData.markerDelta); return; }
   }
   // Otherwise, select a car.
   const carHits = raycaster.intersectObjects([...carMeshes.values()]);
@@ -544,9 +632,14 @@ function toggleXray() {
 }
 
 // Buttons
-$("rh-btn-xray").addEventListener("click", toggleXray);
-$("rh-btn-reset").addEventListener("click", resetLevel);
-$("rh-btn-menu").addEventListener("click", showMenu);
+$("rh-btn-xray").addEventListener("click", () => { sndClick(); toggleXray(); });
+$("rh-btn-reset").addEventListener("click", () => { sndClick(); resetLevel(); });
+$("rh-btn-menu").addEventListener("click", () => { sndClick(); showMenu(); });
+const soundBtn = $("rh-btn-sound");
+if (soundBtn) {
+  soundBtn.textContent = muted ? "Sound: off" : "Sound: on";
+  soundBtn.addEventListener("click", toggleMute);
+}
 
 // ---- animation loop --------------------------------------------------------
 let lastT = performance.now();

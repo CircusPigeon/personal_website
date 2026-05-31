@@ -36,7 +36,7 @@
       #rh-moves-label { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
                         color: #8a93a8; margin-top: 20px; }
       #rh-moves { font-size: 2.3rem; font-weight: 700; line-height: 1.05; }
-      #rh-best { font-size: 0.85rem; color: #8fe6aa; margin-top: 8px; min-height: 1em; }
+      #rh-best { font-size: 0.85rem; color: #f2cd6a; margin-top: 8px; min-height: 1em; }
 
       #rh-goal { bottom: 56px; left: 24px; color: #9af0b8; font-size: 0.95rem;
                  font-weight: 600; }
@@ -69,18 +69,18 @@
       .rh-col { display: flex; flex-direction: column; gap: 8px; min-width: 170px; }
       .rh-col-title { text-align: center; font-weight: 700; letter-spacing: 0.06em;
                       margin-bottom: 6px; font-size: 1.05rem; }
-      .rh-col-title.rh-col-puzzles { color: #6f9bf0; }
+      .rh-col-title.rh-col-main { color: #6f9bf0; }
       .rh-col-title.rh-col-custom  { color: #b48be0; }
       .rh-level {
         font: inherit; font-size: 0.95rem; cursor: pointer; color: #fff; border: none;
         border-radius: 6px; padding: 10px 16px; min-width: 170px;
         display: flex; align-items: center; justify-content: space-between; gap: 12px;
       }
-      .rh-level.rh-col-puzzles { background: #3f6bcf; }
+      .rh-level.rh-col-main { background: #3f6bcf; }
       .rh-level.rh-col-custom  { background: #7a5bc0; }
       .rh-level:hover { filter: brightness(1.15); }
-      .rh-level.rh-solved { box-shadow: inset 0 0 0 2px rgba(120, 230, 150, 0.75); }
-      .rh-best-tag { color: #b6f3c8; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+      .rh-level.rh-solved { box-shadow: inset 0 0 0 2px rgba(242, 200, 75, 0.85); }
+      .rh-best-tag { color: #f4d488; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
       .rh-none { color: #889; font-size: 0.85rem; text-align: center; }
       .rh-legend { color: #99a; font-size: 0.8rem; margin: 8px 0 14px; }
       #rh-back { position: absolute; top: 18px; left: 22px; color: #9fb0d8;
@@ -106,6 +106,7 @@
             dot or W A S D Q E to move &nbsp;-&nbsp; T x-ray &nbsp;-&nbsp; R reset &nbsp;-&nbsp; Esc deselect
         </div>
         <div id="rh-buttons" class="rh-overlay">
+            <button id="rh-btn-sound" class="rh-btn">Sound: on</button>
             <button id="rh-btn-xray" class="rh-btn">X-ray</button>
             <button id="rh-btn-reset" class="rh-btn">Reset</button>
             <button id="rh-btn-menu" class="rh-btn">Menu</button>

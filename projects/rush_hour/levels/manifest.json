@@ -2,20 +2,20 @@
   "_comment": "Edit this to control the menu. Each column lists level files (relative to levels/) in display order. Labels are auto-numbered (puzzle-01, custom-01, ...).",
   "columns": [
     {
-      "key": "puzzles",
-      "title": "PUZZLES",
-      "label_prefix": "puzzle",
+      "key": "main",
+      "title": "MAIN",
+      "label_prefix": "main",
       "files": [
-        "puzzles/01.json",
-        "puzzles/02.json",
-        "puzzles/03.json",
-        "puzzles/04.json",
-        "puzzles/05.json",
-        "puzzles/06.json",
-        "puzzles/07.json",
-        "puzzles/08.json",
-        "puzzles/09.json",
-        "puzzles/10.json"
+        "main/01.json",
+        "main/02.json",
+        "main/03.json",
+        "main/04.json",
+        "main/05.json",
+        "main/06.json",
+        "main/07.json",
+        "main/08.json",
+        "main/09.json",
+        "main/10.json"
       ]
     },
     {
@@ -23,12 +23,12 @@
       "title": "CUSTOM",
       "label_prefix": "custom",
       "files": [
-        "custom/custom-20260530-185745.json",
-        "custom/custom-20260531-032607.json",
-        "custom/custom-20260531-124117.json",
-        "custom/custom-20260531-132212.json",
-        "custom/custom-20260531-135310.json",
-        "custom/custom-20260531-141703.json"
+        "custom/01.json",
+        "custom/02.json",
+        "custom/03.json",
+        "custom/04.json",
+        "custom/05.json",
+        "custom/06.json"
       ]
     }
   ]

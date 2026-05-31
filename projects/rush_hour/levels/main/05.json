@@ -1,6 +1,6 @@
 {
-  "name": "puzzle-05",
-  "difficulty": "puzzles",
+  "name": "main-05",
+  "difficulty": "main",
   "min_moves": 15,
   "size": 6,
   "exit_face": "+x",

@@ -11,8 +11,8 @@ export const COLORS = {
   pink:      0xe895b8,
   blue:      0x5a82e6,
   teal:      0x46c4ba,
-  tan:       0xd6a988,
-  gray:      0xbfa89e,   // warm taupe
+  tan:       0xdca878,   // warm sandy beige
+  gray:      0x97a4bc,   // cool slate (clearly distinct from the warm tan)
   olive:     0xa0a052,
   brown:     0xb05a54,   // maroon-ish
   black:     0x232a48,   // dark navy
