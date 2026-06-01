@@ -1,5 +1,5 @@
 {
-  "name": "custom-20260531-141703",
+  "name": "06",
   "difficulty": "custom",
   "size": 6,
   "exit_face": "+x",
@@ -22,7 +22,7 @@
     },
     {
       "id": 1,
-      "color": "pink",
+      "color": "red",
       "length": 2,
       "axis": "y",
       "anchor": [
@@ -34,7 +34,7 @@
     },
     {
       "id": 2,
-      "color": "blue",
+      "color": "lightblue",
       "length": 2,
       "axis": "z",
       "anchor": [
@@ -46,7 +46,7 @@
     },
     {
       "id": 3,
-      "color": "teal",
+      "color": "red",
       "length": 3,
       "axis": "y",
       "anchor": [
@@ -58,7 +58,7 @@
     },
     {
       "id": 4,
-      "color": "tan",
+      "color": "orange",
       "length": 3,
       "axis": "x",
       "anchor": [
@@ -70,7 +70,7 @@
     },
     {
       "id": 5,
-      "color": "gray",
+      "color": "teal",
       "length": 2,
       "axis": "z",
       "anchor": [
@@ -82,7 +82,7 @@
     },
     {
       "id": 6,
-      "color": "yellow",
+      "color": "pink",
       "length": 2,
       "axis": "x",
       "anchor": [
@@ -94,7 +94,7 @@
     },
     {
       "id": 7,
-      "color": "blue",
+      "color": "olive",
       "length": 3,
       "axis": "x",
       "anchor": [
@@ -106,11 +106,11 @@
     },
     {
       "id": 8,
-      "color": "olive",
+      "color": "orange",
       "length": 2,
       "axis": "y",
       "anchor": [
-        2,
+        3,
         0,
         2
       ],
@@ -118,21 +118,9 @@
     },
     {
       "id": 9,
-      "color": "brown",
+      "color": "yellow",
       "length": 2,
       "axis": "z",
-      "anchor": [
-        2,
-        0,
-        0
-      ],
-      "is_player": false
-    },
-    {
-      "id": 10,
-      "color": "red",
-      "length": 2,
-      "axis": "x",
       "anchor": [
         3,
         0,
@@ -141,8 +129,8 @@
       "is_player": false
     },
     {
-      "id": 11,
-      "color": "lightblue",
+      "id": 10,
+      "color": "green",
       "length": 2,
       "axis": "y",
       "anchor": [
@@ -153,12 +141,24 @@
       "is_player": false
     },
     {
-      "id": 12,
-      "color": "black",
+      "id": 11,
+      "color": "tan",
       "length": 2,
       "axis": "x",
       "anchor": [
         2,
+        2,
+        0
+      ],
+      "is_player": false
+    },
+    {
+      "id": 12,
+      "color": "purple",
+      "length": 2,
+      "axis": "x",
+      "anchor": [
+        0,
         2,
         0
       ],
@@ -166,19 +166,7 @@
     },
     {
       "id": 13,
-      "color": "red",
-      "length": 2,
-      "axis": "x",
-      "anchor": [
-        0,
-        2,
-        0
-      ],
-      "is_player": false
-    },
-    {
-      "id": 14,
-      "color": "purple",
+      "color": "blue",
       "length": 2,
       "axis": "y",
       "anchor": [
@@ -189,8 +177,8 @@
       "is_player": false
     },
     {
-      "id": 15,
-      "color": "pink",
+      "id": 14,
+      "color": "teal",
       "length": 3,
       "axis": "z",
       "anchor": [
@@ -201,8 +189,8 @@
       "is_player": false
     },
     {
-      "id": 16,
-      "color": "orange",
+      "id": 15,
+      "color": "gray",
       "length": 3,
       "axis": "x",
       "anchor": [
@@ -213,8 +201,8 @@
       "is_player": false
     },
     {
-      "id": 17,
-      "color": "lightblue",
+      "id": 16,
+      "color": "yellow",
       "length": 2,
       "axis": "x",
       "anchor": [
@@ -225,32 +213,32 @@
       "is_player": false
     },
     {
-      "id": 18,
-      "color": "yellow",
+      "id": 17,
+      "color": "green",
       "length": 2,
       "axis": "z",
       "anchor": [
         5,
-        2,
+        0,
         1
       ],
       "is_player": false
     },
     {
-      "id": 19,
-      "color": "green",
-      "length": 3,
-      "axis": "y",
+      "id": 18,
+      "color": "olive",
+      "length": 2,
+      "axis": "x",
       "anchor": [
-        5,
+        4,
         0,
         0
       ],
       "is_player": false
     },
     {
-      "id": 20,
-      "color": "orange",
+      "id": 19,
+      "color": "brown",
       "length": 3,
       "axis": "z",
       "anchor": [
@@ -261,8 +249,8 @@
       "is_player": false
     },
     {
-      "id": 21,
-      "color": "green",
+      "id": 20,
+      "color": "purple",
       "length": 2,
       "axis": "y",
       "anchor": [
@@ -273,14 +261,86 @@
       "is_player": false
     },
     {
-      "id": 22,
-      "color": "purple",
+      "id": 21,
+      "color": "pink",
       "length": 2,
       "axis": "y",
       "anchor": [
         5,
         4,
         3
+      ],
+      "is_player": false
+    },
+    {
+      "id": 22,
+      "color": "blue",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        5,
+        1,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 23,
+      "color": "lightblue",
+      "length": 2,
+      "axis": "y",
+      "anchor": [
+        5,
+        3,
+        2
+      ],
+      "is_player": false
+    },
+    {
+      "id": 24,
+      "color": "black",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        3,
+        2,
+        1
+      ],
+      "is_player": false
+    },
+    {
+      "id": 25,
+      "color": "tan",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        5,
+        0,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 26,
+      "color": "gray",
+      "length": 3,
+      "axis": "x",
+      "anchor": [
+        3,
+        2,
+        4
+      ],
+      "is_player": false
+    },
+    {
+      "id": 27,
+      "color": "brown",
+      "length": 2,
+      "axis": "z",
+      "anchor": [
+        0,
+        2,
+        4
       ],
       "is_player": false
     }
