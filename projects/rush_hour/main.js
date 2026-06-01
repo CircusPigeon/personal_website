@@ -535,43 +535,10 @@ async function getSig(file) {
   return sig;
 }
 
-// One-time migration to the signature format. Each legacy best (a bare number)
-// is "grandfathered" by stamping it with its level's current signature, so old
-// scores are preserved -- EXCEPT files listed here, which were edited and start
-// fresh. After this runs once, edits auto-reset via the signature check, so the
-// list below only matters for this single migration.
-const RESET_ON_UPDATE = new Set(["custom/07.json"]);
-const BEST_MIGRATION_FLAG = "rh_best_migrated";
-
-function migrateBestsOnce() {
-  if (!manifestData || localStorage.getItem(BEST_MIGRATION_FLAG)) return;
-  for (const file of manifestData.columns.flatMap((c) => c.files)) {
-    const key = `rh_best:${file}`;
-    const raw = localStorage.getItem(key);
-    if (raw == null) continue;
-    let v = null;
-    try { v = JSON.parse(raw); } catch (e) { /* legacy bare number */ }
-    if (v && typeof v === "object" && typeof v.s === "string") continue; // already migrated
-    if (RESET_ON_UPDATE.has(file)) {
-      localStorage.removeItem(key);                 // edited level -> clear
-      continue;
-    }
-    const m = parseInt(raw, 10);
-    const sig = sigCache.get(file);
-    if (Number.isFinite(m) && sig != null) {
-      localStorage.setItem(key, JSON.stringify({ m, s: sig }));   // grandfather
-    } else {
-      localStorage.removeItem(key);
-    }
-  }
-  localStorage.setItem(BEST_MIGRATION_FLAG, "1");
-}
-
 async function renderMenu() {
   if (!manifestData) return;
   // Resolve every level's signature first so best/solved state is accurate.
   await Promise.all(manifestData.columns.flatMap((c) => c.files).map(getSig));
-  migrateBestsOnce();   // one-time: grandfather legacy bests, clear edited ones
 
   menuCols.innerHTML = "";
   for (const col of manifestData.columns) {
