@@ -140,7 +140,8 @@ let xray = false;
 let won = false;
 let moveCount = 0;
 let selectedId = null;
-let levelKey = null;          // localStorage key for best
+let currentFile = null;       // file path of the loaded level
+let currentSig = null;        // content signature of the loaded level
 let anim = null;              // {mesh, from, to, t, dur, onDone}
 
 function clearGroup() {
@@ -402,18 +403,51 @@ function doWin() {
     optimal != null ? `${moveCount} moves  /  optimal ${optimal}` : `${moveCount} moves`;
   elWin.parentElement.style.display = "flex";   // centered overlay, not top-left
   sndWin();
-  // Save best (per puzzle, reset if the layout changed).
-  if (levelKey) {
-    const prev = parseInt(localStorage.getItem(levelKey) || "0", 10);
-    if (!prev || moveCount < prev) localStorage.setItem(levelKey, String(moveCount));
+  // Save best, keyed to the level's content signature (auto-resets on edit).
+  if (currentFile) recordBest(currentFile, currentSig, moveCount);
+}
+
+// ---- best scores -----------------------------------------------------------
+// Structural signature of a level (ignores color, so recolor.py doesn't reset
+// scores). A best is keyed to this signature; if the level's layout is edited
+// the signature changes and the old best is treated as stale (erased).
+function levelSig(d) {
+  const cars = (d.cars || [])
+    .map((c) => `${c.is_player ? "P" : "-"}|${c.length}|${c.axis}|${(c.anchor || []).join(",")}`)
+    .sort()
+    .join(";");
+  const basis = `${d.size}|${d.exit_face}|${(d.exit_cell || []).join(",")}|${cars}`;
+  let h = 5381;
+  for (let i = 0; i < basis.length; i++) h = ((h * 33) ^ basis.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+// Best is stored as JSON {m: moves, s: sig}. Anything else (old plain numbers,
+// or a signature that no longer matches the current level) is stale: erase it
+// and report no best. This is what resets the best when a level is updated.
+function validatedBest(file, sig) {
+  const key = `rh_best:${file}`;
+  const raw = localStorage.getItem(key);
+  if (raw == null) return null;
+  let v = null;
+  try { v = JSON.parse(raw); } catch (e) { /* legacy plain-number format */ }
+  if (v && typeof v === "object" && typeof v.m === "number" && v.s === sig) return v.m;
+  localStorage.removeItem(key);   // stale -> erase
+  return null;
+}
+
+function recordBest(file, sig, moves) {
+  const prev = validatedBest(file, sig);
+  if (prev == null || moves < prev) {
+    localStorage.setItem(`rh_best:${file}`, JSON.stringify({ m: moves, s: sig }));
+    return moves;
   }
+  return prev;
 }
 
 // ---- HUD -------------------------------------------------------------------
 function bestFor() {
-  if (!levelKey) return null;
-  const v = parseInt(localStorage.getItem(levelKey) || "", 10);
-  return Number.isFinite(v) ? v : null;
+  return currentFile ? validatedBest(currentFile, currentSig) : null;
 }
 function refreshHud() {
   elMoves.textContent = String(moveCount);
@@ -434,7 +468,8 @@ async function loadLevel(file, displayName) {
   moveCount = 0;
   won = false;
   selectedId = null;
-  levelKey = `rh_best:${file}`;
+  currentFile = file;
+  currentSig = levelSig(d);
   elTitle.textContent = displayName;
   elDiff.textContent = (d.difficulty || "").toUpperCase();
   elWin.parentElement.style.display = "none";
@@ -483,11 +518,61 @@ async function ensureMenu() {
     manifestData = await (await fetch(new URL("manifest.json", LEVELS_BASE),
       { cache: "no-store" })).json();
   }
-  renderMenu();
+  await renderMenu();
 }
 
-function renderMenu() {
+// Level content signatures, fetched lazily and cached for the session so the
+// menu can tell whether each stored best still matches the level's layout.
+const sigCache = new Map();
+async function getSig(file) {
+  if (sigCache.has(file)) return sigCache.get(file);
+  let sig = null;
+  try {
+    const d = await (await fetch(new URL(file, LEVELS_BASE))).json();
+    sig = levelSig(d);
+  } catch (e) { /* missing / unreadable -> no signature */ }
+  sigCache.set(file, sig);
+  return sig;
+}
+
+// One-time migration to the signature format. Each legacy best (a bare number)
+// is "grandfathered" by stamping it with its level's current signature, so old
+// scores are preserved -- EXCEPT files listed here, which were edited and start
+// fresh. After this runs once, edits auto-reset via the signature check, so the
+// list below only matters for this single migration.
+const RESET_ON_UPDATE = new Set(["custom/07.json"]);
+const BEST_MIGRATION_FLAG = "rh_best_migrated";
+
+function migrateBestsOnce() {
+  if (!manifestData || localStorage.getItem(BEST_MIGRATION_FLAG)) return;
+  for (const file of manifestData.columns.flatMap((c) => c.files)) {
+    const key = `rh_best:${file}`;
+    const raw = localStorage.getItem(key);
+    if (raw == null) continue;
+    let v = null;
+    try { v = JSON.parse(raw); } catch (e) { /* legacy bare number */ }
+    if (v && typeof v === "object" && typeof v.s === "string") continue; // already migrated
+    if (RESET_ON_UPDATE.has(file)) {
+      localStorage.removeItem(key);                 // edited level -> clear
+      continue;
+    }
+    const m = parseInt(raw, 10);
+    const sig = sigCache.get(file);
+    if (Number.isFinite(m) && sig != null) {
+      localStorage.setItem(key, JSON.stringify({ m, s: sig }));   // grandfather
+    } else {
+      localStorage.removeItem(key);
+    }
+  }
+  localStorage.setItem(BEST_MIGRATION_FLAG, "1");
+}
+
+async function renderMenu() {
   if (!manifestData) return;
+  // Resolve every level's signature first so best/solved state is accurate.
+  await Promise.all(manifestData.columns.flatMap((c) => c.files).map(getSig));
+  migrateBestsOnce();   // one-time: grandfather legacy bests, clear edited ones
+
   menuCols.innerHTML = "";
   for (const col of manifestData.columns) {
     const colDiv = document.createElement("div");
@@ -500,8 +585,9 @@ function renderMenu() {
     for (const file of col.files) {
       i++;
       const label = `${col.label_prefix}-${String(i).padStart(2, "0")}`;
-      const best = parseInt(localStorage.getItem(`rh_best:${file}`) || "", 10);
-      const solved = Number.isFinite(best);
+      const sig = sigCache.get(file);
+      const best = sig != null ? validatedBest(file, sig) : null;
+      const solved = best != null;
       const btn = document.createElement("button");
       btn.className = "rh-level rh-col-" + col.key + (solved ? " rh-solved" : "");
       btn.innerHTML = solved
