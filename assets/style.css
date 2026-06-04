@@ -220,27 +220,31 @@ footer {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 0.4em 1.1em;
-    font-size: 0.97em;
+    gap: 0.6em 1.4em;
 }
 
+/* Links are now icon-only. Muted by default, blue accent + slight lift on
+   hover/focus to match the rest of the site's interaction language. */
 .inline-links a {
+    color: #555;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.inline-links a:hover,
+.inline-links a:focus-visible {
     color: #1f66a9;
-    text-decoration: none;
+    transform: translateY(-2px);
 }
 
-.inline-links a:hover {
-    text-decoration: underline;
-}
-
-.inline-links a + a::before {
-    content: "·";
-    color: #bbb;
-    margin-right: 1.1em;
-    margin-left: -1.1em;
-    display: inline-block;
-    text-decoration: none;
-    pointer-events: none;
+.inline-links svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    display: block;
 }
 
 .inline-email {
