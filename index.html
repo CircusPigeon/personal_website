@@ -27,8 +27,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=7">
-    <script defer src="assets/script.js?v=7"></script>
+    <link rel="stylesheet" href="assets/style.css?v=8">
+    <script defer src="assets/script.js?v=8"></script>
 </head>
 <body>
     <header>
@@ -41,7 +41,15 @@
     </header>
     <main>
         <div class="about-container">
-            <img src="assets/images/prof_pic.jpg" alt="Ethan Mader" class="profile-pic">
+            <div class="profile-block">
+                <img src="assets/images/prof_pic.jpg" alt="Ethan Mader" class="profile-pic">
+                <p class="location">
+                    <svg class="location-pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+                    </svg>
+                    Lafayette, IN
+                </p>
+            </div>
             <div class="about-text">
                 <p>I am a Computer Science PhD student at Purdue University, being advised by Kent Quanrud. My research focuses on graph algorithms, combinatorial optimization, and randomized algorithms. I also help organize the <a href="https://theorypurdue.wordpress.com/">Purdue Theory CS Seminar</a>.</p>
                 <p>I graduated from UC Santa Barbara in Spring 2024 with a B.S. in Computer Science and a B.S. in Mathematics. I love theory, and am hoping to apply my abstract skillset to practical problems.</p>
