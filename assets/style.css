@@ -211,8 +211,8 @@ footer {
 }
 
 .footer-block {
-    margin-top: 2em;
-    padding-top: 1.5em;
+    margin-top: 2.5em;
+    padding-top: 2.5em;
     border-top: 1px solid #ddd;
     text-align: center;
 }
@@ -340,7 +340,7 @@ footer {
 .about-container {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 2rem;
     margin-top: 2rem;
 }
 
@@ -381,7 +381,17 @@ footer {
 .about-text {
     flex: 1;
     font-family: 'Roboto', sans-serif;
-    line-height: 1.6;
+    line-height: 1.65;
+}
+
+/* Even paragraph rhythm; drop the leading/trailing margins so the block
+   aligns cleanly against the photo and the divider below. */
+.about-text p {
+    margin: 0 0 1.05em;
+}
+
+.about-text p:last-child {
+    margin-bottom: 0;
 }
 
 .about-text a {
@@ -469,6 +479,7 @@ footer {
         flex-direction: column;
         align-items: center;
         text-align: center;
+        gap: 1.5rem; /* tighter than desktop now that image sits above text */
     }
 
     .about-text {
