@@ -51,7 +51,9 @@ header h1 {
     font-size: 2.4rem; /* slightly larger than the browser default 2rem */
 }
 
-nav a {
+/* Scoped to the masthead nav so these rules don't leak into other <nav>
+   elements (e.g. the icon links in .inline-links, which is also a <nav>). */
+header nav a {
     color: #fff;
     margin: 0 1rem;
     text-decoration: none;
@@ -60,7 +62,7 @@ nav a {
     transition: color 0.3s ease;
 }
 
-nav a::after {
+header nav a::after {
     content: '';
     position: absolute;
     width: 100%;
@@ -73,22 +75,22 @@ nav a::after {
     transition: transform 0.3s ease;
 }
 
-nav a:hover::after {
+header nav a:hover::after {
     transform: scaleX(1);
     transform-origin: bottom left;
 }
 
-nav a:hover {
+header nav a:hover {
     color: #1f66a9; /* Change color on hover */
 }
 
 /* Active page marker: persistent underline + blue, so a visitor can
    see at a glance which page they're on. */
-nav a.active {
+header nav a.active {
     color: #1f66a9;
 }
 
-nav a.active::after {
+header nav a.active::after {
     transform: scaleX(1);
     transform-origin: bottom left;
 }
@@ -221,15 +223,16 @@ footer {
     justify-content: center;
     align-items: center;
     gap: 0.6em 1.4em;
+    font-size: 0.97em;
 }
 
-/* Links are now icon-only. Muted by default, blue accent + slight lift on
-   hover/focus to match the rest of the site's interaction language. */
+/* Each link pairs a brand icon with its label. Muted by default, blue accent
+   + slight lift on hover/focus to match the site's interaction language. */
 .inline-links a {
     color: #555;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: 0.4em;
     text-decoration: none;
     transition: color 0.2s ease, transform 0.2s ease;
 }
@@ -241,10 +244,11 @@ footer {
 }
 
 .inline-links svg {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
     fill: currentColor;
     display: block;
+    flex-shrink: 0;
 }
 
 .inline-email {
