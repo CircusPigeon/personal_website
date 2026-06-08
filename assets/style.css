@@ -229,7 +229,7 @@ footer {
 /* Each link pairs a brand icon with its label. Muted by default, blue accent
    + slight lift on hover/focus to match the site's interaction language. */
 .inline-links a {
-    color: #555;
+    color: #333;
     display: inline-flex;
     align-items: center;
     gap: 0.4em;

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack Lab - Ethan Mader</title>
+    <meta name="description" content="A from-scratch blackjack engine and advantage-play research lab: card counting, shuffle tracking, the optimal-play ceiling, bankroll risk of ruin, and casino detection.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Blackjack Lab | Ethan Mader">
+    <meta property="og:description" content="A from-scratch blackjack engine and advantage-play research lab.">
+    <meta property="og:url" content="https://ethan-mader.com/blackjack.html">
+    <meta property="og:image" content="https://ethan-mader.com/assets/images/blackjack/ceiling.png">
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap">
+
+    <style>
+      :root {
+        --accent: #1f66a9;
+        --ink: #333;
+        --muted: #666;
+        --line: #e2e2e2;
+      }
+      html { scrollbar-width: none; }
+      html::-webkit-scrollbar { display: none; }
+      body {
+        font-family: 'Roboto', Arial, sans-serif;
+        line-height: 1.6; margin: 0; color: var(--ink);
+        background: #f4f4f4;
+      }
+      a { color: var(--accent); }
+
+      /* Back-to-site link, top-left, mirroring the other project pages. */
+      .bj-back {
+        position: fixed; top: 16px; left: 20px; z-index: 10;
+        color: var(--accent); text-decoration: none; font-size: 0.92rem;
+      }
+      .bj-back:hover { text-decoration: underline; }
+
+      .bj-wrap {
+        max-width: 960px; margin: 0 auto; padding: 4.5rem 1.25rem 4rem;
+      }
+
+      header.bj-head { text-align: center; margin-bottom: 1.6rem; }
+      header.bj-head h1 {
+        font-family: 'Source Serif 4', Georgia, serif; font-weight: 700;
+        font-size: 2.5rem; margin: 0 0 0.3rem; letter-spacing: 0.01em;
+      }
+      header.bj-head .bj-tag { color: var(--muted); font-size: 1.05rem; margin: 0 auto; max-width: 60ch; }
+      .bj-links { margin-top: 0.9rem; font-size: 0.95rem; }
+      .bj-links a { text-decoration: none; font-weight: 500; }
+      .bj-links a:hover { text-decoration: underline; }
+
+      /* Tab bar */
+      .bj-tabs {
+        display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px;
+        border-bottom: 2px solid var(--line); margin-bottom: 1.6rem;
+        scrollbar-width: none;
+      }
+      .bj-tabs::-webkit-scrollbar { display: none; }
+      .bj-tab {
+        font: inherit; font-size: 0.9rem; white-space: nowrap; cursor: pointer;
+        background: none; border: none; color: var(--muted); padding: 9px 13px;
+        border-radius: 7px 7px 0 0; position: relative; transition: color .15s, background .15s;
+      }
+      .bj-tab:hover { color: var(--ink); background: #ececec; }
+      .bj-tab[aria-selected="true"] {
+        color: var(--accent); font-weight: 700; background: #fff;
+      }
+      .bj-tab[aria-selected="true"]::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
+        height: 2px; background: var(--accent);
+      }
+
+      /* Panels */
+      .bj-panel { display: none; }
+      .bj-panel.active { display: block; animation: bj-fade .2s ease; }
+      @keyframes bj-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+      .bj-card {
+        background: #fff; border: 1px solid var(--line); border-radius: 10px;
+        padding: 1.6rem 1.8rem; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      }
+      .bj-card h2 {
+        font-family: 'Source Serif 4', Georgia, serif; font-weight: 700;
+        margin: 0 0 0.2rem; font-size: 1.5rem;
+      }
+      .bj-card h2 + .bj-q { color: var(--accent); font-weight: 500; margin: 0 0 1.1rem; font-size: 1.02rem; }
+      .bj-card p { margin: 0.8rem 0; }
+      .bj-card h3 {
+        font-size: 1.05rem; margin: 1.6rem 0 0.3rem; font-weight: 700;
+      }
+
+      figure.bj-fig { margin: 1.3rem 0; text-align: center; }
+      figure.bj-fig img {
+        max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px;
+        background: #fff;
+      }
+      figure.bj-fig figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
+      .bj-figrow { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+      @media (max-width: 720px) { .bj-figrow { grid-template-columns: 1fr; } }
+
+      .bj-take {
+        margin-top: 1.3rem; padding: 0.9rem 1.1rem; border-left: 4px solid var(--accent);
+        background: #eef4fa; border-radius: 0 8px 8px 0;
+      }
+      .bj-take strong { color: var(--accent); }
+
+      .bj-defs { list-style: none; padding: 0; margin: 0.6rem 0 0; }
+      .bj-defs li { margin: 0.55rem 0; }
+      .bj-defs b { color: var(--ink); }
+
+      .bj-note { font-size: 0.86rem; color: var(--muted); }
+      code { background: #f0f0f0; padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <a class="bj-back" href="projects.html">&larr; back to site</a>
+
+    <div class="bj-wrap">
+        <header class="bj-head">
+            <h1>Blackjack Lab</h1>
+            <p>A complete from-scratch blackjack engine and advantage-play research playground. You can use it to measure how much edge exists, who can capture it, and what the house does to stop it.</p>
+            <p class="bj-links">
+                <a href="https://github.com/CircusPigeon/Blackjack_Sim" target="_blank" rel="noopener">View the code on GitHub &rarr;</a>
+            </p>
+        </header>
+
+        <div class="bj-tabs" role="tablist" aria-label="Experiments">
+            <button class="bj-tab" role="tab" aria-selected="true"  data-panel="overview">Overview</button>
+            <button class="bj-tab" role="tab" aria-selected="false" data-panel="betting">Betting ceiling</button>
+            <button class="bj-tab" role="tab" aria-selected="false" data-panel="playing">Playing ceiling</button>
+            <button class="bj-tab" role="tab" aria-selected="false" data-panel="tracking">Shuffle tracking</button>
+            <button class="bj-tab" role="tab" aria-selected="false" data-panel="kills">Killing the count</button>
+            <button class="bj-tab" role="tab" aria-selected="false" data-panel="bankroll">Bankroll &amp; ruin</button>
+            <button class="bj-tab" role="tab" aria-selected="false" data-panel="heat">Getting caught</button>
+            <button class="bj-tab" role="tab" aria-selected="false" data-panel="players">The card-eater myth</button>
+        </div>
+
+        <!-- OVERVIEW -->
+        <section class="bj-panel active" id="overview" role="tabpanel">
+            <div class="bj-card">
+                <h2>Summary</h2>
+                <p>A complete from-scratch blackjack engine built with Python. The simulation accommodates different rulesets, card counting strategies, realistic casino shuffles, bankroll management, heat detection, dummy players, and a composition-exact perfect-play solver.</p>
+                <p>Every result is <b>Monte-Carlo</b>: each condition is run over many independent shoes and reported as a mean with a <b>95% confidence interval</b>, so you can separate a real effect from noise. Flip through the tabs to see some precomputed experiments. You can run your own experiments by downloading the code-base from GitHub.</p>
+
+                <h3>Strategies:</h3>
+                <ul class="bj-defs">
+                    <li><b>Dealer</b> &mdash; the simplest baseline: play exactly like the dealer (always hit to 17, never double or split) and flat-bet.</li>
+                    <li><b>Basic</b> &mdash; perfect basic strategy with a flat bet. The mathematically correct hit / stand / double / split for your total versus the dealer's upcard, with no counting. The benchmark every advantage strategy is measured against (about &minus;0.5% to the house).</li>
+                    <li><b>Count</b> &mdash; the practical Hi-Lo card counter. Keeps a running count (+1 for 2&ndash;6, 0 for 7&ndash;9, &minus;1 for tens and aces), divides by the decks remaining to get the <em>true count</em>, then both raises its bet and makes a handful of play deviations when the count is favorable.</li>
+                    <li><b>Oracle</b> &mdash; the mathematically <em>optimal linear</em> bet count for this exact game. It plays identically to Count (on purpose, to isolate the bet-sizing question) but weights each card by its true effect on the player's edge, derived from the engine itself.</li>
+                    <li><b>Ceiling</b> &mdash; not a player but a calculation: composition-exact <em>perfect play</em>. For the exact cards remaining it computes the best possible decision, giving an upper bound on how much edge any playing system could ever extract.</li>
+                    <li><b>Track</b> &mdash; a shuffle tracker. A real hand shuffle doesn't fully randomize the cards, so it predicts where clumps of high cards will land in the next shoe and bets up as they arrive.</li>
+                </ul>
+
+                <h3>Definitions:</h3>
+                <ul class="bj-defs">
+                    <li><b>True count</b> &mdash; the running count divided by decks remaining, so it is normalized for how deep into the shoe you are.</li>
+                    <li><b>H17 vs S17</b> &mdash; whether the dealer hits or stands on a soft 17 (an ace counted as 11). H17 is slightly worse for the player.</li>
+                    <li><b>3:2 vs 6:5</b> &mdash; the blackjack payout. 6:5 pays less and costs the player about 1.3%.</li>
+                    <li><b>Penetration</b> &mdash; the fraction of the shoe dealt before it's reshuffled. Deeper penetration is the counter's oxygen.</li>
+                    <li><b>CSM</b> &mdash; a continuous shuffle machine. Dealt cards go right back in, so a count never builds.</li>
+                    <li><b>Kelly fraction</b> &mdash; how aggressively you bet relative to the growth-optimal bet. Below 1 trades growth for safety.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- BETTING CEILING -->
+        <section class="bj-panel" id="betting" role="tabpanel">
+            <div class="bj-card">
+                <h2>Is Hi-Lo's bet sizing optimal?</h2>
+                <p class="bj-q">A counter bets more when the deck is rich. Could smarter per-card weights beat the crude Hi-Lo count?</p>
+                <p>The Hi-Lo count tags every card with a blunt +1, 0, or &minus;1. The "right" weights &mdash; each card's true <em>effect of removal</em> on your edge &mdash; are smooth, not integers. So does using the optimal weights (ORACLE) actually win more money than Hi-Lo (COUNT)?</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/oracle_vs_count.png" alt="Edge by true count for Hi-Lo vs the EoR-optimal count; the two curves overlap.">
+                    <figcaption>Flat-bet edge sorted by each count. The two lines sit on top of each other (betting correlation 0.013 each).</figcaption>
+                </figure>
+                <p>They sort hands by edge essentially identically. To see <em>why</em>, here are the actual weights, all on the same scale:</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/linear_counts.png" alt="Per-card tag values for Hi-Lo, Griffin's textbook weights, and the engine-derived optimal weights.">
+                    <figcaption>Hi-Lo's flat staircase is a coarse rounding of the smooth optimal weights &mdash; both Griffin's classic textbook values and the ones I derived for this exact game (H17 + surrender).</figcaption>
+                </figure>
+                <div class="bj-take"><strong>Takeaway:</strong> Hi-Lo already sits at the linear betting ceiling. The fancy weights buy nothing &mdash; which is exactly why a simple integer count has survived for 60 years.</div>
+            </div>
+        </section>
+
+        <!-- PLAYING CEILING -->
+        <section class="bj-panel" id="playing" role="tabpanel">
+            <div class="bj-card">
+                <h2>How much edge is left on the table?</h2>
+                <p class="bj-q">If betting is already optimal, where's the unrealized edge? In how you <em>play</em> the hands.</p>
+                <p>Basic strategy only knows your total and the dealer's upcard. A perfect player would use the exact remaining composition to make every hit/stand/double/surrender decision. The gap between the two is the playing ceiling &mdash; and it grows as the shoe is dealt out and the composition skews.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/ceiling.png" alt="Composition-perfect play vs Hi-Lo deviations, edge over basic strategy by penetration.">
+                    <figcaption>Composition-perfect play gains up to ~0.76%/hand deep in the shoe; the index plays a real counter actually makes (blue) capture almost none of it.</figcaption>
+                </figure>
+                <div class="bj-take"><strong>Takeaway:</strong> there's substantial playing edge available &mdash; but it requires knowing the exact remaining cards, which no human can. Hi-Lo is at the <em>betting</em> ceiling yet nowhere near the <em>playing</em> ceiling. That unreachable gap is the real story of the game.</div>
+                <p class="bj-note">This solver respects the rule set (H17/S17, late surrender, deck count). It does not yet model splits, so it's the no-split playing ceiling.</p>
+            </div>
+        </section>
+
+        <!-- SHUFFLE TRACKING -->
+        <section class="bj-panel" id="tracking" role="tabpanel">
+            <div class="bj-card">
+                <h2>Beating the shuffle itself</h2>
+                <p class="bj-q">A real casino shuffle isn't truly random. Can you exploit what it leaves behind?</p>
+                <p>Counting throws away the <em>order</em> of the cards. A shuffle tracker doesn't: it learns the dealer's exact shuffle (riffles, strips, a cut) as a position-transition matrix, then predicts where clumps of high cards will land in the next shoe and bets up right before they're dealt.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/shuffle_tracking.png" alt="Tracking edge over basic strategy across shuffle conditions.">
+                    <figcaption>Tracking edge by shuffle quality. Zero against a truly random shoe; positive against a weak casino shuffle, and larger the sloppier it is. The final cut is the casino's main defense.</figcaption>
+                </figure>
+                <div class="bj-take"><strong>Takeaway:</strong> a 2&ndash;3 riffle hand shuffle is genuinely trackable (worth +1&ndash;2%/hand here), but a single cut at the end &mdash; cheap for the casino &mdash; sharply reduces it. This is an idealized, full-knowledge tracker, so it's an upper bound on what tracking can extract.</div>
+            </div>
+        </section>
+
+        <!-- KILLING THE COUNT -->
+        <section class="bj-panel" id="kills" role="tabpanel">
+            <div class="bj-card">
+                <h2>What kills card counting</h2>
+                <p class="bj-q">The counter's edge is fragile. Which rules and conditions erase it?</p>
+                <p>First, the counter's lifeblood &mdash; penetration. The deeper the dealer deals before reshuffling, the more the count can swing and the bigger the edge:</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/penetration_sweep.png" alt="Counter edge rising with deck penetration.">
+                    <figcaption>Counter edge climbs steadily with penetration &mdash; from near zero at a shallow 50% to ~0.8% at 90%.</figcaption>
+                </figure>
+                <p>Now the countermeasures a casino actually uses:</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/kills_counting.png" alt="COUNT edge under 6:5 payouts, a continuous shuffle machine, and shallow penetration.">
+                    <figcaption>Each common countermeasure drags a winning count back to a loss. 6:5 payouts alone are more than enough.</figcaption>
+                </figure>
+                <div class="bj-take"><strong>Takeaway:</strong> a counter's edge is razor-thin and easily erased &mdash; switch to 6:5 payouts (&minus;1.3%), run a continuous shuffler (no count ever builds), or just cut shallow. The math works, but the conditions usually don't.</div>
+            </div>
+        </section>
+
+        <!-- BANKROLL & RUIN -->
+        <section class="bj-panel" id="bankroll" role="tabpanel">
+            <div class="bj-card">
+                <h2>Having an edge isn't surviving the variance</h2>
+                <p class="bj-q">A positive edge still goes broke if you bet too big. How big is too big?</p>
+                <p>Bet a fraction of the growth-optimal (Kelly) amount. More aggressive means faster growth &mdash; until it means ruin. This is the most directly transferable idea in the project: position sizing under uncertainty.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/bankroll_risk.png" alt="Risk of ruin and median growth versus Kelly fraction.">
+                    <figcaption>Risk of going broke (red) climbs with bet size while growth (green) peaks below full Kelly and then collapses. Full Kelly is a near coin-flip on losing half your roll.</figcaption>
+                </figure>
+                <p>The same truth, made visible &mdash; 120 simulated bankrolls each on a log scale:</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/bankroll_paths.png" alt="Simulated bankroll trajectories at half Kelly versus full Kelly.">
+                    <figcaption>Half Kelly: most paths grow, ~13% bust (red). Full Kelly: wild swings and ~42% bust.</figcaption>
+                </figure>
+                <div class="bj-take"><strong>Takeaway:</strong> the optimal bet size is well below the growth-maximizing one. Half-Kelly keeps almost all of the growth for a fraction of the ruin risk &mdash; the same lesson that governs real position sizing.</div>
+            </div>
+        </section>
+
+        <!-- HEAT -->
+        <section class="bj-panel" id="heat" role="tabpanel">
+            <div class="bj-card">
+                <h2>The real limit isn't math &mdash; it's the pit</h2>
+                <p class="bj-q">A counter is beaten not by the odds but by getting barred. How hard can you push?</p>
+                <p>The casino watches how steeply your bets track the count. Spread harder and you earn more per hand &mdash; but you're spotted and backed off sooner. The quantity that matters is total profit <em>before</em> you're barred.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/heat_curve.png" alt="Total profit before back-off and hands survived versus bet aggressiveness.">
+                    <figcaption>Bet too gently and you earn little; too steeply (gray line: hands before back-off) and you're barred fast. Profit peaks at an intermediate ramp.</figcaption>
+                </figure>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/heat_spread_tradeoff.png" alt="Profit per session versus ramp, for different bet-spread caps.">
+                    <figcaption>How that optimum shifts with your spread cap: a tight 1&ndash;6 spread lets you ramp freely; a wide 1&ndash;20 keeps paying to ramp harder.</figcaption>
+                </figure>
+                <div class="bj-take"><strong>Takeaway:</strong> there's an interior optimum &mdash; ramp as hard as you can while staying under the radar. It's a small adversarial game between the player's greed and the pit's attention.</div>
+            </div>
+        </section>
+
+        <!-- CARD-EATER MYTH -->
+        <section class="bj-panel" id="players" role="tabpanel">
+            <div class="bj-card">
+                <h2>Do other players "ruin" the shoe?</h2>
+                <p class="bj-q">A common belief: a bad player at the table burns the good cards. True?</p>
+                <p>It feels true &mdash; you remember the time someone "took the dealer's bust card." But over many hands, their decisions just remove random cards, which cancels out.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/dummy_players.png" alt="Counter edge and hands per hour versus number of other players.">
+                    <figcaption>Edge per hand (blue) is flat no matter how many others sit down; the only thing that falls is hands dealt per hour (red).</figcaption>
+                </figure>
+                <div class="bj-take"><strong>Takeaway:</strong> other players are a <em>throughput</em> tax, not an edge tax. They don't change your per-hand expectation &mdash; they just slow the game down, cutting your dollars-per-hour.</div>
+            </div>
+        </section>
+
+        <p class="bj-note" style="text-align:center; margin-top:2rem;">
+            Built in Python (NumPy + Matplotlib). Full engine, experiments, and figure-generation code on
+            <a href="https://github.com/CircusPigeon/Blackjack_Sim" target="_blank" rel="noopener">GitHub</a>.
+        </p>
+    </div>
+
+    <script>
+      (function () {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.bj-tab'));
+        var panels = Array.prototype.slice.call(document.querySelectorAll('.bj-panel'));
+        function select(name) {
+          tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.panel === name)); });
+          panels.forEach(function (p) { p.classList.toggle('active', p.id === name); });
+        }
+        tabs.forEach(function (t) {
+          t.addEventListener('click', function () { select(t.dataset.panel); });
+        });
+        // Allow deep-linking / refresh to a tab via #hash.
+        if (location.hash) {
+          var name = location.hash.slice(1);
+          if (panels.some(function (p) { return p.id === name; })) select(name);
+        }
+      })();
+    </script>
+</body>
+</html>
