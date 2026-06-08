@@ -125,7 +125,7 @@
     <div class="bj-wrap">
         <header class="bj-head">
             <h1>Blackjack Lab</h1>
-            <p>A complete from-scratch blackjack engine and advantage-play research playground. You can use it to measure how much edge exists, who can capture it, and what the house does to stop it.</p>
+            <p>A from-scratch blackjack engine and advantage-play research playground. You can use it to measure how much edge exists, who can capture it, and what the house does to stop it.</p>
             <p class="bj-links">
                 <a href="https://github.com/CircusPigeon/Blackjack_Sim" target="_blank" rel="noopener">View the code on GitHub &rarr;</a>
             </p>
@@ -146,14 +146,14 @@
         <section class="bj-panel active" id="overview" role="tabpanel">
             <div class="bj-card">
                 <h2>Summary</h2>
-                <p>A complete from-scratch blackjack engine built with Python. The simulation accommodates different rulesets, card counting strategies, realistic casino shuffles, bankroll management, heat detection, dummy players, and a composition-exact perfect-play solver.</p>
+                <p>A from-scratch blackjack engine built with Python. The simulation accommodates different rulesets, card counting strategies, realistic casino shuffles, bankroll management, heat detection, dummy players, and a composition-exact perfect-play solver.</p>
                 <p>Every result is <b>Monte-Carlo</b>: each condition is run over many independent shoes and reported as a mean with a <b>95% confidence interval</b>, so you can separate a real effect from noise. Flip through the tabs to see some precomputed experiments. You can run your own experiments by downloading the code-base from GitHub.</p>
 
                 <h3>Strategies:</h3>
                 <ul class="bj-defs">
                     <li><b>Dealer</b> &mdash; the simplest baseline: play exactly like the dealer (always hit to 17, never double or split) and flat-bet.</li>
                     <li><b>Basic</b> &mdash; perfect basic strategy with a flat bet. The mathematically correct hit / stand / double / split for your total versus the dealer's upcard, with no counting. The benchmark every advantage strategy is measured against (about &minus;0.5% to the house).</li>
-                    <li><b>Count</b> &mdash; the practical Hi-Lo card counter. Keeps a running count (+1 for 2&ndash;6, 0 for 7&ndash;9, &minus;1 for tens and aces), divides by the decks remaining to get the <em>true count</em>, then both raises its bet and makes a handful of play deviations when the count is favorable.</li>
+                    <li><b>Count</b> &mdash; the practical Hi-Lo card counter. Keeps a running count (+1 for 2-6, 0 for 7-9, &minus;1 for 10-K and A), divides by the decks remaining to get the <em>true count</em>, then both raises its bet and makes a handful of play deviations when the count is favorable.</li>
                     <li><b>Oracle</b> &mdash; the mathematically <em>optimal linear</em> bet count for this exact game. It plays identically to Count (on purpose, to isolate the bet-sizing question) but weights each card by its true effect on the player's edge, derived from the engine itself.</li>
                     <li><b>Ceiling</b> &mdash; not a player but a calculation: composition-exact <em>perfect play</em>. For the exact cards remaining it computes the best possible decision, giving an upper bound on how much edge any playing system could ever extract.</li>
                     <li><b>Track</b> &mdash; a shuffle tracker. A real hand shuffle doesn't fully randomize the cards, so it predicts where clumps of high cards will land in the next shoe and bets up as they arrive.</li>
