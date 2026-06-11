@@ -207,7 +207,7 @@
                 <p>Basic strategy only knows your total and the dealer's upcard. A perfect player would use the exact remaining composition to make every hit/stand/double/surrender decision. The gap between the two is the playing ceiling, and it grows as the shoe is dealt out and the composition evolves.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/ceiling.png" alt="Composition-perfect play vs Hi-Lo deviations, edge over basic strategy by penetration.">
-                    <figcaption>Composition-perfect play gains up to ~0.52%/hand deep in the shoe; the index plays a real counter actually makes (blue) capture almost none of it.</figcaption>
+                    <figcaption>Composition-perfect play gains up to ~0.52%/hand deep in the shoe; the full Illustrious-18 index plays a real counter actually makes (blue) capture under 0.08%/hand even deep in the shoe, barely a seventh of it.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> there's substantial playing edge available, but it requires knowing the exact remaining cards, which no human can. Hi-Lo is at the <em>betting</em> ceiling yet nowhere near the <em>playing</em> ceiling. That unreachable gap is the real story of the game.</div>
                 <p class="bj-note">This solver respects H17/S17 and deck count and matches the no-surrender game shown here. It does not model splits, so it is the no-split playing ceiling.</p>
@@ -264,7 +264,7 @@
                 <p>First, the counter's main edge: penetration. The deeper the dealer deals before reshuffling, the more the count can swing and the bigger the edge:</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/penetration_sweep.png" alt="Counter edge rising with deck penetration.">
-                    <figcaption>Counter edge climbs steadily with penetration, from near zero at a shallow 50% to ~0.8% at 90%.</figcaption>
+                    <figcaption>Counter edge climbs steadily with penetration (300 trials per point): slightly negative at a shallow 50%, ~0.3% at the common 75%, ~0.9% at 90%.</figcaption>
                 </figure>
                 <p>Now the countermeasures a casino actually uses:</p>
                 <figure class="bj-fig">
