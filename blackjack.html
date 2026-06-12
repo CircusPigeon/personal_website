@@ -59,13 +59,11 @@
       .bj-links a { text-decoration: none; font-weight: 500; }
       .bj-links a:hover { text-decoration: underline; }
 
-      /* Tab bar */
+      /* Tab bar: wraps to extra rows when narrow, so no tab is ever off-screen. */
       .bj-tabs {
-        display: flex; gap: 6px; overflow-x: auto; padding: 6px 2px;
-        border-bottom: 2px solid var(--line); margin-bottom: 1.6rem;
-        scrollbar-width: none;
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+        padding: 6px 2px; border-bottom: 2px solid var(--line); margin-bottom: 1.6rem;
       }
-      .bj-tabs::-webkit-scrollbar { display: none; }
       .bj-tab {
         font: inherit; font-size: 0.9rem; white-space: nowrap; cursor: pointer;
         background: none; border: none; color: var(--muted); padding: 9px 13px;
@@ -76,7 +74,7 @@
         color: var(--accent); font-weight: 700; background: var(--card);
       }
       .bj-tab[aria-selected="true"]::after {
-        content: ''; position: absolute; left: 0; right: 0; bottom: -2px;
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0;
         height: 2px; background: var(--accent);
       }
 
@@ -138,6 +136,7 @@
             <button class="bj-tab" role="tab" aria-selected="true"  data-panel="overview">Overview</button>
             <button class="bj-tab" role="tab" aria-selected="false" data-panel="betting">Betting ceiling</button>
             <button class="bj-tab" role="tab" aria-selected="false" data-panel="playing">Playing ceiling</button>
+            <button class="bj-tab" role="tab" aria-selected="false" data-panel="indexplays">Index plays</button>
             <button class="bj-tab" role="tab" aria-selected="false" data-panel="systems">Counting systems</button>
             <button class="bj-tab" role="tab" aria-selected="false" data-panel="tracking">Shuffle tracking</button>
             <button class="bj-tab" role="tab" aria-selected="false" data-panel="kills">Killing the count</button>
@@ -157,7 +156,10 @@
                 <ul class="bj-defs">
                     <li><b>DEALER</b> &mdash; the simplest baseline: play exactly like the dealer (always hit to 17, never double or split) and flat-bet.</li>
                     <li><b>BASIC</b> &mdash; perfect basic strategy with a flat bet. The mathematically correct hit / stand / double / split for your total versus the dealer's upcard, with no counting. The benchmark every advantage strategy is measured against (about &minus;0.5% to the house).</li>
-                    <li><b>COUNT</b> &mdash; the practical Hi-Lo card counter. Keeps a running count (+1 for 2-6, 0 for 7-9, and &minus;1 for 10-A), divides by the decks remaining to get the <em>true count</em>, then both raises its bet and makes a handful of play deviations when the count is favorable.</li>
+                    <li><b>COUNT</b> &mdash; the practical Hi-Lo card counter. Keeps a running count (+1 for 2-6, 0 for 7-9, and &minus;1 for 10-A), divides by the decks remaining to get the <em>true count</em>, then both raises its bet and plays the classic Illustrious-18 index deviations when the count crosses each play's threshold.</li>
+                    <li><b>COUNT0</b> &mdash; the same Hi-Lo bet spread with no play deviations at all. Comparing it against COUNT isolates exactly what the index plays are worth.</li>
+                    <li><b>COUNTX</b> &mdash; Hi-Lo betting plus index thresholds re-derived from this engine for the exact ruleset being played, instead of the decades-old textbook numbers.</li>
+                    <li><b>HIOPT2 / ZEN / OMEGA2</b> &mdash; playable level-2 counting systems. Finer per-card tags read the playing value of the deck better than Hi-Lo at the cost of a little betting accuracy; they bet and deviate on their own count, and pay off most in 1-2 deck games.</li>
                     <li><b>ORACLE</b> &mdash; the mathematically optimal <em>linear</em> bet count for the current ruleset. It plays identically to COUNT (to isolate the effect of bet-sizing) but weights each card by its true effect on the player's edge, derived from the engine itself.</li>
                     <li><b>CEILING</b> &mdash; not a player but a calculation: composition-exact <em>perfect play</em>. For the exact cards remaining it computes the best possible decision, giving an upper bound on how much edge any playing system could ever extract.</li>
                     <li><b>TRACK</b> &mdash; a shuffle tracker. A real hand shuffle doesn't fully randomize the cards, so it predicts where clumps of high cards will land in the next shoe and bets up as they arrive.</li>
@@ -169,6 +171,8 @@
                     <li><b>Betting correlation (BC)</b> &mdash; how closely a count's per-card values track each card's true effect on your edge. 1.0 is perfect; Hi-Lo scores about 0.96, which is why a simple count bets almost as well as the theoretical best.</li>
                     <li><b>Playing efficiency (PE)</b> &mdash; the playing-side counterpart to betting correlation: how much of the available perfect-play edge a count captures when it decides whether to deviate from basic strategy. Hi-Lo scores about 0.63; heavier "level-2" counts reach ~0.78.</li>
                     <li><b>Effect of removal (EoR)</b> &mdash; how much taking one card of a given rank out of the shoe shifts your edge. These are the "true" per-card weights that betting correlation is measured against, and the ORACLE count bets on them directly.</li>
+                    <li><b>Index play (deviation)</b> &mdash; a count-triggered departure from basic strategy. Each play has an <em>index</em>: the true count at which the alternative action becomes the better one (for example, stand on 16 vs 10 once the count is 0 or higher).</li>
+                    <li><b>Illustrious 18</b> &mdash; Don Schlesinger's famous ranked list of the eighteen most valuable Hi-Lo index plays (insurance, 16 vs 10, 15 vs 10, the 10,10 splits, and so on). Together they capture most of the value all deviations offer.</li>
                     <li><b>H17 vs S17</b> &mdash; whether the dealer hits or stands on a soft 17 (an ace counted as 11). H17 is slightly worse for the player.</li>
                     <li><b>3:2 vs 6:5</b> &mdash; the blackjack payout. 6:5 pays less and costs the player about 1.3%.</li>
                     <li><b>Late surrender</b> &mdash; an option to give up half your bet and fold a hand after seeing your two cards and the dealer's upcard. Most casinos do not offer it, so the plots here assume it is off.</li>
@@ -219,6 +223,25 @@
                     <figcaption>Edge over flat-bet basic by deck count (1&ndash;12 spread, 75% penetration). The combined player (green) bets like ORACLE and plays like CEILING, and beats either piece alone at every deck count. Its playing gain is bigger than the flat playing ceiling (purple) because it bets biggest in the skewed shoes where perfect play helps most. Single deck reaches +3.2%/hand; betting is the larger share in every game, climbing toward 80% of the edge in multi-deck shoes.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> betting carries most of the edge in every game, but perfect play adds a real slice that grows as the decks shrink. The combined ceiling peaks in single deck, which is one more reason casinos almost never deal it.</div>
+            </div>
+        </section>
+
+        <!-- INDEX PLAYS -->
+        <section class="bj-panel" id="indexplays" role="tabpanel">
+            <div class="bj-card">
+                <h2>What are the index plays worth?</h2>
+                <p class="bj-q">Counters memorize the Illustrious 18. How much do those deviations actually earn, and do the decades-old thresholds still fit today's rules?</p>
+                <p>An index play is a count-triggered exception to basic strategy: stand on 16 vs 10 once the true count reaches 0, take insurance at +3, and so on. To measure what the whole set is worth, three counters with identical Hi-Lo bet spreads sat at the same table on the same shoes: COUNT0 plays no deviations, COUNT plays the textbook Illustrious 18, and COUNTX plays thresholds re-derived from this engine for the exact ruleset.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/deviation_value.png" alt="Edge gained over a no-deviation counter by the textbook Illustrious 18 and by engine-derived indices, at 1 and 6 decks.">
+                    <figcaption>Edge gained over the no-deviation counter (paired shoes, 95% CI). The deviations are worth about +1%/hand in single deck and +0.3 to +0.45% in a 6-deck shoe. Textbook and engine-derived thresholds earn the same within noise.</figcaption>
+                </figure>
+                <p>The textbook numbers were computed decades ago, mostly for games where the dealer stood on soft 17. So I re-derived every index from the engine: for each play, compute the exact EV of both actions across thousands of sampled shoe compositions, regress the EV gap on the true count, and read off the count where it crosses zero. Where the rules agree, the engine lands on the classic values almost exactly, which is a nice validation of both. Where the rules differ, the corrections are real: in an H17 game you should double 10 vs A a full count earlier than the book says, and keep standing on 12 vs 6 much deeper into negative counts.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/engine_indices.png" alt="Each index play's threshold, textbook versus engine-derived, for a 6-deck H17 game.">
+                    <figcaption>Each play's threshold: textbook (gray) vs derived from this engine (blue), 6-deck H17 game. The famous values are confirmed (16 vs 10 at 0, 15 vs 10 at +4, insurance at +3); the disagreements (10 vs A, 12 vs 6, 11 vs A) come from the dealer hitting soft 17.</figcaption>
+                </figure>
+                <div class="bj-take"><strong>Takeaway:</strong> the deviations themselves are worth real money, but sharpening their thresholds is not. At an index the two actions are nearly tied in EV, so being a count off costs almost nothing. That insensitivity is why the same 18 numbers have survived for fifty years of rule changes.</div>
             </div>
         </section>
 
@@ -341,7 +364,10 @@
           panels.forEach(function (p) { p.classList.toggle('active', p.id === name); });
         }
         tabs.forEach(function (t) {
-          t.addEventListener('click', function () { select(t.dataset.panel); });
+          t.addEventListener('click', function () {
+            select(t.dataset.panel);
+            history.replaceState(null, '', '#' + t.dataset.panel);
+          });
         });
         // Allow deep-linking / refresh to a tab via #hash.
         if (location.hash) {
