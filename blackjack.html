@@ -45,6 +45,15 @@
       }
       .bj-back:hover { color: #cfe0ff; text-decoration: underline; }
 
+      /* Counting-trainer button, top-right. */
+      .bj-practice {
+        position: absolute; top: 14px; right: 22px;
+        color: var(--ink); text-decoration: none; font-size: 0.9rem;
+        background: rgba(255,255,255,0.08); border: 1px solid var(--line);
+        border-radius: 8px; padding: 7px 14px;
+      }
+      .bj-practice:hover { background: rgba(255,255,255,0.16); }
+
       .bj-wrap {
         max-width: 960px; margin: 0 auto; padding: 1.6rem 1.25rem 4rem;
       }
@@ -116,12 +125,23 @@
       .bj-defs li { margin: 0.55rem 0; }
       .bj-defs b { color: #f2f5fb; }
 
+      table.bj-table {
+        width: 100%; border-collapse: collapse; margin: 0.9rem 0; font-size: 0.88rem;
+      }
+      .bj-table th, .bj-table td {
+        padding: 5px 9px; text-align: left; border-bottom: 1px solid var(--line);
+      }
+      .bj-table th { color: #f2f5fb; font-weight: 700; }
+      .bj-table td.num, .bj-table th.num { text-align: center; }
+      .bj-table-wrap { overflow-x: auto; }
+
       .bj-note { font-size: 0.86rem; color: var(--muted); }
       code { background: rgba(255,255,255,0.08); color: #e6e9f2; padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
     </style>
 </head>
 <body>
     <a class="bj-back" href="projects.html">&larr; back to site</a>
+    <a class="bj-practice" href="card-count.html">Counting Trainer</a>
 
     <div class="bj-wrap">
         <header class="bj-head">
@@ -150,7 +170,7 @@
             <div class="bj-card">
                 <h2>High-level summary</h2>
                 <p>The results presented here were produced using a blackjack engine built from scratch in Python. The engine accommodates different rulesets, card counting strategies, realistic casino shuffles, bankroll management, heat detection, dummy players, and a composition-exact perfect-play solver.</p>
-                <p>Every result is <b>Monte-Carlo</b>: they are run over many independent shoes and reported as a mean with a <b>95% confidence interval</b>, so you can separate a real effect from noise. My precomputed experiments are organized across the different tabs. You can run your own experiments by downloading the code-base from GitHub.</p>
+                <p>Every result is <b>Monte-Carlo</b>: they are run over many independent shoes and reported as a mean with a <b>95% confidence interval</b>, so you can separate a real effect from noise. Each figure's caption notes the sample size behind it. My precomputed experiments are organized across the different tabs. You can run your own experiments by downloading the code-base from GitHub.</p>
 
                 <h3>Strategies:</h3>
                 <ul class="bj-defs">
@@ -192,7 +212,7 @@
                 <p>The Hi-Lo count tags every card with a clean +1, 0, or &minus;1. The best weights &mdash; each card's true <em>effect of removal</em> on your edge &mdash; are real numbers, not integers. So does using the optimal weights (ORACLE) actually win more money than Hi-Lo (COUNT)?</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/oracle_vs_count.png" alt="Edge by true count for Hi-Lo vs the EoR-optimal count; the two curves overlap.">
-                    <figcaption>Flat-bet edge in each true-count bin (each point is the floor of the count). The two lines sit on top of each other; their betting correlations are 0.96 (Hi-Lo) and 1.00 (the EoR-optimal count).</figcaption>
+                    <figcaption>Flat-bet edge in each true-count bin (each point is the floor of the count). The two lines sit on top of each other; their betting correlations are 0.96 (Hi-Lo) and 1.00 (the EoR-optimal count). Averaged over 300 trials of 40,000 hands.</figcaption>
                 </figure>
                 <p>They sort hands by edge essentially identically. To see <em>why</em>, here are the actual weights, all on the same scale:</p>
                 <figure class="bj-fig">
@@ -211,7 +231,7 @@
                 <p>Basic strategy only knows your total and the dealer's upcard. A perfect player would use the exact remaining composition to make every hit/stand/double/surrender decision. The gap between the two is the playing ceiling, and it grows as the shoe is dealt out and the composition evolves.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/ceiling.png" alt="Composition-perfect play vs Hi-Lo deviations, edge over basic strategy by penetration.">
-                    <figcaption>Composition-perfect play gains up to ~0.52%/hand deep in the shoe; the full Illustrious-18 index plays a real counter actually makes (blue) capture under 0.08%/hand even deep in the shoe, barely a seventh of it.</figcaption>
+                    <figcaption>Composition-perfect play gains up to ~0.52%/hand deep in the shoe; the full Illustrious-18 index plays a real counter actually makes (blue) capture under 0.08%/hand even deep in the shoe, barely a seventh of it. 30,000 exactly solved states per point.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> there's substantial playing edge available, but it requires knowing the exact remaining cards, which no human can. Hi-Lo is at the <em>betting</em> ceiling yet nowhere near the <em>playing</em> ceiling. That unreachable gap is the real story of the game.</div>
                 <p class="bj-note">This solver respects H17/S17 and deck count and matches the no-surrender game shown here. It does not model splits, so it is the no-split playing ceiling.</p>
@@ -220,7 +240,7 @@
                 <p>ORACLE is the best possible betting and CEILING is the best possible playing. An ideal player would do both at once: bet the optimal spread and play every hand composition-perfectly. How much is that worth, and where? It turns on how many decks are in play.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/edge_crossover.png" alt="Edge over flat-bet basic by deck count for betting only, playing only, and both combined.">
-                    <figcaption>Edge over flat-bet basic by deck count (1&ndash;12 spread, 75% penetration). The combined player (green) bets like ORACLE and plays like CEILING, and beats either piece alone at every deck count. Its playing gain is bigger than the flat playing ceiling (purple) because it bets biggest in the skewed shoes where perfect play helps most. Single deck reaches +3.2%/hand; betting is the larger share in every game, climbing toward 80% of the edge in multi-deck shoes.</figcaption>
+                    <figcaption>Edge over flat-bet basic by deck count (1&ndash;12 spread, 75% penetration). The combined player (green) bets like ORACLE and plays like CEILING, and beats either piece alone at every deck count. Its playing gain is bigger than the flat playing ceiling (purple) because it bets biggest in the skewed shoes where perfect play helps most. Single deck reaches +3.2%/hand; betting is the larger share in every game, climbing toward 80% of the edge in multi-deck shoes. Betting points average 18 trials of 100,000 hands each.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> betting carries most of the edge in every game, but perfect play adds a real slice that grows as the decks shrink. The combined ceiling peaks in single deck, which is one more reason casinos almost never deal it.</div>
             </div>
@@ -234,14 +254,41 @@
                 <p>An index play is a count-triggered exception to basic strategy: stand on 16 vs 10 once the true count reaches 0, take insurance at +3, and so on. To measure what the whole set is worth, three counters with identical Hi-Lo bet spreads sat at the same table on the same shoes: COUNT0 plays no deviations, COUNT plays the textbook Illustrious 18, and COUNTX plays thresholds re-derived from this engine for the exact ruleset.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/deviation_value.png" alt="Edge gained over a no-deviation counter by the textbook Illustrious 18 and by engine-derived indices, at 1 and 6 decks.">
-                    <figcaption>Edge gained over the no-deviation counter (paired shoes, 95% CI). The deviations are worth about +1%/hand in single deck and +0.3 to +0.45% in a 6-deck shoe. Textbook and engine-derived thresholds earn the same within noise.</figcaption>
+                    <figcaption>Edge gained over the no-deviation counter (paired shoes, 95% CI). The deviations are worth about +1%/hand in single deck and ~+0.4% in a 6-deck shoe. Textbook and engine-derived thresholds earn the same within noise. 90 trials of 60,000 hands per deck count.</figcaption>
                 </figure>
-                <p>The textbook numbers were computed decades ago, mostly for games where the dealer stood on soft 17. So I re-derived every index from the engine: for each play, compute the exact EV of both actions across thousands of sampled shoe compositions, regress the EV gap on the true count, and read off the count where it crosses zero. Where the rules agree, the engine lands on the classic values almost exactly, which is a nice validation of both. Where the rules differ, the corrections are real: in an H17 game you should double 10 vs A a full count earlier than the book says, and keep standing on 12 vs 6 much deeper into negative counts.</p>
+                <p>The textbook numbers were computed decades ago, mostly for games where the dealer stood on soft 17. So every index is re-derived from the engine: for each play, compute the exact EV of both actions across thousands of sampled shoe compositions, regress the EV gap on the true count, and read off the count where it crosses zero. Where the rules agree, the engine lands on the classic values almost exactly, which is a nice validation of both. Where the rules differ, the corrections are real: in an H17 game you should double 10 vs A a full count earlier than the book says, and keep standing on 12 vs 6 much deeper into negative counts.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/engine_indices.png" alt="Each index play's threshold, textbook versus engine-derived, for a 6-deck H17 game.">
                     <figcaption>Each play's threshold: textbook (gray) vs derived from this engine (blue), 6-deck H17 game. The famous values are confirmed (16 vs 10 at 0, 15 vs 10 at +4, insurance at +3); the disagreements (10 vs A, 12 vs 6, 11 vs A) come from the dealer hitting soft 17.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> the deviations themselves are worth real money, but sharpening their thresholds is not. At an index the two actions are nearly tied in EV, so being a count off costs almost nothing. That insensitivity is why the same 18 numbers have survived for fifty years of rule changes.</div>
+
+                <h3>The full Illustrious 18</h3>
+                <p>Notation: a play like "16 v T" means your hard 16 against a dealer ten upcard (T is any ten-value card: 10, J, Q, K). The first thirteen plays trigger when the count rises high enough; the last five flip the other way, turning a basic-strategy stand into a hit when the count falls low enough.</p>
+                <div class="bj-table-wrap">
+                <table class="bj-table">
+                    <tr><th>Play</th><th>Your hand</th><th>Dealer shows</th><th>Deviation</th><th class="num">Hi-Lo index</th></tr>
+                    <tr><td>Insurance</td><td>any</td><td>A</td><td>take insurance</td><td class="num">+3 and up</td></tr>
+                    <tr><td>16 v T</td><td>hard 16</td><td>T</td><td>stand instead of hit</td><td class="num">0 and up</td></tr>
+                    <tr><td>15 v T</td><td>hard 15</td><td>T</td><td>stand instead of hit</td><td class="num">+4 and up</td></tr>
+                    <tr><td>T,T v 5</td><td>pair of tens</td><td>5</td><td>split instead of stand</td><td class="num">+5 and up</td></tr>
+                    <tr><td>T,T v 6</td><td>pair of tens</td><td>6</td><td>split instead of stand</td><td class="num">+4 and up</td></tr>
+                    <tr><td>10 v T</td><td>hard 10</td><td>T</td><td>double instead of hit</td><td class="num">+4 and up</td></tr>
+                    <tr><td>12 v 3</td><td>hard 12</td><td>3</td><td>stand instead of hit</td><td class="num">+2 and up</td></tr>
+                    <tr><td>12 v 2</td><td>hard 12</td><td>2</td><td>stand instead of hit</td><td class="num">+3 and up</td></tr>
+                    <tr><td>11 v A</td><td>hard 11</td><td>A</td><td>double instead of hit</td><td class="num">+1 and up</td></tr>
+                    <tr><td>9 v 2</td><td>hard 9</td><td>2</td><td>double instead of hit</td><td class="num">+1 and up</td></tr>
+                    <tr><td>10 v A</td><td>hard 10</td><td>A</td><td>double instead of hit</td><td class="num">+4 and up</td></tr>
+                    <tr><td>9 v 7</td><td>hard 9</td><td>7</td><td>double instead of hit</td><td class="num">+3 and up</td></tr>
+                    <tr><td>16 v 9</td><td>hard 16</td><td>9</td><td>stand instead of hit</td><td class="num">+5 and up</td></tr>
+                    <tr><td>13 v 2</td><td>hard 13</td><td>2</td><td>hit instead of stand</td><td class="num">below &minus;1</td></tr>
+                    <tr><td>12 v 4</td><td>hard 12</td><td>4</td><td>hit instead of stand</td><td class="num">below 0</td></tr>
+                    <tr><td>12 v 5</td><td>hard 12</td><td>5</td><td>hit instead of stand</td><td class="num">below &minus;2</td></tr>
+                    <tr><td>12 v 6</td><td>hard 12</td><td>6</td><td>hit instead of stand</td><td class="num">below &minus;1</td></tr>
+                    <tr><td>13 v 3</td><td>hard 13</td><td>3</td><td>hit instead of stand</td><td class="num">below &minus;2</td></tr>
+                </table>
+                </div>
+                <p class="bj-note">Listed in Schlesinger's value order with the classic textbook indices, which is what COUNT plays. 11 v A is listed at +1 but is moot in an H17 game, where basic strategy already doubles it.</p>
             </div>
         </section>
 
@@ -250,8 +297,18 @@
             <div class="bj-card">
                 <h2>Level-2 and level-3 counting systems</h2>
                 <p class="bj-q">Hi-Lo tags every card +1, 0, or &minus;1. Serious counters use heavier systems. What do they actually get you?</p>
-                <p>Hi-Lo is a <em>level-1</em> system: its tags are only &plusmn;1 and 0. Level-2 systems (Hi-Opt II, Zen, Omega II) widen the tags to &plusmn;2, and level-3 systems push to &plusmn;3, so the count can track the deck's makeup more finely. The natural question is whether a finer count simply wins. It does not, because a count does two different jobs and no single count is best at both.</p>
-                <p>Those two jobs are graded separately:</p>
+                <p>Hi-Lo is a <em>level-1</em> system: its tags are only &plusmn;1 and 0. Level-2 systems (Hi-Opt II, Zen, Omega II) widen the tags to &plusmn;2, and level-3 systems push to &plusmn;3, so the count can track the deck's makeup more finely. The exact tags per card:</p>
+                <div class="bj-table-wrap">
+                <table class="bj-table">
+                    <tr><th>System</th><th class="num">A</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th><th class="num">6</th><th class="num">7</th><th class="num">8</th><th class="num">9</th><th class="num">T,J,Q,K</th><th class="num">Level</th></tr>
+                    <tr><td>Hi-Lo</td><td class="num">&minus;1</td><td class="num">+1</td><td class="num">+1</td><td class="num">+1</td><td class="num">+1</td><td class="num">+1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">&minus;1</td><td class="num">1</td></tr>
+                    <tr><td>Hi-Opt II</td><td class="num">0</td><td class="num">+1</td><td class="num">+1</td><td class="num">+2</td><td class="num">+2</td><td class="num">+1</td><td class="num">+1</td><td class="num">0</td><td class="num">0</td><td class="num">&minus;2</td><td class="num">2</td></tr>
+                    <tr><td>Zen</td><td class="num">&minus;1</td><td class="num">+1</td><td class="num">+1</td><td class="num">+2</td><td class="num">+2</td><td class="num">+2</td><td class="num">+1</td><td class="num">0</td><td class="num">0</td><td class="num">&minus;2</td><td class="num">2</td></tr>
+                    <tr><td>Omega II</td><td class="num">0</td><td class="num">+1</td><td class="num">+1</td><td class="num">+2</td><td class="num">+2</td><td class="num">+2</td><td class="num">+1</td><td class="num">0</td><td class="num">&minus;1</td><td class="num">&minus;2</td><td class="num">2</td></tr>
+                </table>
+                </div>
+                <p class="bj-note">All four are balanced: the tags sum to zero over a full deck, so the running count is divided by decks remaining to get a true count, exactly as in Hi-Lo. Hi-Opt II and Omega II ignore the ace for playing accuracy (the ace acts like a small card once you are drawing) and pay for it on the betting side.</p>
+                <p>The natural question is whether a finer count simply wins. It does not, because a count does two different jobs and no single count is best at both:</p>
                 <ul class="bj-defs">
                     <li><b>Betting correlation (BC)</b> &mdash; how well the count sizes your bets. This drives the large majority of a counter's profit.</li>
                     <li><b>Playing efficiency (PE)</b> &mdash; how well it tells you when to deviate from basic strategy. This matters most when the composition swings hard, which is exactly what happens with fewer decks.</li>
@@ -259,7 +316,7 @@
                 <p>The heavier systems are designed to raise playing efficiency, and they succeed, but they give up some betting correlation to do it. The two goals pull in opposite directions:</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/level23_bc_pe.png" alt="Betting correlation versus playing efficiency for Hi-Lo, Hi-Opt II, Zen, Omega II, and the EoR-optimal count.">
-                    <figcaption>Every system scored on both axes (playing efficiency measured at single deck). Hi-Opt II and Omega II reach ~0.78 playing efficiency but slip to ~0.92 betting correlation; Hi-Lo keeps strong betting correlation (0.96) with the weakest playing efficiency (0.63); Zen splits the difference. The EoR-optimal count (ORACLE) has perfect betting correlation by construction yet only middling playing efficiency, which shows no single linear count can top both axes at once.</figcaption>
+                    <figcaption>Every system scored on both axes (playing efficiency measured at single deck). Hi-Opt II and Omega II reach ~0.78 playing efficiency but slip to ~0.92 betting correlation; Hi-Lo keeps strong betting correlation (0.96) with the weakest playing efficiency (0.63); Zen splits the difference. The EoR-optimal count (ORACLE) has perfect betting correlation by construction yet only middling playing efficiency, which shows no single linear count can top both axes at once. Playing efficiency is measured over 60,000 sampled decision states.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> the heavier counts are not strictly better. They make a different trade, and their extra playing efficiency only pays off in single- and double-deck games where composition swings are large. In a 6-deck shoe, betting correlation is nearly the whole story, so Hi-Lo's simplicity wins and a level-2 count's added memory load buys very little.</div>
             </div>
@@ -292,7 +349,7 @@
                 <p>Now the countermeasures a casino actually uses:</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/kills_counting.png" alt="COUNT edge under 6:5 payouts, a continuous shuffle machine, and shallow penetration.">
-                    <figcaption>Each common countermeasure drags a winning count back to a loss. 6:5 payouts alone are more than enough.</figcaption>
+                    <figcaption>Each common countermeasure drags a winning count back to a loss. 6:5 payouts alone are more than enough. 90 trials of 40,000 hands per condition.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> a counter's edge is small and easily destroyed by switching to 6:5 payouts (&minus;1.3%), running a continuous shuffler (no count ever builds), or just cutting shallow.</div>
             </div>
@@ -306,12 +363,12 @@
                 <p>Bet a fraction of the growth-optimal (Kelly) amount. More aggressive means faster growth, but increases the risk of ruin.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/bankroll_risk.png" alt="Risk of ruin and median growth versus Kelly fraction.">
-                    <figcaption>Risk of going broke (red) climbs with bet size while growth (green) peaks below full Kelly and then collapses. Full Kelly is a near coin-flip on losing half your roll.</figcaption>
+                    <figcaption>Risk of going broke (red) climbs with bet size while growth (green) peaks below full Kelly and then collapses. Full Kelly is a near coin-flip on losing half your roll. 8,000 simulated trips per point.</figcaption>
                 </figure>
                 <p>The same story pictured a different way: 120 simulated bankrolls each on a log scale:</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/bankroll_paths.png" alt="Simulated bankroll trajectories at half Kelly versus full Kelly.">
-                    <figcaption>Half Kelly: most paths grow, ~13% bust (red). Full Kelly: wild swings and ~42% bust.</figcaption>
+                    <figcaption>Half Kelly: most paths grow, ~13% bust (red). Full Kelly: wild swings and ~42% bust. 120 sample paths drawn per panel; bust rates come from 8,000 simulated trips.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> the optimal bet size is well below the growth-maximizing one. Half-Kelly keeps almost all of the growth for a fraction of the ruin risk.</div>
             </div>
@@ -325,7 +382,7 @@
                 <p>The casino watches how steeply your bets track the count. Spread harder and you earn more per hand &mdash; but you're spotted and backed off sooner. The quantity that matters is total profit <em>before</em> you're barred.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/heat_curve.png" alt="Total profit before back-off and hands survived versus bet aggressiveness.">
-                    <figcaption>Bet too gently and you earn little; too steeply (gray line: hands before back-off) and you're barred fast. Profit peaks at an intermediate ramp.</figcaption>
+                    <figcaption>Bet too gently and you earn little; too steeply (gray line: hands before back-off) and you're barred fast. Profit peaks at an intermediate ramp. Each point averages 8,000 resampled sessions.</figcaption>
                 </figure>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/heat_spread_tradeoff.png" alt="Profit per session versus ramp, for different bet-spread caps.">

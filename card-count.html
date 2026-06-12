@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0e1018">
+    <title>Card Counting Trainer - Ethan Mader</title>
+    <meta name="description" content="Practice card counting in the browser: Hi-Lo, Hi-Opt II, Zen, and Omega II, with adjustable speed and running-count quizzes.">
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Roboto:wght@400;500;700&display=swap">
+
+    <style>
+      :root {
+        --bg: #0e1018;
+        --card: #181c28;
+        --accent: #6f9bf0;
+        --ink: #e6e9f2;
+        --muted: #97a3bf;
+        --line: #2a3042;
+        --good: #58d68d;
+        --bad: #ff6b5e;
+      }
+      html { scrollbar-width: none; }
+      html::-webkit-scrollbar { display: none; }
+      body {
+        font-family: 'Roboto', Arial, sans-serif; line-height: 1.5;
+        margin: 0; color: var(--ink); background: var(--bg);
+      }
+      a { color: var(--accent); }
+      .cc-back {
+        display: inline-block; margin: 18px 0 0 22px;
+        color: #9fb0d8; text-decoration: none; font-size: 0.92rem;
+      }
+      .cc-back:hover { color: #cfe0ff; text-decoration: underline; }
+
+      .cc-wrap { max-width: 760px; margin: 0 auto; padding: 0.6rem 1.25rem 3.5rem; }
+      h1 {
+        font-family: 'Source Serif 4', Georgia, serif; font-weight: 700;
+        font-size: 2.1rem; text-align: center; margin: 0.4rem 0 0.2rem; color: #f2f5fb;
+      }
+      .cc-sub { text-align: center; color: var(--muted); margin: 0 0 1.2rem; font-size: 0.95rem; }
+
+      /* settings */
+      .cc-settings {
+        display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center;
+        margin-bottom: 1.1rem; font-size: 0.9rem;
+      }
+      .cc-settings label { color: var(--muted); }
+      .cc-settings select {
+        font: inherit; color: var(--ink); background: var(--card);
+        border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px;
+      }
+
+      /* table felt */
+      .cc-stage {
+        background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+        padding: 1.2rem 1rem 1.4rem; text-align: center;
+      }
+      .cc-cards {
+        min-height: 150px; display: flex; gap: 14px; justify-content: center;
+        align-items: center; margin-bottom: 0.4rem;
+      }
+      .cc-playing-card {
+        width: 96px; height: 138px; border-radius: 9px; background: #f7f7f2;
+        color: #111; position: relative; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+        animation: cc-flip .18s ease;
+      }
+      @keyframes cc-flip { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+      .cc-playing-card.red { color: #c0392b; }
+      .cc-playing-card .corner {
+        position: absolute; top: 7px; left: 9px; font-weight: 700;
+        font-size: 1.15rem; line-height: 1.05; text-align: center;
+      }
+      .cc-playing-card .corner.flip {
+        top: auto; left: auto; bottom: 7px; right: 9px; transform: rotate(180deg);
+      }
+      .cc-playing-card .pip { font-size: 3.1rem; line-height: 138px; }
+      .cc-placeholder { color: var(--muted); font-size: 0.95rem; }
+
+      .cc-status { color: var(--muted); font-size: 0.88rem; margin-bottom: 0.9rem; }
+      .cc-status b { color: var(--ink); font-weight: 500; }
+
+      .cc-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      .cc-btn {
+        font: inherit; font-size: 0.95rem; cursor: pointer; color: var(--ink);
+        background: rgba(255,255,255,0.08); border: 1px solid var(--line);
+        border-radius: 8px; padding: 9px 18px;
+      }
+      .cc-btn:hover { background: rgba(255,255,255,0.15); }
+      .cc-btn.primary { background: #3f6bcf; border-color: #3f6bcf; color: #fff; font-weight: 500; }
+      .cc-btn.primary:hover { filter: brightness(1.12); }
+      .cc-keys { color: var(--muted); font-size: 0.78rem; margin-top: 0.7rem; }
+      .cc-keys kbd {
+        background: rgba(255,255,255,0.08); border: 1px solid var(--line);
+        border-radius: 4px; padding: 1px 6px; font-family: inherit;
+      }
+
+      /* quiz */
+      .cc-quiz { display: none; margin-top: 1rem; }
+      .cc-quiz.open { display: block; }
+      .cc-quiz input {
+        font: inherit; font-size: 1.1rem; width: 90px; text-align: center;
+        color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+        border-radius: 8px; padding: 8px;
+      }
+      .cc-quiz .cc-q-label { color: var(--ink); margin-bottom: 0.5rem; }
+      .cc-result { margin-top: 0.7rem; font-size: 1.0rem; min-height: 1.4em; }
+      .cc-result.good { color: var(--good); }
+      .cc-result.bad { color: var(--bad); }
+      .cc-result small { color: var(--muted); display: block; font-size: 0.84rem; margin-top: 2px; }
+
+      /* scoreboard */
+      .cc-score {
+        display: flex; gap: 26px; justify-content: center; margin-top: 1.1rem;
+        color: var(--muted); font-size: 0.9rem;
+      }
+      .cc-score b { color: #f2f5fb; font-size: 1.25rem; display: block; text-align: center; }
+
+      /* tag reference */
+      .cc-tags { margin-top: 1.4rem; text-align: center; }
+      .cc-tags table { margin: 0 auto; border-collapse: collapse; font-size: 0.85rem; }
+      .cc-tags th, .cc-tags td {
+        padding: 4px 9px; border-bottom: 1px solid var(--line); text-align: center;
+      }
+      .cc-tags th { color: var(--muted); font-weight: 500; }
+      .cc-tags caption { color: var(--muted); font-size: 0.8rem; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <a class="cc-back" href="blackjack.html">&larr; blackjack lab</a>
+
+    <div class="cc-wrap">
+        <h1>Card Counting Trainer</h1>
+        <p class="cc-sub">Keep the running count as cards come off the shoe, then check yourself.</p>
+
+        <div class="cc-settings">
+            <label>System
+                <select id="sys">
+                    <option value="hilo" selected>Hi-Lo</option>
+                    <option value="hiopt2">Hi-Opt II</option>
+                    <option value="zen">Zen</option>
+                    <option value="omega2">Omega II</option>
+                </select>
+            </label>
+            <label>Decks
+                <select id="decks">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="6" selected>6</option>
+                </select>
+            </label>
+            <label>Deal
+                <select id="speed">
+                    <option value="0" selected>manual</option>
+                    <option value="2000">slow (2s)</option>
+                    <option value="1200">medium (1.2s)</option>
+                    <option value="700">fast (0.7s)</option>
+                    <option value="400">blitz (0.4s)</option>
+                </select>
+            </label>
+            <label>Cards at a time
+                <select id="perflip">
+                    <option value="1" selected>1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="cc-stage">
+            <div class="cc-cards" id="cards"><div class="cc-placeholder">press Deal (or space) to start the shoe</div></div>
+            <div class="cc-status" id="status"></div>
+            <div class="cc-buttons">
+                <button class="cc-btn primary" id="dealBtn">Deal</button>
+                <button class="cc-btn" id="checkBtn">Check count</button>
+                <button class="cc-btn" id="resetBtn">New shoe</button>
+            </div>
+            <div class="cc-keys"><kbd>space</kbd> deal &nbsp; <kbd>c</kbd> check &nbsp; <kbd>r</kbd> new shoe</div>
+
+            <div class="cc-quiz" id="quiz">
+                <div class="cc-q-label">Running count?</div>
+                <input id="answer" type="number" step="1" autocomplete="off">
+                <button class="cc-btn primary" id="submitBtn">Submit</button>
+                <div class="cc-result" id="result"></div>
+            </div>
+
+            <div class="cc-score">
+                <div><b id="scoreChecks">0 / 0</b>checks correct</div>
+                <div><b id="scoreStreak">0</b>streak</div>
+                <div><b id="scoreBest">0</b>best streak</div>
+            </div>
+        </div>
+
+        <div class="cc-tags">
+            <table id="tagTable">
+                <caption id="tagCaption"></caption>
+                <tr><th>A</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>T-K</th></tr>
+                <tr id="tagRow"></tr>
+            </table>
+        </div>
+
+        <p class="cc-sub" style="margin-top:1.3rem;">How the systems differ, and what counting is worth:
+            <a href="blackjack.html#systems">counting systems</a> &middot;
+            <a href="blackjack.html#indexplays">index plays</a>
+        </p>
+    </div>
+
+    <script>
+      (function () {
+        var SYSTEMS = {
+          hilo:   { name: "Hi-Lo",     tags: {1:-1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:0, 8:0, 9:0, 10:-1} },
+          hiopt2: { name: "Hi-Opt II", tags: {1:0,  2:1, 3:1, 4:2, 5:2, 6:1, 7:1, 8:0, 9:0, 10:-2} },
+          zen:    { name: "Zen",       tags: {1:-1, 2:1, 3:1, 4:2, 5:2, 6:2, 7:1, 8:0, 9:0, 10:-2} },
+          omega2: { name: "Omega II",  tags: {1:0,  2:1, 3:1, 4:2, 5:2, 6:2, 7:1, 8:0, 9:-1, 10:-2} }
+        };
+        var SUITS = [["♠", false], ["♥", true], ["♦", true], ["♣", false]];
+        var RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+        var el = function (id) { return document.getElementById(id); };
+        var shoe = [], seen = 0, running = 0, timer = null;
+        var checks = 0, correct = 0, streak = 0, best = 0;
+
+        function tags() { return SYSTEMS[el("sys").value].tags; }
+
+        function buildShoe() {
+          var decks = parseInt(el("decks").value, 10);
+          shoe = [];
+          for (var d = 0; d < decks; d++)
+            for (var s = 0; s < 4; s++)
+              for (var r = 0; r < 13; r++)
+                shoe.push({ rank: r, suit: s });
+          for (var i = shoe.length - 1; i > 0; i--) {       // Fisher-Yates
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = shoe[i]; shoe[i] = shoe[j]; shoe[j] = t;
+          }
+          seen = 0; running = 0;
+          el("cards").innerHTML = '<div class="cc-placeholder">fresh shoe: ' + shoe.length + ' cards</div>';
+          updateStatus();
+        }
+
+        function tagValue(card) {
+          var v = card.rank + 1;                 // rank index 0 = ace
+          return tags()[v > 10 ? 10 : v];
+        }
+
+        function cardHTML(card) {
+          var suit = SUITS[card.suit];
+          var label = RANKS[card.rank];
+          var corner = '<div class="corner">' + label + '<br>' + suit[0] + '</div>';
+          return '<div class="cc-playing-card' + (suit[1] ? ' red' : '') + '">'
+               + corner + '<div class="pip">' + suit[0] + '</div>'
+               + '<div class="corner flip">' + label + '<br>' + suit[0] + '</div></div>';
+        }
+
+        function deal() {
+          if (quizOpen()) return;
+          var n = parseInt(el("perflip").value, 10);
+          if (seen >= shoe.length) { endOfShoe(); return; }
+          var html = "";
+          for (var k = 0; k < n && seen < shoe.length; k++) {
+            var card = shoe[seen++];
+            running += tagValue(card);
+            html += cardHTML(card);
+          }
+          el("cards").innerHTML = html;
+          updateStatus();
+          if (seen >= shoe.length) endOfShoe();
+        }
+
+        function endOfShoe() {
+          stopAuto();
+          el("status").innerHTML = "<b>End of shoe.</b> Check your count, then start a new shoe.";
+        }
+
+        function updateStatus() {
+          var decksLeft = (shoe.length - seen) / 52;
+          el("status").innerHTML = "cards seen <b>" + seen + "</b> / " + shoe.length
+            + " &nbsp;&middot;&nbsp; decks remaining <b>" + decksLeft.toFixed(1) + "</b>";
+        }
+
+        function quizOpen() { return el("quiz").classList.contains("open"); }
+
+        function closeQuiz() {
+          el("quiz").classList.remove("open");
+          el("result").textContent = "";
+          el("result").className = "cc-result";
+        }
+
+        function openQuiz() {
+          stopAuto();
+          if (seen === 0) return;
+          el("quiz").classList.add("open");
+          el("result").textContent = "";
+          el("result").className = "cc-result";
+          el("answer").value = "";
+          el("answer").focus();
+        }
+
+        function submit() {
+          if (!quizOpen()) return;
+          var guess = parseInt(el("answer").value, 10);
+          if (isNaN(guess)) return;
+          checks++;
+          var decksLeft = Math.max((shoe.length - seen) / 52, 0.25);
+          var tc = running / decksLeft;
+          var res = el("result");
+          if (guess === running) {
+            correct++; streak++; best = Math.max(best, streak);
+            res.className = "cc-result good";
+            res.innerHTML = "Correct: running count " + running
+              + "<small>true count ≈ " + tc.toFixed(1) + " (" + (shoe.length - seen)
+              + " cards left)</small>";
+          } else {
+            streak = 0;
+            res.className = "cc-result bad";
+            res.innerHTML = "Off by " + Math.abs(guess - running) + ": running count is " + running
+              + "<small>true count ≈ " + tc.toFixed(1) + "</small>";
+          }
+          el("scoreChecks").textContent = correct + " / " + checks;
+          el("scoreStreak").textContent = streak;
+          el("scoreBest").textContent = best;
+          setTimeout(function () { el("quiz").classList.remove("open"); }, 1600);
+        }
+
+        function stopAuto() {
+          if (timer) { clearInterval(timer); timer = null; }
+        }
+
+        function applySpeed() {
+          stopAuto();
+          var ms = parseInt(el("speed").value, 10);
+          if (ms > 0) timer = setInterval(deal, ms);
+        }
+
+        function renderTags() {
+          var sys = SYSTEMS[el("sys").value];
+          var row = "";
+          for (var v = 1; v <= 10; v++) {
+            var t = sys.tags[v];
+            row += "<td>" + (t > 0 ? "+" + t : t) + "</td>";
+          }
+          el("tagRow").innerHTML = row;
+          el("tagCaption").textContent = sys.name + " tag values";
+        }
+
+        el("dealBtn").addEventListener("click", deal);
+        el("checkBtn").addEventListener("click", openQuiz);
+        el("resetBtn").addEventListener("click", function () { stopAuto(); closeQuiz(); buildShoe(); applySpeed(); });
+        el("submitBtn").addEventListener("click", submit);
+        el("speed").addEventListener("change", applySpeed);
+        el("decks").addEventListener("change", function () { stopAuto(); closeQuiz(); buildShoe(); });
+        el("sys").addEventListener("change", function () { stopAuto(); closeQuiz(); buildShoe(); renderTags(); });
+        el("answer").addEventListener("keydown", function (e) {
+          if (e.key === "Enter") submit();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.target === el("answer")) return;
+          if (e.code === "Space") { e.preventDefault(); deal(); }
+          else if (e.key === "c" || e.key === "C") openQuiz();
+          else if (e.key === "r" || e.key === "R") { stopAuto(); closeQuiz(); buildShoe(); applySpeed(); }
+        });
+
+        renderTags();
+        buildShoe();
+      })();
+    </script>
+</body>
+</html>
