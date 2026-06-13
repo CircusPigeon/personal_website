@@ -78,6 +78,15 @@
         top: auto; left: auto; bottom: 7px; right: 9px; transform: rotate(180deg);
       }
       .cc-playing-card .pip { font-size: 3.1rem; line-height: 138px; }
+      /* Face-down card shown before the first deal and after a reset. */
+      .cc-playing-card.back { background: #1f2d5a; border: 1px solid #11193a; }
+      .cc-playing-card.back::after {
+        content: ''; position: absolute; inset: 8px; border-radius: 5px;
+        border: 2px solid rgba(159,176,216,0.55);
+        background:
+          repeating-linear-gradient(45deg, rgba(159,176,216,0.20) 0 5px, transparent 5px 10px),
+          repeating-linear-gradient(-45deg, rgba(159,176,216,0.20) 0 5px, transparent 5px 10px);
+      }
       .cc-placeholder { color: var(--muted); font-size: 0.95rem; }
 
       .cc-status { color: var(--muted); font-size: 0.88rem; margin-bottom: 0.9rem; }
@@ -168,11 +177,11 @@
                     <option value="3">3</option>
                 </select>
             </label>
-            <label><input type="checkbox" id="randchk"> random checks</label>
+            <label><input type="checkbox" id="randchk" checked> random checks</label>
         </div>
 
         <div class="cc-stage">
-            <div class="cc-cards" id="cards"><div class="cc-placeholder">press Deal (or space) to start the shoe</div></div>
+            <div class="cc-cards" id="cards"><div class="cc-playing-card back"></div></div>
             <div class="cc-status" id="status"></div>
             <div class="cc-buttons">
                 <button class="cc-btn primary" id="dealBtn">Deal</button>
@@ -245,7 +254,7 @@
             var t = shoe[i]; shoe[i] = shoe[j]; shoe[j] = t;
           }
           seen = 0; running = 0;
-          el("cards").innerHTML = '<div class="cc-placeholder">fresh shoe: ' + shoe.length + ' cards</div>';
+          el("cards").innerHTML = '<div class="cc-playing-card back"></div>';
           updateStatus();
         }
 
@@ -276,6 +285,7 @@
           }
           el("cards").innerHTML = html;
           updateStatus();
+          updatePauseLabel();          // "Start" -> "Resume" once cards are out
           if (seen >= shoe.length) { endOfShoe(); return; }
           if (el("randchk").checked && sinceCheck >= nextCheck) {
             rollNextCheck();
@@ -345,18 +355,31 @@
           if (timer) { clearInterval(timer); timer = null; }
         }
 
+        function manualMode() { return parseInt(el("speed").value, 10) === 0; }
+
+        function updatePauseLabel() {
+          var btn = el("pauseBtn");
+          btn.disabled = manualMode();
+          btn.textContent = !paused ? "Pause" : (seen === 0 ? "Start" : "Resume");
+        }
+
         function applySpeed() {
           stopAuto();
           var ms = parseInt(el("speed").value, 10);
-          el("pauseBtn").disabled = (ms === 0);
           if (ms > 0 && !paused) timer = setInterval(deal, ms);
+          updatePauseLabel();
         }
 
         function setPaused(p) {
           paused = p;
-          el("pauseBtn").textContent = paused ? "Resume" : "Pause";
           if (paused) stopAuto();
-          else applySpeed();
+          applySpeed();
+        }
+
+        function togglePause() {
+          var wasPaused = paused;
+          setPaused(!paused);
+          if (wasPaused && !manualMode()) deal();   // first card right away on Start/Resume
         }
 
         function renderTags() {
@@ -370,21 +393,22 @@
           el("tagCaption").textContent = sys.name + " tag values";
         }
 
-        el("dealBtn").addEventListener("click", deal);
-        el("checkBtn").addEventListener("click", openQuiz);
+        // A fresh shoe keeps the current run/pause state: auto-dealing keeps going,
+        // a paused trainer waits at "Start".
         function newShoe() {
           stopAuto();
           closeQuiz();
-          setPaused(false);
           buildShoe();
           rollNextCheck();
           applySpeed();
         }
 
+        el("dealBtn").addEventListener("click", deal);
+        el("checkBtn").addEventListener("click", openQuiz);
         el("resetBtn").addEventListener("click", newShoe);
-        el("pauseBtn").addEventListener("click", function () { setPaused(!paused); });
+        el("pauseBtn").addEventListener("click", togglePause);
         el("submitBtn").addEventListener("click", submit);
-        el("speed").addEventListener("change", function () { setPaused(false); });
+        el("speed").addEventListener("change", applySpeed);
         el("decks").addEventListener("change", newShoe);
         el("sys").addEventListener("change", function () { newShoe(); renderTags(); });
         el("randchk").addEventListener("change", rollNextCheck);
@@ -395,10 +419,12 @@
           if (e.target === el("answer")) return;
           if (e.code === "Space") { e.preventDefault(); deal(); }
           else if (e.key === "c" || e.key === "C") openQuiz();
-          else if (e.key === "p" || e.key === "P") setPaused(!paused);
+          else if (e.key === "p" || e.key === "P") togglePause();
           else if (e.key === "r" || e.key === "R") newShoe();
         });
 
+        // Start paused: the user presses Start (or space) when ready.
+        paused = true;
         renderTags();
         buildShoe();
         rollNextCheck();

@@ -163,6 +163,7 @@
             <button class="bj-tab" role="tab" aria-selected="false" data-panel="bankroll">Bankroll and ruin</button>
             <button class="bj-tab" role="tab" aria-selected="false" data-panel="heat">Getting caught</button>
             <button class="bj-tab" role="tab" aria-selected="false" data-panel="players">The card-eater myth</button>
+            <button class="bj-tab" role="tab" aria-selected="false" data-panel="practical">The practical player</button>
         </div>
 
         <!-- OVERVIEW -->
@@ -179,6 +180,7 @@
                     <li><b>COUNT</b> &mdash; the practical Hi-Lo card counter. Keeps a running count (+1 for 2-6, 0 for 7-9, and &minus;1 for 10-A), divides by the decks remaining to get the <em>true count</em>, then both raises its bet and plays the classic Illustrious-18 index deviations when the count crosses each play's threshold.</li>
                     <li><b>COUNT0</b> &mdash; the same Hi-Lo bet spread with no play deviations at all. Comparing it against COUNT isolates exactly what the index plays are worth.</li>
                     <li><b>COUNTX</b> &mdash; Hi-Lo betting plus index thresholds re-derived from this engine for the exact ruleset being played, instead of the decades-old textbook numbers.</li>
+                    <li><b>WONG</b> &mdash; a back-counter. It plays like COUNT but only sits down when the true count is favorable, standing out of the negative shoes entirely (no bet, no cards).</li>
                     <li><b>HIOPT2 / ZEN / OMEGA2</b> &mdash; playable level-2 counting systems. Finer per-card tags read the playing value of the deck better than Hi-Lo at the cost of a little betting accuracy; they bet and deviate on their own count, and pay off most in 1-2 deck games.</li>
                     <li><b>ORACLE</b> &mdash; the mathematically optimal <em>linear</em> bet count for the current ruleset. It plays identically to COUNT (to isolate the effect of bet-sizing) but weights each card by its true effect on the player's edge, derived from the engine itself.</li>
                     <li><b>CEILING</b> &mdash; not a player but a calculation: composition-exact <em>perfect play</em>. For the exact cards remaining it computes the best possible decision, giving an upper bound on how much edge any playing system could ever extract.</li>
@@ -200,6 +202,7 @@
                     <li><b>Penetration</b> &mdash; the fraction of the shoe dealt before it's reshuffled. Penetration is essential for a card counter.</li>
                     <li><b>CSM</b> &mdash; a continuous shuffle machine. Dealt cards go right back in, so a count never builds.</li>
                     <li><b>Kelly fraction</b> &mdash; how aggressively you bet relative to the growth-optimal bet. Below 1 trades growth for safety.</li>
+                    <li><b>Wonging (back-counting)</b> &mdash; watching the count from behind the table and only sitting in to play when it turns favorable, skipping the bad shoes. Named after Stanford Wong.</li>
                 </ul>
             </div>
         </section>
@@ -251,10 +254,10 @@
             <div class="bj-card">
                 <h2>What are the index plays worth?</h2>
                 <p class="bj-q">Counters memorize the Illustrious 18. How much do those deviations actually earn, and do the decades-old thresholds still fit today's rules?</p>
-                <p>An index play is a count-triggered exception to basic strategy: stand on 16 vs 10 once the true count reaches 0, take insurance at +3, and so on. To measure what the whole set is worth, three counters with identical Hi-Lo bet spreads sat at the same table on the same shoes: COUNT0 plays no deviations, COUNT plays the textbook Illustrious 18, and COUNTX plays thresholds re-derived from this engine for the exact ruleset.</p>
+                <p>An index play is a count-triggered exception to basic strategy: stand on 16 vs 10 once the true count reaches 0, take insurance at +3, and so on. To measure what the whole set is worth, three counters with identical Hi-Lo bet spreads sat at the same table on the same shoes: COUNT0 plays no deviations, COUNT plays the textbook Illustrious 18, and COUNTX plays thresholds re-derived from this engine for the exact ruleset. Here is what each one earns over the house:</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/deviation_value.png" alt="Edge gained over a no-deviation counter by the textbook Illustrious 18 and by engine-derived indices, at 1 and 6 decks.">
-                    <figcaption>Edge gained over the no-deviation counter (paired shoes, 95% CI). The deviations are worth about +1%/hand in single deck and ~+0.4% in a 6-deck shoe. Textbook and engine-derived thresholds earn the same within noise. 90 trials of 60,000 hands per deck count.</figcaption>
+                    <img src="assets/images/blackjack/deviation_value.png" alt="Absolute edge over the house for a no-deviation, textbook-deviation, and engine-deviation counter at 1 and 6 decks.">
+                    <figcaption>Edge over the house with the same 1&ndash;12 spread, playing no deviations (COUNT0), the textbook Illustrious 18 (COUNT), or the engine-derived indices (COUNTX). The deviations clearly lift the edge, by about +1%/hand in single deck and ~+0.4% in a 6-deck shoe. COUNTX then edges out COUNT by an amount that sits well inside the error bars: re-deriving the thresholds is correct, just not worth much. 180 trials of 40,000 hands per deck count.</figcaption>
                 </figure>
                 <p>The textbook numbers were computed decades ago, mostly for games where the dealer stood on soft 17. So every index is re-derived from the engine: for each play, compute the exact EV of both actions across thousands of sampled shoe compositions, regress the EV gap on the true count, and read off the count where it crosses zero. Where the rules agree, the engine lands on the classic values almost exactly, which is a nice validation of both. Where the rules differ, the corrections are real: in an H17 game you should double 10 vs A a full count earlier than the book says, and keep standing on 12 vs 6 much deeper into negative counts.</p>
                 <figure class="bj-fig">
@@ -308,6 +311,7 @@
                 </table>
                 </div>
                 <p class="bj-note">All four are balanced: the tags sum to zero over a full deck, so the running count is divided by decks remaining to get a true count, exactly as in Hi-Lo. Hi-Opt II and Omega II ignore the ace for playing accuracy (the ace acts like a small card once you are drawing) and pay for it on the betting side.</p>
+                <p>Want to try keeping one of these counts yourself? The <a href="card-count.html">counting trainer</a> deals a live shoe in any of the four systems and quizzes you on the running count.</p>
                 <p>The natural question is whether a finer count simply wins. It does not, because a count does two different jobs and no single count is best at both:</p>
                 <ul class="bj-defs">
                     <li><b>Betting correlation (BC)</b> &mdash; how well the count sizes your bets. This drives the large majority of a counter's profit.</li>
@@ -351,7 +355,12 @@
             <div class="bj-card">
                 <h2>What kills card counting</h2>
                 <p class="bj-q">The counter's edge is fragile. Which rules and conditions erase it?</p>
-                <p>First, the counter's main edge: penetration. The deeper the dealer deals before reshuffling, the more the count can swing and the bigger the edge:</p>
+                <p>Start with what makes counting work at all: the true count has to actually <em>move</em>. You only profit by betting big when the deck is rich, so what matters is how often, and how far, the count wanders away from zero.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/tc_distribution.png" alt="Distribution of the true count at bet time for 1, 2, 6, 8 decks and a continuous shuffle machine.">
+                    <figcaption>The true count at bet time, by number of decks. One deck swings hard and reaches the profitable zone (past +1) often; an 8-deck shoe mostly hugs zero; a continuous shuffle machine is pinned at exactly zero. Fewer decks and deeper penetration are what give the count room to move. Averaged over 10 sessions of 80,000 hands per deck count.</figcaption>
+                </figure>
+                <p>That movement is also the first thing a casino takes away. The counter's main edge is penetration: the deeper the dealer deals before reshuffling, the more the count can swing and the bigger the edge:</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/penetration_sweep.png" alt="Counter edge rising with deck penetration.">
                     <figcaption>Counter edge climbs steadily with penetration (300 trials per point): slightly negative at a shallow 50%, ~0.3% at the common 75%, ~0.9% at 90%.</figcaption>
@@ -389,7 +398,12 @@
             <div class="bj-card">
                 <h2>The real limit: the pit</h2>
                 <p class="bj-q">A counter is beaten not by the odds but by getting barred. How hard can you push?</p>
-                <p>The casino watches how steeply your bets track the count. Spread harder and you earn more per hand &mdash; but you're spotted and backed off sooner. The quantity that matters is total profit <em>before</em> you're barred.</p>
+                <p>Here is why the pit is the binding constraint. A counter's profit doesn't come evenly off the table; it comes almost entirely from the rare hands where the count is high and the big bets go out:</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/profit_by_count.png" alt="Share of total profit and frequency of hands by true count bin.">
+                    <figcaption>Net profit by true-count bin for a Hi-Lo counter with a 1&ndash;12 spread (6 decks). Hands at true count +3 or higher are under 8% of all hands (blue line) but supply roughly 167% of the profit; the majority of hands, played at low counts and the minimum bet, lose money on net. 90 trials of 40,000 hands.</figcaption>
+                </figure>
+                <p>So the money lives in a handful of big bets, and a big bet that reliably appears exactly when the count is high is precisely what the casino looks for. It watches how steeply your bets track the count: spread harder and you earn more per hand, but you're spotted and backed off sooner. The quantity that matters is total profit <em>before</em> you're barred.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/heat_curve.png" alt="Total profit before back-off and hands survived versus bet aggressiveness.">
                     <figcaption>Bet too gently and you earn little; too steeply (gray line: hands before back-off) and you're barred fast. Profit peaks at an intermediate ramp. Each point averages 8,000 resampled sessions.</figcaption>
@@ -413,6 +427,26 @@
                     <figcaption>Edge per hand (blue) is flat no matter how many others sit down; the only thing that falls is hands dealt per hour (red). 150 trials of 24,000 hands per condition.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> other players are a <em>throughput</em> tax, not an edge tax. They don't change your per-hand expectation &mdash; they just slow the game down, cutting your dollars-per-hour.</div>
+            </div>
+        </section>
+
+        <!-- PRACTICAL PLAYER -->
+        <section class="bj-panel" id="practical" role="tabpanel">
+            <div class="bj-card">
+                <h2>Putting it all together</h2>
+                <p class="bj-q">Every tab so far isolated one idea. What does a real advantage player do, and how does it actually go?</p>
+                <p>One more refinement before the full picture. A counter doesn't have to play every hand. <em>Wonging</em> (named after Stanford Wong) means watching the count from behind the table and only sitting down to play when it turns positive, skipping the negative shoes entirely.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/wonging.png" alt="Profit per 100 rounds and fraction of hands played versus the wong-out threshold.">
+                    <figcaption>Profit per 100 rounds at the table versus how aggressively you sit out (green bars, 95% CI), with the fraction of hands you still play (blue line). Sitting out the worst counts roughly doubles the profit per hand played; skipping too much leaves money on the table. Other players are seated, so the shoe keeps moving while you wait. 60 trials of 40,000 hands.</figcaption>
+                </figure>
+                <p>Now stack the whole toolkit into one player and turn the casino back on. A single Hi-Lo counter, with the full Illustrious 18 and wonging out below true count &minus;1, bets a 1&ndash;12 spread sized as half-Kelly of a finite 300-unit bankroll, at a 6-deck table with a realistic hand shuffle, two other players, and a pit watching the bet-to-count slope and barring counters. Each line below is one simulated career, colored by how it ends:</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/practical_player.png" alt="Monte-Carlo bankroll careers of the full practical player, colored by fate.">
+                    <figcaption>300 simulated careers of up to 3,000 rounds. About 47% are still grinding a profit when the session ends, 20% get barred by the pit, and 33% go broke first. The median career ends near where it started. The math is a real edge, and it is still a hard way to make a living.</figcaption>
+                </figure>
+                <div class="bj-take"><strong>Takeaway:</strong> the edge is real, but thin and fragile. Variance can bust you before the edge pays off, and if you bet big enough to matter, the pit eventually notices. This is why card counting is famous and yet almost nobody actually does it for a living.</div>
+                <p class="bj-note" style="margin-top:1.1rem;">Want to try the first skill yourself? The <a href="card-count.html">counting trainer</a> deals a live shoe and quizzes you on the running count.</p>
             </div>
         </section>
 
