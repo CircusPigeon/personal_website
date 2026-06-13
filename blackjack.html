@@ -333,6 +333,16 @@
                     <figcaption>Tracking edge by shuffle quality. Zero against a truly random shoe; positive against a weak casino shuffle, and larger the sloppier it is. The final cut is the casino's main defense.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> a 2&ndash;3 riffle hand shuffle is genuinely trackable (worth +1&ndash;2%/hand here), but a single cut at the end, which is cheap for the casino, sharply reduces it. This is an idealized, full-knowledge tracker, so it's an upper bound on what tracking can extract.</div>
+
+                <h3>What TRACK actually does</h3>
+                <p>Step by step:</p>
+                <ul class="bj-defs">
+                    <li><b>1. Learn the shuffle.</b> Before play, it simulates the dealer's exact procedure (so many riffles, a strip, a cut) a few thousand times to build a transition table: for every position in the pre-shuffle pile, the probability that the card sitting there comes out as the 1st, 2nd, 3rd, ... card of the next shoe.</li>
+                    <li><b>2. Score the pile.</b> It watches every card played, so at the reshuffle it knows the full order of the discard pile. Each card gets its Hi-Lo tag.</li>
+                    <li><b>3. Forecast the shoe.</b> Multiplying the tagged pile through the transition table gives a forecast of how ten-rich each upcoming stretch of the new shoe will be, before a single card is dealt.</li>
+                    <li><b>4. Bet the forecast.</b> It runs the normal bet ramp on that forecast instead of the running count, raising its bet just before a predicted clump of high cards arrives, and plays plain basic strategy throughout.</li>
+                </ul>
+                <p class="bj-note">The "full knowledge" caveat: a human tracker can only follow a slug or two of the discard pile, not all of it, so the real-world version captures a fraction of what's shown here.</p>
             </div>
         </section>
 
@@ -400,7 +410,7 @@
                 <p>It may feel true, but over many hands, their decisions just remove random cards, which cancels out.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/dummy_players.png" alt="Counter edge and hands per hour versus number of other players.">
-                    <figcaption>Edge per hand (blue) is flat no matter how many others sit down; the only thing that falls is hands dealt per hour (red).</figcaption>
+                    <figcaption>Edge per hand (blue) is flat no matter how many others sit down; the only thing that falls is hands dealt per hour (red). 150 trials of 24,000 hands per condition.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> other players are a <em>throughput</em> tax, not an edge tax. They don't change your per-hand expectation &mdash; they just slow the game down, cutting your dollars-per-hour.</div>
             </div>

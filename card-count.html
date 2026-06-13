@@ -147,15 +147,15 @@
             </label>
             <label>Decks
                 <select id="decks">
-                    <option value="1">1</option>
+                    <option value="1" selected>1</option>
                     <option value="2">2</option>
-                    <option value="6" selected>6</option>
+                    <option value="6">6</option>
                 </select>
             </label>
             <label>Deal
                 <select id="speed">
-                    <option value="0" selected>manual</option>
-                    <option value="2000">slow (2s)</option>
+                    <option value="0">manual</option>
+                    <option value="2000" selected>slow (2s)</option>
                     <option value="1200">medium (1.2s)</option>
                     <option value="700">fast (0.7s)</option>
                     <option value="400">blitz (0.4s)</option>
@@ -168,6 +168,7 @@
                     <option value="3">3</option>
                 </select>
             </label>
+            <label><input type="checkbox" id="randchk"> random checks</label>
         </div>
 
         <div class="cc-stage">
@@ -175,10 +176,11 @@
             <div class="cc-status" id="status"></div>
             <div class="cc-buttons">
                 <button class="cc-btn primary" id="dealBtn">Deal</button>
+                <button class="cc-btn" id="pauseBtn">Pause</button>
                 <button class="cc-btn" id="checkBtn">Check count</button>
                 <button class="cc-btn" id="resetBtn">New shoe</button>
             </div>
-            <div class="cc-keys"><kbd>space</kbd> deal &nbsp; <kbd>c</kbd> check &nbsp; <kbd>r</kbd> new shoe</div>
+            <div class="cc-keys"><kbd>space</kbd> deal &nbsp; <kbd>p</kbd> pause &nbsp; <kbd>c</kbd> check &nbsp; <kbd>r</kbd> new shoe</div>
 
             <div class="cc-quiz" id="quiz">
                 <div class="cc-q-label">Running count?</div>
@@ -222,6 +224,12 @@
         var el = function (id) { return document.getElementById(id); };
         var shoe = [], seen = 0, running = 0, timer = null;
         var checks = 0, correct = 0, streak = 0, best = 0;
+        var paused = false, sinceCheck = 0, nextCheck = 0;
+
+        function rollNextCheck() {        // a quiz every ~10 cards (7 to 14)
+          nextCheck = 7 + Math.floor(Math.random() * 8);
+          sinceCheck = 0;
+        }
 
         function tags() { return SYSTEMS[el("sys").value].tags; }
 
@@ -263,11 +271,16 @@
           for (var k = 0; k < n && seen < shoe.length; k++) {
             var card = shoe[seen++];
             running += tagValue(card);
+            sinceCheck++;
             html += cardHTML(card);
           }
           el("cards").innerHTML = html;
           updateStatus();
-          if (seen >= shoe.length) endOfShoe();
+          if (seen >= shoe.length) { endOfShoe(); return; }
+          if (el("randchk").checked && sinceCheck >= nextCheck) {
+            rollNextCheck();
+            openQuiz();
+          }
         }
 
         function endOfShoe() {
@@ -322,7 +335,10 @@
           el("scoreChecks").textContent = correct + " / " + checks;
           el("scoreStreak").textContent = streak;
           el("scoreBest").textContent = best;
-          setTimeout(function () { el("quiz").classList.remove("open"); }, 1600);
+          setTimeout(function () {
+            el("quiz").classList.remove("open");
+            if (!paused) applySpeed();        // resume auto-dealing after the reveal
+          }, 1600);
         }
 
         function stopAuto() {
@@ -332,7 +348,15 @@
         function applySpeed() {
           stopAuto();
           var ms = parseInt(el("speed").value, 10);
-          if (ms > 0) timer = setInterval(deal, ms);
+          el("pauseBtn").disabled = (ms === 0);
+          if (ms > 0 && !paused) timer = setInterval(deal, ms);
+        }
+
+        function setPaused(p) {
+          paused = p;
+          el("pauseBtn").textContent = paused ? "Resume" : "Pause";
+          if (paused) stopAuto();
+          else applySpeed();
         }
 
         function renderTags() {
@@ -348,11 +372,22 @@
 
         el("dealBtn").addEventListener("click", deal);
         el("checkBtn").addEventListener("click", openQuiz);
-        el("resetBtn").addEventListener("click", function () { stopAuto(); closeQuiz(); buildShoe(); applySpeed(); });
+        function newShoe() {
+          stopAuto();
+          closeQuiz();
+          setPaused(false);
+          buildShoe();
+          rollNextCheck();
+          applySpeed();
+        }
+
+        el("resetBtn").addEventListener("click", newShoe);
+        el("pauseBtn").addEventListener("click", function () { setPaused(!paused); });
         el("submitBtn").addEventListener("click", submit);
-        el("speed").addEventListener("change", applySpeed);
-        el("decks").addEventListener("change", function () { stopAuto(); closeQuiz(); buildShoe(); });
-        el("sys").addEventListener("change", function () { stopAuto(); closeQuiz(); buildShoe(); renderTags(); });
+        el("speed").addEventListener("change", function () { setPaused(false); });
+        el("decks").addEventListener("change", newShoe);
+        el("sys").addEventListener("change", function () { newShoe(); renderTags(); });
+        el("randchk").addEventListener("change", rollNextCheck);
         el("answer").addEventListener("keydown", function (e) {
           if (e.key === "Enter") submit();
         });
@@ -360,11 +395,14 @@
           if (e.target === el("answer")) return;
           if (e.code === "Space") { e.preventDefault(); deal(); }
           else if (e.key === "c" || e.key === "C") openQuiz();
-          else if (e.key === "r" || e.key === "R") { stopAuto(); closeQuiz(); buildShoe(); applySpeed(); }
+          else if (e.key === "p" || e.key === "P") setPaused(!paused);
+          else if (e.key === "r" || e.key === "R") newShoe();
         });
 
         renderTags();
         buildShoe();
+        rollNextCheck();
+        applySpeed();
       })();
     </script>
 </body>
