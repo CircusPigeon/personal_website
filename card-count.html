@@ -287,7 +287,7 @@
 
         <!-- ===================== STRATEGY ===================== -->
         <div class="cc-panel" id="panel-strategy">
-            <p class="cc-sub">A hand is dealt against the dealer. Pick the mathematically best play.</p>
+            <p class="cc-sub">A hand is dealt against the dealer. Pick the mathematically best play. The deviations are the Hi-Lo Illustrious 18.</p>
             <div class="cc-settings">
                 <label><input type="checkbox" id="st-dev"> deviations (Illustrious 18)</label>
                 <label><input type="checkbox" id="st-surr" checked> surrender allowed</label>
@@ -315,13 +315,17 @@
                 </div>
             </div>
             <div class="st-chart" id="st-chart-wrap"></div>
+            <p class="cc-sub" style="margin-top:1.1rem;">The count-based exceptions (the <b>Illustrious 18</b>) are laid out in the lab: <a href="blackjack.html#indexplays">index plays</a>.</p>
         </div>
 
         <!-- ===================== BET SIZING ===================== -->
         <div class="cc-panel" id="panel-bet">
-            <p class="cc-sub">Size your bet to the count. Bankroll is 1,000 units; bet the half-Kelly amount.</p>
+            <p class="cc-sub">Size your bet to the Hi-Lo count; bet the half-Kelly amount.</p>
+            <div class="cc-settings">
+                <label><input type="checkbox" id="bet-rand"> random bankroll</label>
+            </div>
             <div class="cc-stage">
-                <div class="cc-status">true count</div>
+                <div class="cc-status">bankroll <b id="bet-bank">1,000</b> units &nbsp;&middot;&nbsp; true count</div>
                 <div class="big-tc" id="bet-tc"></div>
                 <div style="margin:1.1rem 0 0.3rem;">
                     <input id="bet-input" class="cc-num" type="number" min="0" step="1" placeholder="units">
@@ -334,13 +338,13 @@
                     <div><b id="bet-streak">0</b>streak</div>
                     <div><b id="bet-best">0</b>best</div>
                 </div>
-                <p class="cc-explain">Half-Kelly bet &asymp; &frac12; &times; (edge &divide; variance) &times; bankroll, where the edge is about 0.5% per true count above +1 and a blackjack hand's variance is about 1.3. At or below the +1 pivot you flat-bet the table minimum (1 unit). Within one unit counts as correct.</p>
+                <p class="cc-explain">Half-Kelly bet &asymp; &frac12; &times; (edge &divide; variance) &times; bankroll, where the edge is about 0.5% per true count above +1 and a blackjack hand's variance is about 1.3. At or below the +1 pivot you flat-bet the table minimum (1 unit). Rounding the exact half-Kelly up or down both count as correct.</p>
             </div>
         </div>
 
         <!-- ===================== WONGING ===================== -->
         <div class="cc-panel" id="panel-wong">
-            <p class="cc-sub">Back-counting: decide each round whether to sit in, then see how well you picked the good shoes.</p>
+            <p class="cc-sub">Back-counting with the Hi-Lo count: decide each round whether to sit in, then see how well you picked the good shoes.</p>
             <div class="cc-settings">
                 <label>Decks
                     <select id="wong-decks"><option value="1">1</option><option value="2" selected>2</option><option value="6">6</option></select>
@@ -354,7 +358,7 @@
                     <button class="cc-btn primary" data-act="play">Play this round</button>
                     <button class="cc-btn" data-act="sit">Sit out</button>
                 </div>
-                <div class="cc-buttons"><button class="cc-btn" id="wong-new">New shoe</button></div>
+                <div class="cc-buttons" style="margin-top:14px;"><button class="cc-btn" id="wong-new">New shoe</button></div>
                 <div class="cc-result" id="wong-result"></div>
                 <div class="wong-dist" id="wong-dist"></div>
             </div>
@@ -793,10 +797,15 @@
 
         // ===================== BET SIZING =====================
         (function () {
-          var tc = 0, answered = false, sc = 0, tot = 0, streak = 0, best = 0, BANK = 1000;
-          function kelly(t) { var adv = 0.005 * Math.max(t - 1, 0); return Math.min(Math.max(1, Math.round(0.5 * adv / 1.3 * BANK)), 12); }
+          var tc = 0, bank = 1000, answered = false, sc = 0, tot = 0, streak = 0, best = 0;
+          // Exact (unrounded) half-Kelly bet; it scales with the bankroll, so a
+          // random bankroll forces you to recompute the weighting each round.
+          function exactKelly(t) { return 0.5 * (0.005 * Math.max(t - 1, 0)) / 1.3 * bank; }
           function next() {
-            tc = Math.floor(Math.random() * 10) - 3;
+            // Bias toward non-trivial counts: mostly 0..7, occasionally slightly negative.
+            tc = (Math.random() < 0.12) ? -(1 + Math.floor(Math.random() * 2)) : Math.floor(Math.random() * 8);
+            bank = el("bet-rand").checked ? 100 * (2 + Math.floor(Math.random() * 59)) : 1000;   // 200..6000
+            el("bet-bank").textContent = bank.toLocaleString();
             answered = false;
             el("bet-tc").textContent = (tc >= 0 ? "+" : "") + tc;
             el("bet-input").value = "";
@@ -807,14 +816,23 @@
             if (answered) return;
             var v = parseInt(el("bet-input").value, 10);
             if (isNaN(v)) return;
-            var opt = kelly(tc); tot++;
-            var r = el("bet-result"), u = opt === 1 ? " unit" : " units";
-            if (Math.abs(v - opt) <= 1) {
+            var ex = exactKelly(tc), lo, hi, msg;
+            if (ex < 1) {                                  // at or below the pivot: minimum bet
+              lo = hi = 1;
+              msg = "below the +1 pivot &mdash; bet the minimum, <b>1</b> unit";
+            } else {                                       // accept either rounding of the exact value
+              lo = Math.floor(ex); hi = Math.ceil(ex);
+              var acc = lo === hi ? "<b>" + lo + "</b>" : "<b>" + lo + " or " + hi + "</b>";
+              msg = "exact half-Kelly is <b>" + ex.toFixed(1) + "</b> units &mdash; bet " + acc;
+            }
+            tot++;
+            var r = el("bet-result");
+            if (v >= lo && v <= hi) {
               sc++; streak++; best = Math.max(best, streak);
-              r.className = "cc-result good"; r.innerHTML = "Good: half-Kelly is <b>" + opt + u + "</b>";
+              r.className = "cc-result good"; r.innerHTML = "Correct! " + msg;
             } else {
               streak = 0;
-              r.className = "cc-result bad"; r.innerHTML = "Half-Kelly is <b>" + opt + u + "</b> (you bet " + v + ")";
+              r.className = "cc-result bad"; r.innerHTML = msg + " (you bet " + v + ")";
             }
             el("bet-score").textContent = sc + " / " + tot;
             el("bet-streak").textContent = streak;
@@ -823,6 +841,7 @@
           }
           el("bet-check").addEventListener("click", check);
           el("bet-next").addEventListener("click", next);
+          el("bet-rand").addEventListener("change", next);
           el("bet-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { answered ? next() : check(); } });
           next();
         })();
