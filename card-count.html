@@ -45,10 +45,11 @@
 
       /* settings */
       .cc-settings {
-        display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; justify-content: center;
         margin-bottom: 1.1rem; font-size: 0.9rem;
       }
-      .cc-settings label { color: var(--muted); }
+      .cc-settings label { color: var(--muted); display: inline-flex; align-items: center; }
+      .cc-settings input[type="checkbox"] { margin: 0 5px 0 0; }
       .cc-settings select {
         font: inherit; color: var(--ink); background: var(--card);
         border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px;
@@ -193,6 +194,21 @@
       .wong-bar .lab { width: 34px; text-align: right; color: var(--ink); }
       .wong-bar .fill { height: 13px; border-radius: 3px; background: #3f6bcf; min-width: 2px; }
       .wong-bar .fill.sit { background: #555c70; }
+
+      /* wonging: dealer / dummy / you rows of cards, centered with a left label */
+      .wong-table { display: flex; flex-direction: column; gap: 11px; margin-bottom: 0.6rem; }
+      .wong-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 112px; }
+      .wong-who { grid-column: 1; justify-self: end; text-align: right; padding-right: 14px; color: var(--muted);
+                  font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+      .wong-row .cc-cards { grid-column: 2; min-height: 0; gap: 8px; margin: 0; justify-content: center; flex-wrap: wrap; }
+      .wong-row .cc-playing-card { width: 72px; height: 104px; border-radius: 7px; box-shadow: 0 3px 9px rgba(0,0,0,0.42); }
+      .wong-row .cc-playing-card .corner { font-size: 0.92rem; top: 5px; left: 6px; line-height: 1; }
+      .wong-row .cc-playing-card .corner.flip { bottom: 5px; right: 6px; top: auto; left: auto; }
+      .wong-row .cc-playing-card .pip { font-size: 2.3rem; line-height: 104px; }
+      .wong-gap { width: 15px; flex: none; }
+      .wong-out { color: var(--muted); font-size: 0.85rem; font-style: italic; }
+      .wong-note { color: var(--muted); font-size: 0.85rem; min-height: 1.3em; margin-bottom: 0.7rem; }
+      .wong-note b { color: var(--ink); font-weight: 600; }
     </style>
 </head>
 <body>
@@ -344,23 +360,30 @@
 
         <!-- ===================== WONGING ===================== -->
         <div class="cc-panel" id="panel-wong">
-            <p class="cc-sub">Back-counting with the Hi-Lo count: decide each round whether to sit in, then see how well you picked the good shoes.</p>
+            <p class="cc-sub">Back-counting with the Hi-Lo count: track the count yourself as the cards come out, decide each round whether to sit in, then see how much of the available edge you captured.</p>
             <div class="cc-settings">
                 <label>Decks
-                    <select id="wong-decks"><option value="1">1</option><option value="2" selected>2</option><option value="6">6</option></select>
+                    <select id="wong-decks"><option value="2" selected>2</option><option value="4">4</option><option value="6">6</option></select>
                 </label>
-                <label><input type="checkbox" id="wong-show"> show the count (easier)</label>
+                <label><input type="checkbox" id="wong-decks-show" checked> show decks remaining</label>
             </div>
             <div class="cc-stage">
-                <div class="cc-cards" id="wong-cards"><div class="cc-playing-card back"></div></div>
+                <div class="wong-table">
+                    <div class="wong-row"><span class="wong-who">Dealer</span><div class="cc-cards" id="wong-dealer"><div class="cc-playing-card back"></div></div></div>
+                    <div class="wong-row"><span class="wong-who">Player</span><div class="cc-cards" id="wong-dummy"><div class="cc-playing-card back"></div></div></div>
+                    <div class="wong-row"><span class="wong-who">You</span><div class="cc-cards" id="wong-you"><div class="cc-playing-card back"></div></div></div>
+                </div>
+                <div class="wong-note" id="wong-note"></div>
                 <div class="cc-status" id="wong-status"></div>
                 <div class="cc-buttons" id="wong-decide">
                     <button class="cc-btn primary" data-act="play">Play this round</button>
                     <button class="cc-btn" data-act="sit">Sit out</button>
+                    <button class="cc-btn" id="wong-hint">Reveal count</button>
                 </div>
                 <div class="cc-buttons" style="margin-top:14px;"><button class="cc-btn" id="wong-new">New shoe</button></div>
                 <div class="cc-result" id="wong-result"></div>
                 <div class="wong-dist" id="wong-dist"></div>
+                <p class="cc-explain">The <b>true count</b> is the running Hi-Lo count divided by the number of decks remaining in the shoe &mdash; that is what tells you the edge. &ldquo;Edge captured&rdquo; assumes a flat 1-unit bet each round you enter; an optimal back-counter plays the rounds with a true count of 0 or higher and sits out the negative counts. Use <b>Reveal count</b> sparingly &mdash; the goal is to keep the count in your head.</p>
             </div>
         </div>
     </div>
@@ -848,44 +871,173 @@
 
         // ===================== WONGING =====================
         (function () {
-          var shoe = [], seen = 0, running = 0, cut = 0, decisions = [], active = false;
+          var shoe = [], seen = 0, running = 0, cut = 0, decisions = [], active = false, hinted = false, hintsUsed = 0;
           function decksLeft() { return Math.max((shoe.length - seen) / 52, 0.25); }
-          function tc() { return running / decksLeft(); }
+          function trueCount() { return running / decksLeft(); }
+          // Flat-bet edge by true count (~0.5% per true count, roughly break-even at 0), capped.
+          function edge(t) { return Math.max(-0.015, Math.min(0.02, 0.005 * t)); }
+          function take() { var c = shoe[seen++]; running += hiloTag(c.rank); return c; }
+          function ranksOf(cards) { return cards.map(function (c) { return c.rank; }); }
+          function rankName(v) { return v === 1 ? "A" : (v === 10 ? "10" : String(v)); }
+
+          // --- play one (non-split) hand out by basic strategy; returns the finished hand ---
+          function playOne(cards, upVal, allowSurr) {
+            var doubled = false, surrendered = false;
+            while (true) {
+              var hv = handValue(ranksOf(cards));
+              if (hv.total >= 21) break;
+              var act = bestPlay(cards.map(function (c) { return c.rank; }), upVal,
+                                 { surrender: allowSurr && cards.length === 2, dev: false, tc: 0 });
+              if (act === SURR) { surrendered = true; break; }
+              if (act === DBL) {
+                if (cards.length === 2) { cards.push(take()); doubled = true; break; }
+                cards.push(take()); continue;            // can't double 3+ cards -> treat as hit
+              }
+              if (act === STAND) break;
+              cards.push(take());                          // HIT (or a pair we won't resplit)
+            }
+            var fv = handValue(ranksOf(cards));
+            return { cards: cards, doubled: doubled, surrendered: surrendered, busted: fv.total > 21, total: fv.total };
+          }
+          // --- a betting spot: split once if basic strategy says to, else play one hand ---
+          function playSpot(two, upVal) {
+            var pr = pairRankOf(ranksOf(two));
+            if (pr && pairSplit(pr, upVal)) {
+              var hands;
+              if (pr === 1) {                              // split aces: one card each, no more
+                hands = [{ cards: [two[0], take()] }, { cards: [two[1], take()] }];
+                hands.forEach(function (h) { var hv = handValue(ranksOf(h.cards)); h.total = hv.total; h.busted = false; });
+              } else {
+                hands = [playOne([two[0], take()], upVal, false), playOne([two[1], take()], upVal, false)];
+              }
+              hands.forEach(function (h) { h.splitRank = pr; });
+              return hands;
+            }
+            return [playOne(two, upVal, true)];
+          }
+          function playDealer(cards) {
+            while (true) {
+              var hv = handValue(ranksOf(cards));
+              if (!(hv.total < 17 || (hv.total === 17 && hv.soft))) break;   // H17
+              cards.push(take());
+            }
+            return cards;
+          }
+          // Deal and resolve a full round; youPlay adds your seat.
+          function simulate(youPlay) {
+            var up = take(), hole = take(), upVal = upRankOf(up.rank);
+            var dealer = [up, hole];
+            var dummy2 = [take(), take()];
+            var you2 = youPlay ? [take(), take()] : null;
+            var dealerBJ = handValue(ranksOf(dealer)).total === 21;
+            function seat(two) {
+              if (!two) return null;
+              if (handValue(ranksOf(two)).total === 21) return [{ cards: two, total: 21, blackjack: true }];
+              return dealerBJ ? [{ cards: two, total: handValue(ranksOf(two)).total }] : playSpot(two, upVal);
+            }
+            var dummy = seat(dummy2), you = seat(you2);
+            // Dealer only draws if some player hand is still live (not busted / surrendered);
+            // if everyone busted, the dealer stands pat and no extra cards leave the shoe.
+            function live(hands) { return hands && hands.some(function (h) { return !h.busted && !h.surrendered; }); }
+            if (!dealerBJ && (live(dummy) || live(you))) dealer = playDealer(dealer);
+            return { dealer: dealer, dealerBJ: dealerBJ, dummy: dummy, you: you };
+          }
+
+          // --- one-line phrase explaining what a seat did (and so how many cards it used) ---
+          function phrase(label, hands) {
+            if (!hands) return null;
+            if (hands.length > 1) {
+              var busts = hands.filter(function (h) { return h.busted; }).length;
+              return label + " split " + rankName(hands[0].splitRank) + "s" + (busts ? " (busted " + busts + ")" : "");
+            }
+            var h = hands[0];
+            if (h.blackjack) return label + " blackjack";
+            if (h.surrendered) return label + " surrendered";
+            if (h.busted) return label + " busted at " + h.total;
+            if (h.doubled) return label + " doubled to " + h.total;
+            if (h.cards.length > 2) return label + " hit to " + h.total;
+            return label + " stood on " + h.total;
+          }
+          function dealerPhrase(R) {
+            if (R.dealerBJ) return "dealer blackjack";
+            var hv = handValue(ranksOf(R.dealer));
+            if (hv.total > 21) return "dealer busted at " + hv.total;
+            return (R.dealer.length > 2 ? "dealer drew to " : "dealer stood on ") + hv.total;
+          }
+          function noteFor(R, dealt) {
+            var parts = [dealerPhrase(R)];
+            var d = phrase("player", R.dummy); if (d) parts.push(d);
+            var y = phrase("you", R.you); if (y) parts.push(y);
+            return "<b>" + dealt + " cards</b> this round &mdash; " + parts.join("; ") + ".";
+          }
+          function renderSeat(id, hands) {
+            if (!hands) { el(id).innerHTML = '<span class="wong-out">sat out</span>'; return; }
+            el(id).innerHTML = hands.map(function (h) {
+              return h.cards.map(function (c) { return cardFaceHTML(c); }).join("");
+            }).join('<span class="wong-gap"></span>');
+          }
+
           function newShoe() {
             shoe = makeShoe(parseInt(el("wong-decks").value, 10));
-            seen = 0; running = 0; decisions = []; active = true;
+            seen = 0; running = 0; decisions = []; active = true; hintsUsed = 0;
             cut = Math.floor(shoe.length * 0.75);
-            el("wong-cards").innerHTML = backHTML();
+            el("wong-dealer").innerHTML = backHTML();
+            el("wong-dummy").innerHTML = backHTML();
+            el("wong-you").innerHTML = backHTML();
+            el("wong-note").innerHTML = "";
             el("wong-result").textContent = ""; el("wong-result").className = "cc-result";
             el("wong-dist").innerHTML = "";
             el("wong-decide").style.display = "";
-            status();
+            newRound();
           }
+          function newRound() { hinted = false; el("wong-hint").disabled = false; status(); }
           function status() {
-            var s = "Round <b>" + (decisions.length + 1) + "</b> &nbsp;&middot;&nbsp; decks left <b>" + decksLeft().toFixed(1) + "</b>";
-            if (el("wong-show").checked) { var t = tc(); s += " &nbsp;&middot;&nbsp; true count <b>" + (t >= 0 ? "+" : "") + t.toFixed(1) + "</b>"; }
+            var showDecks = el("wong-decks-show").checked;
+            var s = "Round <b>" + (decisions.length + 1) + "</b>";
+            if (showDecks) s += " &nbsp;&middot;&nbsp; decks left <b>" + decksLeft().toFixed(1) + "</b>";
+            if (hinted) {
+              if (!showDecks) s += " &nbsp;&middot;&nbsp; decks left <b>" + decksLeft().toFixed(1) + "</b>";
+              var t = trueCount();
+              s += " &nbsp;&middot;&nbsp; running <b>" + (running >= 0 ? "+" : "") + running + "</b> &nbsp;&middot;&nbsp; true <b>" + (t >= 0 ? "+" : "") + t.toFixed(1) + "</b>";
+            }
             el("wong-status").innerHTML = s;
           }
           function decide(play) {
             if (!active) return;
-            decisions.push({ tc: tc(), play: play });
-            var n = 3 + Math.floor(Math.random() * 4), html = "";
-            for (var k = 0; k < n && seen < shoe.length; k++) { var c = shoe[seen++]; running += hiloTag(c.rank); html += cardFaceHTML(c); }
-            el("wong-cards").innerHTML = html;
-            if (seen >= cut) finish(); else status();
+            decisions.push({ tc: trueCount(), play: play });
+            var before = seen, R = simulate(play);
+            el("wong-dealer").innerHTML = R.dealer.map(function (c) { return cardFaceHTML(c); }).join("");
+            renderSeat("wong-dummy", R.dummy);
+            renderSeat("wong-you", R.you);
+            el("wong-note").innerHTML = noteFor(R, seen - before);
+            if (seen >= cut) finish(); else newRound();
           }
           function finish() {
             active = false;
             el("wong-decide").style.display = "none";
+            el("wong-hint").disabled = true;
             var played = decisions.filter(function (d) { return d.play; });
             var sat = decisions.filter(function (d) { return !d.play; });
             function avg(a) { return a.length ? a.reduce(function (s, d) { return s + d.tc; }, 0) / a.length : null; }
             var pa = avg(played), sa = avg(sat), pct = Math.round(100 * played.length / Math.max(decisions.length, 1));
+            var yourEV = 0, optEV = 0;
+            decisions.forEach(function (d) { var e = edge(d.tc); if (d.play) yourEV += e; if (e > 0) optEV += e; });
+            function u(x) { return (x >= 0 ? "+" : "") + x.toFixed(2); }
             function fmt(x) { return x === null ? "&mdash;" : (x >= 0 ? "+" : "") + x.toFixed(1); }
-            var r = el("wong-result"); r.className = "cc-result";
-            r.innerHTML = "Shoe done. You played <b>" + pct + "%</b> of rounds."
-              + "<small>avg true count when you played " + fmt(pa) + " &nbsp;&middot;&nbsp; when you sat out " + fmt(sa)
-              + (pa !== null && sa !== null && pa > sa ? " &nbsp;&mdash; good, you played the richer counts" : "") + "</small>";
+            var capLine;
+            if (optEV < 1e-9) {
+              capLine = yourEV >= -1e-9
+                ? "No +EV rounds this shoe &mdash; break-even was the ceiling, and you stayed at " + u(yourEV) + " units."
+                : "No +EV rounds this shoe &mdash; the play was to sit out, but you entered some (" + u(yourEV) + " units).";
+            } else {
+              var cap = Math.round(100 * Math.max(0, yourEV) / optEV);
+              capLine = "Edge captured: <b>" + u(yourEV) + "</b> of a possible <b>" + u(optEV) + "</b> units &mdash; you grabbed <b>" + cap + "%</b> of the available edge.";
+            }
+            var r = el("wong-result"); r.className = "cc-result good";
+            r.innerHTML = "Shoe done: " + decisions.length + " rounds, you played <b>" + pct + "%</b> &middot; "
+              + (hintsUsed ? "count revealed " + hintsUsed + "&times;" : "no hints used") + "."
+              + "<small>" + capLine + "</small>"
+              + "<small>avg true count when you played " + fmt(pa) + " &nbsp;&middot;&nbsp; when you sat out " + fmt(sa) + "</small>";
             renderDist();
           }
           function renderDist() {
@@ -902,10 +1054,11 @@
             });
             el("wong-dist").innerHTML = html;
           }
-          [].forEach.call(el("wong-decide").children, function (b) { b.addEventListener("click", function () { decide(b.dataset.act === "play"); }); });
+          [].forEach.call(el("wong-decide").querySelectorAll("[data-act]"), function (b) { b.addEventListener("click", function () { decide(b.dataset.act === "play"); }); });
+          el("wong-hint").addEventListener("click", function () { if (active && !hinted) { hinted = true; hintsUsed++; status(); } });
           el("wong-new").addEventListener("click", newShoe);
           el("wong-decks").addEventListener("change", newShoe);
-          el("wong-show").addEventListener("change", status);
+          el("wong-decks-show").addEventListener("change", status);
           newShoe();
         })();
 
