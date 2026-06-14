@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0e1018">
-    <title>Card Counting Trainer - Ethan Mader</title>
-    <meta name="description" content="Practice card counting in the browser: Hi-Lo, Hi-Opt II, Zen, and Omega II, with adjustable speed and running-count quizzes.">
+    <title>Blackjack Trainer - Ethan Mader</title>
+    <meta name="description" content="Practice the skills of advantage play in the browser: card counting, basic strategy and the Illustrious 18, Kelly bet sizing, and back-counting (wonging).">
 
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -136,13 +136,80 @@
       }
       .cc-tags th { color: var(--muted); font-weight: 500; }
       .cc-tags caption { color: var(--muted); font-size: 0.8rem; padding-bottom: 5px; }
+
+      /* trainer tabs */
+      .cc-tabs {
+        display: flex; gap: 6px; justify-content: center; margin-bottom: 1.3rem;
+        border-bottom: 2px solid var(--line);
+      }
+      .cc-tab {
+        font: inherit; font-size: 0.98rem; cursor: pointer; background: none; border: none;
+        color: var(--muted); padding: 9px 18px; border-radius: 8px 8px 0 0; position: relative;
+      }
+      .cc-tab:hover { color: var(--ink); background: rgba(255,255,255,0.05); }
+      .cc-tab[aria-selected="true"] { color: var(--accent); font-weight: 700; background: var(--card); }
+      .cc-tab[aria-selected="true"]::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--accent);
+      }
+      .cc-panel { display: none; }
+      .cc-panel.active { display: block; }
+
+      /* strategy trainer: dealer + player rows */
+      .st-felt { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+      .st-row { display: flex; align-items: center; gap: 14px; }
+      .st-lbl { color: var(--muted); font-size: 0.82rem; width: 56px; text-align: right;
+                text-transform: uppercase; letter-spacing: 0.06em; }
+      .st-info { color: var(--ink); font-size: 1.0rem; margin: 1rem 0 0.2rem; min-height: 1.4em; }
+      .st-info .tc { color: var(--accent); font-weight: 700; }
+      .st-actions .cc-btn:disabled { opacity: 0.3; cursor: default; }
+      .st-actions .cc-btn:disabled:hover { background: rgba(255,255,255,0.08); }
+
+      /* basic-strategy chart */
+      .st-chart { margin-top: 1.5rem; overflow-x: auto; }
+      .st-chart table { margin: 0 auto; border-collapse: collapse; font-size: 0.72rem; }
+      .st-chart caption { color: var(--muted); font-size: 0.82rem; padding-bottom: 6px; }
+      .st-chart th { color: var(--muted); font-weight: 600; padding: 2px 5px; }
+      .st-chart td { padding: 3px 6px; text-align: center; color: #10131c; font-weight: 700;
+                     border: 1px solid var(--bg); min-width: 20px; }
+      .st-chart td.rh { color: #e9edf6; text-align: right; font-weight: 600; background: none; border: none; padding-right: 8px; }
+      .a-H { background: #e07a63; }   /* hit */
+      .a-S { background: #6bbf7b; }   /* stand */
+      .a-D { background: #5b9bd5; }   /* double */
+      .a-P { background: #b48be0; }   /* split */
+      .a-R { background: #c9ccd6; }   /* surrender */
+      .st-legend { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 0.6rem;
+                   display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+      .st-legend span b { color: #f2f5fb; }
+
+      /* bet-sizing + wonging shared bits */
+      .cc-num {
+        font: inherit; font-size: 1.1rem; width: 110px; text-align: center; color: var(--ink);
+        background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
+      }
+      .big-tc { font-size: 2.4rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+      .cc-explain { color: var(--muted); font-size: 0.84rem; max-width: 52ch; margin: 1rem auto 0; }
+      .wong-dist { max-width: 320px; margin: 0.8rem auto 0; font-size: 0.82rem; color: var(--muted); }
+      .wong-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+      .wong-bar .lab { width: 34px; text-align: right; color: var(--ink); }
+      .wong-bar .fill { height: 13px; border-radius: 3px; background: #3f6bcf; min-width: 2px; }
+      .wong-bar .fill.sit { background: #555c70; }
     </style>
 </head>
 <body>
     <a class="cc-back" href="blackjack.html">&larr; blackjack lab</a>
 
     <div class="cc-wrap">
-        <h1>Card Counting Trainer</h1>
+        <h1>Blackjack Trainer</h1>
+
+        <div class="cc-tabs" role="tablist" aria-label="Trainers">
+            <button class="cc-tab" role="tab" data-panel="count" aria-selected="true">Counting</button>
+            <button class="cc-tab" role="tab" data-panel="strategy" aria-selected="false">Strategy</button>
+            <button class="cc-tab" role="tab" data-panel="bet" aria-selected="false">Bet sizing</button>
+            <button class="cc-tab" role="tab" data-panel="wong" aria-selected="false">Wonging</button>
+        </div>
+
+        <!-- ===================== COUNTING ===================== -->
+        <div class="cc-panel active" id="panel-count">
         <p class="cc-sub">Keep the running count as cards come off the shoe, then check yourself.</p>
 
         <div class="cc-settings">
@@ -184,12 +251,11 @@
             <div class="cc-cards" id="cards"><div class="cc-playing-card back"></div></div>
             <div class="cc-status" id="status"></div>
             <div class="cc-buttons">
-                <button class="cc-btn primary" id="dealBtn">Deal</button>
-                <button class="cc-btn" id="pauseBtn">Pause</button>
+                <button class="cc-btn primary" id="primaryBtn">Deal</button>
                 <button class="cc-btn" id="checkBtn">Check count</button>
                 <button class="cc-btn" id="resetBtn">New shoe</button>
             </div>
-            <div class="cc-keys"><kbd>space</kbd> deal &nbsp; <kbd>p</kbd> pause &nbsp; <kbd>c</kbd> check &nbsp; <kbd>r</kbd> new shoe</div>
+            <div class="cc-keys"><kbd>space</kbd> deal / pause &nbsp; <kbd>c</kbd> check &nbsp; <kbd>r</kbd> new shoe</div>
 
             <div class="cc-quiz" id="quiz">
                 <div class="cc-q-label">Running count?</div>
@@ -217,6 +283,82 @@
             <a href="blackjack.html#systems">counting systems</a> &middot;
             <a href="blackjack.html#indexplays">index plays</a>
         </p>
+        </div><!-- /panel-count -->
+
+        <!-- ===================== STRATEGY ===================== -->
+        <div class="cc-panel" id="panel-strategy">
+            <p class="cc-sub">A hand is dealt against the dealer. Pick the mathematically best play.</p>
+            <div class="cc-settings">
+                <label><input type="checkbox" id="st-dev"> deviations (Illustrious 18)</label>
+                <label><input type="checkbox" id="st-surr" checked> surrender allowed</label>
+                <label><input type="checkbox" id="st-chart" checked> show strategy chart</label>
+            </div>
+            <div class="cc-stage">
+                <div class="st-felt">
+                    <div class="st-row"><span class="st-lbl">Dealer</span><div class="cc-cards" id="st-dealer"></div></div>
+                    <div class="st-row"><span class="st-lbl">You</span><div class="cc-cards" id="st-player"></div></div>
+                </div>
+                <div class="st-info" id="st-info"></div>
+                <div class="cc-buttons st-actions" id="st-actions">
+                    <button class="cc-btn" data-act="hit">Hit</button>
+                    <button class="cc-btn" data-act="stand">Stand</button>
+                    <button class="cc-btn" data-act="double">Double</button>
+                    <button class="cc-btn" data-act="split">Split</button>
+                    <button class="cc-btn" data-act="surrender">Surrender</button>
+                </div>
+                <div class="cc-result" id="st-result"></div>
+                <div class="cc-buttons"><button class="cc-btn primary" id="st-next">Next hand</button></div>
+                <div class="cc-score">
+                    <div><b id="st-score">0 / 0</b>correct</div>
+                    <div><b id="st-streak">0</b>streak</div>
+                    <div><b id="st-best">0</b>best</div>
+                </div>
+            </div>
+            <div class="st-chart" id="st-chart-wrap"></div>
+        </div>
+
+        <!-- ===================== BET SIZING ===================== -->
+        <div class="cc-panel" id="panel-bet">
+            <p class="cc-sub">Size your bet to the count. Bankroll is 1,000 units; bet the half-Kelly amount.</p>
+            <div class="cc-stage">
+                <div class="cc-status">true count</div>
+                <div class="big-tc" id="bet-tc"></div>
+                <div style="margin:1.1rem 0 0.3rem;">
+                    <input id="bet-input" class="cc-num" type="number" min="0" step="1" placeholder="units">
+                    <button class="cc-btn primary" id="bet-check">Check</button>
+                </div>
+                <div class="cc-result" id="bet-result"></div>
+                <div class="cc-buttons"><button class="cc-btn" id="bet-next">Next count</button></div>
+                <div class="cc-score">
+                    <div><b id="bet-score">0 / 0</b>within range</div>
+                    <div><b id="bet-streak">0</b>streak</div>
+                    <div><b id="bet-best">0</b>best</div>
+                </div>
+                <p class="cc-explain">Half-Kelly bet &asymp; &frac12; &times; (edge &divide; variance) &times; bankroll, where the edge is about 0.5% per true count above +1 and a blackjack hand's variance is about 1.3. At or below the +1 pivot you flat-bet the table minimum (1 unit). Within one unit counts as correct.</p>
+            </div>
+        </div>
+
+        <!-- ===================== WONGING ===================== -->
+        <div class="cc-panel" id="panel-wong">
+            <p class="cc-sub">Back-counting: decide each round whether to sit in, then see how well you picked the good shoes.</p>
+            <div class="cc-settings">
+                <label>Decks
+                    <select id="wong-decks"><option value="1">1</option><option value="2" selected>2</option><option value="6">6</option></select>
+                </label>
+                <label><input type="checkbox" id="wong-show"> show the count (easier)</label>
+            </div>
+            <div class="cc-stage">
+                <div class="cc-cards" id="wong-cards"><div class="cc-playing-card back"></div></div>
+                <div class="cc-status" id="wong-status"></div>
+                <div class="cc-buttons" id="wong-decide">
+                    <button class="cc-btn primary" data-act="play">Play this round</button>
+                    <button class="cc-btn" data-act="sit">Sit out</button>
+                </div>
+                <div class="cc-buttons"><button class="cc-btn" id="wong-new">New shoe</button></div>
+                <div class="cc-result" id="wong-result"></div>
+                <div class="wong-dist" id="wong-dist"></div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -242,6 +384,13 @@
 
         function tags() { return SYSTEMS[el("sys").value].tags; }
 
+        function showBacks() {                 // perflip face-down cards before dealing
+          var nb = parseInt(el("perflip").value, 10) || 1;
+          var s = "";
+          for (var z = 0; z < nb; z++) s += '<div class="cc-playing-card back"></div>';
+          el("cards").innerHTML = s;
+        }
+
         function buildShoe() {
           var decks = parseInt(el("decks").value, 10);
           shoe = [];
@@ -254,7 +403,7 @@
             var t = shoe[i]; shoe[i] = shoe[j]; shoe[j] = t;
           }
           seen = 0; running = 0;
-          el("cards").innerHTML = '<div class="cc-playing-card back"></div>';
+          showBacks();
           updateStatus();
         }
 
@@ -285,7 +434,7 @@
           }
           el("cards").innerHTML = html;
           updateStatus();
-          updatePauseLabel();          // "Start" -> "Resume" once cards are out
+          updatePrimaryLabel();        // "Start" -> "Resume" once cards are out
           if (seen >= shoe.length) { endOfShoe(); return; }
           if (el("randchk").checked && sinceCheck >= nextCheck) {
             rollNextCheck();
@@ -295,7 +444,8 @@
 
         function endOfShoe() {
           stopAuto();
-          el("status").innerHTML = "<b>End of shoe.</b> Check your count, then start a new shoe.";
+          el("status").innerHTML = "<b>End of shoe.</b> Check your count, then press Restart.";
+          updatePrimaryLabel();             // button becomes "Restart"
         }
 
         function updateStatus() {
@@ -357,17 +507,28 @@
 
         function manualMode() { return parseInt(el("speed").value, 10) === 0; }
 
-        function updatePauseLabel() {
-          var btn = el("pauseBtn");
-          btn.disabled = manualMode();
-          btn.textContent = !paused ? "Pause" : (seen === 0 ? "Start" : "Resume");
+        // One blue primary button. In manual mode it deals; in auto mode it
+        // starts / pauses / resumes the automatic dealing.
+        function ended() { return shoe.length > 0 && seen >= shoe.length; }
+
+        function updatePrimaryLabel() {
+          el("primaryBtn").textContent = ended()
+            ? "Reset"
+            : (manualMode() ? "Deal"
+              : (!paused ? "Pause" : (seen === 0 ? "Start" : "Resume")));
+        }
+
+        function primaryAction() {
+          if (ended()) { newShoe(); return; }   // shoe finished -> restart, waits at Start
+          if (manualMode()) deal();
+          else togglePause();
         }
 
         function applySpeed() {
           stopAuto();
           var ms = parseInt(el("speed").value, 10);
           if (ms > 0 && !paused) timer = setInterval(deal, ms);
-          updatePauseLabel();
+          updatePrimaryLabel();
         }
 
         function setPaused(p) {
@@ -393,33 +554,36 @@
           el("tagCaption").textContent = sys.name + " tag values";
         }
 
-        // A fresh shoe keeps the current run/pause state: auto-dealing keeps going,
-        // a paused trainer waits at "Start".
+        // A fresh shoe always waits at "Start": dealing only resumes when the
+        // user presses the button (or space).
         function newShoe() {
           stopAuto();
           closeQuiz();
+          paused = true;
           buildShoe();
           rollNextCheck();
           applySpeed();
         }
 
-        el("dealBtn").addEventListener("click", deal);
+        el("primaryBtn").addEventListener("click", primaryAction);
         el("checkBtn").addEventListener("click", openQuiz);
         el("resetBtn").addEventListener("click", newShoe);
-        el("pauseBtn").addEventListener("click", togglePause);
         el("submitBtn").addEventListener("click", submit);
         el("speed").addEventListener("change", applySpeed);
         el("decks").addEventListener("change", newShoe);
         el("sys").addEventListener("change", function () { newShoe(); renderTags(); });
+        el("perflip").addEventListener("change", function () { if (seen === 0) showBacks(); });
         el("randchk").addEventListener("change", rollNextCheck);
+        // Let the tab controller pause this trainer when the user leaves the tab.
+        window.CCount = { leave: function () { stopAuto(); paused = true; updatePrimaryLabel(); } };
         el("answer").addEventListener("keydown", function (e) {
           if (e.key === "Enter") submit();
         });
         document.addEventListener("keydown", function (e) {
           if (e.target === el("answer")) return;
-          if (e.code === "Space") { e.preventDefault(); deal(); }
+          if (!el("panel-count").classList.contains("active")) return;   // count tab only
+          if (e.code === "Space") { e.preventDefault(); primaryAction(); }
           else if (e.key === "c" || e.key === "C") openQuiz();
-          else if (e.key === "p" || e.key === "P") togglePause();
           else if (e.key === "r" || e.key === "R") newShoe();
         });
 
@@ -429,6 +593,306 @@
         buildShoe();
         rollNextCheck();
         applySpeed();
+      })();
+    </script>
+
+    <script>
+      (function () {
+        var el = function (id) { return document.getElementById(id); };
+        var SUITS = [["♠", false], ["♥", true], ["♦", true], ["♣", false]];
+        var RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+        function suit() { return Math.floor(Math.random() * 4); }
+        function cardFaceHTML(c) {
+          var su = SUITS[c.suit], lab = RANKS[c.rank];
+          return '<div class="cc-playing-card' + (su[1] ? ' red' : '') + '">'
+               + '<div class="corner">' + lab + '<br>' + su[0] + '</div>'
+               + '<div class="pip">' + su[0] + '</div>'
+               + '<div class="corner flip">' + lab + '<br>' + su[0] + '</div></div>';
+        }
+        function backHTML() { return '<div class="cc-playing-card back"></div>'; }
+        function makeShoe(decks) {
+          var sh = [];
+          for (var d = 0; d < decks; d++) for (var s = 0; s < 4; s++) for (var r = 0; r < 13; r++) sh.push({ rank: r, suit: s });
+          for (var i = sh.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = sh[i]; sh[i] = sh[j]; sh[j] = t; }
+          return sh;
+        }
+        function cardVal(r) { return r === 0 ? 11 : Math.min(r + 1, 10); }
+        function upRankOf(r) { return r === 0 ? 1 : Math.min(r + 1, 10); }   // dealer upcard value (A=1)
+        function hiloTag(r) { var v = Math.min(r + 1, 10); return (v >= 2 && v <= 6) ? 1 : ((v === 1 || v === 10) ? -1 : 0); }
+        function handValue(cards) {
+          var total = 0, aces = 0;
+          cards.forEach(function (r) { if (r === 0) { aces++; total += 11; } else total += Math.min(r + 1, 10); });
+          while (total > 21 && aces > 0) { total -= 10; aces--; }
+          return { total: total, soft: aces > 0 };
+        }
+
+        // --- basic strategy (6-deck, dealer hits soft 17, DAS) + hard-total I18 ---
+        var HIT = "hit", STAND = "stand", DBL = "double", SPLIT = "split", SURR = "surrender";
+        function has(up, arr) { return arr.indexOf(up) >= 0; }
+        function hardPlay(t, up) {
+          if (t >= 17) return STAND;
+          if (t >= 13) return has(up, [2,3,4,5,6]) ? STAND : HIT;
+          if (t === 12) return has(up, [4,5,6]) ? STAND : HIT;
+          if (t === 11) return DBL;
+          if (t === 10) return (up >= 2 && up <= 9) ? DBL : HIT;
+          if (t === 9) return has(up, [3,4,5,6]) ? DBL : HIT;
+          return HIT;
+        }
+        function softPlay(t, up) {
+          if (t >= 20) return STAND;
+          if (t === 19) return up === 6 ? DBL : STAND;
+          if (t === 18) return has(up, [2,3,4,5,6]) ? DBL : (has(up, [7,8]) ? STAND : HIT);
+          if (t === 17) return has(up, [3,4,5,6]) ? DBL : HIT;
+          if (t >= 15) return has(up, [4,5,6]) ? DBL : HIT;
+          if (t >= 13) return has(up, [5,6]) ? DBL : HIT;
+          return HIT;
+        }
+        function pairSplit(rk, up) {
+          if (rk === 1) return true;
+          if (rk === 10) return false;
+          if (rk === 9) return has(up, [2,3,4,5,6,8,9]);
+          if (rk === 8) return true;
+          if (rk === 7) return has(up, [2,3,4,5,6,7]);
+          if (rk === 6) return has(up, [2,3,4,5,6]);
+          if (rk === 5) return false;
+          if (rk === 4) return has(up, [5,6]);
+          if (rk === 2 || rk === 3) return has(up, [2,3,4,5,6,7]);
+          return false;
+        }
+        function surrHard(t, up) {
+          if (t === 16) return has(up, [9,10,1]);
+          if (t === 15) return up === 10 || up === 1;
+          if (t === 17) return up === 1;
+          return false;
+        }
+        function deviation(t, up, tc) {
+          if (t === 16 && up === 10) return tc >= 0 ? STAND : null;
+          if (t === 16 && up === 9) return tc >= 5 ? STAND : null;
+          if (t === 15 && up === 10) return tc >= 4 ? STAND : null;
+          if (t === 13 && up === 2) return tc < -1 ? HIT : null;
+          if (t === 13 && up === 3) return tc < -2 ? HIT : null;
+          if (t === 12 && up === 2) return tc >= 3 ? STAND : null;
+          if (t === 12 && up === 3) return tc >= 2 ? STAND : null;
+          if (t === 12 && up === 4) return tc < 0 ? HIT : null;
+          if (t === 12 && up === 5) return tc < -2 ? HIT : null;
+          if (t === 12 && up === 6) return tc < -1 ? HIT : null;
+          if (t === 11 && up === 1) return tc >= 1 ? DBL : null;
+          if (t === 10 && (up === 10 || up === 1)) return tc >= 4 ? DBL : null;
+          if (t === 9 && up === 2) return tc >= 1 ? DBL : null;
+          if (t === 9 && up === 7) return tc >= 3 ? DBL : null;
+          return null;
+        }
+        function pairRankOf(cards) {
+          if (cards.length !== 2) return 0;
+          var a = cardVal(cards[0]), b = cardVal(cards[1]);
+          if (a !== b) return 0;
+          return cards[0] === 0 ? 1 : a;        // aces -> 1; any two ten-values -> 10
+        }
+        function bestPlay(cards, up, opt) {
+          var hv = handValue(cards), t = hv.total, soft = hv.soft, pr = pairRankOf(cards);
+          if (opt.surrender && pr === 8 && up === 1) return SURR;        // 8,8 v A (H17): surrender, not split
+          if (pr) {
+            if (opt.dev && pr === 10) { if (up === 5 && opt.tc >= 5) return SPLIT; if (up === 6 && opt.tc >= 4) return SPLIT; }
+            if (pairSplit(pr, up)) return SPLIT;       // a non-split pair falls through to its total
+          }
+          // count deviations (hard non-pair) override basic strategy, including its surrender
+          if (!soft && pr === 0 && opt.dev) { var d = deviation(t, up, opt.tc); if (d) return d; }
+          if (opt.surrender && pr === 0 && !soft && surrHard(t, up)) return SURR;
+          return soft ? softPlay(t, up) : hardPlay(t, up);
+        }
+        var ACT = { hit: "hit", stand: "stand", double: "double", split: "split", surrender: "surrender" };
+
+        // ===================== TAB CONTROLLER =====================
+        var tabs = Array.prototype.slice.call(document.querySelectorAll(".cc-tab"));
+        function selectTab(name) {
+          tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.panel === name)); });
+          ["count", "strategy", "bet", "wong"].forEach(function (p) { el("panel-" + p).classList.toggle("active", p === name); });
+          if (name !== "count" && window.CCount) window.CCount.leave();
+        }
+        tabs.forEach(function (t) {
+          t.addEventListener("click", function () { selectTab(t.dataset.panel); history.replaceState(null, "", "#" + t.dataset.panel); });
+        });
+
+        // ===================== STRATEGY =====================
+        (function () {
+          var shoe = [], hand = null, answered = false, sc = 0, tot = 0, streak = 0, best = 0;
+          function draw() { if (shoe.length < 10) shoe = makeShoe(2); return shoe.pop().rank; }
+          function deal() {
+            var p, upIdx;
+            do { p = [draw(), draw()]; upIdx = draw(); } while (handValue(p).total === 21);
+            var up = upRankOf(upIdx);
+            var tc = el("st-dev").checked ? (Math.floor(Math.random() * 11) - 4) : 0;
+            hand = { p: p, up: up, tc: tc };
+            answered = false;
+            el("st-dealer").innerHTML = cardFaceHTML({ rank: upIdx, suit: suit() }) + backHTML();
+            el("st-player").innerHTML = p.map(function (r) { return cardFaceHTML({ rank: r, suit: suit() }); }).join("");
+            var hv = handValue(p);
+            var info = "You have <b>" + (hv.soft ? "soft " : "") + hv.total + (pairRankOf(p) ? " (a pair)" : "")
+              + "</b> vs dealer <b>" + (up === 1 ? "A" : up) + "</b>.";
+            if (el("st-dev").checked) info += ' &nbsp;<span class="tc">true count ' + (tc >= 0 ? "+" : "") + tc + "</span>";
+            el("st-info").innerHTML = info;
+            el("st-result").textContent = ""; el("st-result").className = "cc-result";
+            setActions(true, pairRankOf(p) > 0, el("st-surr").checked);
+          }
+          function setActions(on, pair, surr) {
+            [].forEach.call(el("st-actions").children, function (b) {
+              var a = b.dataset.act;
+              b.disabled = !(on && (a === "split" ? pair : (a === "surrender" ? surr : true)));
+            });
+          }
+          function pick(act) {
+            if (answered || !hand) return;
+            var opt = { surrender: el("st-surr").checked, dev: el("st-dev").checked, tc: hand.tc };
+            var bp = bestPlay(hand.p, hand.up, opt);
+            tot++;
+            var r = el("st-result"), hv = handValue(hand.p);
+            var dev = opt.dev && !hv.soft && pairRankOf(hand.p) === 0 && deviation(hv.total, hand.up, hand.tc);
+            if (act === bp) {
+              sc++; streak++; best = Math.max(best, streak);
+              r.className = "cc-result good";
+              r.innerHTML = "Correct: " + ACT[bp] + (dev ? "<small>a count deviation from basic</small>" : "");
+            } else {
+              streak = 0;
+              r.className = "cc-result bad";
+              r.innerHTML = "You chose " + ACT[act] + "; best is <b>" + ACT[bp] + "</b>"
+                + (dev ? "<small>a count deviation from basic strategy</small>" : "");
+            }
+            el("st-score").textContent = sc + " / " + tot;
+            el("st-streak").textContent = streak;
+            el("st-best").textContent = best;
+            answered = true;
+            setActions(false, false, false);
+          }
+          function letter(a) { return a === HIT ? "H" : a === STAND ? "S" : a === DBL ? "D" : a === SPLIT ? "P" : "R"; }
+          function rankIdxForVal(v) { return v === 1 ? 0 : (v === 10 ? 9 : v - 1); }
+          function renderChart() {
+            if (!el("st-chart").checked) { el("st-chart-wrap").innerHTML = ""; return; }
+            var ups = [2,3,4,5,6,7,8,9,10,1], surr = el("st-surr").checked;
+            function rowFn(label, fn) {
+              return '<tr><td class="rh">' + label + "</td>"
+                + ups.map(function (u) { var a = fn(u); return '<td class="a-' + letter(a) + '">' + letter(a) + "</td>"; }).join("") + "</tr>";
+            }
+            var html = '<table><caption>Basic strategy &mdash; 6 decks, dealer hits soft 17' + (surr ? ", late surrender" : "") + "</caption>";
+            html += '<tr><th></th>' + ups.map(function (u) { return "<th>" + (u === 1 ? "A" : u) + "</th>"; }).join("") + "</tr>";
+            for (var t = 17; t >= 8; t--) html += rowFn("Hard " + t, (function (tt) { return function (u) { return (surr && surrHard(tt, u)) ? SURR : hardPlay(tt, u); }; })(t));
+            for (var s = 20; s >= 13; s--) html += rowFn("Soft " + s, (function (ss) { return function (u) { return softPlay(ss, u); }; })(s));
+            [1,10,9,8,7,6,5,4,3,2].forEach(function (rk) {
+              var lab = rk === 1 ? "A,A" : (rk === 10 ? "T,T" : rk + "," + rk);
+              html += rowFn(lab, function (u) { var c = [rankIdxForVal(rk), rankIdxForVal(rk)]; return bestPlay(c, u, { surrender: surr, dev: false, tc: 0 }); });
+            });
+            html += "</table><div class='st-legend'><span><b>H</b> hit</span><span><b>S</b> stand</span><span><b>D</b> double</span><span><b>P</b> split</span><span><b>R</b> surrender</span></div>";
+            el("st-chart-wrap").innerHTML = html;
+          }
+          [].forEach.call(el("st-actions").children, function (b) { b.addEventListener("click", function () { pick(b.dataset.act); }); });
+          el("st-next").addEventListener("click", deal);
+          el("st-dev").addEventListener("change", deal);
+          el("st-surr").addEventListener("change", function () { deal(); renderChart(); });
+          el("st-chart").addEventListener("change", renderChart);
+          deal(); renderChart();
+        })();
+
+        // ===================== BET SIZING =====================
+        (function () {
+          var tc = 0, answered = false, sc = 0, tot = 0, streak = 0, best = 0, BANK = 1000;
+          function kelly(t) { var adv = 0.005 * Math.max(t - 1, 0); return Math.min(Math.max(1, Math.round(0.5 * adv / 1.3 * BANK)), 12); }
+          function next() {
+            tc = Math.floor(Math.random() * 10) - 3;
+            answered = false;
+            el("bet-tc").textContent = (tc >= 0 ? "+" : "") + tc;
+            el("bet-input").value = "";
+            el("bet-result").textContent = ""; el("bet-result").className = "cc-result";
+            el("bet-input").focus();
+          }
+          function check() {
+            if (answered) return;
+            var v = parseInt(el("bet-input").value, 10);
+            if (isNaN(v)) return;
+            var opt = kelly(tc); tot++;
+            var r = el("bet-result"), u = opt === 1 ? " unit" : " units";
+            if (Math.abs(v - opt) <= 1) {
+              sc++; streak++; best = Math.max(best, streak);
+              r.className = "cc-result good"; r.innerHTML = "Good: half-Kelly is <b>" + opt + u + "</b>";
+            } else {
+              streak = 0;
+              r.className = "cc-result bad"; r.innerHTML = "Half-Kelly is <b>" + opt + u + "</b> (you bet " + v + ")";
+            }
+            el("bet-score").textContent = sc + " / " + tot;
+            el("bet-streak").textContent = streak;
+            el("bet-best").textContent = best;
+            answered = true;
+          }
+          el("bet-check").addEventListener("click", check);
+          el("bet-next").addEventListener("click", next);
+          el("bet-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { answered ? next() : check(); } });
+          next();
+        })();
+
+        // ===================== WONGING =====================
+        (function () {
+          var shoe = [], seen = 0, running = 0, cut = 0, decisions = [], active = false;
+          function decksLeft() { return Math.max((shoe.length - seen) / 52, 0.25); }
+          function tc() { return running / decksLeft(); }
+          function newShoe() {
+            shoe = makeShoe(parseInt(el("wong-decks").value, 10));
+            seen = 0; running = 0; decisions = []; active = true;
+            cut = Math.floor(shoe.length * 0.75);
+            el("wong-cards").innerHTML = backHTML();
+            el("wong-result").textContent = ""; el("wong-result").className = "cc-result";
+            el("wong-dist").innerHTML = "";
+            el("wong-decide").style.display = "";
+            status();
+          }
+          function status() {
+            var s = "Round <b>" + (decisions.length + 1) + "</b> &nbsp;&middot;&nbsp; decks left <b>" + decksLeft().toFixed(1) + "</b>";
+            if (el("wong-show").checked) { var t = tc(); s += " &nbsp;&middot;&nbsp; true count <b>" + (t >= 0 ? "+" : "") + t.toFixed(1) + "</b>"; }
+            el("wong-status").innerHTML = s;
+          }
+          function decide(play) {
+            if (!active) return;
+            decisions.push({ tc: tc(), play: play });
+            var n = 3 + Math.floor(Math.random() * 4), html = "";
+            for (var k = 0; k < n && seen < shoe.length; k++) { var c = shoe[seen++]; running += hiloTag(c.rank); html += cardFaceHTML(c); }
+            el("wong-cards").innerHTML = html;
+            if (seen >= cut) finish(); else status();
+          }
+          function finish() {
+            active = false;
+            el("wong-decide").style.display = "none";
+            var played = decisions.filter(function (d) { return d.play; });
+            var sat = decisions.filter(function (d) { return !d.play; });
+            function avg(a) { return a.length ? a.reduce(function (s, d) { return s + d.tc; }, 0) / a.length : null; }
+            var pa = avg(played), sa = avg(sat), pct = Math.round(100 * played.length / Math.max(decisions.length, 1));
+            function fmt(x) { return x === null ? "&mdash;" : (x >= 0 ? "+" : "") + x.toFixed(1); }
+            var r = el("wong-result"); r.className = "cc-result";
+            r.innerHTML = "Shoe done. You played <b>" + pct + "%</b> of rounds."
+              + "<small>avg true count when you played " + fmt(pa) + " &nbsp;&middot;&nbsp; when you sat out " + fmt(sa)
+              + (pa !== null && sa !== null && pa > sa ? " &nbsp;&mdash; good, you played the richer counts" : "") + "</small>";
+            renderDist();
+          }
+          function renderDist() {
+            var bins = {};
+            decisions.forEach(function (d) { var b = Math.max(-5, Math.min(6, Math.floor(d.tc))); bins[b] = bins[b] || { p: 0, s: 0 }; bins[b][d.play ? "p" : "s"]++; });
+            var keys = Object.keys(bins).map(Number).sort(function (a, b) { return b - a; });
+            var maxc = 1; keys.forEach(function (b) { maxc = Math.max(maxc, bins[b].p + bins[b].s); });
+            var html = '<div style="text-align:center;margin-bottom:5px;">rounds by true count (blue = played, grey = sat)</div>';
+            keys.forEach(function (b) {
+              var o = bins[b];
+              html += '<div class="wong-bar"><span class="lab">' + (b >= 0 ? "+" : "") + b + '</span>'
+                + '<span class="fill" style="width:' + (190 * o.p / maxc) + 'px"></span>'
+                + '<span class="fill sit" style="width:' + (190 * o.s / maxc) + 'px"></span></div>';
+            });
+            el("wong-dist").innerHTML = html;
+          }
+          [].forEach.call(el("wong-decide").children, function (b) { b.addEventListener("click", function () { decide(b.dataset.act === "play"); }); });
+          el("wong-new").addEventListener("click", newShoe);
+          el("wong-decks").addEventListener("change", newShoe);
+          el("wong-show").addEventListener("change", status);
+          newShoe();
+        })();
+
+        // ===================== INIT =====================
+        var h = (location.hash || "").slice(1);
+        if (["count", "strategy", "bet", "wong"].indexOf(h) >= 0) selectTab(h);
       })();
     </script>
 </body>
