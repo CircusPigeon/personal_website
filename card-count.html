@@ -162,6 +162,10 @@
                 text-transform: uppercase; letter-spacing: 0.06em; }
       .st-info { color: var(--ink); font-size: 1.0rem; margin: 1rem 0 0.2rem; min-height: 1.4em; }
       .st-info .tc { color: var(--accent); font-weight: 700; }
+      /* insurance prompt: clear gap from the hand-action buttons below it */
+      #st-ins { margin: 0.6rem 0 1.2rem; }
+      /* insurance feedback only takes space when it actually has a message */
+      #st-ins-result:empty { display: none; }
       .st-actions .cc-btn:disabled { opacity: 0.3; cursor: default; }
       .st-actions .cc-btn:disabled:hover { background: rgba(255,255,255,0.08); }
 
@@ -188,7 +192,7 @@
         background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px;
       }
       .big-tc { font-size: 2.4rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
-      .cc-explain { color: var(--muted); font-size: 0.84rem; max-width: 52ch; margin: 1rem auto 0; }
+      .cc-explain { color: var(--muted); font-size: 0.84rem; max-width: 60ch; margin: 1.2rem auto 0; text-align: center; }
       .wong-dist { max-width: 320px; margin: 0.8rem auto 0; font-size: 0.82rem; color: var(--muted); }
       .wong-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
       .wong-bar .lab { width: 34px; text-align: right; color: var(--ink); }
@@ -315,6 +319,10 @@
                     <div class="st-row"><span class="st-lbl">You</span><div class="cc-cards" id="st-player"></div></div>
                 </div>
                 <div class="st-info" id="st-info"></div>
+                <div class="cc-buttons" id="st-ins" style="display:none;">
+                    <button class="cc-btn primary" data-ins="take">Take insurance</button>
+                    <button class="cc-btn" data-ins="decline">Decline</button>
+                </div>
                 <div class="cc-buttons st-actions" id="st-actions">
                     <button class="cc-btn" data-act="hit">Hit</button>
                     <button class="cc-btn" data-act="stand">Stand</button>
@@ -322,8 +330,12 @@
                     <button class="cc-btn" data-act="split">Split</button>
                     <button class="cc-btn" data-act="surrender">Surrender</button>
                 </div>
+                <div class="cc-result" id="st-ins-result"></div>
                 <div class="cc-result" id="st-result"></div>
-                <div class="cc-buttons"><button class="cc-btn primary" id="st-next">Next hand</button></div>
+                <div class="cc-buttons">
+                    <button class="cc-btn primary" id="st-next">Next hand</button>
+                    <button class="cc-btn" id="st-reset">Reset</button>
+                </div>
                 <div class="cc-score">
                     <div><b id="st-score">0 / 0</b>correct</div>
                     <div><b id="st-streak">0</b>streak</div>
@@ -354,8 +366,8 @@
                     <div><b id="bet-streak">0</b>streak</div>
                     <div><b id="bet-best">0</b>best</div>
                 </div>
-                <p class="cc-explain">Half-Kelly bet &asymp; &frac12; &times; (edge &divide; variance) &times; bankroll, where the edge is about 0.5% per true count above +1 and a blackjack hand's variance is about 1.3. At or below the +1 pivot you flat-bet the table minimum (1 unit). Rounding the exact half-Kelly up or down both count as correct.</p>
             </div>
+            <p class="cc-explain">Half-Kelly bet &asymp; &frac12; &times; (edge &divide; variance) &times; bankroll, where the edge is about 0.5% per true count above +1 and a blackjack hand's variance is about 1.3. At or below the +1 pivot you flat-bet the table minimum (1 unit). Rounding the exact half-Kelly up or down both count as correct.</p>
         </div>
 
         <!-- ===================== WONGING ===================== -->
@@ -364,6 +376,9 @@
             <div class="cc-settings">
                 <label>Decks
                     <select id="wong-decks"><option value="2" selected>2</option><option value="4">4</option><option value="6">6</option></select>
+                </label>
+                <label>Penetration
+                    <select id="wong-pen"><option value="0.5">50%</option><option value="0.65">65%</option><option value="0.75" selected>75%</option><option value="0.85">85%</option></select>
                 </label>
                 <label><input type="checkbox" id="wong-decks-show" checked> show decks remaining</label>
             </div>
@@ -383,8 +398,8 @@
                 <div class="cc-buttons" style="margin-top:14px;"><button class="cc-btn" id="wong-new">New shoe</button></div>
                 <div class="cc-result" id="wong-result"></div>
                 <div class="wong-dist" id="wong-dist"></div>
-                <p class="cc-explain">The <b>true count</b> is the running Hi-Lo count divided by the number of decks remaining in the shoe &mdash; that is what tells you the edge. &ldquo;Edge captured&rdquo; assumes a flat 1-unit bet each round you enter; an optimal back-counter plays the rounds with a true count of 0 or higher and sits out the negative counts. Use <b>Reveal count</b> sparingly &mdash; the goal is to keep the count in your head.</p>
             </div>
+            <p class="cc-explain">The <b>true count</b> is the running Hi-Lo count divided by the number of decks remaining in the shoe &mdash; that is what tells you the edge. &ldquo;Edge captured&rdquo; assumes a flat 1-unit bet each round you enter; the break-even count is about <b>+1</b> (the ~0.5% house edge off the top is cancelled by ~0.5% per true count), so an optimal back-counter enters at +1 or higher and sits out the rest. Use <b>Reveal count</b> sparingly &mdash; the goal is to keep the count in your head.</p>
         </div>
     </div>
 
@@ -742,7 +757,7 @@
 
         // ===================== STRATEGY =====================
         (function () {
-          var shoe = [], hand = null, answered = false, sc = 0, tot = 0, streak = 0, best = 0;
+          var shoe = [], hand = null, answered = false, insActive = false, sc = 0, tot = 0, streak = 0, best = 0;
           function draw() { if (shoe.length < 10) shoe = makeShoe(2); return shoe.pop().rank; }
           function deal() {
             var p, upIdx;
@@ -759,7 +774,37 @@
             if (el("st-dev").checked) info += ' &nbsp;<span class="tc">true count ' + (tc >= 0 ? "+" : "") + tc + "</span>";
             el("st-info").innerHTML = info;
             el("st-result").textContent = ""; el("st-result").className = "cc-result";
-            setActions(true, pairRankOf(p) > 0, el("st-surr").checked);
+            el("st-ins-result").textContent = ""; el("st-ins-result").className = "cc-result";
+            // Insurance is always offered when the dealer shows an ace.
+            if (up === 1) {
+              insActive = true;
+              el("st-ins").style.display = "";
+              setActions(false, false, false);
+            } else {
+              insActive = false;
+              el("st-ins").style.display = "none";
+              setActions(true, pairRankOf(p) > 0, el("st-surr").checked);
+            }
+          }
+          function insure(take) {
+            if (!insActive || !hand) return;
+            var dev = el("st-dev").checked;
+            var should = dev && hand.tc >= 3;          // take only with a count rich enough: index +3
+            hand.insCorrect = (take === should);       // scored together with the play, not on its own
+            var r = el("st-ins-result"), tcs = (hand.tc >= 0 ? "+" : "") + hand.tc;
+            var why = dev
+              ? "<small>true count " + tcs + "; the insurance index is +3</small>"
+              : "<small>without a count, insurance is a losing side bet &mdash; basic strategy always declines</small>";
+            if (hand.insCorrect) {
+              r.className = "cc-result good";
+              r.innerHTML = "Insurance: correct to <b>" + (should ? "take" : "decline") + "</b>" + why;
+            } else {
+              r.className = "cc-result bad";
+              r.innerHTML = "Insurance: you " + (take ? "took" : "declined") + ", but the play is to <b>" + (should ? "take" : "decline") + "</b>" + why;
+            }
+            insActive = false;
+            el("st-ins").style.display = "none";
+            setActions(true, pairRankOf(hand.p) > 0, el("st-surr").checked);
           }
           function setActions(on, pair, surr) {
             [].forEach.call(el("st-actions").children, function (b) {
@@ -768,18 +813,22 @@
             });
           }
           function pick(act) {
-            if (answered || !hand) return;
+            if (answered || !hand || insActive) return;
             var opt = { surrender: el("st-surr").checked, dev: el("st-dev").checked, tc: hand.tc };
             var bp = bestPlay(hand.p, hand.up, opt);
+            var playOk = (act === bp);
+            var insOk = hand.up !== 1 || hand.insCorrect;   // ace hands also need the insurance call right
+            var both = playOk && insOk;
             tot++;
+            if (both) { sc++; streak++; best = Math.max(best, streak); }
+            else { streak = 0; }
             var r = el("st-result"), hv = handValue(hand.p);
             var dev = opt.dev && !hv.soft && pairRankOf(hand.p) === 0 && deviation(hv.total, hand.up, hand.tc);
-            if (act === bp) {
-              sc++; streak++; best = Math.max(best, streak);
-              r.className = "cc-result good";
-              r.innerHTML = "Correct: " + ACT[bp] + (dev ? "<small>a count deviation from basic</small>" : "");
+            if (playOk) {
+              r.className = "cc-result " + (insOk ? "good" : "bad");
+              r.innerHTML = "Correct: " + ACT[bp] + (dev ? "<small>a count deviation from basic</small>" : "")
+                + (insOk ? "" : "<small>&hellip; but the insurance call was wrong, so the hand doesn't count</small>");
             } else {
-              streak = 0;
               r.className = "cc-result bad";
               r.innerHTML = "You chose " + ACT[act] + "; best is <b>" + ACT[bp] + "</b>"
                 + (dev ? "<small>a count deviation from basic strategy</small>" : "");
@@ -811,7 +860,15 @@
             el("st-chart-wrap").innerHTML = html;
           }
           [].forEach.call(el("st-actions").children, function (b) { b.addEventListener("click", function () { pick(b.dataset.act); }); });
+          [].forEach.call(el("st-ins").children, function (b) { b.addEventListener("click", function () { insure(b.dataset.ins === "take"); }); });
           el("st-next").addEventListener("click", deal);
+          el("st-reset").addEventListener("click", function () {
+            sc = tot = streak = best = 0;
+            el("st-score").textContent = "0 / 0";
+            el("st-streak").textContent = "0";
+            el("st-best").textContent = "0";
+            deal();
+          });
           el("st-dev").addEventListener("change", deal);
           el("st-surr").addEventListener("change", function () { deal(); renderChart(); });
           el("st-chart").addEventListener("change", renderChart);
@@ -875,7 +932,7 @@
           function decksLeft() { return Math.max((shoe.length - seen) / 52, 0.25); }
           function trueCount() { return running / decksLeft(); }
           // Flat-bet edge by true count (~0.5% per true count, roughly break-even at 0), capped.
-          function edge(t) { return Math.max(-0.015, Math.min(0.02, 0.005 * t)); }
+          function edge(t) { return Math.max(-0.015, Math.min(0.02, 0.005 * (t - 1))); }
           function take() { var c = shoe[seen++]; running += hiloTag(c.rank); return c; }
           function ranksOf(cards) { return cards.map(function (c) { return c.rank; }); }
           function rankName(v) { return v === 1 ? "A" : (v === 10 ? "10" : String(v)); }
@@ -980,7 +1037,7 @@
           function newShoe() {
             shoe = makeShoe(parseInt(el("wong-decks").value, 10));
             seen = 0; running = 0; decisions = []; active = true; hintsUsed = 0;
-            cut = Math.floor(shoe.length * 0.75);
+            cut = Math.floor(shoe.length * parseFloat(el("wong-pen").value));
             el("wong-dealer").innerHTML = backHTML();
             el("wong-dummy").innerHTML = backHTML();
             el("wong-you").innerHTML = backHTML();
@@ -1058,6 +1115,7 @@
           el("wong-hint").addEventListener("click", function () { if (active && !hinted) { hinted = true; hintsUsed++; status(); } });
           el("wong-new").addEventListener("click", newShoe);
           el("wong-decks").addEventListener("change", newShoe);
+          el("wong-pen").addEventListener("change", newShoe);
           el("wong-decks-show").addEventListener("change", status);
           newShoe();
         })();
