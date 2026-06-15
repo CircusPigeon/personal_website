@@ -194,6 +194,8 @@
       .big-tc { font-size: 2.4rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
       .cc-explain { color: var(--muted); font-size: 0.84rem; max-width: 60ch; margin: 1.2rem auto 0; text-align: center; }
       .wong-dist { max-width: 320px; margin: 0.8rem auto 0; font-size: 0.82rem; color: var(--muted); }
+      /* mid-shoe these are empty; collapse them so the box ends just below the buttons */
+      #wong-result:empty, #wong-dist:empty { display: none; }
       .wong-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
       .wong-bar .lab { width: 34px; text-align: right; color: var(--ink); }
       .wong-bar .fill { height: 13px; border-radius: 3px; background: #3f6bcf; min-width: 2px; }
@@ -360,7 +362,10 @@
                     <button class="cc-btn primary" id="bet-check">Check</button>
                 </div>
                 <div class="cc-result" id="bet-result"></div>
-                <div class="cc-buttons"><button class="cc-btn" id="bet-next">Next count</button></div>
+                <div class="cc-buttons">
+                    <button class="cc-btn" id="bet-next">Next count</button>
+                    <button class="cc-btn" id="bet-reset">Reset</button>
+                </div>
                 <div class="cc-score">
                     <div><b id="bet-score">0 / 0</b>within range</div>
                     <div><b id="bet-streak">0</b>streak</div>
@@ -921,6 +926,13 @@
           }
           el("bet-check").addEventListener("click", check);
           el("bet-next").addEventListener("click", next);
+          el("bet-reset").addEventListener("click", function () {
+            sc = tot = streak = best = 0;
+            el("bet-score").textContent = "0 / 0";
+            el("bet-streak").textContent = "0";
+            el("bet-best").textContent = "0";
+            next();
+          });
           el("bet-rand").addEventListener("change", next);
           el("bet-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { answered ? next() : check(); } });
           next();
