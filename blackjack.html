@@ -399,6 +399,15 @@
                     <figcaption>Half Kelly: most paths grow, ~13% bust (red). Full Kelly: wild swings and ~42% bust. 120 sample paths drawn per panel; bust rates come from 8,000 simulated trips.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> the optimal bet size is well below the growth-maximizing one. Half-Kelly keeps almost all of the growth for a fraction of the ruin risk.</div>
+
+                <h3>How long until the edge actually shows?</h3>
+                <p>Surviving the variance is only half the battle &mdash; even a well-funded bankroll waits a long time for the edge to surface. The number that captures this is <strong>N<sub>0</sub></strong>: the count of hands at which your expected profit equals one standard deviation of your results &mdash; the point where you're first reliably (about 84%) ahead. Below it, a genuinely winning player routinely sits at a loss. It's the sample size of advantage play: expected profit grows linearly with hands while the noise grows only with the square root, so the edge always wins eventually, just slowly. And because N<sub>0</sub> scales as variance &divide; edge<sup>2</sup>, the single biggest lever on how slowly is the game you sit at.</p>
+                <figure class="bj-fig">
+                    <img src="assets/images/blackjack/n0_by_decks.png" alt="N0 on a log scale and win rate per 100 hands versus number of decks.">
+                    <figcaption>Fewer decks mean richer, more frequent high counts, so the edge (green) climbs from ~0.8% in a 6-deck shoe to ~3% at single deck &mdash; and N<sub>0</sub> (bars, log scale) collapses from ~59,000 hands to ~4,000. Same Hi-Lo play, 1&ndash;16 spread, and 75% penetration throughout; only the deck count changes. Thin games take more hands even to <em>measure</em>, so the run length scales with deck count (0.3&ndash;1.5M hands).</figcaption>
+                </figure>
+                <p>That range is why serious players are obsessive about <em>game selection</em>. A 6-deck shoe with a full spread is a real grind &mdash; roughly <b>59,000 hands</b>, on the order of <b>600 hours</b> at a brisk pace, before the edge reliably outruns the variance. Move to the double-deck game an advantage player actually hunts for and it drops to about <b>9,000 hands</b> (~90 hours); a single deck, ~4,000. Deeper penetration and back-counting (wonging) pull it down further still. So the discouraging six-deck figure isn't &ldquo;how slow counting is&rdquo; &mdash; it's how slow the <em>worst common game</em> is, and choosing a better table is the cheapest fix there is.</p>
+                <div class="bj-take"><strong>Takeaway:</strong> the edge is real, but how fast it shows depends enormously on the game. A counter's most consequential choice isn't the count itself &mdash; it's sitting where the edge is fat enough that variance gives up in thousands of hands, not hundreds of thousands.</div>
             </div>
         </section>
 
@@ -430,12 +439,15 @@
             <div class="bj-card">
                 <h2>Do other players "ruin" the shoe?</h2>
                 <p class="bj-q">A common fallacy: a bad player at the table burns the good cards. True?</p>
-                <p>It may feel true, but over many hands, their decisions just remove random cards, which cancels out.</p>
+                <p>It may feel true, but over many hands, their decisions just remove random cards, which cancels out. The same logic dispatches the related myth that the player at third base (last to act) "steals the dealer's bust card" by hitting when they shouldn't: that card is as likely to have helped the dealer as hurt them, so across many rounds it washes out. A card a stranger draws is a card you simply got to <em>see</em> &mdash; and since you count it, it carries exactly the same information whoever it lands in front of.</p>
                 <figure class="bj-fig">
                     <img src="assets/images/blackjack/dummy_players.png" alt="Counter edge and hands per hour versus number of other players.">
                     <figcaption>Edge per hand (blue) is flat no matter how many others sit down; the only thing that falls is hands dealt per hour (red). 150 trials of 24,000 hands per condition.</figcaption>
                 </figure>
-                <div class="bj-take"><strong>Takeaway:</strong> other players are a <em>throughput</em> tax, not an edge tax. They don't change your per-hand expectation &mdash; they just slow the game down, cutting your dollars-per-hour.</div>
+                <h3>The counter-intuitive part: other players <em>help</em> a back-counter</h3>
+                <p>The flat line above is the per-hand edge, but throughput interacts with strategy in a way that flips the usual intuition. A <a href="card-count.html#wong">back-counter (wonger)</a> only sits in when the count is high and watches from the rail otherwise. Heads-up against the dealer, sitting out nearly <em>freezes</em> the shoe &mdash; only the dealer's two-or-three cards come out each round &mdash; so you wait through bad counts at a crawl, and the shoe reshuffles before it ever gets rich. Add a few other players and the shoe keeps draining while you sit: the cards you're waiting for arrive, and favorable counts actually materialize before the cut card. A crowded table is a back-counter's friend.</p>
+                <p>Two smaller real effects cut the other way. A full table is <em>cover</em> &mdash; the pit has more people to watch and you blend in &mdash; but you also can't always get a seat at the exact moment the count spikes, and a wonger who can't take an open chair captures nothing. So other players trade a little entry timing for a lot of camouflage and a shoe that actually moves.</p>
+                <div class="bj-take"><strong>Takeaway:</strong> for a flat counter, other players are a pure <em>throughput</em> tax &mdash; same per-hand edge, fewer hands per hour. But for a back-counter the sign flips: they keep the shoe moving so the good counts arrive at all, which is why our wonging simulations seat dummy players at the table rather than running heads-up.</div>
             </div>
         </section>
 
