@@ -140,17 +140,30 @@
 
       /* trainer tabs */
       .cc-tabs {
-        display: flex; gap: 6px; justify-content: center; margin-bottom: 1.3rem;
+        display: flex; gap: 6px; margin-bottom: 1.3rem;
         border-bottom: 2px solid var(--line);
+        overflow-x: auto;
+        scrollbar-width: none; /* Hides scrollbar in Firefox */
+      }
+      /* Hides scrollbar in Chrome, Safari, and Edge */
+      .cc-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      @media (min-width: 500px) {
+        .cc-tabs { justify-content: center; }
       }
       .cc-tab {
         font: inherit; font-size: 0.98rem; cursor: pointer; background: none; border: none;
         color: var(--muted); padding: 9px 18px; border-radius: 8px 8px 0 0; position: relative;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
       .cc-tab:hover { color: var(--ink); background: rgba(255,255,255,0.05); }
-      .cc-tab[aria-selected="true"] { color: var(--accent); font-weight: 700; background: var(--card); }
-      .cc-tab[aria-selected="true"]::after {
-        content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--accent);
+      .cc-tab[aria-selected="true"] { 
+        color: var(--accent); 
+        font-weight: 700; 
+        background: var(--card); 
+        box-shadow: inset 0 -2px 0 var(--accent);
       }
       .cc-panel { display: none; }
       .cc-panel.active { display: block; }
