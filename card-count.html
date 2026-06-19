@@ -196,6 +196,10 @@
       .wong-dist { max-width: 320px; margin: 0.8rem auto 0; font-size: 0.82rem; color: var(--muted); }
       /* mid-shoe these are empty; collapse them so the box ends just below the buttons */
       #wong-result:empty, #wong-dist:empty { display: none; }
+
+      /* decks-remaining drill: the discard-tray photo */
+      .decks-img { height: 300px; width: auto; border-radius: 8px; display: block;
+                   margin: 0 auto 0.7rem; box-shadow: 0 4px 14px rgba(0,0,0,0.45); background: #1f2330; }
       .wong-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
       .wong-bar .lab { width: 34px; text-align: right; color: var(--ink); }
       .wong-bar .fill { height: 13px; border-radius: 3px; background: #3f6bcf; min-width: 2px; }
@@ -228,6 +232,7 @@
             <button class="cc-tab" role="tab" data-panel="strategy" aria-selected="false">Playing</button>
             <button class="cc-tab" role="tab" data-panel="bet" aria-selected="false">Betting</button>
             <button class="cc-tab" role="tab" data-panel="wong" aria-selected="false">Wonging</button>
+            <button class="cc-tab" role="tab" data-panel="decks" aria-selected="false">Decks left</button>
         </div>
 
         <!-- ===================== COUNTING ===================== -->
@@ -405,6 +410,33 @@
                 <div class="wong-dist" id="wong-dist"></div>
             </div>
             <p class="cc-explain">The <b>true count</b> is the running Hi-Lo count divided by the number of decks remaining in the shoe &mdash; that is what tells you the edge. &ldquo;Edge captured&rdquo; assumes a flat 1-unit bet each round you enter; the break-even count is about <b>+1</b> (the ~0.5% house edge off the top is cancelled by ~0.5% per true count), so an optimal back-counter enters at +1 or higher and sits out the rest. Use <b>Reveal count</b> sparingly &mdash; the goal is to keep the count in your head.</p>
+        </div>
+
+        <!-- ===================== DECKS REMAINING ===================== -->
+        <div class="cc-panel" id="panel-decks">
+            <p class="cc-sub">Read the discard tray: estimate how many decks are left in a 6-deck shoe &mdash; the denominator of the true count.</p>
+            <div class="cc-settings">
+                <label><input type="checkbox" id="decks-hard"> hard mode (within 0.1 deck)</label>
+            </div>
+            <div class="cc-stage">
+                <img id="decks-img" class="decks-img" alt="discard tray" src="">
+                <div class="cc-status">how many decks are left in the shoe?</div>
+                <div style="margin:0.6rem 0 0.3rem;">
+                    <input id="decks-input" class="cc-num" type="number" min="0" max="6" step="0.1" placeholder="decks">
+                    <button class="cc-btn primary" id="decks-check">Check</button>
+                </div>
+                <div class="cc-result" id="decks-result"></div>
+                <div class="cc-buttons">
+                    <button class="cc-btn" id="decks-next">Next tray</button>
+                    <button class="cc-btn" id="decks-reset">Reset</button>
+                </div>
+                <div class="cc-score">
+                    <div><b id="decks-score">0 / 0</b><span id="decks-tollabel">within &frac12; deck</span></div>
+                    <div><b id="decks-streak">0</b>streak</div>
+                    <div><b id="decks-best">0</b>best</div>
+                </div>
+            </div>
+            <p class="cc-explain">As cards are dealt they pile into the discard tray, so the tray and the shoe always add to 6 decks. Estimating the decks remaining by eye is how you turn a running count into a true count (running &divide; decks left). Landing within half a deck counts as correct.</p>
         </div>
     </div>
 
@@ -759,7 +791,7 @@
         var tabs = Array.prototype.slice.call(document.querySelectorAll(".cc-tab"));
         function selectTab(name) {
           tabs.forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.panel === name)); });
-          ["count", "strategy", "bet", "wong"].forEach(function (p) { el("panel-" + p).classList.toggle("active", p === name); });
+          ["count", "strategy", "bet", "wong", "decks"].forEach(function (p) { el("panel-" + p).classList.toggle("active", p === name); });
           if (name !== "count" && window.CCount) window.CCount.leave();
         }
         tabs.forEach(function (t) {
@@ -1138,9 +1170,72 @@
           newShoe();
         })();
 
+        // ===================== DECKS REMAINING =====================
+        (function () {
+          // Discard-tray photos: cards in the tray = 0, 4, 8, ... 312 (a 6-deck shoe).
+          var CARDS = []; for (var c = 0; c <= 312; c += 4) CARDS.push(c);
+          var cards = 0, answered = false, sc = 0, tot = 0, streak = 0, best = ccBest.load("decks");
+          function hard() { return el("decks-hard").checked; }
+          function tol() { return hard() ? 0.1 : 0.5; }       // hard mode: within 0.1 deck
+          function bestKey() { return hard() ? "decks-hard" : "decks"; }
+          function pad(n) { return (n < 10 ? "00" : n < 100 ? "0" : "") + n; }
+          function decksLeft(c) { return (312 - c) / 52; }
+          function next() {
+            cards = CARDS[Math.floor(Math.random() * CARDS.length)];
+            el("decks-img").src = "assets/images/discard-tray/tray_" + pad(cards) + ".jpg";
+            answered = false;
+            el("decks-input").value = "";
+            el("decks-result").textContent = ""; el("decks-result").className = "cc-result";
+            el("decks-input").focus();
+          }
+          function check() {
+            if (answered) return;
+            var v = parseFloat(el("decks-input").value);
+            if (isNaN(v)) return;
+            var ans = decksLeft(cards), off = Math.abs(v - ans);
+            tot++;
+            var r = el("decks-result");
+            var msg = "actual <b>" + ans.toFixed(2) + " decks</b> left (" + (312 - cards)
+              + " cards in the shoe, " + cards + " in the tray)";
+            if (off <= tol() + 1e-9) {
+              sc++; streak++; best = Math.max(best, streak); ccBest.save(bestKey(), best);
+              r.className = "cc-result good";
+              r.innerHTML = "Within " + (hard() ? "0.1" : "½") + " deck — " + msg;
+            } else {
+              streak = 0;
+              r.className = "cc-result bad"; r.innerHTML = "Off by " + off.toFixed(2) + " decks — " + msg;
+            }
+            el("decks-score").textContent = sc + " / " + tot;
+            el("decks-streak").textContent = streak;
+            el("decks-best").textContent = best;
+            answered = true;
+          }
+          el("decks-check").addEventListener("click", check);
+          el("decks-next").addEventListener("click", next);
+          el("decks-reset").addEventListener("click", function () {
+            sc = tot = streak = 0;                        // best is the all-time record; it persists
+            el("decks-score").textContent = "0 / 0";
+            el("decks-streak").textContent = "0";
+            next();
+          });
+          el("decks-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { answered ? next() : check(); } });
+          el("decks-hard").addEventListener("change", function () {
+            // switching difficulty starts a fresh session and shows that mode's own best
+            sc = tot = streak = 0;
+            best = ccBest.load(bestKey());
+            el("decks-score").textContent = "0 / 0";
+            el("decks-streak").textContent = "0";
+            el("decks-best").textContent = best;
+            el("decks-tollabel").innerHTML = hard() ? "within 0.1 deck" : "within ½ deck";
+            next();
+          });
+          next();
+          el("decks-best").textContent = best;             // restore the persisted best streak
+        })();
+
         // ===================== INIT =====================
         var h = (location.hash || "").slice(1);
-        if (["count", "strategy", "bet", "wong"].indexOf(h) >= 0) selectTab(h);
+        if (["count", "strategy", "bet", "wong", "decks"].indexOf(h) >= 0) selectTab(h);
       })();
     </script>
 </body>
