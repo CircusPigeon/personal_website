@@ -142,7 +142,8 @@
       .cc-tabs {
         display: flex; gap: 6px; margin-bottom: 1.3rem;
         border-bottom: 2px solid var(--line);
-        flex-wrap: wrap;
+        overflow-x: auto;
+        scrollbar-width: none; /* Hides scrollbar in Firefox */
       }
       /* Hides scrollbar in Chrome, Safari, and Edge */
       .cc-tabs::-webkit-scrollbar {
