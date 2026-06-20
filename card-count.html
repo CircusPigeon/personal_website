@@ -61,7 +61,7 @@
         padding: 1.2rem 1rem 1.4rem; text-align: center;
       }
       .cc-cards {
-        min-height: 150px; display: flex; gap: 14px; justify-content: center;
+        min-height: 150px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
         align-items: center; margin-bottom: 0.4rem;
       }
       .cc-playing-card {
@@ -138,19 +138,14 @@
       .cc-tags th { color: var(--muted); font-weight: 500; }
       .cc-tags caption { color: var(--muted); font-size: 0.8rem; padding-bottom: 5px; }
 
-      /* trainer tabs */
+      /* trainer tabs: wrap to extra rows on narrow screens so none go off-screen */
       .cc-tabs {
-        display: flex; gap: 6px; margin-bottom: 1.3rem;
-        border-bottom: 2px solid var(--line);
-        overflow-x: auto;
-        scrollbar-width: none; /* Hides scrollbar in Firefox */
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 4px;
+        margin-bottom: 1.3rem; border-bottom: 2px solid var(--line);
       }
-      /* Hides scrollbar in Chrome, Safari, and Edge */
-      .cc-tabs::-webkit-scrollbar {
-        display: none;
-      }
-      @media (min-width: 500px) {
-        .cc-tabs { justify-content: center; }
+      @media (max-width: 480px) {
+        .cc-tab { font-size: 0.85rem; padding: 8px 10px; }
+        .cc-tabs { gap: 4px 2px; }
       }
       .cc-tab {
         font: inherit; font-size: 0.98rem; cursor: pointer; background: none; border: none;
@@ -213,6 +208,13 @@
       /* decks-remaining drill: the discard-tray photo */
       .decks-img { height: 300px; width: auto; border-radius: 8px; display: block;
                    margin: 0 auto 0.7rem; box-shadow: 0 4px 14px rgba(0,0,0,0.45); background: #1f2330; }
+      /* normal mode: tap your estimate from a row of choices */
+      .decks-choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+                       max-width: 360px; margin: 0.6rem auto 0.3rem; }
+      .dchoice { width: 56px; padding: 9px 0; font-variant-numeric: tabular-nums; }
+      /* hard mode: type a value, no spinner arrows */
+      .no-spin::-webkit-outer-spin-button, .no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+      .no-spin { -moz-appearance: textfield; appearance: textfield; }
       .wong-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
       .wong-bar .lab { width: 34px; text-align: right; color: var(--ink); }
       .wong-bar .fill { height: 13px; border-radius: 3px; background: #3f6bcf; min-width: 2px; }
@@ -434,8 +436,22 @@
             <div class="cc-stage">
                 <img id="decks-img" class="decks-img" alt="discard tray" src="">
                 <div class="cc-status">how many decks are left in the shoe?</div>
-                <div style="margin:0.6rem 0 0.3rem;">
-                    <input id="decks-input" class="cc-num" type="number" min="0" max="6" step="0.1" placeholder="decks">
+                <div class="decks-choices" id="decks-choices">
+                    <button class="cc-btn dchoice" data-v="0.5">0.5</button>
+                    <button class="cc-btn dchoice" data-v="1">1</button>
+                    <button class="cc-btn dchoice" data-v="1.5">1.5</button>
+                    <button class="cc-btn dchoice" data-v="2">2</button>
+                    <button class="cc-btn dchoice" data-v="2.5">2.5</button>
+                    <button class="cc-btn dchoice" data-v="3">3</button>
+                    <button class="cc-btn dchoice" data-v="3.5">3.5</button>
+                    <button class="cc-btn dchoice" data-v="4">4</button>
+                    <button class="cc-btn dchoice" data-v="4.5">4.5</button>
+                    <button class="cc-btn dchoice" data-v="5">5</button>
+                    <button class="cc-btn dchoice" data-v="5.5">5.5</button>
+                    <button class="cc-btn dchoice" data-v="6">6</button>
+                </div>
+                <div class="decks-hardrow" id="decks-hardrow" style="display:none; margin:0.6rem 0 0.3rem;">
+                    <input id="decks-input" class="cc-num no-spin" type="number" min="0" max="6" step="0.1" placeholder="e.g. 2.5">
                     <button class="cc-btn primary" id="decks-check">Check</button>
                 </div>
                 <div class="cc-result" id="decks-result"></div>
@@ -444,7 +460,7 @@
                     <button class="cc-btn" id="decks-reset">Reset</button>
                 </div>
                 <div class="cc-score">
-                    <div><b id="decks-score">0 / 0</b><span id="decks-tollabel">within &frac12; deck</span></div>
+                    <div><b id="decks-score">0 / 0</b><span id="decks-tollabel">nearest &frac12; deck</span></div>
                     <div><b id="decks-streak">0</b>streak</div>
                     <div><b id="decks-best">0</b>best</div>
                 </div>
@@ -1187,59 +1203,70 @@
         (function () {
           // Discard-tray photos: cards in the tray = 0, 4, 8, ... 312 (a 6-deck shoe).
           var CARDS = []; for (var c = 0; c <= 312; c += 4) CARDS.push(c);
+          function decksLeft(c) { return (312 - c) / 52; }
+          function roundHalf(x) { return Math.round(x * 2) / 2; }
+          // Normal mode answers are 0.5..6, so only show trays whose nearest-½ is >= 0.5.
+          var NORMAL = CARDS.filter(function (c) { return roundHalf(decksLeft(c)) >= 0.5; });
           var cards = 0, answered = false, sc = 0, tot = 0, streak = 0, best = ccBest.load("decks");
           function hard() { return el("decks-hard").checked; }
-          function tol() { return hard() ? 0.1 : 0.5; }       // hard mode: within 0.1 deck
           function bestKey() { return hard() ? "decks-hard" : "decks"; }
           function pad(n) { return (n < 10 ? "00" : n < 100 ? "0" : "") + n; }
-          function decksLeft(c) { return (312 - c) / 52; }
           function next() {
-            cards = CARDS[Math.floor(Math.random() * CARDS.length)];
+            var pool = hard() ? CARDS : NORMAL;
+            cards = pool[Math.floor(Math.random() * pool.length)];
             el("decks-img").src = "assets/images/discard-tray/tray_" + pad(cards) + ".jpg";
             answered = false;
             el("decks-input").value = "";
             el("decks-result").textContent = ""; el("decks-result").className = "cc-result";
-            el("decks-input").focus();
+            if (hard()) el("decks-input").focus();
           }
-          function check() {
-            if (answered) return;
-            var v = parseFloat(el("decks-input").value);
-            if (isNaN(v)) return;
-            var ans = decksLeft(cards), off = Math.abs(v - ans);
+          function score(ok, lead) {                        // shared grading + scoreboard update
+            var ans = decksLeft(cards), r = el("decks-result");
             tot++;
-            var r = el("decks-result");
-            var msg = "actual <b>" + ans.toFixed(2) + " decks</b> left (" + (312 - cards)
-              + " cards in the shoe, " + cards + " in the tray)";
-            if (off <= tol() + 1e-9) {
-              sc++; streak++; best = Math.max(best, streak); ccBest.save(bestKey(), best);
-              r.className = "cc-result good";
-              r.innerHTML = "Within " + (hard() ? "0.1" : "½") + " deck — " + msg;
-            } else {
-              streak = 0;
-              r.className = "cc-result bad"; r.innerHTML = "Off by " + off.toFixed(2) + " decks — " + msg;
-            }
+            if (ok) { sc++; streak++; best = Math.max(best, streak); ccBest.save(bestKey(), best); r.className = "cc-result good"; }
+            else { streak = 0; r.className = "cc-result bad"; }
+            r.innerHTML = lead + "actual <b>" + ans.toFixed(2) + " decks</b> left (" + (312 - cards) + " cards in the shoe)";
             el("decks-score").textContent = sc + " / " + tot;
             el("decks-streak").textContent = streak;
             el("decks-best").textContent = best;
             answered = true;
           }
-          el("decks-check").addEventListener("click", check);
+          function guess(v) {                               // normal mode: a choice button (nearest ½)
+            if (answered) return;
+            var target = roundHalf(decksLeft(cards));
+            score(v === target, v === target ? "Correct — " : "Nearest ½ is " + target.toFixed(1) + " — ");
+          }
+          function checkHard() {                            // hard mode: typed value within 0.1
+            if (answered) return;
+            var v = parseFloat(el("decks-input").value);
+            if (isNaN(v)) return;
+            var off = Math.abs(v - decksLeft(cards));
+            score(off <= 0.1 + 1e-9, off <= 0.1 + 1e-9 ? "Within 0.1 — " : "Off by " + off.toFixed(2) + " — ");
+          }
+          [].forEach.call(document.querySelectorAll("#decks-choices .dchoice"), function (b) {
+            b.addEventListener("click", function () { guess(parseFloat(b.dataset.v)); });
+          });
+          el("decks-check").addEventListener("click", checkHard);
+          el("decks-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { answered ? next() : checkHard(); } });
           el("decks-next").addEventListener("click", next);
           el("decks-reset").addEventListener("click", function () {
-            sc = tot = streak = 0;                        // best is the all-time record; it persists
+            sc = tot = streak = 0;                          // best is the all-time record; it persists
             el("decks-score").textContent = "0 / 0";
             el("decks-streak").textContent = "0";
             next();
           });
-          el("decks-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { answered ? next() : check(); } });
           el("decks-hard").addEventListener("change", function () {
-            // switching difficulty starts a fresh session and shows that mode's own best
+            // swap input style (choice buttons vs typed field), start a fresh
+            // session, and show that mode's own persisted best.
+            var h = hard();
+            el("decks-choices").style.display = h ? "none" : "";
+            el("decks-hardrow").style.display = h ? "" : "none";
             sc = tot = streak = 0;
             best = ccBest.load(bestKey());
             el("decks-score").textContent = "0 / 0";
             el("decks-streak").textContent = "0";
             el("decks-best").textContent = best;
-            el("decks-tollabel").innerHTML = hard() ? "within 0.1 deck" : "within ½ deck";
+            el("decks-tollabel").innerHTML = h ? "within 0.1 deck" : "nearest ½ deck";
             next();
           });
           next();
