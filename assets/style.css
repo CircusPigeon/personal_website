@@ -22,6 +22,14 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+
+    /* Both properties inherit, so this governs every underline on the site.
+       Browsers default skip-ink to `auto`, which breaks an underline around
+       descenders; on a trailing one (the "g" in Jiang) the rule stops short
+       and reads as if the letter isn't part of the link. The offset keeps the
+       now-continuous rule clear of those descenders. */
+    text-decoration-skip-ink: none;
+    text-underline-offset: 2px;
 }
 
 header {
@@ -44,6 +52,13 @@ main h2 {
     font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
     font-weight: 700;
     letter-spacing: 0.01em;
+}
+
+/* Drop the browser's default top margin: it stacks on top of main's padding
+   and leaves a band of dead space above the page title. */
+main h2 {
+    margin-top: 0;
+    margin-bottom: 0.7em;
 }
 
 header h1 {
@@ -97,7 +112,7 @@ header nav a.active::after {
 
 main {
     padding: 2.5rem 3.5rem;
-    padding-bottom: 4rem; /* Add extra padding at bottom */
+    padding-bottom: 3rem;
     max-width: 880px;
     margin: 2rem auto;
     background: #fff;
@@ -414,21 +429,23 @@ footer {
     transform: rotate(90deg); /* Rotate the image 90 degrees */
 }
 
-/* Publications page. Empty state for now; .pub-year + .publication-list
-   are pre-styled so dropping in real entries needs no CSS work. */
-.publications-empty {
-    color: #666;
-    font-style: italic;
-    margin: 1.2em 0 0;
-    max-width: 50ch;
+/* Research page. Every section (Publications / Course Projects / Teaching)
+   uses the same heading + entry format so the page reads consistently:
+       .pub-title  -> what it is
+       .pub-meta   -> authors, then venue/term
+       .pub-links  -> bracketed links (PDF, slides, arXiv, ...)
+       .pub-summary -> one-line plain-language description */
+.research-section {
+    margin-top: 1.9em;
 }
 
-.pub-year {
-    margin-top: 2em;
+/* The <h2> already separates the first section from the page title. */
+.research-section:first-of-type {
+    margin-top: 1.2em;
 }
 
-.pub-year h3 {
-    margin: 0 0 0.6em;
+.research-section h3 {
+    margin: 0 0 0.7em;
     font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
     font-weight: 700;
     font-size: 1.15em;
@@ -444,19 +461,54 @@ footer {
 }
 
 .publication-list > li {
-    margin-bottom: 1.4em;
-    line-height: 1.55;
+    margin-bottom: 1.15em;
+    line-height: 1.5;
+}
+
+.publication-list > li:last-child {
+    margin-bottom: 0;
 }
 
 .pub-title {
     font-weight: 600;
+    color: #333;
 }
 
+/* Author line, then venue/term line. */
+.pub-meta {
+    font-size: 0.95em;
+    color: #555;
+}
+
+/* One-line plain-language summary, sitting under the byline. */
+.pub-summary {
+    margin: 0.35em 0;
+    font-size: 0.95em;
+    color: #444;
+}
+
+/* Reads as body text; the underline on hover is the only affordance. */
+.pub-summary a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.pub-summary a:hover {
+    text-decoration: underline;
+}
+
+/* Keep KaTeX inline math at the size of the surrounding prose rather than
+   letting it set its own scale. */
+.pub-summary .katex {
+    font-size: 1.02em;
+}
+
+/* Sits inline at the end of the venue/term line, so each entry is three
+   tight lines (title / authors / venue + links) instead of four. */
 .pub-links {
-    display: inline-block;
-    margin-left: 0.2em;
-    font-size: 0.9em;
+    margin-left: 0.45em;
     color: #777;
+    white-space: nowrap;
 }
 
 .pub-links a {
@@ -466,6 +518,58 @@ footer {
 
 .pub-links a:hover {
     text-decoration: underline;
+}
+
+/* A link that doesn't exist yet (e.g. arXiv id not assigned). Reads as a
+   placeholder rather than a dead link; swap in a real <a> when ready. */
+.pub-pending {
+    color: #999;
+    font-style: italic;
+}
+
+/* Entries that pair their text with a slide thumbnail. The whole thumbnail
+   links to the same PDF as the [Slides] bracket.
+
+   The image is absolutely positioned so it contributes nothing to the row's
+   intrinsic height: the text column alone sets the height, and the figure
+   stretches to match it. That guarantees the picture is never taller than
+   its description, whatever the title wraps to. object-fit: contain letter-
+   boxes onto the white card, so the spare width is invisible. */
+.pub-item {
+    display: flex;
+    align-items: stretch;
+    gap: 1.3rem;
+}
+
+.pub-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.pub-figure-link {
+    flex: 0 0 235px;
+    position: relative;
+    display: block;
+    /* Caps how tall a near-square figure can grow, so a wide strip and a
+       square plot carry similar visual weight instead of one dominating.
+       Still bounded above by the text height via the stretch behaviour. */
+    max-height: 120px;
+    transition: transform 0.2s ease;
+}
+
+.pub-figure-link:hover,
+.pub-figure-link:focus-visible {
+    transform: translateY(-2px);
+}
+
+.pub-figure {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
 }
 
 /* Mobile: stack the profile picture above the bio so the text isn't
@@ -490,5 +594,25 @@ footer {
     .links-contact-row {
         flex-direction: column;
         gap: 1em;
+    }
+
+    /* Stacked: the figure returns to normal flow (the absolute positioning
+       above has no height to stretch to once the row becomes a column). */
+    .pub-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+
+    .pub-figure-link {
+        flex: none;
+        position: static;
+        width: 100%;
+    }
+
+    .pub-figure {
+        position: static;
+        width: 100%;
+        height: auto;
     }
 }

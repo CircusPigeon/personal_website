@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research - Ethan Mader</title>
+    <meta name="description" content="Research by Ethan Mader, CS PhD student at Purdue University: publications, course projects, and teaching.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Research | Ethan Mader">
+    <meta property="og:description" content="Publications, course projects, and teaching by Ethan Mader, CS PhD student at Purdue University.">
+    <meta property="og:url" content="https://ethan-mader.com/research.html">
+    <meta property="og:image" content="https://ethan-mader.com/assets/images/home/graph.jpeg">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Research | Ethan Mader">
+    <meta name="twitter:description" content="Publications, course projects, and teaching by Ethan Mader, CS PhD student at Purdue University.">
+    <meta name="twitter:image" content="https://ethan-mader.com/assets/images/home/graph.jpeg">
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&display=swap">
+
+    <!-- KaTeX renders the inline math in the entry summaries. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+            onload="renderMathInElement(document.body, {delimiters: [{left: '\\(', right: '\\)', display: false}]});"></script>
+
+    <link rel="stylesheet" href="assets/style.css?v=31">
+    <script defer src="assets/script.js?v=31"></script>
+</head>
+<body>
+    <header>
+        <h1>Ethan Mader</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="research.html" class="active">Research</a>
+            <a href="projects.html">Projects</a>
+        </nav>
+    </header>
+    <main>
+        <h2>Research</h2>
+
+        <section class="research-section">
+            <h3>Publications</h3>
+            <ol class="publication-list">
+                <li>
+                    <div class="pub-title">A Faster 3-Approximation for Sublinear Edit Distances</div>
+                    <div class="pub-meta">Emily Fox, <strong>Ethan Mader</strong>, Kent Quanrud, Borna Tavasoli, Jihan Wang</div>
+                    <p class="pub-summary">A \((3+\varepsilon)\)-approximation for edit distance running in \(\tilde{O}_{\varepsilon}\mkern-2mu\left(n^{6/5}\mathrm{OPT}^{2/5}\right)\) time, improving on a prior \(\tilde{O}_{\varepsilon}\mkern-2mu\left(n^{8/5+o(1)}\right)\) algorithm when the edit distance is sublinear.</p>
+                    <div class="pub-meta">In submission &middot; June 2026<!--
+                        When the arXiv id is assigned, swap the span below for:
+                        <span class="pub-links">[<a href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank" rel="noopener">arXiv</a>]</span>
+                    --><span class="pub-links">[<span class="pub-pending">arXiv coming soon</span>]</span></div>
+                </li>
+            </ol>
+        </section>
+
+        <section class="research-section">
+            <h3>Course Projects</h3>
+            <ol class="publication-list">
+                <li class="pub-item">
+                    <div class="pub-body">
+                        <div class="pub-title">Kolmogorov Complexity of Graph Classes</div>
+                        <div class="pub-meta"><strong>Ethan Mader</strong>, Zachary Lee</div>
+                        <p class="pub-summary">Upper bounds on the Kolmogorov complexity of graph classes in terms of structural parameters such as clique-width, separation number, and closure under graph products.</p>
+                        <div class="pub-meta">CS 584: Complexity Theory &middot; Spring 2025<span class="pub-links">[<a href="assets/files/complexity_theory_pres.pdf" target="_blank" rel="noopener">Slides</a>]</span></div>
+                    </div>
+                    <a class="pub-figure-link" href="assets/files/complexity_theory_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Kolmogorov Complexity of Graph Classes slides (PDF)">
+                        <img class="pub-figure" src="assets/images/research/complexity_theory_slide.png"
+                             alt="Slide showing three graph products side by side: Kronecker, replacement, and zig-zag">
+                    </a>
+                </li>
+                <li class="pub-item">
+                    <div class="pub-body">
+                        <div class="pub-title">Semidefinite Programming and Approximate Pure Nash Equilibria for Cut Games</div>
+                        <div class="pub-meta"><strong>Ethan Mader</strong></div>
+                        <p class="pub-summary">A study of the SDP-based algorithm of <a href="https://arxiv.org/abs/2211.04117" target="_blank" rel="noopener">Caragiannis and Jiang</a> for \(\rho\)-approximate pure Nash equilibria in cut games, testing whether alternative rounding functions can improve their 2.7371 factor.</p>
+                        <div class="pub-meta">CS 593AE: Algorithmic Economics &middot; Fall 2024<span class="pub-links">[<a href="assets/files/algorithmic_economics_pres.pdf" target="_blank" rel="noopener">Slides</a>]</span></div>
+                    </div>
+                    <a class="pub-figure-link" href="assets/files/algorithmic_economics_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Semidefinite Programming and Approximate Pure Nash Equilibria for Cut Games slides (PDF)">
+                        <img class="pub-figure" src="assets/images/research/algorithmic_economics_slide.png"
+                             alt="Slide plotting several candidate SDP rounding functions as curves">
+                    </a>
+                </li>
+            </ol>
+        </section>
+
+        <section class="research-section">
+            <h3>Teaching</h3>
+            <ol class="publication-list">
+                <li>
+                    <div class="pub-title">CS 381: Analysis of Algorithms</div>
+                    <div class="pub-meta">Teaching Assistant &middot; Purdue University &middot; Spring 2026, Fall 2026 (upcoming)</div>
+                </li>
+            </ol>
+        </section>
+    </main>
+    <footer>
+        <p></p>
+    </footer>
+</body>
+</html>
