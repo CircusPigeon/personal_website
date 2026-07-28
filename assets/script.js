@@ -24,6 +24,42 @@ function showToast(message) {
     }, 2200);
 }
 
+// ---------- Autoplaying figure videos ----------
+// The research page runs a looping animation as a figure. Honour the OS
+// "reduce motion" setting: pause it and leave the poster frame showing,
+// with controls so it can still be watched deliberately.
+if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video.pub-figure[autoplay]').forEach(function (v) {
+        v.removeAttribute('autoplay');
+        v.removeAttribute('loop');
+        v.controls = true;
+        v.pause();
+    });
+}
+
+// Click (or Enter/Space when focused) toggles playback. The element carries
+// role="button" + tabindex, so the keyboard path has to be wired by hand --
+// a <video> without native controls isn't focusable or activatable on its own.
+document.querySelectorAll('video.pub-figure').forEach(function (v) {
+    function toggle() {
+        if (v.paused) { v.play(); } else { v.pause(); }
+    }
+    v.addEventListener('click', toggle);
+    v.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'Spacebar') {
+            e.preventDefault();   // stop Space from scrolling the page
+            toggle();
+        }
+    });
+    // Keep the accessible name in step with what activating it will do.
+    function syncLabel() {
+        v.setAttribute('aria-pressed', String(!v.paused));
+    }
+    v.addEventListener('play', syncLabel);
+    v.addEventListener('pause', syncLabel);
+    syncLabel();
+});
+
 // ---------- Email click-to-copy ----------
 // Reassemble the email at click time so the raw "@" never appears in the
 // served HTML. Bots scraping for emails come up empty; humans get a one-

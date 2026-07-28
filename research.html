@@ -32,8 +32,8 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
             onload="renderMathInElement(document.body, {delimiters: [{left: '\\(', right: '\\)', display: false}]});"></script>
 
-    <link rel="stylesheet" href="assets/style.css?v=31">
-    <script defer src="assets/script.js?v=31"></script>
+    <link rel="stylesheet" href="assets/style.css?v=43">
+    <script defer src="assets/script.js?v=43"></script>
 </head>
 <body>
     <header>
@@ -50,7 +50,8 @@
         <section class="research-section">
             <h3>Publications</h3>
             <ol class="publication-list">
-                <li>
+                <li class="pub-item">
+                    <div class="pub-body">
                     <div class="pub-title">A Faster 3-Approximation for Sublinear Edit Distances</div>
                     <div class="pub-meta">Emily Fox, <strong>Ethan Mader</strong>, Kent Quanrud, Borna Tavasoli, Jihan Wang</div>
                     <p class="pub-summary">A \((3+\varepsilon)\)-approximation for edit distance running in \(\tilde{O}_{\varepsilon}\mkern-2mu\left(n^{6/5}\mathrm{OPT}^{2/5}\right)\) time, improving on a prior \(\tilde{O}_{\varepsilon}\mkern-2mu\left(n^{8/5+o(1)}\right)\) algorithm when the edit distance is sublinear.</p>
@@ -58,6 +59,17 @@
                         When the arXiv id is assigned, swap the span below for:
                         <span class="pub-links">[<a href="https://arxiv.org/abs/XXXX.XXXXX" target="_blank" rel="noopener">arXiv</a>]</span>
                     --><span class="pub-links">[<span class="pub-pending">arXiv coming soon</span>]</span></div>
+                    </div>
+                    <div class="pub-figure-frame">
+                        <video class="pub-figure" autoplay loop muted playsinline
+                               preload="metadata" disablepictureinpicture
+                               controlslist="nodownload noplaybackrate noremoteplayback"
+                               tabindex="0" role="button"
+                               poster="assets/images/research/edit_distance_poster.png"
+                               aria-label="Animation walking through the approximation algorithm on the edit-distance DP grid. Activate to pause or resume.">
+                            <source src="assets/videos/edit_distance.mp4" type="video/mp4">
+                        </video>
+                    </div>
                 </li>
             </ol>
         </section>
@@ -72,8 +84,8 @@
                         <p class="pub-summary">Upper bounds on the Kolmogorov complexity of graph classes in terms of structural parameters such as clique-width, separation number, and closure under graph products.</p>
                         <div class="pub-meta">CS 584: Complexity Theory &middot; Spring 2025<span class="pub-links">[<a href="assets/files/complexity_theory_pres.pdf" target="_blank" rel="noopener">Slides</a>]</span></div>
                     </div>
-                    <a class="pub-figure-link" href="assets/files/complexity_theory_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Kolmogorov Complexity of Graph Classes slides (PDF)">
-                        <img class="pub-figure" src="assets/images/research/complexity_theory_slide.png"
+                    <a class="pub-figure-link pub-figure-lower" href="assets/files/complexity_theory_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Kolmogorov Complexity of Graph Classes slides (PDF)">
+                        <img class="pub-figure pub-figure--wide" src="assets/images/research/complexity_theory_slide.png"
                              alt="Slide showing three graph products side by side: Kronecker, replacement, and zig-zag">
                     </a>
                 </li>
@@ -84,8 +96,8 @@
                         <p class="pub-summary">A study of the SDP-based algorithm of <a href="https://arxiv.org/abs/2211.04117" target="_blank" rel="noopener">Caragiannis and Jiang</a> for \(\rho\)-approximate pure Nash equilibria in cut games, testing whether alternative rounding functions can improve their 2.7371 factor.</p>
                         <div class="pub-meta">CS 593AE: Algorithmic Economics &middot; Fall 2024<span class="pub-links">[<a href="assets/files/algorithmic_economics_pres.pdf" target="_blank" rel="noopener">Slides</a>]</span></div>
                     </div>
-                    <a class="pub-figure-link" href="assets/files/algorithmic_economics_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Semidefinite Programming and Approximate Pure Nash Equilibria for Cut Games slides (PDF)">
-                        <img class="pub-figure" src="assets/images/research/algorithmic_economics_slide.png"
+                    <a class="pub-figure-link pub-figure-lower" href="assets/files/algorithmic_economics_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Semidefinite Programming and Approximate Pure Nash Equilibria for Cut Games slides (PDF)">
+                        <img class="pub-figure pub-figure--square" src="assets/images/research/algorithmic_economics_slide.png"
                              alt="Slide plotting several candidate SDP rounding functions as curves">
                     </a>
                 </li>
