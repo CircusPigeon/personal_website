@@ -436,7 +436,7 @@ footer {
        .pub-links  -> bracketed links (PDF, slides, arXiv, ...)
        .pub-summary -> one-line plain-language description */
 .research-section {
-    margin-top: 1.9em;
+    margin-top: 0.75em;
 }
 
 /* The <h2> already separates the first section from the page title. */
@@ -581,8 +581,24 @@ footer {
    height; the width then follows from the aspect. This is what lets a wide
    strip and a square plot carry similar weight without a shared box. */
 video.pub-figure {
-    height: 190px;          /* 1.16 aspect -> ~220px wide */
+    /* Cropping the header/caption bands changed the aspect, so the height is
+       retuned to keep the rendered width at the ~261px that was signed off;
+       the grid inside now fills more of that frame. */
+    height: 176px;          /* 1.48 aspect -> ~261px wide */
     cursor: pointer;        /* click toggles playback (see script.js) */
+}
+
+/* The video frame keeps ~56px of its own white margin on the right (the crop
+   had to be wide enough for the recursion-tree scene, which reaches further
+   than every other beat). The element is flush with the card's inner edge,
+   but the picture inside reads as inset next to the tightly-trimmed stills.
+   Pulling the frame right by that margin lines the *image* up with them;
+   the card's 56px padding absorbs the overhang. */
+.pub-figure-frame {
+    margin-right: -23px;
+    /* Its own nudge rather than the shared .pub-figure-lower: the stills sit
+       at 10px, the video a little higher. */
+    top: 6px;
 }
 
 .pub-figure--wide {
@@ -598,6 +614,7 @@ video.pub-figure {
 .pub-figure-lower {
     top: 10px;
 }
+
 
 /* Mobile: stack the profile picture above the bio so the text isn't
    squished into a narrow column beside the image. */
@@ -636,6 +653,9 @@ video.pub-figure {
         flex: none;
         position: static;
         width: 100%;
+        /* The desktop pull-right would push a full-width figure past the
+           card edge and cause horizontal overflow. */
+        margin-right: 0;
         /* Must be cleared: the desktop cap exists to balance the two figures
            against the text column, but here the image is back in normal flow
            at full width, so a 120px clamp makes it overflow onto the next
@@ -654,5 +674,21 @@ video.pub-figure {
         width: 100%;
         height: auto;
         max-width: 100%;
+    }
+
+    /* The square plot would otherwise fill the column as a 335x335 block,
+       which dwarfs everything around it. Cap it and centre it instead.
+       Needs the tag qualifier to outrank the rule above. */
+    img.pub-figure--square {
+        width: auto;
+        height: 190px;
+        margin: 0 auto;
+    }
+
+    /* Stacked, the figure is static so `top` is inert; zero it anyway so the
+       nudge can never leak into the single-column layout. */
+    .pub-figure-lower {
+        top: 0;
+        margin-bottom: 0;
     }
 }
