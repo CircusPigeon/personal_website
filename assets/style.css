@@ -177,8 +177,11 @@ footer {
     }
 
     .project-card-image {
-        width: 100%;
-        max-width: 100%;
+        /* A little inside the card rather than spanning it edge to edge, so
+           the thumbnail doesn't overpower the text once stacked. */
+        width: 84%;
+        max-width: 84%;
+        margin: 0 auto;
         order: -1; /* image on top when stacked */
     }
 }
@@ -596,9 +599,6 @@ video.pub-figure {
    the card's 56px padding absorbs the overhang. */
 .pub-figure-frame {
     margin-right: -23px;
-    /* Its own nudge rather than the shared .pub-figure-lower: the stills sit
-       at 10px, the video a little higher. */
-    top: 6px;
 }
 
 .pub-figure--wide {
@@ -648,6 +648,17 @@ video.pub-figure {
         gap: 0.75rem;
     }
 
+    /* Stacked, each entry ends in a full-width figure and the next one opens
+       with a title, so the desktop 1.15em reads as almost no separation.
+       Give consecutive entries real air. */
+    .publication-list > li {
+        margin-bottom: 2.4em;
+    }
+
+    .publication-list > li:last-child {
+        margin-bottom: 0;
+    }
+
     .pub-figure-frame,
     .pub-figure-link {
         flex: none;
@@ -681,7 +692,7 @@ video.pub-figure {
        Needs the tag qualifier to outrank the rule above. */
     img.pub-figure--square {
         width: auto;
-        height: 190px;
+        height: 160px;
         margin: 0 auto;
     }
 
