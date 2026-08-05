@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#F3F3FA" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#090B1E" media="(prefers-color-scheme: dark)">
+    <title>Mental Math Trainer - Ethan Mader</title>
+    <meta name="description" content="Flash card drills for the 20x20 times table, multiplication and division, scored on speed of recall.">
+
+    <!-- Personal practice page: reachable by link, kept out of search results. -->
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Open Graph, so a shared link still unfurls nicely. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Mental Math Trainer">
+    <meta property="og:description" content="All 400 cells of the 20x20 table start dark. A cell lights up only when you answer it fast.">
+    <meta property="og:url" content="https://ethan-mader.com/mental-math.html">
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<style>
+/* --------------------------- tokens --------------------------- */
+:root{
+  color-scheme: light;
+  --ground:#F3F3FA;      --ground-rgb:243,243,250;
+  --surface:#FDFDFF;
+  --line:#DEDCEC;
+  --line-soft:#EAEAF5;
+  --ink:#17162A;
+  --ink-dim:#504E6A;
+  --ink-faint:#676588;
+  --accent:#5B21B0;      --accent-rgb:91,33,176;
+  --accent-soft:#9273DE;
+  --cool:#4C5C76;
+  --h0:#E1DFEE; --h1:#C6BCEC; --h2:#9E85E4; --h3:#7245D2; --h4:#4E1CA8; --h5:#1E0A50;
+  --on-h5:#E3D8FA; --on-h2:#1A0A44; --on-accent:#F5F0FE;
+  --sel-mark:#141327; --sel-halo:rgba(255,255,255,.92);
+  --shadow:0 1px 0 rgba(25,23,34,.05), 0 12px 34px -18px rgba(25,23,34,.45);
+
+  --f-display:"Bahnschrift","Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",ui-sans-serif,system-ui,sans-serif;
+  --f-mono:ui-monospace,"Cascadia Mono","SF Mono","Consolas","Roboto Mono",monospace;
+  --f-ui:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --ground:#090B1E;    --ground-rgb:9,11,30;
+    --surface:#14152F;
+    --line:#29275A;
+    --line-soft:#17183A;
+    --ink:#EAE9F6;
+    --ink-dim:#A5A2C6;
+    --ink-faint:#827FAA;
+    --accent:#A45CEE;    --accent-rgb:164,92,238;
+    --accent-soft:#C79BF7;
+    --cool:#7E96AC;
+    --h0:#14153A; --h1:#241F78; --h2:#4E26B8; --h3:#8134D8; --h4:#B95BF2; --h5:#E6C9FF;
+    --on-h5:#2A0F52; --on-h2:#EDE3FC; --on-accent:#150A28;
+  --sel-mark:#FFFFFF; --sel-halo:rgba(0,0,0,.92);
+    --shadow:0 1px 0 rgba(255,255,255,.04), 0 22px 50px -24px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#090B1E;      --ground-rgb:9,11,30;
+  --surface:#14152F;
+  --line:#29275A;
+  --line-soft:#17183A;
+  --ink:#EAE9F6;
+  --ink-dim:#A5A2C6;
+  --ink-faint:#827FAA;
+  --accent:#A45CEE;      --accent-rgb:164,92,238;
+  --accent-soft:#C79BF7;
+  --cool:#7E96AC;
+  --h0:#14153A; --h1:#241F78; --h2:#4E26B8; --h3:#8134D8; --h4:#B95BF2; --h5:#E6C9FF;
+  --on-h5:#2A0F52; --on-h2:#EDE3FC; --on-accent:#150A28;
+  --sel-mark:#FFFFFF; --sel-halo:rgba(0,0,0,.92);
+  --shadow:0 1px 0 rgba(255,255,255,.04), 0 22px 50px -24px rgba(0,0,0,.9);
+}
+:root[data-theme="light"]{
+  color-scheme: light;
+  --ground:#F3F3FA;      --ground-rgb:243,243,250;
+  --surface:#FDFDFF;
+  --line:#DEDCEC;
+  --line-soft:#EAEAF5;
+  --ink:#17162A;
+  --ink-dim:#504E6A;
+  --ink-faint:#676588;
+  --accent:#5B21B0;      --accent-rgb:91,33,176;
+  --accent-soft:#9273DE;
+  --cool:#4C5C76;
+  --h0:#E1DFEE; --h1:#C6BCEC; --h2:#9E85E4; --h3:#7245D2; --h4:#4E1CA8; --h5:#1E0A50;
+  --on-h5:#E3D8FA; --on-h2:#1A0A44; --on-accent:#F5F0FE;
+  --sel-mark:#141327; --sel-halo:rgba(255,255,255,.92);
+  --shadow:0 1px 0 rgba(25,23,34,.05), 0 12px 34px -18px rgba(25,23,34,.45);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:var(--f-ui); -webkit-font-smoothing:antialiased;
+  overflow:hidden; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+
+/* --------------------------- stage --------------------------- */
+.stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+
+.bloom{
+  position:absolute;width:120vmax;height:120vmax;border-radius:50%;
+  background:radial-gradient(circle, rgba(var(--accent-rgb),.30), rgba(var(--accent-rgb),.06) 38%, transparent 62%);
+  opacity:calc(var(--heat,0) * .55); transform:scale(calc(.55 + var(--heat,0)*.35));
+  transition:opacity .5s ease, transform .7s cubic-bezier(.2,.7,.3,1);
+  pointer-events:none;
+}
+
+/* the 20x20 table - the identity object, present on every screen */
+.table{
+  --gap:clamp(1px,.34vmin,3px);
+  --hdr:clamp(13px,2.4vmin,26px);
+  position:absolute; width:min(90vmin,780px); aspect-ratio:1;
+  display:grid; grid-template-columns:repeat(20,1fr); grid-template-rows:repeat(20,1fr);
+  gap:var(--gap);
+  opacity:1; transition:opacity .55s ease, filter .55s ease;
+  pointer-events:none;
+}
+/* Headers live OUTSIDE the grid, in the margin above and to its left. Making
+   them grid tracks instead would steal width from the 20 columns and shove the
+   whole table down and right the moment you opened the table view. They mirror
+   the table's own track structure and gap, so they line up exactly. */
+.hdr{
+  position:absolute; display:grid; gap:var(--gap);
+  visibility:hidden; pointer-events:none;
+  font-family:var(--f-mono);font-size:clamp(7px,1.15vmin,12px);
+  color:var(--ink-faint);font-variant-numeric:tabular-nums;
+}
+.hdr>i{display:flex;align-items:center;justify-content:center;overflow:hidden;font-style:normal}
+.hdr.cols{left:0;right:0;bottom:calc(100% + 3px);height:var(--hdr);
+  grid-template-columns:repeat(20,1fr)}
+.hdr.rows{top:0;bottom:0;right:calc(100% + 3px);width:var(--hdr);
+  grid-template-rows:repeat(20,1fr)}
+body.peek .hdr{visibility:visible}
+body.playing .table{opacity:.5; filter:saturate(.75)}
+.cell{
+  background:var(--h0); border-radius:2px;
+  transition:background .45s ease, box-shadow .2s ease, transform .2s ease, opacity .3s ease;
+}
+.cell.l1{background:var(--h1)} .cell.l2{background:var(--h2)}
+.cell.l3{background:var(--h3)} .cell.l4{background:var(--h4)}
+.cell.l5{background:var(--h5)}
+.cell.out{opacity:.28}
+.cell.cross{box-shadow:inset 0 0 0 99px rgba(var(--accent-rgb),.16)}
+.cell.act{
+  transform:scale(1.55); border-radius:3px; z-index:2;
+  box-shadow:0 0 0 2px var(--accent), 0 0 22px 4px rgba(var(--accent-rgb),.55);
+}
+/* The pinned cell keeps its own colour - that colour is the data. Selection
+   reads as a ring instead, drawn inset so the square never changes size, and
+   the product prints inside it. The halo is what lets one ink colour survive a
+   ramp that runs from near-black to near-white. */
+.cell.sel{
+  box-shadow:inset 0 0 0 1.5px var(--sel-mark);
+  z-index:4;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--sel-mark);
+  /* A hard 1px outline, not a soft glow: white on a near-white mastered cell
+     has almost no contrast of its own, so the outline is what carries it. */
+  text-shadow:-1px -1px 0 var(--sel-halo),1px -1px 0 var(--sel-halo),
+              -1px 1px 0 var(--sel-halo),1px 1px 0 var(--sel-halo),
+              0 0 2px var(--sel-halo);
+  font-family:var(--f-mono);font-size:clamp(5px,1.5vmin,13px);
+  font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1;
+}
+/* The pinned cell's row and column headers light up with it. */
+.hdr>i.on{color:var(--sel-mark);font-weight:700}
+.cell.pop{animation:pop .5s cubic-bezier(.2,.8,.3,1)}
+@keyframes pop{0%{transform:scale(1.55)}45%{transform:scale(2.5)}100%{transform:scale(1)}}
+/* The table is only interactive in the table view - on the menu it is backdrop. */
+body.peek .table{pointer-events:auto}
+body.peek .cell{cursor:crosshair}
+
+/* A flat wash, not a vignette. This was a radial gradient fading out at 78%,
+   which drew a visible soft-edged ellipse around the centred content - the
+   grid needs knocking back for the text to read, but evenly, with no edge. */
+.scrim{
+  position:absolute;inset:-2px;pointer-events:none;
+  background:rgba(var(--ground-rgb),.68);
+  transition:background .55s ease;
+}
+body.playing .scrim{background:rgba(var(--ground-rgb),.76)}
+
+.ui{position:relative;z-index:5;width:100%;height:100%;pointer-events:none;display:grid;place-items:center}
+.ui button,.ui .seg,.ui a{pointer-events:auto}
+
+.screen{display:none;width:100%;height:100%;padding:clamp(14px,3vmin,28px)}
+.screen.on{display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* ------------------- shared micro-typography ------------------- */
+.eyebrow{
+  font-family:var(--f-mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ink-faint);margin:0;
+}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.disp{font-family:var(--f-display);font-weight:700;font-stretch:87.5%;letter-spacing:-.015em;line-height:.86}
+
+/* --------------------------- home --------------------------- */
+.home-inner{
+  width:min(100%,468px);display:flex;flex-direction:column;align-items:center;gap:clamp(11px,2vmin,20px);
+  text-align:center;
+}
+.count{display:flex;align-items:baseline;justify-content:center;gap:.12em;margin:0}
+/* Solid, in the colour a mastered cell actually is. This was a clipped gradient:
+   background-clip:text paints only within the line box, so line-height below 1
+   sliced the tops off the digits. Dropping the gradient removes the mechanism,
+   and a line-height of 1 leaves the glyphs room regardless. */
+.count .lit{font-family:var(--f-display);font-weight:700;font-stretch:87.5%;
+  font-size:clamp(60px,14.5vmin,120px);line-height:1;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;color:var(--h4);
+}
+.count .of{font-family:var(--f-display);font-weight:700;font-stretch:87.5%;
+  font-size:clamp(28px,6vmin,52px);color:var(--ink-faint);letter-spacing:-.02em}
+.lede{margin:0;max-width:34ch;font-size:14.5px;line-height:1.55;color:var(--ink-dim);text-wrap:balance}
+.lede b{color:var(--ink);font-weight:600}
+
+.controls{display:flex;flex-direction:column;gap:9px;width:100%}
+.field{display:flex;flex-direction:column;gap:5px;align-items:center}
+.seg{
+  display:grid;gap:3px;width:100%;padding:3px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button{
+  padding:9px 4px 8px;border-radius:7px;display:flex;flex-direction:column;gap:2px;align-items:center;
+  transition:background .18s ease,color .18s ease;
+}
+.seg button b{font-size:12.5px;font-weight:650;letter-spacing:.01em}
+.seg button span{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.06em;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.seg button:hover{background:var(--line-soft)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button[aria-pressed="true"] span{color:inherit;opacity:.72}
+
+/* A pill, not a banner. Full width across a 468px column made it the loudest
+   thing on a menu it only ends; the Enter hint moved out of the button, which
+   was most of its height, and belongs with the other keyboard hints anyway. */
+.start{
+  align-self:center;min-width:168px;padding:10px 38px;border-radius:8px;margin-top:22px;
+  background:var(--accent);color:var(--on-accent);
+  font-family:var(--f-display);font-weight:700;font-stretch:87.5%;font-size:16px;letter-spacing:.1em;
+  box-shadow:0 8px 20px -14px rgba(var(--accent-rgb),.8);
+  transition:transform .12s ease, filter .18s ease;
+}
+.start:hover{filter:brightness(1.08)}
+.start:active{transform:translateY(1px)}
+
+.readout{
+  position:fixed;left:0;right:0;bottom:0;padding:11px 16px calc(11px + env(safe-area-inset-bottom));
+  display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;
+  font-family:var(--f-mono);font-size:11px;letter-spacing:.05em;color:var(--ink-faint);
+  font-variant-numeric:tabular-nums;background:linear-gradient(transparent,rgba(var(--ground-rgb),.92) 40%);
+  z-index:6;pointer-events:none;
+}
+.readout b{color:var(--ink);font-weight:400}
+.readout .k{color:var(--accent)}
+.legend{display:flex;align-items:center;gap:5px}
+.legend i{width:13px;height:9px;border-radius:1.5px;display:block}
+.topbtns{position:fixed;top:0;right:0;padding:12px 14px;display:flex;gap:6px;z-index:7}
+.icon{
+  width:34px;height:30px;display:grid;place-items:center;border-radius:7px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink-dim);
+  font-family:var(--f-mono);font-size:10px;letter-spacing:.06em;transition:color .15s,border-color .15s;
+}
+.icon:hover{color:var(--ink);border-color:var(--ink-faint)}
+.icon.off{color:var(--ink-faint);opacity:.6}
+.icon.wide{width:auto;padding:0 10px;letter-spacing:.1em}
+/* Quit belongs to a round, Reset belongs to the menu - a stray click on Reset
+   mid-round would wipe the table you are in the middle of lighting. Each is
+   only reachable on the screen where it makes sense. */
+#btnQuit{display:none}
+body.playing #btnQuit{display:grid}
+body.playing #btnReset{display:none}
+
+/* Peek: drop the menu and the wash so the bare 20x20 map can be read on its
+   own. The hover readout stays - inspecting cells is the whole point of it. */
+#btnPeek{display:none}
+body.mapping #btnPeek{display:grid}
+.home-inner,.done-inner{transition:opacity .28s ease}
+body.peek .home-inner,body.peek .done-inner{opacity:0;visibility:hidden}
+body.peek .scrim{background:rgba(var(--ground-rgb),.05)}
+
+/* --------------------------- play --------------------------- */
+.play-inner{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.4vmin,22px)}
+.rail{width:100%;display:flex;flex-direction:column;gap:9px}
+.bar{height:4px;border-radius:99px;background:var(--line-soft);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--accent);
+  transition:background .3s ease}
+.bar.urgent i{background:var(--h2);animation:throb .6s steps(2,end) infinite}
+@keyframes throb{50%{opacity:.4}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+.stat{display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat b{font-family:var(--f-display);font-weight:700;font-stretch:87.5%;font-size:clamp(24px,5.4vmin,34px);
+  line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat span{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink-faint)}
+.stat.hot b{color:var(--accent)}
+.stat .hearts{display:flex;gap:5px;height:clamp(24px,5.4vmin,34px);align-items:center}
+.stat .hearts i{width:11px;height:11px;border-radius:2px;background:var(--accent);display:block;
+  transition:background .3s ease,transform .3s ease}
+.stat .hearts i.gone{background:var(--line);transform:scale(.6)}
+
+.cardwrap{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vmin,16px);width:100%}
+.problem{
+  display:flex;align-items:baseline;gap:.14em;font-family:var(--f-display);font-weight:700;font-stretch:87.5%;
+  font-size:clamp(54px,13.5vmin,124px);line-height:.86;letter-spacing:-.025em;font-variant-numeric:tabular-nums;
+}
+/* Drawn, not typed. At display size the condensed face renders the division
+   sign with dots small enough to read as a plus; as SVG the dots are wider
+   than the bar is thick, so the two can never be confused. */
+.problem .op{align-self:center;display:flex;color:var(--accent);letter-spacing:0}
+.problem .op svg{width:.40em;height:.40em;display:block}
+.problem.swap{animation:swapin .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes swapin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.problem.shake{animation:shake .34s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-3px)}30%,70%{transform:translateX(6px)}50%{transform:translateX(-8px)}}
+
+.slot{
+  min-height:clamp(52px,10vmin,80px);display:flex;align-items:center;justify-content:center;gap:2px;
+  font-family:var(--f-display);font-weight:700;font-stretch:87.5%;
+  font-size:clamp(40px,9.5vmin,74px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em;
+  border-bottom:2px solid var(--line);min-width:clamp(150px,34vmin,230px);
+  transition:border-color .2s ease,color .2s ease;
+}
+.slot.good{color:var(--h4);border-color:var(--h4)}
+.slot.bad{color:var(--cool);border-color:var(--cool);text-decoration:line-through;text-decoration-thickness:3px}
+.caret{width:3px;height:.68em;background:var(--accent);animation:blink 1.05s steps(2,end) infinite;border-radius:1px}
+@keyframes blink{50%{opacity:0}}
+.slot.done .caret{display:none}
+
+.verdict{
+  min-height:26px;display:flex;align-items:center;gap:9px;
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-faint);font-variant-numeric:tabular-nums;text-align:center;
+}
+.verdict .tag{padding:2.5px 7px;border-radius:4px;font-size:10px;letter-spacing:.16em}
+.verdict .tag.instant{background:var(--h5);color:var(--on-h5)}
+.verdict .tag.quick{background:var(--h2);color:var(--on-h2)}
+.verdict .tag.slow{background:var(--line-soft);color:var(--ink-dim)}
+.verdict .fix{color:var(--ink)}
+.verdict .fix em{font-style:normal;color:var(--accent)}
+
+.pad{display:none;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,320px);margin-top:2px}
+.pad button{
+  padding:clamp(11px,2.4vmin,17px) 0;border-radius:9px;background:var(--surface);border:1px solid var(--line);
+  font-family:var(--f-display);font-weight:700;font-stretch:87.5%;font-size:26px;line-height:1;
+  font-variant-numeric:tabular-nums;transition:background .12s ease,transform .08s ease;
+}
+.pad button:active{background:var(--accent);color:var(--on-accent);transform:translateY(1px)}
+.pad button.wide{grid-column:span 1;font-size:19px;color:var(--ink-dim)}
+@media (pointer:coarse){.pad{display:grid}}
+@media (max-width:640px){.pad{display:grid}}
+
+/* --------------------------- results --------------------------- */
+.done-inner{width:min(100%,472px);display:flex;flex-direction:column;align-items:center;gap:clamp(13px,2.4vmin,22px);text-align:center}
+.bigscore{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bigscore b{font-family:var(--f-display);font-weight:700;font-stretch:87.5%;
+  font-size:clamp(66px,16vmin,132px);line-height:.8;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pb{font-family:var(--f-mono);font-size:10px;letter-spacing:.2em;color:var(--on-h5);
+  background:var(--h4);padding:3px 9px;border-radius:4px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;width:100%;
+  background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grid4 div{background:var(--surface);padding:11px 5px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.grid4 b{font-family:var(--f-mono);font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.grid4 span{font-family:var(--f-mono);font-size:9px;letter-spacing:.13em;color:var(--ink-faint);text-align:center}
+.worklist{width:100%;display:flex;flex-direction:column;gap:7px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip2{
+  font-family:var(--f-mono);font-size:12px;font-variant-numeric:tabular-nums;
+  padding:5px 9px;border-radius:6px;background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;gap:7px;
+}
+.chip2 em{font-style:normal;color:var(--ink-faint);font-size:10.5px}
+.chip2.miss{border-color:var(--cool);color:var(--cool)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.btn{padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+  font-family:var(--f-display);font-weight:700;font-stretch:87.5%;font-size:17px;letter-spacing:.05em;
+  transition:background .15s ease,border-color .15s ease}
+.btn:hover{border-color:var(--ink-faint)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;
+  box-shadow:0 10px 26px -14px rgba(var(--accent-rgb),.9)}
+.btn.primary:hover{filter:brightness(1.08)}
+
+.kbdhint{font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;color:var(--ink-faint);text-align:center}
+.kbdhint b{color:var(--ink-dim);font-weight:400}
+@media (pointer:coarse){.kbdhint{display:none}}
+
+/* The tagline is what explains the whole premise, so it stays until the menu
+   genuinely cannot fit it - measured at ~630px of content plus padding. */
+@media (max-height:660px){ .lede{display:none} }
+@media (max-height:600px){
+  .count{margin:0}
+  .count .lit{font-size:clamp(46px,11vmin,72px)}
+  .table{width:min(96vmin,780px)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important}
+  .caret{opacity:1}
+}
+
+/* ---- site chrome: back link, mirroring the top-right controls ---- */
+.backlink{
+  position:fixed;top:0;left:0;padding:12px 15px;z-index:7;text-decoration:none;
+  font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);transition:color .15s ease,opacity .3s ease;
+}
+.backlink:hover{color:var(--ink);text-decoration:underline}
+/* Hidden mid-round: a stray click would navigate away and bin the run. */
+body.playing .backlink{opacity:0;pointer-events:none}</style>
+</head>
+<body>
+
+
+<div class="stage">
+  <div class="bloom" id="bloom"></div>
+  <div class="table" id="table"></div>
+  <div class="scrim"></div>
+
+  <div class="ui">
+    <!-- -- HOME -- -->
+    <section class="screen on" id="scr-home">
+      <div class="home-inner">
+        <p class="eyebrow">Times-table flash cards &middot; 1&times;1 to 20&times;20</p>
+        <div class="count">
+          <span class="lit" id="litCount">0</span><span class="of">/400</span>
+        </div>
+        <p class="lede">Each cell is one product. Answer it <b>fast</b> and it lights up.
+          Correct but slow doesn't count.</p>
+
+        <div class="controls">
+          <div class="field">
+            <p class="eyebrow">Drill</p>
+            <div class="seg three" id="segOp" role="group" aria-label="Operation">
+              <button data-op="m" aria-pressed="true"><b>Multiply</b><span>7 &times; 8</span></button>
+              <button data-op="d" aria-pressed="false"><b>Divide</b><span>56 &divide; 8</span></button>
+              <button data-op="x" aria-pressed="false"><b>Both ways</b><span>MIXED</span></button>
+            </div>
+          </div>
+          <div class="field">
+            <p class="eyebrow">Mode</p>
+            <div class="seg three" id="segMode" role="group" aria-label="Mode">
+              <button data-mode="sprint" aria-pressed="true"><b>Sprint</b><span>60 SEC</span></button>
+              <button data-mode="survival" aria-pressed="false"><b>Survival</b><span>3 LIVES</span></button>
+              <button data-mode="practice" aria-pressed="false"><b>Practice</b><span>NO CLOCK</span></button>
+            </div>
+          </div>
+          <div class="field">
+            <p class="eyebrow">Range</p>
+            <div class="seg three" id="segRange" role="group" aria-label="Range">
+              <button data-range="core" aria-pressed="false"><b>Core</b><span>1&ndash;12 &middot; 78</span></button>
+              <button data-range="full" aria-pressed="true"><b>Full</b><span>1&ndash;20 &middot; 210</span></button>
+              <button data-range="hard" aria-pressed="false"><b>Hard half</b><span>11&ndash;20 &middot; 55</span></button>
+            </div>
+          </div>
+          <button class="start" id="btnStart">START</button>
+          <p class="kbdhint">OR PRESS <b>ENTER</b></p>
+        </div>
+      </div>
+
+      <div class="readout" id="readout">
+        <span id="readoutMain">Hover the table, or click a cell to pin it</span>
+        <span class="legend">
+          <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i><i style="background:var(--h5)"></i>
+          <span style="margin-left:3px">UNPRACTISED &rarr; INSTANT</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- -- PLAY -- -->
+    <section class="screen" id="scr-play">
+      <div class="play-inner">
+        <div class="rail">
+          <div class="bar" id="bar"><i id="barFill"></i></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="stScore">0</b><span>SCORE</span></div>
+          <div class="stat hot"><b id="stStreak">0</b><span>STREAK</span></div>
+          <div class="stat" id="stThirdWrap"><b id="stThird" class="mono">1:00</b><span id="stThirdLabel">TIME</span></div>
+        </div>
+
+        <div class="cardwrap">
+          <div class="problem" id="problem" aria-live="off">
+            <span id="pA">14</span><span class="op" id="pOp"></span><span id="pB">17</span>
+          </div>
+          <div class="slot" id="slot"><span id="entry"></span><i class="caret"></i></div>
+          <div class="verdict" id="verdict" aria-live="polite"></div>
+        </div>
+
+        <div class="pad" id="pad"></div>
+        <p class="kbdhint"><b>TYPE THE ANSWER</b> &mdash; IT SUBMITS ITSELF &middot; <b>ESC</b> TO QUIT</p>
+      </div>
+    </section>
+
+    <!-- -- RESULTS -- -->
+    <section class="screen" id="scr-done">
+      <div class="done-inner">
+        <p class="eyebrow" id="doneMode">SPRINT &middot; 60 SEC</p>
+        <div class="bigscore">
+          <b id="doneScore">0</b>
+          <p class="eyebrow" id="doneUnit">CORRECT</p>
+          <span class="pb" id="donePB" hidden>NEW PERSONAL BEST</span>
+        </div>
+        <div class="grid4">
+          <div><b id="dAcc">&mdash;</b><span>ACCURACY</span></div>
+          <div><b id="dAvg">&mdash;</b><span>AVG TIME</span></div>
+          <div><b id="dFast">&mdash;</b><span>FASTEST</span></div>
+          <div><b id="dHeat">&mdash;</b><span>CELLS LIT</span></div>
+        </div>
+        <div class="worklist" id="worklist">
+          <p class="eyebrow" id="workTitle">Work on these next</p>
+          <div class="chips" id="workChips"></div>
+        </div>
+        <div class="row2">
+          <button class="btn" id="btnHome">MENU</button>
+          <button class="btn primary" id="btnAgain">AGAIN</button>
+        </div>
+        <p class="kbdhint"><b>ENTER</b> TO GO AGAIN &middot; <b>ESC</b> FOR THE MENU</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="topbtns">
+  <button class="icon wide" id="btnQuit" title="End this round" aria-label="Quit to the menu">QUIT</button>
+  <button class="icon wide" id="btnPeek" title="Hide the menu and study the table"
+          aria-label="Hide the menu to see the table" aria-pressed="false">TABLE</button>
+  <button class="icon" id="btnSound" title="Sound" aria-label="Toggle sound">&#9834;</button>
+  <button class="icon" id="btnReset" title="Reset all progress" aria-label="Reset all progress">RST</button>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* --------------------- storage (never throws) --------------------- */
+var store = (function(){
+  try{ var k="__fh_probe"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return localStorage; }
+  catch(e){ var m={}; return { getItem:function(k){return k in m?m[k]:null;},
+    setItem:function(k,v){m[k]=String(v);}, removeItem:function(k){delete m[k];} }; }
+})();
+
+var KEY="fourhundred.v1";
+var DB = load();
+function load(){
+  var d={v:2,facts:{},best:{},prefs:{mode:"sprint",range:"full",op:"m",sound:true}};
+  try{
+    var raw=store.getItem(KEY); if(!raw) return d;
+    var p=JSON.parse(raw); if(!p) return d;
+    if(p.v===1){                       // v1 stored one flat track; it was multiplication
+      var mig={};
+      for(var k in p.facts){ var o=p.facts[k];
+        mig[k]={m:{n:o.n||0,ok:o.ok||0,bad:o.bad||0,ema:o.ema||0,best:o.best||0},
+                d:{n:0,ok:0,bad:0,ema:0,best:0}}; }
+      p.facts=mig;
+    } else if(p.v!==2) return d;
+    d.facts=p.facts||{}; d.best=Object.assign(d.best,p.best||{}); d.prefs=Object.assign(d.prefs,p.prefs||{});
+  }catch(e){}
+  return d;
+}
+function save(){ try{ store.setItem(KEY, JSON.stringify(DB)); }catch(e){} }
+
+/* --------------------- fact model ---------------------
+   Canonical key = min*100+max, so 3x14 and 14x3 are one fact.
+   Each fact carries TWO independent tracks, because recognising 3x14=42 fast
+   says very little about how fast you get 42/14 back: "m" for the product and
+   "d" for the missing factor. `ema` is an exponential moving average of answer
+   time in ms; a wrong answer pushes it toward 8000ms, cooling the cell. */
+function key(a,b){ return (a<b?a:b)*100 + (a<b?b:a); }
+function blank(){ return {n:0,ok:0,bad:0,ema:0,best:0}; }
+function fact(k){ return DB.facts[k] || (DB.facts[k]={m:blank(),d:blank()}); }
+function track(k,op){ var f=fact(k); return op==="d" ? f.d : f.m; }
+
+function lvOf(t){
+  if(!t || !t.n) return 0;
+  var e=t.ema;
+  if(e<1150 && t.ok>=3) return 5;
+  if(e<1650) return 4;
+  if(e<2500) return 3;
+  if(e<3700) return 2;
+  return 1;
+}
+/* In mixed drilling a cell is only as hot as its weaker direction, so the map
+   never claims mastery you only have one way round. */
+function level(k,op){
+  var f=DB.facts[k]; if(!f) return 0;
+  op = op || S.op;
+  if(op==="m") return lvOf(f.m);
+  if(op==="d") return lvOf(f.d);
+  return Math.min(lvOf(f.m), lvOf(f.d));
+}
+var LIT=4; // a cell counts as "lit" at fast-recall speed
+
+function record(k,op,ms,ok){
+  var t=track(k,op); t.n++;
+  if(ok){
+    t.ok++;
+    t.ema = t.ema ? t.ema*0.62 + ms*0.38 : ms;
+    if(!t.best || ms<t.best) t.best=ms;
+  } else {
+    t.bad++;
+    t.ema = t.ema ? Math.min(9500, t.ema*0.55 + 8000*0.45) : 8000;
+  }
+}
+
+var RANGES={ core:[1,12], full:[1,20], hard:[11,20] };
+function poolFor(r){
+  var lo=RANGES[r][0], hi=RANGES[r][1], out=[];
+  for(var a=lo;a<=hi;a++) for(var b=a;b<=hi;b++) out.push(a*100+b);
+  return out;
+}
+/* Selection weight: slow or unseen facts come up far more often than fast ones. */
+function wOf(t){
+  if(!t || !t.n) return 3.2;
+  return Math.min(8, Math.max(0.32, t.ema/1150));
+}
+function weight(k){
+  var f=DB.facts[k];
+  if(!f) return 3.2;
+  if(S.op==="m") return wOf(f.m);
+  if(S.op==="d") return wOf(f.d);
+  return Math.max(wOf(f.m), wOf(f.d));   // mixed: chase the weaker direction
+}
+
+/* --------------------- state --------------------- */
+var S={
+  screen:"home", mode:DB.prefs.mode||"sprint", range:DB.prefs.range||"full",
+  op:DB.prefs.op||"m", sound:DB.prefs.sound!==false, peek:false,
+  pool:[], recent:[], k:0, a:0, b:0, ans:0, qop:"m", entry:"", locked:false, echo:false,
+  qStart:0, qLimit:0, qDeadline:0, remaining:30, hiddenAt:0,
+  score:0, streak:0, bestStreak:0, lives:3, correct:0, wrong:0,
+  times:[], session:null, preLevels:null, endsAt:0, raf:0, timeoutId:0
+};
+
+/* --------------------- elements --------------------- */
+var $=function(id){return document.getElementById(id);};
+var tableEl=$("table"), cells=new Array(400);
+var body=document.body;
+
+/* A plain 20x20 grid, plus two header strips parked in the margin outside it.
+   The strips are absolutely positioned, so showing them cannot move or resize
+   the table itself. */
+(function(){
+  var frag=document.createDocumentFragment(), d, r, c;
+  for(r=1;r<=20;r++){
+    for(c=1;c<=20;c++){
+      d=document.createElement("div");
+      d.className="cell"; d.dataset.r=r; d.dataset.c=c;
+      frag.appendChild(d); cells[(r-1)*20+(c-1)]=d;
+    }
+  }
+  var mk=function(cls){
+    var h=document.createElement("div"); h.className="hdr "+cls; h.setAttribute("aria-hidden","true");
+    for(var i=1;i<=20;i++){ var s=document.createElement("i"); s.textContent=i; h.appendChild(s); }
+    frag.appendChild(h);
+  };
+  mk("cols"); mk("rows");
+  tableEl.appendChild(frag);
+})();
+function cellAt(r,c){ return cells[(r-1)*20+(c-1)]; }
+
+function paintTable(){
+  for(var r=1;r<=20;r++) for(var c=1;c<=20;c++){
+    var el=cellAt(r,c), lv=level(key(r,c));
+    el.className = "cell" + (lv?" l"+lv:"");
+  }
+  markSel();          // a repaint must not silently drop the pinned cell
+}
+function shadeOutOfRange(){
+  var lo=RANGES[S.range][0], hi=RANGES[S.range][1];
+  for(var r=1;r<=20;r++) for(var c=1;c<=20;c++){
+    var el=cellAt(r,c), inR = r>=lo && r<=hi && c>=lo && c<=hi;
+    el.classList.toggle("out", !inR);
+  }
+}
+function litCount(){
+  var n=0;
+  for(var r=1;r<=20;r++) for(var c=1;c<=20;c++) if(level(key(r,c))>=LIT) n++;
+  return n;
+}
+function snapshotLevels(){
+  var m={};
+  for(var r=1;r<=20;r++) for(var c=1;c<=20;c++){ var k=key(r,c); if(!(k in m)) m[k]=level(k); }
+  return m;
+}
+
+/* --------------------- audio ---------------------
+   Every voice is a sine through a gentle lowpass into a shared compressor.
+   Sines carry no harsh upper harmonics, the filter takes the edge off the
+   attack, and the compressor stops fast overlapping notes from stacking into
+   clipping - which is what makes rapid answering sound gritty. Envelopes ramp
+   from and to 0.0001 rather than 0, since an exponential ramp cannot touch
+   zero and a hard cut is exactly what produces a click. */
+var AC=null, BUS=null;
+var SCALE=[523.25,587.33,659.25,783.99,880.00];   // C D E G A - pentatonic, no sour interval
+
+function audio(){
+  if(AC) return AC;
+  var C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+  AC=new C();
+  /* Just a master trim. A DynamicsCompressor sat here at first, but Chrome's
+     applies a fixed ~10dB pull no matter how high the threshold, and these
+     voices peak around 0.05 anyway - even eight overlapping answers reach 0.07,
+     so there was nothing to protect and it only made everything quiet. */
+  BUS=AC.createGain(); BUS.gain.value=1;
+  BUS.connect(AC.destination);
+  return AC;
+}
+
+function tone(freq,dur,opt){
+  if(!S.sound) return;
+  opt=opt||{};
+  try{
+    if(!audio()) return;
+    if(AC.state==="suspended") AC.resume();
+    var t=AC.currentTime;
+    var o=AC.createOscillator(), g=AC.createGain(), f=AC.createBiquadFilter();
+    o.type=opt.type||"sine";
+    o.frequency.setValueAtTime(freq,t);
+    if(opt.glide) o.frequency.exponentialRampToValueAtTime(opt.glide,t+dur);
+    f.type="lowpass"; f.Q.value=0.7;
+    f.frequency.setValueAtTime(opt.cut||3000,t);
+    var peak=opt.gain||0.05, atk=opt.atk||0.012;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(peak,t+atk);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(f); f.connect(g); g.connect(BUS);
+    o.start(t); o.stop(t+dur+0.05);
+  }catch(e){}
+}
+
+/* Correct: the streak note, plus a quiet octave above for body rather than
+   a brighter waveform - same warmth, none of the buzz. */
+function sndGood(){
+  var f=SCALE[S.streak%5]*(S.streak>=10?1.5:1);
+  tone(f,     0.17, {gain:0.052, atk:0.010, cut:3400});
+  tone(f*2,   0.11, {gain:0.013, atk:0.014, cut:4200});
+}
+/* Wrong: a soft low note easing downward, instead of the old sawtooth rasp. */
+function sndBad(){ tone(196,0.30,{gain:0.055, atk:0.016, glide:112, cut:800}); }
+/* Keypress: barely-there, well below the answer tones so a fast run of digits
+   never masks the result you actually want to hear. */
+function sndTick(){ tone(1046.5,0.030,{gain:0.011, atk:0.004, cut:1900}); }
+
+/* --------------------- screens --------------------- */
+function show(name){
+  S.screen=name;
+  $("scr-home").classList.toggle("on", name==="home");
+  $("scr-play").classList.toggle("on", name==="play");
+  $("scr-done").classList.toggle("on", name==="done");
+  body.classList.toggle("playing", name==="play");
+  body.classList.toggle("mapping", name!=="play");
+  $("readout").style.display = name==="home" ? "" : "none";
+}
+function setHeat(v){ document.documentElement.style.setProperty("--heat", String(v)); }
+
+/* --------------------- home --------------------- */
+function refreshHome(){
+  paintTable(); shadeOutOfRange();
+  $("litCount").textContent = litCount();
+  setHeat(0);   // the bloom means one thing only: your live streak
+}
+function bindSeg(id, attr, apply){
+  var box=$(id);
+  box.addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function(x){
+      x.setAttribute("aria-pressed", String(x===b));
+    });
+    apply(b.dataset[attr]);
+  });
+}
+bindSeg("segMode","mode",function(v){ S.mode=v; DB.prefs.mode=v; save(); });
+bindSeg("segRange","range",function(v){ S.range=v; DB.prefs.range=v; save(); shadeOutOfRange(); });
+/* Switching operation repaints the map, because the heat shown is the heat
+   for THAT direction - a table you own forwards can be cold backwards. */
+bindSeg("segOp","op",function(v){ S.op=v; DB.prefs.op=v; save(); refreshHome(); });
+
+function syncSegs(){
+  Array.prototype.forEach.call($("segMode").querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed", String(b.dataset.mode===S.mode)); });
+  Array.prototype.forEach.call($("segRange").querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed", String(b.dataset.range===S.range)); });
+  Array.prototype.forEach.call($("segOp").querySelectorAll("button"),function(b){
+    b.setAttribute("aria-pressed", String(b.dataset.op===S.op)); });
+}
+
+/* table inspection on home / results */
+var readoutMain=$("readoutMain");
+function idleReadout(){
+  return S.peek ? "Click any cell for its product" : "Press TABLE to explore the grid";
+}
+function cellReadout(r,c){
+  var f=DB.facts[key(r,c)];
+  var leg=function(name,tr){
+    return name+" " + (tr && tr.n
+      ? (tr.ema/1000).toFixed(2)+"s over "+tr.n+(tr.bad?", "+tr.bad+" missed":"")
+      : "untouched");
+  };
+  return "<b>"+r+" \u00d7 "+c+"</b> = <span class='k'>"+(r*c)+"</span>" +
+         " &nbsp;\u00b7&nbsp; " + leg("\u00d7", f && f.m) +
+         " &nbsp;\u00b7&nbsp; " + leg("\u00f7", f && f.d);
+}
+
+/* A pinned cell survives hovering elsewhere, which is the only way to read the
+   table on a touch screen - and it survives a repaint, via markSel(). */
+var selR=0, selC=0;
+var hdrCols=tableEl.querySelector(".hdr.cols"), hdrRows=tableEl.querySelector(".hdr.rows");
+/* Both mirror cells are pinned, so both indices light up in both strips. */
+function eachHdr(fn){
+  fn(hdrCols.children[selR-1]); fn(hdrRows.children[selR-1]);
+  if(selR!==selC){ fn(hdrCols.children[selC-1]); fn(hdrRows.children[selC-1]); }
+}
+function markSel(){
+  if(!selR) return;
+  var p=String(selR*selC);
+  var a=cellAt(selR,selC); a.classList.add("sel"); a.textContent=p;
+  if(selR!==selC){ var b=cellAt(selC,selR); b.classList.add("sel"); b.textContent=p; }
+  eachHdr(function(el){ el.classList.add("on"); });
+}
+function clearSel(){
+  if(selR){
+    var a=cellAt(selR,selC); a.classList.remove("sel"); a.textContent="";
+    var b=cellAt(selC,selR); b.classList.remove("sel"); b.textContent="";
+    eachHdr(function(el){ el.classList.remove("on"); });
+  }
+  selR=selC=0;
+}
+function pinCell(r,c){
+  clearSel(); selR=r; selC=c; markSel();
+  readoutMain.innerHTML=cellReadout(r,c);
+}
+
+tableEl.addEventListener("pointermove", function(e){
+  if(!S.peek || selR) return;
+  var t=e.target; if(!t.classList || !t.classList.contains("cell")) return;
+  readoutMain.innerHTML=cellReadout(+t.dataset.r, +t.dataset.c);
+});
+tableEl.addEventListener("pointerleave", function(){
+  if(!S.peek || selR) return;
+  readoutMain.textContent=idleReadout();
+});
+tableEl.addEventListener("click", function(e){
+  if(!S.peek) return;
+  var t=e.target; if(!t.classList || !t.classList.contains("cell")) return;
+  var r=+t.dataset.r, c=+t.dataset.c;
+  if(selR===r && selC===c){ clearSel(); readoutMain.textContent=idleReadout(); }
+  else pinCell(r,c);
+});
+
+/* --------------------- round lifecycle --------------------- */
+function startRound(){
+  S.pool = poolFor(S.range);
+  S.recent=[]; S.score=0; S.streak=0; S.bestStreak=0; S.lives=3;
+  S.correct=0; S.wrong=0; S.times=[]; S.session=Object.create(null);
+  S.preLevels = snapshotLevels();
+  S.locked=false; S.echo=false; S.entry="";
+
+  $("stScore").textContent="0"; $("stStreak").textContent="0";
+  setHeat(0);
+  paintTable(); shadeOutOfRange();
+
+  clearSel(); setPeek(false);           // a round starts from a clean menu state
+  S.remaining = 30;
+  if(S.mode==="sprint") S.endsAt = performance.now() + 60000;
+  setThird();
+  barEl.classList.remove("urgent"); barFill.style.width="100%";
+  show("play");
+  nextQuestion(true);
+  loop();
+}
+
+function pick(){
+  var pool=S.pool, avoid=Math.min(8, Math.max(0, pool.length-2));
+  var cand=[], total=0, i, k;
+  for(i=0;i<pool.length;i++){
+    k=pool[i];
+    if(avoid && S.recent.indexOf(k)!==-1) continue;
+    var w=weight(k); cand.push([k,w]); total+=w;
+  }
+  if(!cand.length){ k=pool[(Math.random()*pool.length)|0]; return k; }
+  var t=Math.random()*total;
+  for(i=0;i<cand.length;i++){ t-=cand[i][1]; if(t<=0) return cand[i][0]; }
+  return cand[cand.length-1][0];
+}
+
+var problemEl=$("problem"), slotEl=$("slot"), entryEl=$("entry"), verdictEl=$("verdict");
+
+/* The dots are 17 units across against a 10-unit bar, so the division sign
+   stays unmistakable at any size - the typed glyph flattens into a plus. */
+var OPSVG={
+  m:'<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+
+    '<g stroke="currentColor" stroke-width="11" stroke-linecap="round">'+
+    '<line x1="26" y1="26" x2="74" y2="74"/><line x1="74" y1="26" x2="26" y2="74"/></g></svg>',
+  d:'<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">'+
+    '<line x1="15" y1="50" x2="85" y2="50" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>'+
+    '<circle cx="50" cy="21" r="8.5" fill="currentColor"/>'+
+    '<circle cx="50" cy="79" r="8.5" fill="currentColor"/></svg>'
+};
+function nextQuestion(first){
+  S.k = pick();
+  S.recent.push(S.k); if(S.recent.length>8) S.recent.shift();
+  var lo=Math.floor(S.k/100), hi=S.k%100;
+  if(Math.random()<0.5){ S.a=lo; S.b=hi; } else { S.a=hi; S.b=lo; }
+
+  /* In mixed drilling the direction is drawn in proportion to how weak each one
+     is, so the side you keep fumbling comes round more often. */
+  if(S.op==="x"){
+    var f=DB.facts[S.k], wm=wOf(f&&f.m), wd=wOf(f&&f.d);
+    S.qop = Math.random() < wd/(wm+wd) ? "d" : "m";
+  } else S.qop = S.op;
+
+  if(S.qop==="d"){ S.ans = S.a; }        // shown as (a*b) / b, answer is a
+  else { S.ans = S.a*S.b; }
+
+  S.entry=""; S.locked=false; S.echo=false;
+  entryEl.textContent="";
+  slotEl.className="slot";
+  /* The verdict deliberately survives into the next card: at speed it would
+     otherwise flash by unread, and seeing the last result while you work the
+     next one is the whole point of the drill. resolve() overwrites it. */
+
+  if(S.qop==="d"){
+    $("pA").textContent = S.a*S.b; $("pOp").innerHTML=OPSVG.d; $("pB").textContent = S.b;
+    problemEl.setAttribute("aria-label", (S.a*S.b)+" divided by "+S.b);
+  } else {
+    $("pA").textContent = S.a; $("pOp").innerHTML=OPSVG.m; $("pB").textContent = S.b;
+    problemEl.setAttribute("aria-label", S.a+" times "+S.b);
+  }
+  problemEl.classList.remove("swap"); void problemEl.offsetWidth; problemEl.classList.add("swap");
+
+  highlight(S.a,S.b);
+  S.qStart = performance.now();
+  if(S.mode==="survival"){
+    S.qLimit = Math.max(2600, 8000 - S.correct*160);
+    S.qDeadline = S.qStart + S.qLimit;
+  }
+}
+
+function highlight(a,b){
+  for(var i=0;i<400;i++){ var el=cells[i]; el.classList.remove("act","cross","pop"); }
+  for(var c=1;c<=20;c++) cellAt(a,c).classList.add("cross");
+  for(var r=1;r<=20;r++) cellAt(r,b).classList.add("cross");
+  cellAt(a,b).classList.add("act");
+  if(a!==b) cellAt(b,a).classList.add("act");
+}
+
+/* --------------------- input --------------------- */
+/* An exact match submits instantly - that keystroke saved is the whole point.
+   A mismatch only counts once there are at least two digits down, so a single
+   mistyped digit can still be rubbed out. Division makes this matter: most of
+   its answers are one digit, and judging those on keystroke one would punish
+   anyone reaching for a two-digit answer. Enter always forces a judgement. */
+function judgeAt(){ return Math.max(String(S.ans).length, 2); }
+
+function pushDigit(d){
+  if(S.locked || S.screen!=="play") return;
+  if(!S.entry && d==="0") return;                 // no answer starts with zero
+  var target = String(S.ans);
+  if(S.entry.length >= judgeAt()) return;
+  S.entry += d; entryEl.textContent=S.entry;
+  sndTick();
+
+  if(S.echo){                                      // practice: retype the right answer
+    if(S.entry===target){ S.echo=false; S.locked=true; slotEl.classList.add("done","good");
+      verdictEl.innerHTML='<span class="tag quick">LOCKED IN</span>';
+      after(420, nextQuestion); }
+    else if(S.entry.length>=judgeAt()){ S.entry=""; entryEl.textContent=""; nudge(); }
+    return;
+  }
+  if(S.entry===target) resolve(true);
+  else if(S.entry.length>=judgeAt()) resolve(false);
+}
+function submitNow(){                              // Enter: judge whatever is typed
+  if(S.locked || S.echo || S.screen!=="play" || !S.entry) return false;
+  resolve(S.entry===String(S.ans)); return true;
+}
+function backspace(){
+  if(S.locked||S.screen!=="play") return;
+  S.entry=S.entry.slice(0,-1); entryEl.textContent=S.entry;
+}
+function nudge(){
+  problemEl.classList.remove("shake"); void problemEl.offsetWidth; problemEl.classList.add("shake");
+}
+
+function bumpCell(){
+  var a=S.a,b=S.b;
+  var lv=level(S.k);
+  var apply=function(el){ el.className="cell"+(lv?" l"+lv:"")+" act pop"; };
+  apply(cellAt(a,b)); if(a!==b) apply(cellAt(b,a));
+}
+
+/* How this card was actually put to the player, e.g. "238 / 17" or "14 x 17". */
+function shownAs(){
+  return S.qop==="d" ? (S.a*S.b)+" \u00f7 "+S.b : S.a+" \u00d7 "+S.b;
+}
+
+function resolve(ok){
+  var ms = performance.now() - S.qStart;
+  S.locked=true;
+  slotEl.classList.add("done");
+  record(S.k, S.qop, ms, ok);
+  save();                                 // survive a tab closed mid-round
+  var sk = S.k+":"+S.qop;                 // the two directions score separately
+  var sess = S.session[sk] || (S.session[sk]={k:S.k,op:S.qop,a:S.a,b:S.b,n:0,bad:0,best:0,sum:0});
+  sess.n++; if(!ok) sess.bad++; else { sess.sum+=ms; if(!sess.best||ms<sess.best) sess.best=ms; }
+
+  if(ok){
+    S.correct++; S.streak++; S.score++; S.times.push(ms);
+    if(S.streak>S.bestStreak) S.bestStreak=S.streak;
+    slotEl.classList.add("good");
+    var tag = ms<1200 ? ["instant","INSTANT"] : ms<2400 ? ["quick","QUICK"] : ["slow","TOO SLOW TO COUNT"];
+    verdictEl.innerHTML = '<span class="tag '+tag[0]+'">'+tag[1]+'</span><span>'+(ms/1000).toFixed(2)+'s</span>';
+    sndGood();
+    setHeat(Math.min(1, S.streak/16));
+    bumpCell();
+    $("stScore").textContent=S.score; $("stStreak").textContent=S.streak;
+    if(S.mode==="practice"){ S.remaining--; if(S.remaining<=0){ return after(430, endRound); } }
+    after(ms<1200?270:400, nextQuestion);
+  } else {
+    S.wrong++; S.streak=0;
+    slotEl.classList.add("bad");
+    verdictEl.innerHTML = '<span class="fix">'+shownAs()+' = <em>'+S.ans+'</em></span>';
+    sndBad(); nudge(); setHeat(0);
+    bumpCell();
+    $("stStreak").textContent="0";
+    if(S.mode==="survival"){
+      S.lives--; renderLives();
+      if(S.lives<=0) return after(1250, endRound);
+    }
+    if(S.mode==="practice"){
+      return after(1150, function(){
+        S.echo=true; S.locked=false; S.entry=""; entryEl.textContent="";
+        slotEl.className="slot";
+        verdictEl.innerHTML='<span class="fix">now type <em>'+S.ans+'</em> to move on</span>';
+        S.qStart=performance.now();
+      });
+    }
+    after(1250, nextQuestion);
+  }
+}
+function after(ms, fn){ clearTimeout(S.timeoutId); S.timeoutId=setTimeout(function(){
+  if(S.screen==="play") fn(); }, ms); }
+
+function timeUp(){          // survival only: ran out of time on this question
+  if(S.locked) return;
+  S.locked=true; slotEl.classList.add("done","bad");
+  record(S.k, S.qop, 9000, false);
+  var sk=S.k+":"+S.qop;
+  var sess=S.session[sk]||(S.session[sk]={k:S.k,op:S.qop,a:S.a,b:S.b,n:0,bad:0,best:0,sum:0});
+  sess.n++; sess.bad++;
+  S.wrong++; S.streak=0; $("stStreak").textContent="0"; setHeat(0);
+  verdictEl.innerHTML='<span class="fix">OUT OF TIME \u2014 '+shownAs()+' = <em>'+S.ans+'</em></span>';
+  sndBad(); nudge(); bumpCell();
+  S.lives--; renderLives();
+  after(1250, S.lives<=0 ? endRound : nextQuestion);
+}
+
+/* The third stat is a clock, a card counter, or three lives depending on mode,
+   so it is rebuilt at the start of every round rather than restyled in place. */
+function setThird(){
+  var w=$("stThirdWrap");
+  if(S.mode==="survival"){
+    w.innerHTML='<b id="stThird" class="hearts"></b><span>LIVES</span>';
+    renderLives();
+  } else {
+    var v = S.mode==="sprint" ? "1:00" : "30", lab = S.mode==="sprint" ? "TIME" : "LEFT";
+    w.innerHTML='<b id="stThird" class="mono">'+v+'</b><span>'+lab+'</span>';
+  }
+}
+function renderLives(){
+  var el=$("stThird"); if(!el || !el.classList.contains("hearts")) return;
+  var h=""; for(var i=0;i<3;i++) h+='<i class="'+(i<S.lives?"":"gone")+'"></i>';
+  el.innerHTML=h;
+}
+
+/* --------------------- clocks --------------------- */
+var barFill=$("barFill"), barEl=$("bar");
+function loop(){
+  cancelAnimationFrame(S.raf);
+  var step=function(){
+    if(S.screen!=="play") return;
+    var now=performance.now();
+    if(S.mode==="sprint"){
+      var left=Math.max(0, S.endsAt-now);
+      barFill.style.width=(left/60000*100)+"%";
+      barEl.classList.toggle("urgent", left<10000);
+      var sec=Math.ceil(left/1000);
+      $("stThird").textContent = Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+      if(left<=0){ return endRound(); }
+    } else if(S.mode==="survival"){
+      var l2=Math.max(0, S.qDeadline-now);
+      barFill.style.width=(l2/S.qLimit*100)+"%";
+      barEl.classList.toggle("urgent", l2<1200);
+      if(l2<=0 && !S.locked) timeUp();
+    } else {
+      barFill.style.width=(S.remaining/30*100)+"%";
+      barEl.classList.remove("urgent");
+      $("stThird").textContent=S.remaining;
+    }
+    S.raf=requestAnimationFrame(step);
+  };
+  S.raf=requestAnimationFrame(step);
+}
+
+/* --------------------- results --------------------- */
+function endRound(){
+  cancelAnimationFrame(S.raf); clearTimeout(S.timeoutId);
+  save();
+  var isBest=false;
+  if(S.mode!=="practice"){
+    /* Bests are per mode AND per operation - a division sprint is not the
+       same contest as a multiplication one. */
+    var bk=S.mode+":"+S.op, b=DB.best[bk]||0;
+    if(S.score>b){ DB.best[bk]=S.score; isBest=true; save(); }
+  }
+  var attempts=S.correct+S.wrong;
+  var avg = S.times.length ? S.times.reduce(function(x,y){return x+y;},0)/S.times.length : 0;
+  var fastest = S.times.length ? Math.min.apply(null,S.times) : 0;
+
+  var newlyLit=0, post=snapshotLevels();
+  for(var r=1;r<=20;r++) for(var c=1;c<=20;c++){
+    var k=key(r,c);
+    if(post[k]>=LIT && S.preLevels[k]<LIT) newlyLit++;
+  }
+
+  $("doneMode").textContent = (S.mode==="sprint"?"SPRINT \u00b7 60 SEC":S.mode==="survival"?"SURVIVAL \u00b7 3 LIVES":"PRACTICE \u00b7 30 CARDS")
+    + " \u00b7 " + (S.op==="m"?"MULTIPLY":S.op==="d"?"DIVIDE":"BOTH WAYS")
+    + " \u00b7 " + (S.range==="core"?"1\u201312":S.range==="hard"?"11\u201320":"1\u201320");
+  $("doneScore").textContent = S.mode==="practice" ? S.correct : S.score;
+  $("doneUnit").textContent = S.mode==="survival" ? "answered before you ran out" : "correct";
+  $("donePB").hidden = !isBest;
+  $("dAcc").textContent = attempts ? Math.round(S.correct/attempts*100)+"%" : "\u2014";
+  $("dAvg").textContent = avg ? (avg/1000).toFixed(2)+"s" : "\u2014";
+  $("dFast").textContent = fastest ? (fastest/1000).toFixed(2)+"s" : "\u2014";
+  $("dHeat").textContent = "+"+newlyLit;
+
+  // weakest cards from this session: misses first, then slowest
+  var rows=[];
+  for(var kk in S.session){
+    var s=S.session[kk];
+    var avgMs = s.sum && (s.n-s.bad) ? s.sum/(s.n-s.bad) : 9000;
+    rows.push({a:s.a, b:s.b, op:s.op, bad:s.bad, ms:avgMs});
+  }
+  rows.sort(function(x,y){ return (y.bad-x.bad) || (y.ms-x.ms); });
+  rows = rows.filter(function(x){ return x.bad>0 || x.ms>2200; }).slice(0,6);
+  var chips=$("workChips");
+  if(rows.length){
+    $("worklist").hidden=false;
+    $("workTitle").textContent = "Still slow \u2014 these come back next round";
+    chips.innerHTML = rows.map(function(x){
+      var face = x.op==="d" ? (x.a*x.b)+" \u00f7 "+x.b+" = "+x.a : x.a+" \u00d7 "+x.b+" = "+(x.a*x.b);
+      var lab = x.bad>0 ? "missed" : (x.ms/1000).toFixed(1)+"s";
+      return '<span class="chip2'+(x.bad>0?" miss":"")+'">'+face+' <em>'+lab+'</em></span>';
+    }).join("");
+  } else {
+    $("worklist").hidden=false;
+    $("workTitle").textContent = "Nothing slow this round \u2014 clean run";
+    chips.innerHTML='';
+  }
+
+  paintTable(); shadeOutOfRange();
+  setHeat(0);
+  show("done");
+}
+
+/* --------------------- keypad --------------------- */
+(function(){
+  var pad=$("pad"), h="";
+  for(var i=1;i<=9;i++) h+='<button data-d="'+i+'" aria-label="'+i+'">'+i+'</button>';
+  h+='<button class="wide" data-act="back" aria-label="Delete">DEL</button>';
+  h+='<button data-d="0" aria-label="0">0</button>';
+  h+='<button class="wide" data-act="skip" aria-label="Skip">SKIP</button>';
+  pad.innerHTML=h;
+  pad.addEventListener("click", function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.d) pushDigit(b.dataset.d);
+    else if(b.dataset.act==="back") backspace();
+    else if(b.dataset.act==="skip" && !S.locked && !S.echo) resolve(false);
+  });
+})();
+
+/* --------------------- keyboard --------------------- */
+document.addEventListener("keydown", function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  var k=e.key;
+  // a focused button owns its own Enter/Space; don't fire twice
+  var onButton = e.target && e.target.tagName==="BUTTON";
+
+  if(S.screen==="home"){
+    if(k==="Escape" && S.peek){ e.preventDefault(); setPeek(false); }
+    else if((k==="Enter"||k===" ") && !onButton){ e.preventDefault(); startRound(); }
+    return;
+  }
+  if(S.screen==="done"){
+    if(k==="Escape" && S.peek){ e.preventDefault(); setPeek(false); }
+    else if((k==="Enter"||k===" ") && !onButton){ e.preventDefault(); startRound(); }
+    else if(k==="Escape"){ e.preventDefault(); goHome(); }
+    return;
+  }
+  // play
+  if(k>="0"&&k<="9"){ e.preventDefault(); pushDigit(k); return; }
+  if(k==="Backspace"){ e.preventDefault(); backspace(); return; }
+  if(k==="Escape"){ e.preventDefault(); endRound(); return; }
+  if(k==="Enter"||k===" "){
+    e.preventDefault();
+    if(!S.locked){ submitNow(); return; }        // judge what's typed
+    if(S.echo) return;                            // practice: must type the answer
+    clearTimeout(S.timeoutId); nextQuestion();    // skip the pause, next card now
+  }
+});
+
+/* Hiding the tab pauses requestAnimationFrame, so every deadline is nudged
+   forward by however long the player was away. Without this a sprint would
+   silently expire while hidden, and answer times would include the time off-screen. */
+document.addEventListener("visibilitychange", function(){
+  if(S.screen!=="play") return;
+  if(document.hidden){ S.hiddenAt = performance.now(); }
+  else if(S.hiddenAt){
+    var away = performance.now() - S.hiddenAt; S.hiddenAt = 0;
+    S.endsAt += away; S.qDeadline += away; S.qStart += away;
+    loop();
+  }
+});
+
+/* --------------------- chrome --------------------- */
+function goHome(){
+  cancelAnimationFrame(S.raf); clearTimeout(S.timeoutId);
+  show("home"); refreshHome();
+}
+$("btnStart").addEventListener("click", startRound);
+$("btnAgain").addEventListener("click", startRound);
+$("btnHome").addEventListener("click", goHome);
+/* Same path as Esc: end the round and show what it earned, rather than
+   discarding it - the answers already counted. */
+$("btnQuit").addEventListener("click", function(){ if(S.screen==="play") endRound(); });
+
+var peekBtn=$("btnPeek");
+function setPeek(v){
+  S.peek=!!v;
+  if(!S.peek) clearSel();     // leaving the table view drops the pinned cell
+  body.classList.toggle("peek", S.peek);
+  peekBtn.textContent = S.peek ? "MENU" : "TABLE";
+  peekBtn.setAttribute("aria-pressed", String(S.peek));
+  peekBtn.title = S.peek ? "Bring the menu back" : "Hide the menu and study the table";
+  if(!selR) readoutMain.textContent = idleReadout();
+}
+peekBtn.addEventListener("click", function(){ setPeek(!S.peek); });
+
+var sndBtn=$("btnSound");
+function syncSound(){
+  sndBtn.textContent = S.sound ? "\u266a" : "\u266a\u0338";
+  sndBtn.classList.toggle("off", !S.sound);
+  sndBtn.setAttribute("aria-pressed", String(S.sound));
+}
+sndBtn.addEventListener("click", function(){
+  S.sound=!S.sound; DB.prefs.sound=S.sound; save(); syncSound();
+  if(S.sound) tone(659.25,0.16,{gain:0.045, atk:0.010, cut:3400});   // unmute confirmation
+});
+
+/* Reset is two clicks rather than a confirm() dialog, which sandboxed frames can block. */
+var resetBtn=$("btnReset"), resetArmed=0;
+resetBtn.addEventListener("click", function(){
+  if(!resetArmed){
+    resetArmed=setTimeout(function(){ resetArmed=0; resetBtn.textContent="RST";
+      resetBtn.style.color=""; }, 3500);
+    resetBtn.textContent="SURE?"; resetBtn.style.color="var(--accent)";
+    readoutMain.textContent="Click again to send all 400 cells back to dark";
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed=0;
+  resetBtn.textContent="RST"; resetBtn.style.color="";
+  DB={v:2,facts:{},best:{},prefs:DB.prefs};
+  save(); goHome();
+  readoutMain.textContent="Table reset \u2014 every cell is dark again";
+});
+
+/* --------------------- boot --------------------- */
+syncSegs(); syncSound();
+show("home"); refreshHome();
+})();
+</script>
+<a class="backlink" href="index.html">&larr; ethan-mader.com</a>
+</body>
+</html>
