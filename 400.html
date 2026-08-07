@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F3F3FA" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#090B1E" media="(prefers-color-scheme: dark)">
-    <title>Mental Math Trainer - Ethan Mader</title>
+    <title>400 - Ethan Mader</title>
     <meta name="description" content="Flash card drills for the 20x20 times table, multiplication and division, scored on speed of recall.">
 
     <!-- Personal practice page: reachable by link, kept out of search results. -->
@@ -14,9 +14,9 @@
     <!-- Open Graph, so a shared link still unfurls nicely. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Ethan Mader">
-    <meta property="og:title" content="Mental Math Trainer">
+    <meta property="og:title" content="400">
     <meta property="og:description" content="All 400 cells of the 20x20 table start dark. A cell lights up only when you answer it fast.">
-    <meta property="og:url" content="https://ethan-mader.com/mental-math.html">
+    <meta property="og:url" content="https://ethan-mader.com/400.html">
 
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <style>
@@ -36,6 +36,7 @@
   --h0:#E1DFEE; --h1:#C6BCEC; --h2:#9E85E4; --h3:#7245D2; --h4:#4E1CA8; --h5:#1E0A50;
   --on-h5:#E3D8FA; --on-h2:#1A0A44; --on-accent:#F5F0FE;
   --sel-mark:#141327; --sel-halo:rgba(255,255,255,.92);
+  --spk-base:var(--accent); --spk-core:transparent;
   --shadow:0 1px 0 rgba(25,23,34,.05), 0 12px 34px -18px rgba(25,23,34,.45);
 
   --f-display:"Bahnschrift","Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",ui-sans-serif,system-ui,sans-serif;
@@ -58,6 +59,7 @@
     --h0:#14153A; --h1:#241F78; --h2:#4E26B8; --h3:#8134D8; --h4:#B95BF2; --h5:#E6C9FF;
     --on-h5:#2A0F52; --on-h2:#EDE3FC; --on-accent:#150A28;
   --sel-mark:#FFFFFF; --sel-halo:rgba(0,0,0,.92);
+  --spk-base:var(--accent-soft); --spk-core:rgba(255,255,255,.95);
     --shadow:0 1px 0 rgba(255,255,255,.04), 0 22px 50px -24px rgba(0,0,0,.9);
   }
 }
@@ -76,6 +78,7 @@
   --h0:#14153A; --h1:#241F78; --h2:#4E26B8; --h3:#8134D8; --h4:#B95BF2; --h5:#E6C9FF;
   --on-h5:#2A0F52; --on-h2:#EDE3FC; --on-accent:#150A28;
   --sel-mark:#FFFFFF; --sel-halo:rgba(0,0,0,.92);
+  --spk-base:var(--accent-soft); --spk-core:rgba(255,255,255,.95);
   --shadow:0 1px 0 rgba(255,255,255,.04), 0 22px 50px -24px rgba(0,0,0,.9);
 }
 :root[data-theme="light"]{
@@ -93,6 +96,7 @@
   --h0:#E1DFEE; --h1:#C6BCEC; --h2:#9E85E4; --h3:#7245D2; --h4:#4E1CA8; --h5:#1E0A50;
   --on-h5:#E3D8FA; --on-h2:#1A0A44; --on-accent:#F5F0FE;
   --sel-mark:#141327; --sel-halo:rgba(255,255,255,.92);
+  --spk-base:var(--accent); --spk-core:transparent;
   --shadow:0 1px 0 rgba(25,23,34,.05), 0 12px 34px -18px rgba(25,23,34,.45);
 }
 
@@ -391,6 +395,39 @@ body.peek .scrim{background:rgba(var(--ground-rgb),.05)}
   box-shadow:0 10px 26px -14px rgba(var(--accent-rgb),.9)}
 .btn.primary:hover{filter:brightness(1.08)}
 
+/* --------------------------- sparks --------------------------- */
+#spark{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.spk{
+  position:absolute;border-radius:50%;
+  --spk-c:var(--spk-base);
+  background:var(--spk-c);
+  /* The glow is most of the visibility - a flat 4px dot on a dark ground barely
+     registers, the same dot with a halo reads across the room. The white core
+     is dark-theme only; on paper it would just eat the dot. */
+  box-shadow:0 0 10px 2px var(--spk-c), 0 0 3px 0 var(--spk-core);
+  transform:translate(-50%,-50%);will-change:transform,opacity;
+  animation:spk .72s cubic-bezier(.12,.72,.26,1) forwards;
+}
+.spk.hot{--spk-c:var(--h5)}
+@keyframes spk{
+  0%  {transform:translate(-50%,-50%) translate(0,0) scale(1.5);opacity:1}
+  70% {opacity:.85}
+  100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.25);opacity:0}
+}
+/* A ring leaving the burst point - it marks WHERE something happened, which
+   scattered dots on their own do not. */
+.spk-ring{
+  position:absolute;border-radius:50%;border:3px solid var(--spk-base);
+  transform:translate(-50%,-50%);will-change:width,height,opacity;
+  animation:spkring .6s cubic-bezier(.1,.7,.25,1) forwards;
+}
+.spk-ring.hot{border-color:var(--h5)}
+@keyframes spkring{
+  0%  {width:8px;height:8px;opacity:.95;border-width:3px}
+  100%{width:var(--rs);height:var(--rs);opacity:0;border-width:1px}
+}
+@media (prefers-reduced-motion: reduce){ #spark{display:none} }
+
 .kbdhint{font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;color:var(--ink-faint);text-align:center}
 .kbdhint b{color:var(--ink-dim);font-weight:400}
 @media (pointer:coarse){.kbdhint{display:none}}
@@ -458,9 +495,9 @@ body.playing .backlink{opacity:0;pointer-events:none}</style>
           <div class="field">
             <p class="eyebrow">Range</p>
             <div class="seg three" id="segRange" role="group" aria-label="Range">
-              <button data-range="core" aria-pressed="false"><b>1&ndash;12</b><span>78 FACTS</span></button>
-              <button data-range="full" aria-pressed="true"><b>1&ndash;20</b><span>210 FACTS</span></button>
-              <button data-range="hard" aria-pressed="false"><b>11&ndash;20</b><span>55 FACTS</span></button>
+              <button data-range="core" aria-pressed="false"><b>1&ndash;12</b><span>144 CELLS</span></button>
+              <button data-range="full" aria-pressed="true"><b>1&ndash;20</b><span>400 CELLS</span></button>
+              <button data-range="hard" aria-pressed="false"><b>11&ndash;20</b><span>100 CELLS</span></button>
             </div>
           </div>
           <button class="start" id="btnStart">START</button>
@@ -530,6 +567,8 @@ body.playing .backlink{opacity:0;pointer-events:none}</style>
     </section>
   </div>
 </div>
+
+<div id="spark" aria-hidden="true"></div>
 
 <div class="topbtns">
   <button class="icon wide" id="btnQuit" title="End this round" aria-label="Quit to the menu">QUIT</button>
@@ -857,27 +896,72 @@ function tone(freq,dur,opt){
    each answer, which reads as the can being worked harder. Every fifth answer
    is a finished tag: a triple burst with a short pitched swell under it, which
    is the only place a tone appears at all. */
-/* Correct: one press of the can. The four short takes cycle rather than
-   repeating, which is how the game avoids a machine-gun effect, and playback
-   creeps up a little with the streak so a long run tightens audibly. Every
-   fifth answer is the tag landing - the hit stab, with a spray under it. */
-var SPRAY_ORDER=["s1","s2","s3","s4"], sprayTurn=0;
+/* Correct: the six sprays in order, then it holds on the full tag for as long
+   as the streak lasts. Every sample plays at its own rate - no pitch shifting. */
+var STREAK_SFX=["s1","s2","s3","s4","s5","s6"];
 function sndGood(){
   if(!live()) return;
-  var step=Math.min(S.streak-1,12);
-  var next=SPRAY_ORDER[sprayTurn++ % SPRAY_ORDER.length];
-  if(S.streak%5===0){
-    playSfx(next,{gain:0.85, rate:1.06, send:true});
-    playSfx("stab",{gain:1, at:0.02, send:true});
-  } else {
-    playSfx(next,{gain:1, rate:1+step*0.017, send:false});
-  }
+  var i=S.streak-1;
+  if(i<STREAK_SFX.length) playSfx(STREAK_SFX[i],{gain:1});
+  else playSfx("sfull",{gain:1, send:true});
 }
 /* Wrong: the same can, dragged well below pitch - it reads as the thing dying
    rather than as a new sound. The streak reset is the real punishment. */
 function sndBad(){ playSfx("s1",{gain:0.8, rate:0.6, send:true}); }
 /* Keypress: dry and barely there, well under the chime. */
 function sndTick(){ tone(880,0.026,{gain:0.010, atk:0.002, cut:2000}); }
+
+/* --------------------- sparks --------------------- */
+var sparkLayer=$("spark");
+var REDUCED=(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+/* Particles are plain elements in a fixed overlay - a handful at a time, each
+   removing itself when its animation ends, so nothing accumulates. */
+function drop(el,ms){
+  el.addEventListener("animationend", function(){ this.remove(); });
+  setTimeout(function(){ el.remove(); }, ms);      // fallback: see the cap below
+  sparkLayer.appendChild(el);
+}
+function sparkle(x,y,n,hot){
+  if(REDUCED || !sparkLayer) return;
+  n=n||8;
+  /* A hard ceiling. animationend does the tidying normally, but it never fires
+     in a tab that is not compositing frames, and particles would then pile up
+     without limit. */
+  while(sparkLayer.childElementCount>220) sparkLayer.removeChild(sparkLayer.firstChild);
+
+  var ring=document.createElement("i");
+  ring.className="spk-ring"+(hot?" hot":"");
+  ring.style.cssText="left:"+x+"px;top:"+y+"px;--rs:"+(hot?128:96)+"px";
+  drop(ring,1000);
+
+  for(var i=0;i<n;i++){
+    /* Spread evenly around the circle with a little jitter, rather than pure
+       random - clumps leave visible gaps in a small burst. */
+    var a=(i/n)*Math.PI*2 + Math.random()*0.6, d=30+Math.random()*62;
+    var el=document.createElement("i");
+    el.className="spk"+(hot?" hot":"");
+    var s=(5+Math.random()*7).toFixed(1)+"px";
+    el.style.cssText="left:"+x+"px;top:"+y+"px;width:"+s+";height:"+s+
+      ";--dx:"+(Math.cos(a)*d).toFixed(1)+"px;--dy:"+(Math.sin(a)*d).toFixed(1)+
+      "px;animation-delay:"+((Math.random()*70)|0)+"ms";
+    drop(el,1000);
+  }
+}
+function sparkleOn(el,n,hot){
+  if(!el) return;
+  var r=el.getBoundingClientRect();
+  sparkle(r.left+r.width/2, r.top+r.height/2, n, hot);
+}
+
+/* Every button press gets the hit stab and a burst. Capturing, so it fires even
+   for handlers that stop propagation. */
+document.addEventListener("click", function(e){
+  var b=e.target && e.target.closest ? e.target.closest("button") : null;
+  if(!b) return;
+  playSfx("stab",{gain:0.55});
+  var r=b.getBoundingClientRect();
+  sparkle(e.clientX||r.left+r.width/2, e.clientY||r.top+r.height/2, 13);
+}, true);
 
 /* --------------------- screens --------------------- */
 function show(name){
@@ -1090,13 +1174,15 @@ function highlight(a,b){
    anyone reaching for a two-digit answer. Enter always forces a judgement. */
 function judgeAt(){ return Math.max(String(S.ans).length, 2); }
 
-function pushDigit(d){
+function pushDigit(d,fromClick){
   if(S.locked || S.screen!=="play") return;
   if(!S.entry && d==="0") return;                 // no answer starts with zero
   var target = String(S.ans);
   if(S.entry.length >= judgeAt()) return;
   S.entry += d; entryEl.textContent=S.entry;
-  sndTick();
+  /* A keypad press already got the stab and a burst from the global click
+     handler, so only typed digits need their own. */
+  if(!fromClick){ sndTick(); sparkleOn(slotEl,8); }
 
   if(S.echo){                                      // practice: retype the right answer
     if(S.entry===target){ S.echo=false; S.locked=true; slotEl.classList.add("done","good");
@@ -1149,6 +1235,7 @@ function resolve(ok){
     var tag = ms<1200 ? ["instant","INSTANT"] : ms<2400 ? ["quick","QUICK"] : ["slow","TOO SLOW TO COUNT"];
     verdictEl.innerHTML = '<span class="tag '+tag[0]+'">'+tag[1]+'</span><span>'+(ms/1000).toFixed(2)+'s</span>';
     sndGood();
+    sparkleOn(slotEl, 22, true);      // the payoff moment gets the big burst
     setHeat(Math.min(1, S.streak/16));
     bumpCell();
     $("stScore").textContent=S.score; $("stStreak").textContent=S.streak;
@@ -1311,7 +1398,7 @@ function endRound(){
   pad.innerHTML=h;
   pad.addEventListener("click", function(e){
     var b=e.target.closest("button"); if(!b) return;
-    if(b.dataset.d) pushDigit(b.dataset.d);
+    if(b.dataset.d) pushDigit(b.dataset.d, true);
     else if(b.dataset.act==="back") backspace();
     else if(b.dataset.act==="skip" && !S.locked && !S.echo) resolve(false);
   });
