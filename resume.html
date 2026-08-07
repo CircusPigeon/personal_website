@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0e1018">
+    <title>Resume - Ethan Mader</title>
+    <meta name="description" content="Resume for Ethan Mader, Computer Science PhD student at Purdue University.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Ethan Mader - Resume">
+    <meta property="og:description" content="Resume for Ethan Mader, Computer Science PhD student at Purdue University.">
+    <meta property="og:url" content="https://ethan-mader.com/resume">
+    <link rel="canonical" href="https://ethan-mader.com/resume">
+
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+
+    <style>
+      /* The point of this page is the URL: GitHub Pages resolves /resume to
+         resume.html, but never to a .pdf, so a wrapper is the only way to serve
+         the document at a clean address. It renders through the browser's own
+         PDF viewer, so /resume stays in the address bar instead of jumping to
+         the file path. */
+      html, body { margin: 0; height: 100%; background: #0e1018; }
+      #doc { display: block; width: 100%; height: 100%; border: 0; }
+
+      /* Shown only when the browser refuses to inline a PDF - iOS Safari and
+         most mobile browsers do exactly that. */
+      .fallback {
+        height: 100%; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 18px;
+        font-family: 'Roboto', Arial, sans-serif; color: #eef; padding: 24px;
+        text-align: center;
+      }
+      .fallback p { margin: 0; color: #97a3bf; font-size: 0.95rem; line-height: 1.5; }
+      .fallback a.btn {
+        font-size: 1rem; color: #0e1018; background: #cfe6ff; text-decoration: none;
+        border-radius: 8px; padding: 12px 22px; font-weight: 700;
+      }
+      .fallback a.btn:hover { filter: brightness(1.08); }
+      .fallback a.back { color: #9fb0d8; font-size: 0.85rem; }
+      .fallback a.back:hover { color: #cfe0ff; }
+    </style>
+</head>
+<body>
+    <object id="doc" data="/assets/files/resume.pdf" type="application/pdf">
+        <div class="fallback">
+            <p>Your browser can't display PDFs inline.</p>
+            <a class="btn" href="/assets/files/resume.pdf">Open the resume</a>
+            <a class="back" href="/">&larr; ethan-mader.com</a>
+        </div>
+    </object>
+</body>
+</html>
