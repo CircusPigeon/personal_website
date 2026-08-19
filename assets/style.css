@@ -12,13 +12,34 @@ html::-webkit-scrollbar {
     display: none;                /* Chrome / Safari / new Edge */
 }
 
+:root {
+    /* Roboto is the intended face, but it is a webfont: until it arrives (and
+       forever, if the request fails) the browser needs somewhere good to fall
+       back to. Plain `sans-serif` resolves to Arial on Windows and Helvetica on
+       macOS, so the page rendered noticeably differently from the project pages
+       that do load Roboto. Naming the platform UI fonts keeps the fallback
+       close to the real thing. */
+    --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+
+    --accent: #1f66a9;
+    --ink: #333;
+    --ink-soft: #555;
+    --rule: #ddd;
+    --radius: 8px;
+}
+
 body {
-    font-family: 'Roboto', sans-serif;
+    font-family: var(--font-sans);
     line-height: 1.6;
     margin: 0;
     padding: 0;
-    color: #333;
+    color: var(--ink);
     background-color: #f4f4f4;
+    /* Roboto and the UI fallbacks both render a touch heavy at body sizes on
+       high-DPI screens without this. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -49,7 +70,7 @@ header {
    masthead and section titles read as one typographic family. */
 header h1,
 main h2 {
-    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    font-family: var(--font-serif);
     font-weight: 700;
     letter-spacing: 0.01em;
 }
@@ -59,6 +80,11 @@ main h2 {
 main h2 {
     margin-top: 0;
     margin-bottom: 0.7em;
+    /* Was the browser default (1.5em). Setting it explicitly puts the page
+       title on a deliberate step between the masthead and the card headings
+       rather than wherever the default happened to land. */
+    font-size: 1.8rem;
+    line-height: 1.25;
 }
 
 header h1 {
@@ -99,6 +125,21 @@ header nav a:hover {
     color: #1f66a9; /* Change color on hover */
 }
 
+/* Keyboard focus was falling back to the browser default ring, which is
+   nearly invisible against the dark masthead. */
+header nav a:focus-visible {
+    outline: 2px solid #cfe0ff;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+/* The card is reached through its stretched link, so the ring has to be drawn
+   on the card rather than on the (zero-height) anchor. */
+.project-card:has(a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
 /* Active page marker: persistent underline + blue, so a visitor can
    see at a glance which page they're on. */
 header nav a.active {
@@ -116,7 +157,7 @@ main {
     max-width: 880px;
     margin: 2rem auto;
     background: #fff;
-    border-radius: 5px;
+    border-radius: var(--radius);
     flex: 1;
     width: 100%;
     box-sizing: border-box;
@@ -145,8 +186,8 @@ footer {
 .project-card {
     position: relative;
     padding: 1.2em;  /* reduced from 1.5em */
-    border: 1px solid #ddd;
-    border-radius: 8px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     font-family: 'Roboto', sans-serif;
     display: flex;
@@ -199,8 +240,12 @@ footer {
 .project-card h3 {
     margin-top: 0;
     margin-bottom: 0.8em;
-    font-family: 'Roboto', sans-serif;
+    font-family: var(--font-sans);
     font-weight: 700; /* Bold */
+    /* One clear step below the page title, instead of the browser default
+       1.17em which sat almost on top of the body size. */
+    font-size: 1.25rem;
+    line-height: 1.3;
 }
 
 .project-card p {
@@ -701,5 +746,26 @@ video.pub-figure {
     .pub-figure-lower {
         top: 0;
         margin-bottom: 0;
+    }
+}
+/* Everything that moves on this site is decorative -- card lift, link nudge,
+   nav underline sweep, toast slide. For visitors who have asked their OS to
+   reduce motion, hold the end state instead of animating into it. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .project-card:hover,
+    .inline-links a:hover,
+    .inline-links a:focus-visible,
+    .pub-figure-link:hover,
+    .pub-figure-link:focus-visible {
+        transform: none;
     }
 }
