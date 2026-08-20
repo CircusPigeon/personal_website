@@ -535,19 +535,26 @@ function refreshHud() {
   btnFire.textContent = { edit: "FIRE", firing: "FIRING...", done: "FIRE AGAIN" }[phase];
   elLevel.textContent = `${levelEntry.blockLabel} ${levelEntry.place} / ${levelEntry.total}`;
 
+  const tap = onTouch();
   if (phase === DONE && solved) {
-    setStatus("solved -- N for the next level", S.C.start);
+    setStatus(tap ? "solved -- the arrows above pick the next one"
+                  : "solved -- N for the next level", S.C.start);
   } else if (phase === DONE && result.outcome === "block") {
     setStatus("the beam hit a block", S.C.beam_dead);
   } else if (phase === DONE) {
     setStatus("the beam left by the wrong face", S.C.beam_dead);
   } else if (selected === null) {
     const n = level.mirrors.length;
-    let hint = "-- click one, then A/D to cycle";
-    if (n > 18) hint = "-- most are decoys; X/Y/Z isolates a layer";
+    let hint = tap ? "-- tap one, then the angle arrows"
+                   : "-- click one, then A/D to cycle";
+    if (n > 18) {
+      hint = tap ? "-- most are decoys; slice isolates a layer"
+                 : "-- most are decoys; X/Y/Z isolates a layer";
+    }
     setStatus(`${count(n, "mirror")} ${hint}`, null);
   } else {
-    setStatus("A/D or arrows cycle the angle     SPACE to fire", null);
+    setStatus(tap ? "the angle arrows turn it     FIRE to shoot"
+                  : "A/D or arrows cycle the angle     SPACE to fire", null);
   }
 
   // The frame colour says what the angle is, so no readout is needed here.
@@ -562,6 +569,14 @@ function refreshHud() {
 }
 
 const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+// A phone has no A/D or SPACE, so the HUD names the on-screen controls instead.
+// Matched by CSS on the static help lines; this is for the ones built in JS.
+const COARSE = window.matchMedia("(hover: none)");
+const onTouch = () => COARSE.matches;
+if (COARSE.addEventListener) {
+  COARSE.addEventListener("change", () => { if (screenMode === PLAY) refreshHud(); });
+}
 
 function setStatus(text, colour) {
   elStatus.textContent = text;

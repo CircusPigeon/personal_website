@@ -138,7 +138,10 @@
                       text-align: center; }
       /* Touch devices: bigger targets, and square tiles so height is not the
          limiting side. */
+      .rh-touch-only { display: none; }
       @media (hover: none) {
+        .rh-key-only { display: none; }
+        .rh-touch-only { display: inline; }
         .rh-tile { height: var(--rh-tile); }
         .rh-btn { padding: 10px 14px; font-size: 0.86rem; }
       }
@@ -171,8 +174,10 @@
         </div>
         <div id="rh-goal" class="rh-overlay">get the WHITE car out through the glowing exit</div>
         <div id="rh-help" class="rh-overlay">
-            drag to rotate &nbsp;-&nbsp; scroll to zoom &nbsp;-&nbsp; click a car, then a glowing
-            dot or W A S D Q E to move &nbsp;-&nbsp; T x-ray &nbsp;-&nbsp; R reset &nbsp;-&nbsp; Esc deselect
+            <span class="rh-key-only">drag to rotate &nbsp;-&nbsp; scroll to zoom &nbsp;-&nbsp; click a car, then a glowing
+            dot or W A S D Q E to move &nbsp;-&nbsp; T x-ray &nbsp;-&nbsp; R reset &nbsp;-&nbsp; Esc deselect</span>
+            <span class="rh-touch-only">drag to rotate &nbsp;-&nbsp; pinch to zoom &nbsp;-&nbsp; tap a car, then a glowing dot to move
+            &nbsp;-&nbsp; X-ray and Reset are up top</span>
         </div>
         <div id="rh-buttons" class="rh-overlay">
             <button id="rh-btn-xray" class="rh-btn">X-ray</button>
@@ -199,7 +204,10 @@
             <div id="rh-menu-col">
                 <div id="rh-blocks"></div>
                 <div id="rh-menu-status">loading puzzles&hellip;</div>
-                <div id="rh-menu-foot">hover to preview &nbsp;-&nbsp; click to play &nbsp;-&nbsp; drag to turn</div>
+                <div id="rh-menu-foot">
+                    <span class="rh-key-only">hover to preview &nbsp;-&nbsp; click to play &nbsp;-&nbsp; drag to turn</span>
+                    <span class="rh-touch-only">tap a puzzle to play &nbsp;-&nbsp; drag to turn</span>
+                </div>
             </div>
         </div>
     </div>
