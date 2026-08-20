@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laser Maze 3D - Ethan Mader</title>
+    <meta name="description" content="A 3D mirror puzzle played in the browser. Angle every mirror inside the cube, then fire the beam and send it out through the exit.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Laser Maze 3D | Ethan Mader">
+    <meta property="og:description" content="A 3D mirror puzzle played in the browser. Angle the mirrors, then fire.">
+    <meta property="og:url" content="https://ethan-mader.com/laser_maze">
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+
+    <style>
+      html, body {
+        margin: 0; height: 100%; overflow: hidden; background: #0d0f16;
+        font-family: 'Roboto', Arial, sans-serif; color: #eef;
+      }
+      /* Tiles are a fixed size and the grid fits as many per row as the width
+         allows, so a block grows by gaining rows rather than by shrinking. */
+      :root { --lm-tile: 56px; --lm-gap: 8px; }
+      @media (max-width: 1000px) { :root { --lm-tile: 48px; --lm-gap: 7px; } }
+      @media (max-width: 720px)  { :root { --lm-tile: 40px; --lm-gap: 6px; } }
+      @media (max-width: 480px)  { :root { --lm-tile: 32px; --lm-gap: 5px; } }
+      /* Full-viewport game stage. */
+      #lm-stage { position: fixed; inset: 0; user-select: none; }
+      #lm-canvas-wrap { position: absolute; inset: 0; }
+      #lm-canvas-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+      .lm-overlay { position: absolute; z-index: 2; pointer-events: none; }
+      button { font: inherit; }
+
+      /* ---- shared chrome ---- */
+      #lm-back { position: absolute; top: 18px; left: 22px; color: #9fb0d8;
+                 font-size: 0.9rem; text-decoration: none; z-index: 6; }
+      #lm-back:hover { color: #cfe0ff; text-decoration: underline; }
+      #lm-btn-sound { position: absolute; top: 18px; right: 22px; color: #9fb0d8;
+                      font-size: 0.9rem; background: none; border: none;
+                      padding: 0; cursor: pointer; z-index: 6; }
+      #lm-btn-sound:hover { color: #cfe0ff; text-decoration: underline; }
+
+      /* ---- title screen ---- */
+      /* Transparent, and pointer-transparent except on its controls, so the
+         cube behind it can still be grabbed and turned from the title screen.
+         Title on top, cube in the middle, level grid underneath.  The middle
+         row is the flexible one, so the cube gets whatever the other two do not
+         need; #lm-stage-slot draws nothing -- main.js measures it and fits the
+         cube to it, which keeps CSS in charge of the layout. */
+      /* The level grid is content-sized and the cube takes what is left, down
+         to a floor.  That is what makes the layout survive more custom levels:
+         each extra row of tiles is taken out of the cube's band, and once the
+         band hits its floor the grid scrolls instead of the cube vanishing. */
+      #lm-title-screen {
+        position: absolute; inset: 0; z-index: 5; display: grid;
+        grid-template-rows: auto minmax(170px, 1fr) auto; justify-items: center;
+        /* top clears the back link / sound toggle row even on a short window;
+           the bottom is deliberately roomier than it needs to be so the grid
+           does not sit on the edge of the viewport */
+        padding: max(5vh, 54px) 16px max(5vh, 38px); gap: 6px; pointer-events: none;
+      }
+      #lm-title-screen button, #lm-title-screen a { pointer-events: auto; }
+      #lm-titlewrap { text-align: center; }
+      #lm-stage-slot { width: 100%; min-height: 0; }
+      #lm-menu-col { width: 100%; display: flex; flex-direction: column;
+                     align-items: center; min-height: 0;
+                     overflow-y: auto; overflow-x: hidden; }
+
+      #lm-title {
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        font-size: clamp(1.8rem, 5vw, 2.9rem); font-weight: 700;
+        letter-spacing: 0.07em; margin: 0; color: #fff;
+      }
+      #lm-sub { color: #b9c2d6; font-size: 0.95rem; margin-top: 5px; }
+
+      /* Each block spans the width and wraps; auto-fit rather than auto-fill so
+         a block with fewer levels than columns still centres, instead of being
+         pushed left by empty tracks. */
+      #lm-blocks { width: 100%; max-width: min(1000px, 100%); display: flex;
+                   flex-direction: column; gap: 13px; }
+      .lm-block-title { text-align: center; color: #8b93a6; font-size: 0.76rem;
+                        letter-spacing: 0.16em; margin-bottom: 8px; }
+      .lm-grid { display: grid; gap: var(--lm-gap); justify-content: center;
+                 grid-template-columns: repeat(auto-fit, var(--lm-tile)); }
+      .lm-tile {
+        width: var(--lm-tile); height: calc(var(--lm-tile) * 0.86);
+        border: none; border-radius: 5px; cursor: pointer;
+        background: #38425c; color: #dfe6f5; font-weight: 500;
+        font-size: calc(var(--lm-tile) * 0.36);
+        padding: 0; display: flex; align-items: center; justify-content: center;
+      }
+      .lm-tile:hover, .lm-tile:focus-visible { background: #7dd3fc; color: #10131c;
+                                               outline: none; }
+      .lm-tile.lm-solved { background: #fde68a; color: #241d05; }
+      .lm-tile.lm-solved:hover, .lm-tile.lm-solved:focus-visible { background: #7dd3fc; }
+      #lm-title-status { margin-top: 10px; color: #c2c9d8; font-size: 0.86rem;
+                         min-height: 1.2em; text-align: center; }
+      #lm-title-foot { margin-top: 6px; color: #737d94; font-size: 0.8rem;
+                       text-align: center; }
+
+      /* ---- play screen ---- */
+      /* The top corners belong to the back link and the sound toggle, so the
+         play HUD starts on the row below them: buttons and level label on one
+         line, the readouts under each. */
+      #lm-play-ui { display: none; }
+      #lm-hud { top: 54px; left: 24px; max-width: 52%; }
+      #lm-level { font-size: 1.35rem; font-weight: 700; line-height: 1.15; }
+      #lm-status { font-size: 0.92rem; color: #c8cede; margin-top: 5px; }
+      #lm-hud-right { top: 90px; right: 24px; text-align: right; max-width: 42%; }
+      #lm-right { font-size: 0.88rem; color: #c8cede; }
+      #lm-mirror { font-size: 0.82rem; color: #7dd3fc; margin-top: 4px; min-height: 1em; }
+
+      #lm-buttons { top: 50px; right: 20px; display: flex; gap: 8px; pointer-events: auto; }
+      .lm-btn {
+        font-size: 0.82rem; color: #eef; cursor: pointer;
+        background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 6px; padding: 6px 11px;
+      }
+      .lm-btn:hover { background: rgba(255,255,255,0.2); }
+      .lm-btn:disabled { opacity: 0.35; cursor: default; }
+      .lm-btn:disabled:hover { background: rgba(255,255,255,0.10); }
+      .lm-btn.lm-on { background: #7dd3fc; border-color: #7dd3fc; color: #10131c; }
+
+      /* The bottom furniture is one column rather than three anchored rows:
+         the control bar wraps to two or three lines on a narrow screen, and
+         anchoring each row separately let it ride up over the help text. */
+      #lm-bottom { left: 0; right: 0; bottom: 16px; display: flex;
+                   flex-direction: column; align-items: center; gap: 9px;
+                   padding: 0 12px; }
+
+      /* On-screen controls: everything the keyboard can do, for touch. */
+      #lm-controls { position: static; display: flex;
+                     justify-content: center; align-items: center; gap: 12px;
+                     flex-wrap: wrap; pointer-events: auto; }
+      .lm-group { display: flex; align-items: center; gap: 5px;
+                  background: rgba(12,15,24,0.55); border-radius: 8px; padding: 5px 8px; }
+      .lm-group-label { font-size: 0.68rem; letter-spacing: 0.1em; color: #838ca2;
+                        text-transform: uppercase; margin-right: 2px; }
+      #lm-fire {
+        font-size: 0.98rem; font-weight: 700; letter-spacing: 0.09em;
+        color: #10131c; background: #7dd3fc; border: none; border-radius: 8px;
+        padding: 11px 30px; cursor: pointer; min-width: 150px;
+      }
+      #lm-fire:hover { background: #a7e3ff; }
+
+      #lm-help1 { position: static; text-align: center;
+                  color: #c2c6d2; font-size: 0.78rem; opacity: 0.8; }
+      #lm-help2 { position: static; text-align: center;
+                  color: #5b6478; font-size: 0.74rem; }
+      .lm-touch-only { display: none; }
+
+      /* Narrow: the button row needs the whole width, so both readouts drop
+         below it and share a line, one against each edge. */
+      @media (max-width: 620px) {
+        #lm-level { font-size: 1.05rem; }
+        #lm-hud { top: 92px; left: 16px; max-width: 46%; }
+        #lm-hud-right { top: 92px; right: 16px; max-width: 46%; }
+        #lm-fire { padding: 10px 20px; min-width: 110px; }
+        .lm-group-label { display: none; }
+      }
+
+      /* Touch devices get the on-screen wording instead of the key list, and
+         everything you have to hit grows -- a 29px control is fine under a
+         mouse and fiddly under a thumb. */
+      @media (hover: none) {
+        .lm-key-only { display: none; }
+        .lm-touch-only { display: block; }
+        #lm-controls { gap: 8px; }
+        .lm-btn { padding: 10px 14px; font-size: 0.86rem; }
+        #lm-fire { padding: 14px 28px; font-size: 1rem; }
+        /* square rather than 1:1/0.86, so height is not the limiting side */
+        .lm-tile { height: var(--lm-tile); }
+      }
+      @media (hover: none) and (max-width: 560px) {
+        :root { --lm-tile: 42px; --lm-gap: 6px; }
+      }
+    </style>
+</head>
+<body>
+    <div id="lm-stage">
+        <div id="lm-canvas-wrap"></div>
+
+        <a id="lm-back" href="/projects">&larr; back to site</a>
+        <button id="lm-btn-sound" type="button">Sound: on</button>
+
+        <!-- Title screen -->
+        <div id="lm-title-screen">
+            <div id="lm-titlewrap">
+                <h1 id="lm-title">LASER MAZE 3D</h1>
+                <div id="lm-sub">angle the mirrors, then fire</div>
+            </div>
+            <div id="lm-stage-slot"></div>
+            <div id="lm-menu-col">
+                <div id="lm-blocks"></div>
+                <div id="lm-title-status">loading levels&hellip;</div>
+                <div id="lm-title-foot">hover to preview &nbsp;-&nbsp; click to play &nbsp;-&nbsp; drag to turn</div>
+            </div>
+        </div>
+
+        <!-- Play screen -->
+        <div id="lm-play-ui">
+            <div id="lm-hud" class="lm-overlay">
+                <div id="lm-level">level</div>
+                <div id="lm-status"></div>
+            </div>
+            <div id="lm-hud-right" class="lm-overlay">
+                <div id="lm-right"></div>
+                <div id="lm-mirror"></div>
+            </div>
+            <div id="lm-buttons" class="lm-overlay">
+                <button id="lm-btn-prev" class="lm-btn" type="button" title="previous level">&larr;</button>
+                <button id="lm-btn-next" class="lm-btn" type="button" title="next level">&rarr;</button>
+                <button id="lm-btn-reset" class="lm-btn" type="button">Reset</button>
+                <button id="lm-btn-menu" class="lm-btn" type="button">Menu</button>
+            </div>
+
+            <div id="lm-bottom" class="lm-overlay">
+            <div id="lm-controls">
+                <div class="lm-group">
+                    <span class="lm-group-label">angle</span>
+                    <button class="lm-btn" type="button" data-angle="-1" title="previous angle">&#9664;</button>
+                    <button class="lm-btn" type="button" data-angle="1" title="next angle">&#9654;</button>
+                </div>
+                <button id="lm-fire" type="button">FIRE</button>
+                <div class="lm-group">
+                    <span class="lm-group-label">slice</span>
+                    <button class="lm-btn" type="button" data-axis="x">X</button>
+                    <button class="lm-btn" type="button" data-axis="y">Y</button>
+                    <button class="lm-btn" type="button" data-axis="z">Z</button>
+                    <button class="lm-btn lm-on" type="button" data-axis="all">all</button>
+                    <button class="lm-btn" type="button" data-layer="-1" title="previous layer">&#9664;</button>
+                    <button class="lm-btn" type="button" data-layer="1" title="next layer">&#9654;</button>
+                </div>
+            </div>
+
+            <div id="lm-help1">
+                <span class="lm-key-only">drag turn &nbsp;-&nbsp; scroll zoom &nbsp;-&nbsp; click a mirror, then A/D to angle it</span>
+                <span class="lm-touch-only">drag to turn &nbsp;-&nbsp; pinch to zoom &nbsp;-&nbsp; tap a mirror, then the angle arrows</span>
+            </div>
+            <div id="lm-help2" class="lm-key-only">
+                SPACE fire &nbsp; &nbsp; X/Y/Z + Q/E slice &nbsp; &nbsp; 0 all &nbsp; &nbsp; R reset &nbsp; &nbsp; N/P level &nbsp; &nbsp; M menu
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    </script>
+    <script type="module" src="./projects/laser_maze/main.js"></script>
+</body>
+</html>

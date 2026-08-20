@@ -1,0 +1,50 @@
+{
+  "_comment": "Edit this to control the title screen.  Each block lists level files (relative to levels/) in display order; tiles are numbered 1..n within their own block.  To add a level, drop the .json in levels/custom/ and add its filename to the custom block below.",
+  "blocks": [
+    {
+      "key": "main",
+      "title": "MAIN LEVELS",
+      "label": "LEVEL",
+      "files": [
+        "main/01.json",
+        "main/02.json",
+        "main/03.json",
+        "main/04.json",
+        "main/05.json",
+        "main/06.json",
+        "main/07.json",
+        "main/08.json",
+        "main/09.json",
+        "main/10.json",
+        "main/11.json",
+        "main/12.json",
+        "main/13.json",
+        "main/14.json",
+        "main/15.json",
+        "main/16.json",
+        "main/17.json",
+        "main/18.json",
+        "main/19.json",
+        "main/20.json",
+        "main/21.json",
+        "main/22.json",
+        "main/23.json",
+        "main/24.json",
+        "main/25.json"
+      ]
+    },
+    {
+      "key": "custom",
+      "title": "CUSTOM LEVELS",
+      "label": "CUSTOM LEVEL",
+      "files": [
+        "custom/01.json",
+        "custom/02.json",
+        "custom/03.json",
+        "custom/04.json",
+        "custom/05.json",
+        "custom/06.json"
+      ]
+    }
+  ]
+}
