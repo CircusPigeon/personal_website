@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- The game does its own pinch-to-zoom on the puzzle, so browser zoom on
+         top of it only ever fires by accident. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
     <title>Laser Maze 3D - Ethan Mader</title>
     <meta name="description" content="A 3D mirror puzzle played in the browser. Angle every mirror inside the cube, then fire the beam and send it out through the exit.">
 
@@ -22,6 +24,7 @@
       html, body {
         margin: 0; height: 100%; overflow: hidden; background: #0d0f16;
         font-family: 'Roboto', Arial, sans-serif; color: #eef;
+        overscroll-behavior: none;   /* no pull-to-refresh or rubber-banding */
       }
       /* Tiles are a fixed size and the grid fits as many per row as the width
          allows, so a block grows by gaining rows rather than by shrinking. */
@@ -29,8 +32,16 @@
       @media (max-width: 1000px) { :root { --lm-tile: 48px; --lm-gap: 7px; } }
       @media (max-width: 720px)  { :root { --lm-tile: 40px; --lm-gap: 6px; } }
       @media (max-width: 480px)  { :root { --lm-tile: 32px; --lm-gap: 5px; } }
-      /* Full-viewport game stage. */
-      #lm-stage { position: fixed; inset: 0; user-select: none; }
+      /* Full-viewport game stage.  dvh rather than a bottom:0 inset, because a
+         phone's address bar overlays the bottom of the layout viewport and was
+         cutting the last lines of the title screen off. touch-action: none
+         stops the browser pinch-zooming the page over the top of the game's own
+         pinch-zoom; the one scrollable region opts back into panning. */
+      #lm-stage {
+        position: fixed; top: 0; left: 0; right: 0;
+        height: 100vh; height: 100dvh;
+        user-select: none; touch-action: none;
+      }
       #lm-canvas-wrap { position: absolute; inset: 0; }
       #lm-canvas-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
@@ -68,9 +79,11 @@
       #lm-title-screen button, #lm-title-screen a { pointer-events: auto; }
       #lm-titlewrap { text-align: center; }
       #lm-stage-slot { width: 100%; min-height: 0; }
+      /* Only the tile grid scrolls, not the whole column: the progress line and
+         the hint under it are the two things that must never be the bit that
+         gets clipped off the bottom. */
       #lm-menu-col { width: 100%; display: flex; flex-direction: column;
-                     align-items: center; min-height: 0;
-                     overflow-y: auto; overflow-x: hidden; }
+                     align-items: center; min-height: 0; }
 
       #lm-title {
         font-family: 'Space Grotesk', system-ui, sans-serif;
@@ -83,7 +96,11 @@
          a block with fewer levels than columns still centres, instead of being
          pushed left by empty tracks. */
       #lm-blocks { width: 100%; max-width: min(1000px, 100%); display: flex;
-                   flex-direction: column; gap: 13px; }
+                   flex-direction: column; gap: 13px;
+                   min-height: 0; overflow-y: auto; overflow-x: hidden;
+                   /* the overlay above is pointer-transparent, so the grid has
+                      to opt back in or a finger cannot scroll it at all */
+                   pointer-events: auto; touch-action: pan-y; }
       .lm-block-title { text-align: center; color: #8b93a6; font-size: 0.76rem;
                         letter-spacing: 0.16em; margin-bottom: 8px; }
       .lm-grid { display: grid; gap: var(--lm-gap); justify-content: center;
@@ -126,6 +143,17 @@
       .lm-btn:disabled { opacity: 0.35; cursor: default; }
       .lm-btn:disabled:hover { background: rgba(255,255,255,0.10); }
       .lm-btn.lm-on { background: #7dd3fc; border-color: #7dd3fc; color: #10131c; }
+
+      /* Drawn chevrons rather than the triangle glyphs, which came out a
+         different weight on every platform and turned into emoji on some. */
+      .lm-arrow { display: inline-flex; align-items: center; justify-content: center;
+                  padding: 5px 9px; }
+      .lm-arrow svg { width: 15px; height: 15px; display: block; fill: none;
+                      stroke: currentColor; stroke-width: 2.4;
+                      stroke-linecap: round; stroke-linejoin: round; }
+      /* The angle pair is the control you reach for after every tap, so on a
+         phone it keeps its label and gets the biggest targets on the bar. */
+      .lm-group-angle { gap: 6px; }
 
       /* The bottom furniture is one column rather than three anchored rows:
          the control bar wraps to two or three lines on a narrow screen, and
@@ -176,6 +204,14 @@
         #lm-fire { padding: 14px 28px; font-size: 1rem; }
         /* square rather than 1:1/0.86, so height is not the limiting side */
         .lm-tile { height: var(--lm-tile); }
+
+        .lm-arrow { padding: 0; min-width: 50px; min-height: 44px; }
+        .lm-arrow svg { width: 21px; height: 21px; stroke-width: 2.6; }
+        /* the angle arrows stay labelled even where the other groups do not */
+        .lm-group-angle .lm-group-label { display: inline; }
+        .lm-group-angle { background: rgba(125,211,252,0.10);
+                          box-shadow: inset 0 0 0 1px rgba(125,211,252,0.22); }
+        .lm-group-angle .lm-arrow:not(:disabled) { color: #cfeaff; }
       }
       @media (hover: none) and (max-width: 560px) {
         :root { --lm-tile: 42px; --lm-gap: 6px; }
@@ -222,10 +258,14 @@
 
             <div id="lm-bottom" class="lm-overlay">
             <div id="lm-controls">
-                <div class="lm-group">
+                <div class="lm-group lm-group-angle">
                     <span class="lm-group-label">angle</span>
-                    <button class="lm-btn" type="button" data-angle="-1" title="previous angle">&#9664;</button>
-                    <button class="lm-btn" type="button" data-angle="1" title="next angle">&#9654;</button>
+                    <button class="lm-btn lm-arrow" type="button" data-angle="-1" aria-label="previous angle" title="previous angle">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5"/></svg>
+                    </button>
+                    <button class="lm-btn lm-arrow" type="button" data-angle="1" aria-label="next angle" title="next angle">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg>
+                    </button>
                 </div>
                 <button id="lm-fire" type="button">FIRE</button>
                 <div class="lm-group">
@@ -234,8 +274,12 @@
                     <button class="lm-btn" type="button" data-axis="y">Y</button>
                     <button class="lm-btn" type="button" data-axis="z">Z</button>
                     <button class="lm-btn lm-on" type="button" data-axis="all">all</button>
-                    <button class="lm-btn" type="button" data-layer="-1" title="previous layer">&#9664;</button>
-                    <button class="lm-btn" type="button" data-layer="1" title="next layer">&#9654;</button>
+                    <button class="lm-btn lm-arrow" type="button" data-layer="-1" aria-label="previous layer" title="previous layer">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5"/></svg>
+                    </button>
+                    <button class="lm-btn lm-arrow" type="button" data-layer="1" aria-label="next layer" title="next layer">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg>
+                    </button>
                 </div>
             </div>
 
