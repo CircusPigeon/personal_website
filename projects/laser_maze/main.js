@@ -216,7 +216,11 @@ function frameCamera() {
     ? box
     : { left: 0, top: H * 0.18, width: W, height: H * 0.5 };
 
-  camRadius = fitRadius(level, rect, W, H, TITLE_FILL);
+  // TITLE_FILL is over 1 so the cube can spill past its slot, but on a narrow
+  // portrait screen that spill would run off the edge -- so it is also fitted
+  // to the whole viewport and the further of the two distances wins.
+  camRadius = Math.max(fitRadius(level, rect, W, H, TITLE_FILL),
+                       fitRadius(level, { width: W, height: H }, W, H, 0.98));
   setViewCentre(rect.left + rect.width / 2 - W / 2,
                 rect.top + rect.height / 2 - H / 2, W, H);
 }
@@ -688,7 +692,7 @@ function buildTitle() {
     const wrapDiv = document.createElement("div");
     wrapDiv.className = "lm-block";
     const h = document.createElement("div");
-    h.className = "lm-block-title";
+    h.className = "lm-block-title lm-col-" + entry.blockKey;
     h.textContent = entry.blockTitle;
     wrapDiv.appendChild(h);
 
@@ -731,9 +735,10 @@ function showProgress() {
     if (completed.has(entry.file)) row.done += 1;
     byBlock.set(entry.blockKey, row);
   }
+  // Comma-separated: at wide spacing the two counts read as one run-on number.
   elTitleStatus.textContent = [...byBlock.values()]
     .map((row) => `${row.title.toLowerCase()}: ${row.done} of ${row.n} solved`)
-    .join("     ");
+    .join(", ");
 }
 
 function toMenu() {
@@ -811,8 +816,17 @@ function endPointer(e) {
   if (!wasDown) { downPos = null; return; }
 
   if (!dragged && screenMode === PLAY) {
+    // One mirror, two clicks: the first picks it up, the second turns it.
+    // Clicking anywhere else puts it down again, so returning to a mirror you
+    // used earlier always selects before it turns rather than turning at once.
     const cellKey = pickCell(e.clientX, e.clientY);
-    if (cellKey !== null) {
+    if (cellKey === null) {
+      if (selected !== null) {
+        selected = null;
+        paintMirrors();
+        refreshHud();
+      }
+    } else {
       if (cellKey === selected) cycle(cellKey, e.shiftKey ? -1 : 1);
       else { selected = cellKey; sfx.play("ui"); }
       paintMirrors();

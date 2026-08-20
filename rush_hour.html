@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- The game does its own pinch-to-zoom, so browser zoom on top of it only
+         ever fires by accident. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
     <title>Rush Hour 3D - Ethan Mader</title>
     <meta name="description" content="A 3D twist on the sliding-block puzzle Rush Hour, played in the browser. Get the white car out of the cube.">
 
@@ -22,9 +24,24 @@
       html, body {
         margin: 0; height: 100%; overflow: hidden; background: #0e1018;
         font-family: 'Roboto', Arial, sans-serif; color: #eef;
+        overscroll-behavior: none;   /* no pull-to-refresh or rubber-banding */
       }
-      /* Full-viewport game stage. */
-      #rh-stage { position: fixed; inset: 0; user-select: none; }
+      /* Level tiles are a fixed size and the grid fits as many per row as the
+         width allows, so a block grows by gaining rows rather than shrinking. */
+      :root { --rh-tile: 56px; --rh-gap: 8px; }
+      @media (max-width: 1000px) { :root { --rh-tile: 48px; --rh-gap: 7px; } }
+      @media (max-width: 720px)  { :root { --rh-tile: 40px; --rh-gap: 6px; } }
+      @media (max-width: 480px)  { :root { --rh-tile: 32px; --rh-gap: 5px; } }
+
+      /* Full-viewport game stage.  dvh rather than a bottom:0 inset, because a
+         phone's address bar overlays the bottom of the layout viewport and cuts
+         the last lines off; touch-action keeps the browser from pinch-zooming
+         the page over the top of the game's own pinch-zoom. */
+      #rh-stage {
+        position: fixed; top: 0; left: 0; right: 0;
+        height: 100vh; height: 100dvh;
+        user-select: none; touch-action: none;
+      }
       #rh-canvas-wrap { position: absolute; inset: 0; }
       #rh-canvas-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
@@ -57,32 +74,78 @@
       #rh-win-sub { color: #e8e8e8; margin-top: 8px; font-size: 1.05rem; }
       #rh-win-hint { color: #c8cad4; font-size: 0.85rem; margin-top: 14px; }
 
-      /* Menu */
-      #rh-menu { position: absolute; inset: 0; display: flex; flex-direction: column;
-                 align-items: center; z-index: 5; background: #0e1018;
-                 padding-top: 7vh; overflow-y: auto; }
-      #rh-menu h3 { font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 2.7rem;
-                    font-weight: 700; letter-spacing: 0.06em; margin: 0 0 4px; color: #cfe6ff; }
-      #rh-menu .rh-sub { color: #aab; font-size: 0.95rem; margin-bottom: 26px; }
-      #rh-menu-cols { display: flex; gap: 44px; flex-wrap: wrap; justify-content: center;
-                      padding: 0 16px 24px; }
-      .rh-col { display: flex; flex-direction: column; gap: 8px; min-width: 170px; }
-      .rh-col-title { text-align: center; font-weight: 700; letter-spacing: 0.06em;
-                      margin-bottom: 6px; font-size: 1.05rem; }
-      .rh-col-title.rh-col-main { color: #6f9bf0; }
-      .rh-col-title.rh-col-custom  { color: #b48be0; }
-      .rh-level {
-        font: inherit; font-size: 0.95rem; cursor: pointer; color: #fff; border: none;
-        border-radius: 6px; padding: 10px 16px; min-width: 170px;
-        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      /* Menu.  Transparent, and pointer-transparent except on its controls, so
+         the cube behind it can still be grabbed and turned.  Title on top, the
+         board in the middle, level grid underneath: the middle row is the
+         flexible one, so the board gets whatever the other two do not need.
+         #rh-stage-slot draws nothing -- main.js measures it and fits the board
+         to it, which keeps CSS in charge of the layout. */
+      #rh-menu {
+        position: absolute; inset: 0; z-index: 5; display: grid;
+        grid-template-rows: auto minmax(170px, 1fr) auto; justify-items: center;
+        padding: max(5vh, 54px) 16px max(5vh, 38px); gap: 6px;
+        pointer-events: none;
       }
-      .rh-level.rh-col-main { background: #3f6bcf; }
-      .rh-level.rh-col-custom  { background: #7a5bc0; }
-      .rh-level:hover { filter: brightness(1.15); }
-      .rh-level.rh-solved { box-shadow: inset 0 0 0 2px rgba(242, 200, 75, 0.85); }
-      .rh-best-tag { color: #f4d488; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+      #rh-menu button, #rh-menu a { pointer-events: auto; }
+      #rh-titlewrap { text-align: center; }
+      #rh-stage-slot { width: 100%; min-height: 0; }
+      /* Only the tile grid scrolls, not the whole column: the progress line and
+         the hint under it must never be the bit clipped off the bottom. */
+      #rh-menu-col { width: 100%; display: flex; flex-direction: column;
+                     align-items: center; min-height: 0; }
+
+      /* Type matched to Laser Maze's title block so the two game pages read as
+         a pair: same face, same clamp, same tracking, same colours. */
+      #rh-menu-title {
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        font-size: clamp(1.8rem, 5vw, 2.9rem); font-weight: 700;
+        letter-spacing: 0.07em; margin: 0; color: #fff;
+      }
+      #rh-menu .rh-sub { color: #b9c2d6; font-size: 0.95rem; margin-top: 5px; }
+
+      #rh-blocks { width: 100%; max-width: min(1000px, 100%); display: flex;
+                   flex-direction: column; gap: 13px;
+                   min-height: 0; overflow-y: auto; overflow-x: hidden;
+                   /* the overlay above is pointer-transparent, so the grid has
+                      to opt back in or a finger cannot scroll it at all */
+                   pointer-events: auto; touch-action: pan-y; }
+      .rh-block-title { text-align: center; font-size: 0.76rem;
+                        letter-spacing: 0.16em; margin-bottom: 8px; }
+      .rh-block-title.rh-col-main { color: #6f9bf0; }
+      .rh-block-title.rh-col-custom { color: #b48be0; }
+      /* auto-fit rather than auto-fill so a block with fewer levels than
+         columns still centres instead of being pushed left by empty tracks */
+      .rh-grid { display: grid; gap: var(--rh-gap); justify-content: center;
+                 grid-template-columns: repeat(auto-fit, var(--rh-tile)); }
+      /* Same treatment as Laser Maze's tiles: neutral slate, cyan on hover,
+         amber once solved.  The block titles keep Rush Hour's blue/purple, so
+         the two groups still read apart. */
+      .rh-tile {
+        width: var(--rh-tile); height: calc(var(--rh-tile) * 0.86);
+        border: none; border-radius: 5px; cursor: pointer;
+        background: #38425c; color: #dfe6f5; font-weight: 500;
+        font-size: calc(var(--rh-tile) * 0.36);
+        padding: 0; display: flex; align-items: center; justify-content: center;
+      }
+      .rh-tile:hover, .rh-tile:focus-visible { background: #7dd3fc; color: #10131c;
+                                               outline: none; }
+      .rh-tile.rh-solved { background: #fde68a; color: #241d05; box-shadow: none; }
+      .rh-tile.rh-solved:hover, .rh-tile.rh-solved:focus-visible { background: #7dd3fc; }
       .rh-none { color: #889; font-size: 0.85rem; text-align: center; }
-      .rh-legend { color: #99a; font-size: 0.8rem; margin: 8px 0 14px; }
+      #rh-menu-status { margin-top: 10px; color: #c2c9d8; font-size: 0.86rem;
+                        min-height: 1.2em; text-align: center; }
+      #rh-menu-foot { margin-top: 6px; color: #737d94; font-size: 0.8rem;
+                      text-align: center; }
+      /* Touch devices: bigger targets, and square tiles so height is not the
+         limiting side. */
+      @media (hover: none) {
+        .rh-tile { height: var(--rh-tile); }
+        .rh-btn { padding: 10px 14px; font-size: 0.86rem; }
+      }
+      @media (hover: none) and (max-width: 560px) {
+        :root { --rh-tile: 42px; --rh-gap: 6px; }
+      }
+
       #rh-back { position: absolute; top: 18px; left: 22px; color: #9fb0d8;
                  font-size: 0.9rem; text-decoration: none; }
       #rh-back:hover { color: #cfe0ff; text-decoration: underline; }
@@ -128,9 +191,16 @@
         <div id="rh-menu">
             <a id="rh-back" href="/projects">&larr; back to site</a>
             <button id="rh-btn-sound" type="button">Sound: on</button>
-            <h3>RUSH HOUR 3D</h3>
-            <div class="rh-sub">pick a puzzle</div>
-            <div id="rh-menu-cols"></div>
+            <div id="rh-titlewrap">
+                <h1 id="rh-menu-title">RUSH HOUR 3D</h1>
+                <div class="rh-sub">clear the traffic, then slide out the white car</div>
+            </div>
+            <div id="rh-stage-slot"></div>
+            <div id="rh-menu-col">
+                <div id="rh-blocks"></div>
+                <div id="rh-menu-status">loading puzzles&hellip;</div>
+                <div id="rh-menu-foot">hover to preview &nbsp;-&nbsp; click to play &nbsp;-&nbsp; drag to turn</div>
+            </div>
         </div>
     </div>
 

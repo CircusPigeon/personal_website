@@ -101,8 +101,12 @@
                    /* the overlay above is pointer-transparent, so the grid has
                       to opt back in or a finger cannot scroll it at all */
                    pointer-events: auto; touch-action: pan-y; }
+      /* Blue for main, purple for custom -- same pairing as Rush Hour, so the
+         two game pages read as siblings. */
       .lm-block-title { text-align: center; color: #8b93a6; font-size: 0.76rem;
                         letter-spacing: 0.16em; margin-bottom: 8px; }
+      .lm-block-title.lm-col-main { color: #6f9bf0; }
+      .lm-block-title.lm-col-custom { color: #b48be0; }
       .lm-grid { display: grid; gap: var(--lm-gap); justify-content: center;
                  grid-template-columns: repeat(auto-fit, var(--lm-tile)); }
       .lm-tile {
@@ -229,7 +233,7 @@
         <div id="lm-title-screen">
             <div id="lm-titlewrap">
                 <h1 id="lm-title">LASER MAZE 3D</h1>
-                <div id="lm-sub">angle the mirrors, then fire</div>
+                <div id="lm-sub">angle the mirrors, then fire the beam toward the target</div>
             </div>
             <div id="lm-stage-slot"></div>
             <div id="lm-menu-col">

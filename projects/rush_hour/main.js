@@ -20,7 +20,9 @@ const elBest = $("rh-best");
 const elWin = $("rh-win");
 const elWinSub = $("rh-win-sub");
 const menu = $("rh-menu");
-const menuCols = $("rh-menu-cols");
+const menuBlocks = $("rh-blocks");
+const menuStatus = $("rh-menu-status");
+const stageSlot = $("rh-stage-slot");
 const hud = $("rh-hud");
 const goal = $("rh-goal");
 const help = $("rh-help");
@@ -107,11 +109,115 @@ function updateCamera() {
   camera.lookAt(0, 0, 0);
 }
 
+// Park the cube somewhere other than the middle of the canvas by shifting the
+// frustum rather than the board.  Moving the board instead would work at the
+// pivot but shear the picture either side of it, because a world-space slide
+// moves near geometry further across the screen than far geometry; an off-axis
+// frustum is a constant translation at every depth.
+function setViewCentre(px, py, W, H) {
+  if (px === 0 && py === 0) camera.clearViewOffset();
+  else camera.setViewOffset(W, H, -px, -py, W, H);
+}
+
+// The outermost points anything is drawn at: the wireframe's corners, plus the
+// exit halo and arrow, which stick out past the +x face.
+function contentPoints() {
+  const h = size / 2, pts = [];
+  for (const x of [-h, h]) for (const y of [-h, h]) for (const z of [-h, h]) {
+    pts.push(new THREE.Vector3(x, y, z));
+  }
+  const [ey, ez] = board.exitCell;
+  const y0 = ey - half, z0 = ez - half;
+  pts.push(new THREE.Vector3(h + 0.75, y0, z0));          // arrow tip
+  for (const dy of [-0.85, 0.85]) for (const dz of [-0.85, 0.85]) {
+    pts.push(new THREE.Vector3(h, y0 + dy, z0 + dz));     // outer halo
+  }
+  return pts;
+}
+
+// The closest the camera can sit and still keep every one of those points
+// inside `rect`, at every azimuth of the idle spin.  Projects the points
+// properly and bisects on distance -- treating screen size as proportional to
+// world size ignores perspective, which magnifies the near bottom corner by
+// nearly half again at these distances.
+const FIT_STEPS = 36;
+
+function fitRadius(rect, W, H, fill) {
+  const pts = contentPoints();
+  const tanHalf = Math.tan((camera.fov * Math.PI) / 360);
+  const aspect = W / H;
+  const wantX = (rect.width * fill) / W;
+  const wantY = (rect.height * fill) / H;
+  let reach = 0;
+  for (const p of pts) reach = Math.max(reach, p.length());
+
+  const u = new THREE.Vector3(), x = new THREE.Vector3(), y = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  const spill = (r) => {
+    let worst = 0;
+    for (let i = 0; i < FIT_STEPS; i++) {
+      const th = (i / FIT_STEPS) * Math.PI * 2;
+      u.set(Math.sin(camPhi) * Math.sin(th), Math.cos(camPhi),
+            Math.sin(camPhi) * Math.cos(th)).normalize();
+      x.crossVectors(up, u).normalize();
+      y.crossVectors(u, x);
+      for (const p of pts) {
+        const depth = r - p.dot(u);
+        if (depth < 0.25) return Infinity;
+        worst = Math.max(worst,
+          Math.abs(p.dot(x)) / (depth * tanHalf * aspect) / wantX,
+          Math.abs(p.dot(y)) / (depth * tanHalf) / wantY);
+      }
+    }
+    return worst;
+  };
+  let lo = reach * 1.05 + 0.5, hi = lo;
+  while (spill(hi) > 1 && hi < 5000) hi *= 1.6;
+  for (let i = 0; i < 28; i++) {
+    const mid = (lo + hi) / 2;
+    if (spill(mid) > 1) lo = mid; else hi = mid;
+  }
+  return hi;
+}
+
+// Over 1 on the menu: the fit is worst-case over a whole turn, so at 1.0 the
+// cube only just touches its slot at its widest azimuth and looks undersized at
+// every other one.  Playing, it may pass behind the HUD but never off-screen.
+const MENU_FILL = 1.28, PLAY_FILL = 0.94;
+const MENU_SPIN = 6.0;   // degrees per second
+
+function frameCamera() {
+  if (!board) return;
+  const W = wrap.clientWidth || 1, H = wrap.clientHeight || 1;
+  const onMenu = menu.style.display !== "none";
+
+  if (!onMenu) {
+    // DEF_RADIUS assumes a landscape window -- it only ever checks height, so
+    // in portrait the cube ran off both sides.  Take whichever is further back.
+    camRadius = Math.max(DEF_RADIUS,
+                         fitRadius({ width: W, height: H }, W, H, PLAY_FILL));
+    setViewCentre(0, 0, W, H);
+    return;
+  }
+  const box = stageSlot.getBoundingClientRect();
+  const rect = box.width > 60 && box.height > 60
+    ? box
+    : { left: 0, top: H * 0.18, width: W, height: H * 0.5 };
+  // MENU_FILL is over 1 so the board can spill past its slot, but on a narrow
+  // portrait screen that spill would run off the edge -- so it is also fitted
+  // to the whole viewport and the further of the two distances wins.
+  camRadius = Math.max(fitRadius(rect, W, H, MENU_FILL),
+                       fitRadius({ width: W, height: H }, W, H, 0.98));
+  setViewCentre(rect.left + rect.width / 2 - W / 2,
+                rect.top + rect.height / 2 - H / 2, W, H);
+}
+
 function resize() {
   const w = wrap.clientWidth, h = wrap.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  frameCamera();          // the menu framing depends on the layout, so re-fit
 }
 window.addEventListener("resize", resize);
 
@@ -458,25 +564,42 @@ function refreshHud() {
 // ---- level loading ---------------------------------------------------------
 const LEVELS_BASE = new URL("./levels/", import.meta.url);
 
-async function loadLevel(file, displayName) {
-  resumeAudio();   // the menu click is a user gesture - unlock audio now
-  const resp = await fetch(new URL(file, LEVELS_BASE));
-  const d = await resp.json();
+const levelCache = new Map();
+async function levelData(file) {
+  if (!levelCache.has(file)) {
+    levelCache.set(file, await (await fetch(new URL(file, LEVELS_BASE))).json());
+  }
+  return levelCache.get(file);
+}
+
+// Put a puzzle on screen without entering play, so the menu can show one behind
+// itself and swap it on hover.  loadLevel is this plus the playing state.
+async function mountBoard(file) {
+  const d = await levelData(file);
   meta = d;
   board = boardFromJSON(d);
   startBoard = boardFromJSON(d);
+  currentFile = file;
+  currentSig = levelSig(d);
   moveCount = 0;
   won = false;
   selectedId = null;
-  currentFile = file;
-  currentSig = levelSig(d);
+  anim = null;
+  buildScene();
+  frameCamera();
+  return d;
+}
+
+async function loadLevel(file, displayName) {
+  resumeAudio();   // the menu click is a user gesture - unlock audio now
+  const d = await mountBoard(file);
   elTitle.textContent = displayName;
   elDiff.textContent = (d.difficulty || "").toUpperCase();
   elWin.parentElement.style.display = "none";
   resetCamera();          // open every puzzle from the same logical angle
-  buildScene();
-  refreshHud();
   showGame();
+  frameCamera();          // play framing differs from the menu's
+  refreshHud();
   resize();
 }
 
@@ -497,7 +620,22 @@ function cloneBoard(b) {
 }
 
 // ---- menu ------------------------------------------------------------------
-function showMenu() { menu.style.display = "flex"; hideGameUI(); ensureMenu(); }
+// "" rather than a value: the menu's display mode is a layout decision and
+// belongs to the stylesheet, which lays it out as a grid.
+async function showMenu() {
+  menu.style.display = "";
+  hideGameUI();
+  await ensureMenu();
+  const at = currentFile ? catalogue.findIndex((e) => e.file === currentFile) : -1;
+  if (at >= 0) {
+    baseMenuAt = menuAt = at;      // keep showing whatever was just played
+  } else {
+    baseMenuAt = firstUnsolved();
+    menuAt = -1;
+    await previewLevel(baseMenuAt);
+  }
+  frameCamera();
+}
 function showGame() { menu.style.display = "none"; showGameUI(); }
 function hideGameUI() {
   for (const el of [hud, goal, help, buttons]) el.style.display = "none";
@@ -528,49 +666,127 @@ async function getSig(file) {
   if (sigCache.has(file)) return sigCache.get(file);
   let sig = null;
   try {
-    const d = await (await fetch(new URL(file, LEVELS_BASE))).json();
-    sig = levelSig(d);
+    sig = levelSig(await levelData(file));   // cached, so the menu readout can
   } catch (e) { /* missing / unreadable -> no signature */ }
-  sigCache.set(file, sig);
+  sigCache.set(file, sig);                   // quote min_moves without refetching
   return sig;
 }
+
+// Every level in menu order, so a hovered tile can be looked up by index.
+const catalogue = [];
+const tiles = [];
+let baseMenuAt = 0;    // shown when nothing is hovered
+let menuAt = -1;       // shown right now
+
+function firstUnsolved() {
+  const i = catalogue.findIndex((e) => validatedBest(e.file, sigCache.get(e.file)) == null);
+  return i === -1 ? 0 : i;
+}
+
+// What the line under the grid says.  With no tile hovered it is the overall
+// progress; hovering one names it and quotes your best, which is the thing a
+// grid of numbered tiles would otherwise lose.
+function menuLine(at) {
+  if (at == null || !catalogue[at]) {
+    const perBlock = new Map();
+    for (const e of catalogue) {
+      const row = perBlock.get(e.key) || { title: e.title, n: 0, done: 0 };
+      row.n += 1;
+      if (validatedBest(e.file, sigCache.get(e.file)) != null) row.done += 1;
+      perBlock.set(e.key, row);
+    }
+    return [...perBlock.values()]
+      .map((r) => `${r.title.toLowerCase()}: ${r.done} of ${r.n} solved`)
+      .join(", ");
+  }
+  const entry = catalogue[at];
+  const best = validatedBest(entry.file, sigCache.get(entry.file));
+  const optimal = (levelCache.get(entry.file) || {}).min_moves;
+  const facts = [];
+  if (best != null) facts.push(`your best: ${best}`);
+  if (optimal != null) facts.push(`optimal: ${optimal}`);
+  if (best == null) facts.push("not solved yet");
+  // Comma-separated rather than wide gaps: "optimal: 16     not solved yet"
+  // read as though the 16 belonged to the phrase after it.
+  return facts.length ? `${entry.label} — ${facts.join(", ")}` : entry.label;
+}
+
+// Hovering a tile puts that puzzle behind the menu.  A line of text could only
+// list a size and a difficulty; showing the actual board says far more.
+async function previewLevel(at) {
+  if (menu.style.display === "none" || at === menuAt || !catalogue[at]) return;
+  menuAt = at;
+  await mountBoard(catalogue[at].file);
+}
+
+function hoverOn(at) { menuStatus.textContent = menuLine(at); previewLevel(at); }
+function hoverOff() { menuStatus.textContent = menuLine(null); previewLevel(baseMenuAt); }
 
 async function renderMenu() {
   if (!manifestData) return;
   // Resolve every level's signature first so best/solved state is accurate.
   await Promise.all(manifestData.columns.flatMap((c) => c.files).map(getSig));
 
-  menuCols.innerHTML = "";
-  for (const col of manifestData.columns) {
-    const colDiv = document.createElement("div");
-    colDiv.className = "rh-col";
-    const h = document.createElement("div");
-    h.className = "rh-col-title rh-col-" + col.key;
-    h.textContent = col.title;
-    colDiv.appendChild(h);
-    let i = 0;
-    for (const file of col.files) {
-      i++;
-      const label = `${col.label_prefix}-${String(i).padStart(2, "0")}`;
-      const sig = sigCache.get(file);
-      const best = sig != null ? validatedBest(file, sig) : null;
-      const solved = best != null;
-      const btn = document.createElement("button");
-      btn.className = "rh-level rh-col-" + col.key + (solved ? " rh-solved" : "");
-      btn.innerHTML = solved
-        ? `<span>${label}</span><span class="rh-best-tag">best: ${best}</span>`
-        : `<span>${label}</span>`;
-      btn.addEventListener("click", () => loadLevel(file, label));
-      colDiv.appendChild(btn);
+  const rebuild = catalogue.length === 0;
+  if (rebuild) {
+    for (const col of manifestData.columns) {
+      col.files.forEach((file, i) => catalogue.push({
+        file, key: col.key, title: col.title,
+        label: `${col.label_prefix}-${String(i + 1).padStart(2, "0")}`,
+        place: i + 1,
+      }));
     }
-    if (col.files.length === 0) {
-      const none = document.createElement("div");
-      none.className = "rh-none";
-      none.textContent = "(none yet)";
-      colDiv.appendChild(none);
-    }
-    menuCols.appendChild(colDiv);
   }
+
+  if (rebuild) {
+    menuBlocks.innerHTML = "";
+    tiles.length = 0;
+    for (const col of manifestData.columns) {
+      const block = document.createElement("div");
+      const h = document.createElement("div");
+      h.className = "rh-block-title rh-col-" + col.key;
+      h.textContent = col.title;
+      block.appendChild(h);
+
+      const grid = document.createElement("div");
+      grid.className = "rh-grid";
+      catalogue.forEach((entry, at) => {
+        if (entry.key !== col.key) return;
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "rh-tile";   // colour comes from state, not from block
+        tile.title = entry.label;
+        tile.addEventListener("click", () => loadLevel(entry.file, entry.label));
+        tile.addEventListener("pointerenter", () => hoverOn(at));
+        tile.addEventListener("pointerleave", hoverOff);
+        tile.addEventListener("focus", () => hoverOn(at));
+        tile.addEventListener("blur", hoverOff);
+        grid.appendChild(tile);
+        tiles[at] = tile;
+      });
+      if (col.files.length === 0) {
+        const none = document.createElement("div");
+        none.className = "rh-none";
+        none.textContent = "(none yet)";
+        block.appendChild(none);
+      }
+      block.appendChild(grid);
+      menuBlocks.appendChild(block);
+    }
+  }
+
+  // Solved state changes as you play, so refresh it every time.  The move
+  // counts themselves live in the line under the grid rather than on the tile,
+  // which keeps the tiles readable at a glance.
+  catalogue.forEach((entry, at) => {
+    const tile = tiles[at];
+    if (!tile) return;
+    const best = validatedBest(entry.file, sigCache.get(entry.file));
+    tile.classList.toggle("rh-solved", best != null);
+    tile.textContent = String(entry.place);
+    tile.title = best != null ? `${entry.label} - best ${best}` : entry.label;
+  });
+  menuStatus.textContent = menuLine(null);
 }
 
 // ---- input -----------------------------------------------------------------
@@ -722,6 +938,11 @@ function tick(now) {
     if (a >= 1) { anim.mesh.position.copy(anim.to); const d = anim.onDone; anim = null; d(); }
   }
 
+  // Idle spin behind the menu, but yield the moment the board is grabbed.
+  if (menu.style.display !== "none" && pointers.size === 0) {
+    camTheta += (MENU_SPIN * Math.PI) / 180 * dt;
+  }
+
   updateCamera();
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
@@ -739,6 +960,5 @@ function lighten(hex, amt) {
 // ---- boot ------------------------------------------------------------------
 resize();
 updateCamera();
-ensureMenu();
-showMenu();
+showMenu();          // builds the menu, then mounts a board to spin behind it
 requestAnimationFrame(tick);

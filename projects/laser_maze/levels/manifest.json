@@ -3,7 +3,7 @@
   "blocks": [
     {
       "key": "main",
-      "title": "MAIN LEVELS",
+      "title": "MAIN",
       "label": "LEVEL",
       "files": [
         "main/01.json",
@@ -35,7 +35,7 @@
     },
     {
       "key": "custom",
-      "title": "CUSTOM LEVELS",
+      "title": "CUSTOM",
       "label": "CUSTOM LEVEL",
       "files": [
         "custom/01.json",
