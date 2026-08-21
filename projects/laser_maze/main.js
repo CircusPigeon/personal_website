@@ -71,14 +71,27 @@ function toggleMute() {
 
 // Keyed by level file rather than by the name inside it, so renaming a level in
 // the editor does not silently inherit another one's tick.
+const PROGRESS_KEY = "lm_solved_v2";
+
+// v1 keyed progress against the old 25-level main set.  Cutting that to 10
+// renumbered the files, so a stored main/NN.json now names a different puzzle
+// and its tick is meaningless -- those are dropped once, on first load.  The
+// custom files never moved, so their progress carries over untouched.
 function loadProgress() {
   try {
-    const raw = localStorage.getItem("lm_solved");
-    return new Set(raw ? JSON.parse(raw) : []);
+    const current = localStorage.getItem(PROGRESS_KEY);
+    if (current !== null) return new Set(JSON.parse(current));
+
+    const stale = localStorage.getItem("lm_solved");
+    if (stale === null) return new Set();
+    const kept = new Set(JSON.parse(stale).filter((f) => !f.startsWith("main/")));
+    localStorage.removeItem("lm_solved");
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify([...kept]));
+    return kept;
   } catch (e) { return new Set(); }
 }
 function saveProgress() {
-  try { localStorage.setItem("lm_solved", JSON.stringify([...completed])); }
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify([...completed])); }
   catch (e) { /* private mode: progress just does not persist */ }
 }
 const completed = loadProgress();
@@ -242,7 +255,10 @@ let levelEntry = null;
 let orient = {};
 let screenMode = TITLE;
 let phase = EDIT;
-let moves = 0;
+// Which mirrors you have turned, not how many turns you made: cycling one
+// mirror through its six angles to look at them is not six moves' worth of
+// progress, and counting it that way punished exploring.
+const turned = new Set();
 let selected = null;         // cell key
 let hovered = null;          // cell key
 let sliceAxis = null;
@@ -361,7 +377,7 @@ function setOrientation(cellKey, orientation) {
   orient[cellKey] = orientation;
   refreshMirror(cellKey);
   selected = cellKey;
-  moves += 1;
+  turned.add(cellKey);
   sfx.flip(E.ORIENTATIONS.indexOf(orientation));
   applySlice();
 }
@@ -560,7 +576,7 @@ function refreshHud() {
   // The frame colour says what the angle is, so no readout is needed here.
   elMirror.textContent = ghostParts.length ? "dim beam = your last shot" : "";
 
-  const bits = [`moves ${moves}`];
+  const bits = [`${count(turned.size, "mirror")} turned`];
   if (sliceAxis !== null) bits.push(`slice ${"xyz"[sliceAxis]}=${sliceIndex}`);
   if (completed.has(levelEntry.file)) bits.push("solved");
   elRight.textContent = bits.join("     ");
@@ -643,7 +659,7 @@ function mountLevel(entry) {
   levelEntry = entry;
   level = entry.level;
   orient = E.startingOrientation(level);
-  moves = 0;
+  turned.clear();
   sliceAxis = null;
   sliceIndex = 0;
   selected = null;
