@@ -85,18 +85,25 @@ export const EMPTY = ".";
 export const MIRROR = "M";
 export const BLOCK = "#";
 
+// An orb is a cell the beam must pass through before it leaves.  It is inert --
+// the physics never sees it -- so it is kept alongside `cells`, not inside it,
+// and only the win condition consults it.
+export const ORB = "O";
+
 // --- level -------------------------------------------------------------------
 
 export class Level {
   // `cells` holds only the non-empty ones, keyed by "x,y,z".  `start` is
   // [cell, direction] with the cell just *outside* the box that the beam comes
   // from; `exit` is the outside cell the beam must leave by.
-  constructor(name, size, cells, start, exitCell) {
+  constructor(name, size, cells, start, exitCell, orbs) {
     this.name = name;
     this.size = size;
     this.cells = cells;
     this.start = start;
     this.exit = exitCell;
+    this.orbs = orbs || [];          // [[x,y,z], ...], may be empty
+    this.orbKeys = new Set(this.orbs.map(key));
   }
 
   inside(cell) {
@@ -164,9 +171,22 @@ export function trace(level, orient) {
   }
 }
 
+// Which orbs a beam picks up, and which it leaves behind.
+export function collected(level, result) {
+  const seen = new Set(result.states.map((s) => key(s[0])));
+  return level.orbs.filter((o) => seen.has(key(o)));
+}
+
+export function missing(level, result) {
+  const seen = new Set(result.states.map((s) => key(s[0])));
+  return level.orbs.filter((o) => !seen.has(key(o)));
+}
+
 export function isSolved(level, orient) {
   const result = trace(level, orient);
-  return result.outcome === "exit" && key(result.end) === key(level.exit);
+  if (result.outcome !== "exit" || key(result.end) !== key(level.exit))
+    return false;
+  return missing(level, result).length === 0;
 }
 
 // { result, points } -- points run through cell centres, for rendering.
@@ -254,5 +274,6 @@ export function levelFromJSON(data, fallbackName) {
   for (const entry of data.mirrors || []) cells[key(entry.map(Number))] = MIRROR;
   for (const entry of data.blocks || []) cells[key(entry.map(Number))] = BLOCK;
 
-  return new Level(String(data.name || name), size, cells, start, exitCell);
+  const orbs = (data.orbs || []).map((entry) => entry.map(Number));
+  return new Level(String(data.name || name), size, cells, start, exitCell, orbs);
 }

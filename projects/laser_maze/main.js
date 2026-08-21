@@ -282,6 +282,8 @@ let front = 0;
 let nextVertex = 1;
 let bounceStep = 0;
 let solved = false;
+let orbMeshes = new Map();
+let missingOrbs = [];
 
 // --- board -------------------------------------------------------------------
 
@@ -322,6 +324,15 @@ function buildScene() {
     mesh.position.copy(S.toWorld(cell, level.size));
     boardGroup.add(mesh);
     blockMeshes.set(E.key(cell), mesh);
+  }
+
+  orbMeshes = new Map();
+  for (const cell of level.orbs) {
+    const mesh = new THREE.Mesh(S.UNIT_SPHERE, S.basicMaterial(S.C.orb));
+    mesh.scale.setScalar(0.17);
+    mesh.position.copy(S.toWorld(cell, level.size));
+    boardGroup.add(mesh);
+    orbMeshes.set(E.key(cell), mesh);
   }
 
   for (const cell of level.mirrors) {
@@ -425,6 +436,8 @@ function clearBeam() {
   nextVertex = 1;
   bounceStep = 0;
   solved = false;
+  missingOrbs = level ? level.orbs.slice() : [];
+  for (const mesh of orbMeshes.values()) mesh.material.color.setHex(S.C.orb);
   if (goalMesh) goalMesh.material.color.setHex(S.C.exit_off);
 }
 
@@ -531,7 +544,14 @@ function finish() {
   phase = DONE;
   front = cum[cum.length - 1];
   updateBeamGeometry();
-  solved = result.outcome === "exit" && E.key(result.end) === E.key(level.exit);
+  const reached = result.outcome === "exit"
+                  && E.key(result.end) === E.key(level.exit);
+  missingOrbs = E.missing(level, result);
+  const gone = new Set(missingOrbs.map(E.key));
+  for (const [k, mesh] of orbMeshes)
+    mesh.material.color.setHex(gone.has(k) ? S.C.orb : S.C.orb_done);
+  // reaching the exit is not enough once a level carries orbs
+  solved = reached && missingOrbs.length === 0;
   if (solved) {
     goalMesh.material.color.setHex(S.C.exit_on);
     sfx.play("solve");
@@ -539,6 +559,8 @@ function finish() {
       completed.add(levelEntry.file);
       saveProgress();
     }
+  } else if (reached && missingOrbs.length) {
+    sfx.play("miss");
   } else if (result.outcome === "block") {
     sfx.play("absorb");
   } else {
@@ -556,6 +578,11 @@ function refreshHud() {
   if (phase === DONE && solved) {
     setStatus(tap ? "solved -- the arrows above pick the next one"
                   : "solved -- N for the next level", S.C.start);
+  } else if (phase === DONE && missingOrbs.length
+             && result.outcome === "exit"
+             && E.key(result.end) === E.key(level.exit)) {
+    setStatus(`reached the exit, but missed ${count(missingOrbs.length, "orb")}`,
+              S.C.beam_dead);
   } else if (phase === DONE && result.outcome === "block") {
     setStatus("the beam hit a block", S.C.beam_dead);
   } else if (phase === DONE) {
@@ -578,6 +605,10 @@ function refreshHud() {
   elMirror.textContent = ghostParts.length ? "dim beam = your last shot" : "";
 
   const bits = [`${count(turned.size, "mirror")} turned`];
+  if (level.orbs.length) {
+    const total = level.orbs.length;
+    bits.push(`orbs ${total - missingOrbs.length}/${total}`);
+  }
   if (sliceAxis !== null) bits.push(`slice ${"xyz"[sliceAxis]}=${sliceIndex}`);
   if (completed.has(levelEntry.file)) bits.push("solved");
   elRight.textContent = bits.join("     ");
