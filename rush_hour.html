@@ -113,10 +113,10 @@
                         letter-spacing: 0.16em; margin-bottom: 8px; }
       .rh-block-title.rh-col-main { color: #6f9bf0; }
       .rh-block-title.rh-col-custom { color: #b48be0; }
-      /* auto-fit rather than auto-fill so a block with fewer levels than
-         columns still centres instead of being pushed left by empty tracks */
+      /* Column count is set per block by layoutGrids(), which balances the rows
+         -- packing every row full leaves ten puzzles as 7 + 3 on a phone. */
       .rh-grid { display: grid; gap: var(--rh-gap); justify-content: center;
-                 grid-template-columns: repeat(auto-fit, var(--rh-tile)); }
+                 grid-template-columns: repeat(var(--cols, 5), var(--rh-tile)); }
       /* Same treatment as Laser Maze's tiles: neutral slate, cyan on hover,
          amber once solved.  The block titles keep Rush Hour's blue/purple, so
          the two groups still read apart. */

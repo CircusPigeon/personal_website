@@ -107,8 +107,10 @@
                         letter-spacing: 0.16em; margin-bottom: 8px; }
       .lm-block-title.lm-col-main { color: #6f9bf0; }
       .lm-block-title.lm-col-custom { color: #b48be0; }
+      /* Column count is set per block by layoutGrids(), which balances the rows
+         -- auto-fit packs as many as fit and leaves ten levels as 7 + 3. */
       .lm-grid { display: grid; gap: var(--lm-gap); justify-content: center;
-                 grid-template-columns: repeat(auto-fit, var(--lm-tile)); }
+                 grid-template-columns: repeat(var(--cols, 5), var(--lm-tile)); }
       .lm-tile {
         width: var(--lm-tile); height: calc(var(--lm-tile) * 0.86);
         border: none; border-radius: 5px; cursor: pointer;

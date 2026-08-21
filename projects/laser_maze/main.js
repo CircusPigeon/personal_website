@@ -243,6 +243,7 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h || 1;
   camera.updateProjectionMatrix();
+  layoutGrids();          // row split depends on how many tiles fit the width
   frameCamera();          // the title framing depends on the layout, so re-fit
 }
 window.addEventListener("resize", resize);
@@ -624,7 +625,12 @@ async function loadCatalogue() {
   for (const block of manifest.blocks) {
     const loaded = await Promise.all(block.files.map(async (file) => {
       try {
-        const data = await (await fetch(new URL(file, LEVELS_BASE))).json();
+        // no-cache, not the default: level files are edited in place, so a
+        // browser holding main/01.json from a previous visit would happily
+        // serve the old puzzle under the new name.  This revalidates against
+        // the ETag -- a 304 when nothing changed, fresh content when it did.
+        const data = await (await fetch(new URL(file, LEVELS_BASE),
+                                        { cache: "no-cache" })).json();
         return { file, level: E.levelFromJSON(data, file) };
       } catch (err) {
         console.warn("laser maze: skipping " + file, err);
@@ -748,6 +754,26 @@ function buildTitle() {
     }
     wrapDiv.appendChild(grid);
     elBlocks.appendChild(wrapDiv);
+  }
+  layoutGrids();
+}
+
+// How many tiles go on a row, per block.  Filling every row to the brim is the
+// obvious rule and the wrong one: a phone fits seven 42px tiles, so ten levels
+// come out as 7 + 3 while the six custom ones sit in a tidy single row, and the
+// two blocks look unrelated.  Same row count, spread evenly, reads far better
+// -- 5 + 5.  Recomputed on resize, so it holds at any width and any level count.
+function layoutGrids() {
+  const root = getComputedStyle(document.documentElement);
+  const tile = parseFloat(root.getPropertyValue("--lm-tile")) || 56;
+  const gap = parseFloat(root.getPropertyValue("--lm-gap")) || 8;
+  const avail = elBlocks.clientWidth || window.innerWidth;
+  const maxCols = Math.max(1, Math.floor((avail + gap) / (tile + gap)));
+  for (const grid of document.querySelectorAll(".lm-grid")) {
+    const n = grid.children.length;
+    if (!n) continue;
+    const rows = Math.ceil(n / maxCols);
+    grid.style.setProperty("--cols", Math.ceil(n / rows));
   }
 }
 

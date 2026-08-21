@@ -217,6 +217,7 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  layoutGrids();          // row split depends on how many tiles fit the width
   frameCamera();          // the menu framing depends on the layout, so re-fit
 }
 window.addEventListener("resize", resize);
@@ -567,7 +568,10 @@ const LEVELS_BASE = new URL("./levels/", import.meta.url);
 const levelCache = new Map();
 async function levelData(file) {
   if (!levelCache.has(file)) {
-    levelCache.set(file, await (await fetch(new URL(file, LEVELS_BASE))).json());
+    // no-cache: puzzle files get edited in place, so the default cache would
+    // serve an old layout under the same name.  Revalidates against the ETag.
+    levelCache.set(file, await (await fetch(new URL(file, LEVELS_BASE),
+                                            { cache: "no-cache" })).json());
   }
   return levelCache.get(file);
 }
@@ -683,6 +687,24 @@ function firstUnsolved() {
   return i === -1 ? 0 : i;
 }
 
+// How many tiles go on a row, per block.  Filling every row to the brim is the
+// obvious rule and the wrong one: a phone fits seven 42px tiles, so ten puzzles
+// come out as 7 + 3.  Same row count, spread evenly, reads far better -- 5 + 5.
+// Recomputed on resize, so it holds at any width and any puzzle count.
+function layoutGrids() {
+  const root = getComputedStyle(document.documentElement);
+  const tile = parseFloat(root.getPropertyValue("--rh-tile")) || 56;
+  const gap = parseFloat(root.getPropertyValue("--rh-gap")) || 8;
+  const avail = menuBlocks.clientWidth || window.innerWidth;
+  const maxCols = Math.max(1, Math.floor((avail + gap) / (tile + gap)));
+  for (const grid of document.querySelectorAll(".rh-grid")) {
+    const n = grid.children.length;
+    if (!n) continue;
+    const rows = Math.ceil(n / maxCols);
+    grid.style.setProperty("--cols", Math.ceil(n / rows));
+  }
+}
+
 // What the line under the grid says.  With no tile hovered it is the overall
 // progress; hovering one names it and quotes your best, which is the thing a
 // grid of numbered tiles would otherwise lose.
@@ -773,6 +795,7 @@ async function renderMenu() {
       block.appendChild(grid);
       menuBlocks.appendChild(block);
     }
+    layoutGrids();
   }
 
   // Solved state changes as you play, so refresh it every time.  The move
