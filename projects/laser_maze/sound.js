@@ -301,6 +301,14 @@ export class SoundBank {
                await this.space(this.bell(PENTATONIC[i], 0.30, 20 + i), 0.34), 0.22);
     }
 
+    // One bell per orb, climbing, so collecting a run of them plays a phrase
+    // of its own -- pitched above the bounce ladder to stay clear of it.
+    for (let i = 0; i < 6; i++) {
+      const freq = PENTATONIC[Math.min(i + 3, PENTATONIC.length - 1)];
+      this.add("gem" + i,
+               await this.space(this.bell(freq, 0.44, 40 + i), 0.34), 0.44);
+    }
+
     // Solving: a stacked major-add9 rather than a plain run, with the top note
     // held long so the tail rings out under the "solved" banner.
     this.add("solve", await this.space(this.sequence([
@@ -342,6 +350,9 @@ export class SoundBank {
 
   // Pitch tracks which of the six angles the mirror just landed on.
   flip(index) { this.play("flip" + (((index % 6) + 6) % 6)); }
+
+  // Orbs climb their own ladder as the beam picks them up.
+  gem(index) { this.play("gem" + Math.min(Math.max(index, 0), 5)); }
 }
 
 function scale(samples, factor) {

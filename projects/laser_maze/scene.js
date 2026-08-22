@@ -41,10 +41,11 @@ export const PALETTE = {
   mirror_hot: 0xe0f2fe,
   mirror_sel: 0xfde68a,
   block: 0x4a5a78,
-  // orbs the beam must collect: white is the one bright value the palette
-  // has not spent (amber is the beam, emerald the entry, pale blue the glass)
-  orb: 0xf8fafc,
-  orb_done: 0x59627a,
+  // orbs the beam must collect, in the exit's two states: an orb is a second
+  // thing the beam has to land on, so it reads as one -- dark until the beam
+  // arrives, then lit
+  orb_off: 0x6b5f3a,
+  orb_on: 0xfcbf3e,
   beam: 0xfcbf3e,
   beam_dead: 0xef5350,
   beam_ghost: 0x7a5f24,

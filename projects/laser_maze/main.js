@@ -328,7 +328,7 @@ function buildScene() {
 
   orbMeshes = new Map();
   for (const cell of level.orbs) {
-    const mesh = new THREE.Mesh(S.UNIT_SPHERE, S.basicMaterial(S.C.orb));
+    const mesh = new THREE.Mesh(S.UNIT_SPHERE, S.basicMaterial(S.C.orb_off));
     mesh.scale.setScalar(0.17);
     mesh.position.copy(S.toWorld(cell, level.size));
     boardGroup.add(mesh);
@@ -437,7 +437,7 @@ function clearBeam() {
   bounceStep = 0;
   solved = false;
   missingOrbs = level ? level.orbs.slice() : [];
-  for (const mesh of orbMeshes.values()) mesh.material.color.setHex(S.C.orb);
+  for (const mesh of orbMeshes.values()) mesh.material.color.setHex(S.C.orb_off);
   if (goalMesh) goalMesh.material.color.setHex(S.C.exit_off);
 }
 
@@ -538,6 +538,16 @@ function reach(vertex) {
     sfx.bounce(bounceStep);
     bounceStep += 1;
   }
+  const k = E.key(cell);
+  const orb = orbMeshes.get(k);
+  if (orb && missingOrbs.some((c) => E.key(c) === k)) {
+    // Light it as the front arrives rather than when the shot ends, so a long
+    // run reads as a pickup at a time -- and the HUD count and the rising
+    // chime track the beam instead of trailing it.
+    orb.material.color.setHex(S.C.orb_on);
+    missingOrbs = missingOrbs.filter((c) => E.key(c) !== k);
+    sfx.gem(level.orbs.length - missingOrbs.length - 1);
+  }
 }
 
 function finish() {
@@ -549,7 +559,7 @@ function finish() {
   missingOrbs = E.missing(level, result);
   const gone = new Set(missingOrbs.map(E.key));
   for (const [k, mesh] of orbMeshes)
-    mesh.material.color.setHex(gone.has(k) ? S.C.orb : S.C.orb_done);
+    mesh.material.color.setHex(gone.has(k) ? S.C.orb_off : S.C.orb_on);
   // reaching the exit is not enough once a level carries orbs
   solved = reached && missingOrbs.length === 0;
   if (solved) {
