@@ -16,28 +16,25 @@
      long read, and the way out should not be several screens behind you.
      Fixed means it leaves the flow, so it needs its own ground to stay
      legible over whatever scrolls underneath. */
+  /* The same plain link the game pages use, in the same corner. Pinned rather
+     than left at the top, because this is a long read and the way out should
+     not be several screens behind you. It carries the page's own ground so it
+     stays readable once text scrolls underneath. */
   .back-to-site {
     position: fixed;
-    top: 14px;
-    left: 14px;
+    top: 18px;
+    left: 22px;
     z-index: 50;
-    display: inline-flex;
-    align-items: center;
-    padding: 7px 12px;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    background: var(--panel);
+    padding: 4px 9px;
+    margin: -4px -9px;
+    border-radius: 4px;
+    background: var(--paper);
     font-family: Archivo, system-ui, sans-serif;
-    font-size: .8rem;
-    line-height: 1;
-    color: var(--ink-2);
+    font-size: .9rem;
+    color: var(--ink-3);
     text-decoration: none;
-    transition: color .15s, border-color .15s;
   }
-  .back-to-site:hover { color: var(--ink); border-color: var(--ink-3); }
-  @media (pointer: coarse) {
-    .back-to-site { padding: 12px 14px; }
-  }
+  .back-to-site:hover { color: var(--ink); text-decoration: underline; }
   .back-to-site:focus-visible {
     outline: 2px solid var(--beam);
     outline-offset: 3px;
@@ -155,7 +152,7 @@
   header { margin-bottom: 56px; }
   section { margin-top: 64px; }
 
-  /* ---- plates ---------------------------------------------------------- */
+  /* ---- figures ---------------------------------------------------------- */
   figure {
     /* The widest drawing on the page is 680px, but the panel was stretching to
        the full 1080px wrap -- nearly twice the text column, and mostly empty
@@ -233,7 +230,7 @@
 
 <div class="wrap">
 
-  <a class="back-to-site" href="/projects">&larr; back to projects</a>
+  <a class="back-to-site" href="/projects">&larr; back to site</a>
   
   <header class="col">
     <p class="eyebrow">Mirror puzzles &middot; polynomial, then NP-complete</p>
@@ -256,7 +253,7 @@
     <figure>
       <div class="controls" id="c1"></div>
       <div class="stage"><div class="board" id="p1"></div></div>
-      <figcaption><b>Plate 1 &mdash; the switch</b>
+      <figcaption><b>Figure 1 &mdash; the switch</b>
         Click the mirror to flip it. The beam enters from the left in both cases; the orientation alone decides whether it leaves through the top port or the bottom one. Nothing else in the grid changed.</figcaption>
     </figure>
   </section>
@@ -280,7 +277,7 @@
       <div class="controls" id="c4"></div>
       <div class="stage"><div class="board" id="p4"></div></div>
       <div class="verdict col" id="v4"></div>
-      <figcaption><b>Plate 2 &mdash; one mirror, two visits</b>
+      <figcaption><b>Figure 2 &mdash; one mirror, two visits</b>
         The beam meets the marked mirror on the way out and again on the way back. Reaching the left port needs it set <code>/</code> for the first visit and <code>\</code> for the second. Under pre-commitment neither setting works, and both run out of the right-hand port instead. Grey mirrors stand for forced ones: in a real instance each is pinned by an adjacent block that kills the beam under its other setting.</figcaption>
     </figure>
 
@@ -302,7 +299,7 @@
       <div class="stage">
         <div class="board" id="p9"></div>
       </div>
-      <figcaption><b>Plate 3 &mdash; the two settings are the two opposite-edge pairs</b>
+      <figcaption><b>Figure 3 &mdash; the two settings are the two opposite-edge pairs</b>
         The four joins a mirror can make form a square. A setting picks two opposite edges of it. That is the whole of a mirror&rsquo;s behaviour, and the reason the puzzle is easy.</figcaption>
     </figure>
 
@@ -324,7 +321,7 @@
         <div class="board" id="p10"></div>
       </div>
       <div class="verdict col" id="v10"></div>
-      <figcaption><b>Plate 4 &mdash; one maze, redrawn as a matching problem</b>
+      <figcaption><b>Figure 4 &mdash; one maze, redrawn as a matching problem</b>
         The beam enters at the left and must leave at the bottom. Nothing here is a metaphor: the ports really are the four sides of each mirror, the corridor edges really are the corridors, and the diamond really is the four turns that mirror can make.</figcaption>
     </figure>
 
@@ -391,7 +388,7 @@
 
     <figure>
       <div class="stage"><div class="board" id="p13"></div></div>
-      <figcaption><b>Plate 5 &mdash; the six orientations of a mirror in space</b>
+      <figcaption><b>Figure 5 &mdash; the six orientations of a mirror in space</b>
         Every orientation makes exactly one join through the middle. That is the whole rule: a setting is legal precisely when exactly one of its three joins is a diameter. In the plane no join may be a diameter at all.</figcaption>
     </figure>
 
@@ -406,8 +403,8 @@
 
     <figure>
       <div class="stage"><div class="board" id="p14"></div></div>
-      <figcaption><b>Plate 6 &mdash; the short-cut</b>
-        All three panels are <em>the same mirror</em>, drawn under three of the six settings from Plate 5. The route&rsquo;s first pass needs the join &minus;x&ndash;&minus;y, which only xy+ supplies; its second pass needs +x&ndash;+z, which only xz+ supplies. One mirror, one setting, so that route cannot happen. Shortened, it needs only &minus;x&ndash;+z, and xz&minus; supplies that.</figcaption>
+      <figcaption><b>Figure 6 &mdash; the short-cut</b>
+        All three panels are <em>the same mirror</em>, drawn under three of the six settings from Figure 5. The route&rsquo;s first pass needs the join &minus;x&ndash;&minus;y, which only xy+ supplies; its second pass needs +x&ndash;+z, which only xz+ supplies. One mirror, one setting, so that route cannot happen. Shortened, it needs only &minus;x&ndash;+z, and xz&minus; supplies that.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
@@ -465,7 +462,7 @@
 
     <figure>
       <div class="stage"><div class="board" id="p15"></div></div>
-      <figcaption><b>Plate 7 &mdash; a mirror with one side walled</b>
+      <figcaption><b>Figure 7 &mdash; a mirror with one side walled</b>
         Each setting has two joins and the wall kills one of them, so each setting is left doing a single thing. Both survivors touch the north side, so the mirror always connects north to one of its two open sides, and the setting picks which. This is the piece the whole construction is built from.</figcaption>
     </figure>
 
@@ -478,7 +475,7 @@
 
     <figure>
       <div class="stage"><div class="board" id="p16"></div></div>
-      <figcaption><b>Plate 8 &mdash; a place on the map</b>
+      <figcaption><b>Figure 8 &mdash; a place on the map</b>
         The lower router takes a beam from either side and sends it up; the upper one takes it from below and sends it out either side. Because neither router can join its two sides to each other, <em>every</em> way through this piece goes up the middle, through the orb. And because the orb's sides are walled, the way up can be used once.</figcaption>
     </figure>
 
@@ -517,7 +514,7 @@
 
     <figure>
       <div class="stage"><div class="board" id="p18"></div></div>
-      <figcaption><b>Plate 9 &mdash; the wiring</b>
+      <figcaption><b>Figure 9 &mdash; the wiring</b>
         Two places and the road between them. The road leaves the upper router, climbs to a height of its own, crosses, and drops into the side of the next place&rsquo;s lower router. Corners are mirrors with two sides walled, so they cannot turn any other way. Everything not drawn is solid.</figcaption>
     </figure>
 
@@ -541,7 +538,7 @@
 
     <figure>
       <div class="stage"><div class="board" id="p17"></div></div>
-      <figcaption><b>Plate 10 &mdash; the same maze, two maps</b>
+      <figcaption><b>Figure 10 &mdash; the same maze, two maps</b>
         The smallest case worth drawing. Three places, one orb each, and only the roads differ. On the left the beam reaches <em>a</em> or <em>b</em> but never both, so no setting of the mirrors collects all three orbs, though the exit itself is perfectly reachable. Reaching the exit was never the hard part. Add one road and the journey opens up; the numbers are the order the beam crosses the orbs, which is the answer to the map read straight off the solved puzzle.</figcaption>
     </figure>
 
@@ -660,7 +657,8 @@ function draw(host, spec) {
       const pts = o === "/" ? [gx + m, gy + S - m, gx + S - m, gy + m]
                             : [gx + m, gy + m, gx + S - m, gy + S - m];
       svg.appendChild(el("line", { x1: pts[0], y1: pts[1], x2: pts[2], y2: pts[3],
-        stroke: colour, "stroke-width": 4, "stroke-linecap": "round" }));
+        stroke: colour, "stroke-width": 4, "stroke-linecap": "round",
+        "data-cell": key }));
       if (c.label) {
         const t = el("text", { x: gx + S / 2, y: gy - 6, "text-anchor": "middle",
           "font-family": "Archivo, sans-serif", "font-size": 11, "font-weight": 700,
@@ -678,10 +676,60 @@ function draw(host, spec) {
     }
   }
   host.replaceChildren(svg);
+  res.svg = svg;
+  res.cellXY = P;
+  res.step = S;
+  res.inset = 7;
   return res;
 }
 
-/* ---- Plate 1 : the switch ---------------------------------------------- */
+/* Swap a mirror's diagonal at the moment the beam front reaches it again.
+   The beam is drawn as one dashed polyline that unrolls, so the swap is timed
+   against the distance along that line rather than guessed. Linear pacing makes
+   the arithmetic honest: with ease-out the front is somewhere else than the
+   clock says. A ghost of the first setting is left behind, so the picture still
+   reads as "this mirror changed" once the motion has finished. */
+function flipDuring(res, key, first, second, ms) {
+  const line = res.svg.querySelector('[data-cell="' + key + '"]');
+  if (!line) return;
+  const ray = res.svg.querySelector(".ray");
+  const want = key.split(",").map(Number);
+  const pts = res.pts;
+
+  let total = 0, atSecond = null, seen = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dx = pts[i][0] - pts[i-1][0], dy = pts[i][1] - pts[i-1][1];
+    total += (Math.abs(dx) + Math.abs(dy)) * res.step;
+    if (pts[i][0] === want[0] && pts[i][1] === want[1]) {
+      seen += 1;
+      if (seen === 2 && atSecond === null) atSecond = total;
+    }
+  }
+  if (atSecond === null) return;
+  if (ray) ray.style.animationTimingFunction = "linear";
+
+  const [cx, cy] = res.cellXY(want[0], want[1]);
+  const h = res.step / 2 - res.inset;
+  const coords = (o) => o === "/" ? [cx - h, cy + h, cx + h, cy - h]
+                                  : [cx - h, cy - h, cx + h, cy + h];
+  const set = (el2, o) => {
+    const c = coords(o);
+    el2.setAttribute("x1", c[0]); el2.setAttribute("y1", c[1]);
+    el2.setAttribute("x2", c[2]); el2.setAttribute("y2", c[3]);
+  };
+  set(line, first);
+  const when = ms * (atSecond / total);
+  res.flipTimer = setTimeout(() => {
+    const ghost = line.cloneNode(false);
+    ghost.setAttribute("opacity", "0.22");
+    ghost.setAttribute("stroke-dasharray", "5 5");
+    ghost.removeAttribute("data-cell");
+    line.parentNode.insertBefore(ghost, line);
+    set(line, second);
+  }, when);
+}
+
+/* ---- Figure 1 : the switch ---------------------------------------------- */
 const p1 = { o: "/" };
 function render1() {
   const cells = { "2,1": { type: "mirror", o: p1.o } };
@@ -701,7 +749,7 @@ document.querySelector("#c1 .ctl").addEventListener("click", () => {
 });
 render1();
 
-/* ---- Plate 2 : pre-set vs mid-flight ----------------------------------- */
+/* ---- Figure 2 : pre-set vs mid-flight ----------------------------------- */
 /* The beam leaves M going up, is walked round by four fixed mirrors, and comes
    back into M from below.  Reaching the LEFT port needs / then \.            */
 const p4 = { mode: "preset", preset: "/" };
@@ -719,6 +767,7 @@ function render4() {
     "3,2": { type: "mirror", o: p4.preset, label: "M" },
   };
   const schedule = mid ? { "3,2": ["/", "\\"] } : null;
+  if (p4.flipTimer) clearTimeout(p4.flipTimer);
   const res = draw(document.getElementById("p4"), {
     W: 7, H: 5, cells, start: [-1, 2], dir: "R",
     alt: "a beam visiting one mirror twice",
@@ -726,6 +775,10 @@ function render4() {
     ports: [{ x: -1, y: 2, label: "TARGET", target: true },
             { x: 7, y: 2, label: "WRONG" }],
   });
+  if (mid) {
+    flipDuring(res, "3,2", "/", "\\", 850);
+    p4.flipTimer = res.flipTimer;
+  }
   document.getElementById("m-pre").setAttribute("aria-pressed", String(!mid));
   document.getElementById("m-mid").setAttribute("aria-pressed", String(mid));
   const tog = document.getElementById("m-tog");
@@ -736,13 +789,13 @@ function render4() {
   const hit = res.end === "exit" && res.at[0] < 0;
   document.getElementById("v4").innerHTML = mid
     ? `<span style="color:var(--true)">Reaches the target.</span>
-       <small>Set <code>/</code>, let the beam take the loop, flip to <code>\\</code> before it returns.</small>`
+       <small>Watch the marked mirror: <code>/</code> on the way out, turning to <code>\\</code> just before the beam comes back. The faded diagonal is where it was.</small>`
     : hit
       ? `<span style="color:var(--true)">Reaches the target.</span>`
       : `<span style="color:var(--beam)">Misses \u2014 out through the wrong port.</span>
          <small>Try the other setting. Neither one works: the two visits want opposite orientations.</small>`;
 }
-/* ---- Plates 7 and 8 : mirrors in three dimensions ----------------------- */
+/* ---- Figures 7 and 8 : mirrors in three dimensions ----------------------- */
 (function () {
   const FACES = ["+x", "+y", "+z", "-x", "-y", "-z"];   // opposite faces opposite
   const PAIRS = {
@@ -798,7 +851,7 @@ function render4() {
     t.textContent = text; return t;
   }
 
-  // ---- Plate 5 : all six orientations ------------------------------------
+  // ---- Figure 5 : all six orientations ------------------------------------
   (function () {
     const cols = 3, rows = 2, W = cols*CELL, H = rows*(CELL+22);
     const svg = el("svg", { width:W, height:H, viewBox:"0 0 "+W+" "+H,
@@ -811,7 +864,7 @@ function render4() {
     document.getElementById("p13").appendChild(svg);
   })();
 
-  // ---- Plate 6 : the short-cut -------------------------------------------
+  // ---- Figure 6 : the short-cut -------------------------------------------
   // ONE mirror, three candidate settings.  Drawn side by side they look like
   // three mirrors, so the header and the labels have to insist otherwise.
   (function () {
@@ -853,7 +906,7 @@ function render4() {
 
 })();
 
-/* ---- Plate 4 : one maze, step by step, as a matching problem ------------ */
+/* ---- Figure 4 : one maze, step by step, as a matching problem ------------ */
 (function () {
   const GW = 5, GH = 4, S = 62, PAD = 44;
   const MIRS = { A: [1,1], D: [3,1], B: [1,3], C: [3,3] };
@@ -1077,7 +1130,7 @@ function render4() {
   render();
 })();
 
-/* ---- Plate 3 : a mirror as a pairing of its four sides ------------------ */
+/* ---- Figure 3 : a mirror as a pairing of its four sides ------------------ */
 (function () {
   const S = 150, pad = 46, host = document.getElementById("p9");
   const wrap = el("svg", { width: 2 * S + 3 * pad, height: S + 2 * pad + 26,
@@ -1130,7 +1183,7 @@ render4();
 
 
 
-/* ---- Plates 7, 8, 9 : the flat construction ----------------------------- */
+/* ---- Figures 7, 8, 9 : the flat construction ----------------------------- */
 (function () {
   const S = 66;                                  // one cell
   const txt = (x, y, t, colour, size, anchor) => {
@@ -1182,7 +1235,7 @@ render4();
       "stroke-width": 3.2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
   }
 
-  /* Plate 7 : wall the south side and each setting has one join left */
+  /* Figure 7 : wall the south side and each setting has one join left */
   (function () {
     // GAP has to clear two side labels sitting 30px out from each cell,
     // and H has to carry two caption lines under the bottom wall.
@@ -1212,7 +1265,7 @@ render4();
     document.getElementById("p15").appendChild(svg);
   })();
 
-  /* Plate 8 : the place -- router, orb, router */
+  /* Figure 8 : the place -- router, orb, router */
   (function () {
     const PAD = 54, W = S + 2*PAD + 120, H = 3*S + 2*PAD + 20;
     const svg = el("svg", { width: W, height: H, viewBox: "0 0 "+W+" "+H,
@@ -1243,7 +1296,7 @@ render4();
     document.getElementById("p16").appendChild(svg);
   })();
 
-  /* Plate 9 : two places and the road between them */
+  /* Figure 9 : two places and the road between them */
   (function () {
     const s2 = 34, PAD = 40, COLS = 13, ROWS = 8;
     const W = COLS*s2 + 2*PAD, H = ROWS*s2 + 2*PAD;
@@ -1292,7 +1345,7 @@ render4();
   })();
 })();
 
-/* ---- Plate 9 : the same box answers a question about a graph ------------ */
+/* ---- Figure 9 : the same box answers a question about a graph ------------ */
 (function () {
   const W = 660, H = 220;
   const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,

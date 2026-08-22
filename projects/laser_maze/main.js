@@ -621,7 +621,11 @@ function refreshHud() {
   }
   if (sliceAxis !== null) bits.push(`slice ${"xyz"[sliceAxis]}=${sliceIndex}`);
   if (completed.has(levelEntry.file)) bits.push("solved");
-  elRight.textContent = bits.join("     ");
+  // Joined with a comma, not a run of spaces: HTML collapses consecutive
+  // whitespace to one, so the readouts ran together as "3 mirrors turned
+  // orbs 1/4". The desktop build can space them because its text is drawn,
+  // not laid out by a browser.
+  elRight.textContent = bits.join(", ");
 
   syncControlBar();
 }
