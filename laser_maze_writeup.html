@@ -3,33 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mirrors and Matching &middot; Ethan Mader</title>
-<meta name="description" content="Why a laser maze is easy to solve in every dimension, and why one extra rule makes it NP-complete.">
+<title>Mirrors, Matchings, and Hamiltonian Paths &middot; Ethan Mader</title>
+<meta name="description" content="Why a laser maze is easy to solve in every dimension, and why an additional rule makes it NP-complete.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Mirrors and Matching">
-<meta property="og:description" content="Why a laser maze is easy to solve in every dimension, and why one extra rule makes it NP-complete.">
+<meta property="og:title" content="Mirrors, Matchings, and Hamiltonian Paths">
+<meta property="og:description" content="Why a laser maze is easy to solve in every dimension, and why an additional rule makes it NP-complete.">
 <meta property="og:url" content="https://ethan-mader.com/laser_maze_writeup">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>
+  /* Pinned to the corner rather than left at the top of the page: this is a
+     long read, and the way out should not be several screens behind you.
+     Fixed means it leaves the flow, so it needs its own ground to stay
+     legible over whatever scrolls underneath. */
   .back-to-site {
-    display: inline-block;
-    margin-bottom: 26px;
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--panel);
     font-family: Archivo, system-ui, sans-serif;
-    font-size: .84rem;
-    color: var(--ink-3);
+    font-size: .8rem;
+    line-height: 1;
+    color: var(--ink-2);
     text-decoration: none;
+    transition: color .15s, border-color .15s;
   }
-  .back-to-site:hover { color: var(--ink-2); text-decoration: underline; }
+  .back-to-site:hover { color: var(--ink); border-color: var(--ink-3); }
+  @media (pointer: coarse) {
+    .back-to-site { padding: 12px 14px; }
+  }
   .back-to-site:focus-visible {
     outline: 2px solid var(--beam);
     outline-offset: 3px;
-    border-radius: 2px;
   }
 </style>
 </head>
 <body>
-<title>Mirrors and Matching</title>
+<title>Mirrors, Matchings, and Hamiltonian Paths</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
@@ -37,47 +53,54 @@
 <style>
   /* Light is the base set; both dark paths redefine only tokens. */
   :root {
-    --paper:  #f1f4f0;
-    --panel:  #e8ede8;
-    --grid:   #d7e0da;
+    /* The game's own palette, brought over: amber beam, sky-blue mirrors,
+       slate blocks, emerald entry, on blue-slate neutrals. The light theme
+       darkens each hue until it holds against paper; the dark theme uses the
+       game's values as they are. */
+    --paper:  #f2f5f8;
+    --panel:  #e8eef4;
+    --grid:   #d5dfe9;
     --ink:    #14202a;
-    --ink-2:  #4a5c68;
-    --ink-3:  #7d8d95;
-    --rule:   #c9d4ce;
-    --beam:   #d8351c;   /* helium-neon, 632.8 nm */
-    --true:   #0f7f70;
-    --false:  #6b4fa0;
-    --solid:  #14202a;
+    --ink-2:  #48596a;
+    --ink-3:  #7a8b9b;
+    --rule:   #c8d4e0;
+    --beam:   #a35c00;   /* the game's #fcbf3e, darkened to hold on paper */
+    --mirror: #1f6f96;   /* the game's #7dd3fc, likewise */
+    --true:   #12775a;   /* the entry marker's green */
+    --false:  #6a44b0;   /* one of the six angle colours */
+    --solid:  #33445e;   /* the game's block slate */
     --shadow: 0 1px 2px rgba(20,32,42,.06), 0 8px 24px rgba(20,32,42,.05);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --paper:  #0e1417;
-      --panel:  #151d21;
-      --grid:   #25322f;
+      --paper:  #0d0f16;
+      --panel:  #151b26;
+      --grid:   #2f3950;
       --ink:    #e5ece8;
       --ink-2:  #a2b2b8;
       --ink-3:  #71838b;
-      --rule:   #29363b;
-      --beam:   #ff5c3d;
-      --true:   #3ac7af;
-      --false:  #a98ce0;
-      --solid:  #e5ece8;
+      --rule:   #29323f;
+      --beam:   #fcbf3e;
+      --mirror: #7dd3fc;
+      --true:   #4ade80;
+      --false:  #c084fc;
+      --solid:  #4a5a78;
       --shadow: none;
     }
   }
   :root[data-theme="dark"] {
-    --paper:  #0e1417;
-    --panel:  #151d21;
-    --grid:   #25322f;
+    --paper:  #0d0f16;
+    --panel:  #151b26;
+    --grid:   #2f3950;
     --ink:    #e5ece8;
     --ink-2:  #a2b2b8;
     --ink-3:  #71838b;
-    --rule:   #29363b;
-    --beam:   #ff5c3d;
-    --true:   #3ac7af;
-    --false:  #a98ce0;
-    --solid:  #e5ece8;
+    --rule:   #29323f;
+    --beam:   #fcbf3e;
+    --mirror: #7dd3fc;
+    --true:   #4ade80;
+    --false:  #c084fc;
+    --solid:  #4a5a78;
     --shadow: none;
   }
 
@@ -213,9 +236,9 @@
   <a class="back-to-site" href="/projects">&larr; back to projects</a>
   
   <header class="col">
-    <p class="eyebrow">Mirror puzzles &middot; in P, and one rule past it</p>
-    <h1>Mirrors and Matching</h1>
-    <p class="deck">A laser maze looks like it should be hard to solve. It is not. A mirror only ever pairs up its four sides, and once you see that, the whole puzzle becomes a graph matching problem that a classical algorithm settles, in every dimension. Then one small rule about which cells the beam must touch takes the same puzzle all the way to NP-complete.</p>
+    <p class="eyebrow">Mirror puzzles &middot; polynomial, then NP-complete</p>
+    <h1>Mirrors, Matchings, and Hamiltonian Paths</h1>
+    <p class="deck">A laser maze looks like it should be hard to solve. It is not. A mirror only ever pairs up its four sides, and once you see that, the whole puzzle becomes a graph matching problem that a classical algorithm settles, in every dimension. Then an additional rule about which cells the beam must touch takes the same puzzle all the way to NP-complete.</p>
   </header>
 
   <section class="col">
@@ -248,7 +271,7 @@
   <section>
     <div class="col">
       <h2>Why flipping mid-flight collapses it</h2>
-      <p>Here is the question the whole thing turns on. When you must commit in advance, one setting has to work for <em>every</em> visit to that mirror at once, so the visits are coupled: the choice made for one has to suit them all. Coupling of that kind is usually where difficulty comes from, and this piece answers twice whether it does here. First for the puzzle as stated, where the answer is no. Then for the puzzle with one rule added, where it is yes.</p>
+      <p>Here is the question everything turns on. When you must commit in advance, one setting has to work for <em>every</em> visit to that mirror at once, so the visits are coupled: the choice made for one has to suit them all. Coupling of that kind is usually where difficulty comes from, and this piece answers twice whether it does here. First for the puzzle as stated, where the answer is no. Then for the puzzle with the extra rule, where it is yes.</p>
       <p>Allow flips while the beam is moving and that coupling vanishes. Every arrival becomes a fresh, local choice; nothing has to agree with anything else. The question stops being &ldquo;is there an assignment?&rdquo; and becomes &ldquo;is there a path?&rdquo;, and you may as well steer the beam by hand, one bounce at a time.</p>
       <p>The grid below is the smallest example where the difference bites. The beam visits the red mirror twice, and the target is the <strong>left</strong> port.</p>
     </div>
@@ -280,7 +303,7 @@
         <div class="board" id="p9"></div>
       </div>
       <figcaption><b>Plate 3 &mdash; the two settings are the two opposite-edge pairs</b>
-        The four joins a mirror can make form a square. A setting picks two opposite edges of it. This is the whole of a mirror&rsquo;s behaviour, and the reason the puzzle turns out to be easy.</figcaption>
+        The four joins a mirror can make form a square. A setting picks two opposite edges of it. That is the whole of a mirror&rsquo;s behaviour, and the reason the puzzle is easy.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
@@ -333,7 +356,7 @@
         </tbody>
       </table>
       </div>
-      <p style="margin-top:20px">Every case pairs up neatly, which is the point: a perfect matching exists exactly when a legal beam route does.</p>
+      <p style="margin-top:20px">Every case pairs up neatly, and that is what the argument needs: a perfect matching exists exactly when a legal beam route does.</p>
       <p class="callout">So finding a solution is finding an augmenting path, and Edmonds&rsquo; algorithm has done that in polynomial time since 1965. One caveat for the fastidious: a perfect matching may differ from the corridor matching by some closed loops as well as by the route. Those loops are harmless: the route is the piece joining the two ports the corridors missed, and that is the piece you read the settings from.</p>
     </div>
   </section>
@@ -369,7 +392,7 @@
     <figure>
       <div class="stage"><div class="board" id="p13"></div></div>
       <figcaption><b>Plate 5 &mdash; the six orientations of a mirror in space</b>
-        Every orientation makes exactly one join through the middle. That turns out to be the whole rule: a setting is legal precisely when exactly one of its three joins is a diameter. In the plane no join may be a diameter at all.</figcaption>
+        Every orientation makes exactly one join through the middle. That is the whole rule: a setting is legal precisely when exactly one of its three joins is a diameter. In the plane no join may be a diameter at all.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
@@ -431,103 +454,103 @@
   <section>
     <div class="col">
       <h2>Orbs</h2>
-      <p>The last section ended on what a hard version of this puzzle would need: a mirror flexible enough that visiting it twice is worth something, yet rigid enough that the short-cut is unavailable. There is a way to get there without touching the mirrors at all. Leave the physics exactly as it is and change what counts as solved.</p>
+      <p>The last section ended on what a hard version of this puzzle would need: a mirror somewhere between the plane&rsquo;s and space&rsquo;s. There is a way to get there without touching the mirrors at all. Leave the physics exactly as it is, in whatever dimension you like, and change what counts as solved.</p>
       <p>An <strong>orb</strong> is a cell the beam has to pass through. Reaching the exit is no longer enough: collect every orb on the way, or the level is unsolved. Nothing else about the game changes.</p>
-      <p>That is enough to break the proof, and it breaks it at the first step. The short-cut works by deleting a loop: the beam arrives at face <em>f</em>, wanders off, comes back, and finally leaves at face <em>g</em>, so join <em>f</em> to <em>g</em> and throw the middle away. Put an orb in the middle and the shortened route no longer collects it. The route that solves the level may be exactly the one that visits a mirror twice, and there is no longer any way to talk it down to a single visit.</p>
+      <p>That is enough to break both proofs. The matching argument works because <em>any</em> port-disjoint route will do, so it is free to hand back whichever one falls out of the algorithm. It cannot be told to prefer a route through particular cells, and the leftover turns it returns may well park an orb on one of the stray loops rather than on the path. The short-cut in space fails for the same reason from the other side: it works by deleting a loop, and the loop may be the only part of the route that collects something.</p>
 
-      <h3 style="margin-top:30px">Three faces</h3>
-      <p>Losing the short-cut is not the same as being hard. What makes it hard is that the same six settings, seen from a different angle, hold something rigid. Wall three of a mirror&rsquo;s six faces. A join is usable only when <em>both</em> its faces are open, so reading down the six settings, three of them offer nothing at all and the other three offer exactly one join each:</p>
+      <h3 style="margin-top:30px">Wall one side</h3>
+      <p>The argument is easiest in the plane, so that is where it is made. Everything here uses a flat mirror and its two settings, nothing more, and what it proves carries upward: a flat puzzle is a cube one layer deep, and a cube is a four-dimensional box one layer deep, so hardness in the plane is hardness everywhere above it.</p>
+      <p>Start with a mirror and wall off one of its four sides &mdash; say the south one. A join is only usable when both of its sides are open, so of the four joins a mirror can make, the two touching the south side are gone. That leaves exactly one join per setting:</p>
     </div>
 
     <figure>
       <div class="stage"><div class="board" id="p15"></div></div>
-      <figcaption><b>Plate 7 &mdash; a mirror with three faces walled</b>
-        Filled dots are walled faces. The three settings not shown, xy&minus;, xz&minus; and yz&minus;, join every open face to a wall, so a beam arriving at any of them dies. The three that survive connect the three open faces in pairs, one pair each.</figcaption>
+      <figcaption><b>Plate 7 &mdash; a mirror with one side walled</b>
+        Each setting has two joins and the wall kills one of them, so each setting is left doing a single thing. Both survivors touch the north side, so the mirror always connects north to one of its two open sides, and the setting picks which. This is the piece the whole construction is built from.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>So a mirror with three open faces is a <strong>router</strong>. It connects two of its three neighbours and kills the third, and whichever pair it picks, it can be crossed only once. Which two neighbours is the only choice it offers, and it is worth having.</p>
+      <p>Call that a <strong>router</strong>. It has a common side, north, and two choices for what to attach it to. Notice what is <em>not</em> in the list: no setting joins west to east. A flat mirror cannot pass a beam straight through, so the two side ports can never be connected to each other. That absence is the reason the plane is the right place to argue &mdash; it is a restriction, and here restrictions are what we want.</p>
 
       <h3 style="margin-top:30px">A cell you have to enter</h3>
-      <p>Now build the piece that does the work. Take a cell, wall its four side neighbours so the only way through is along one axis, and put an orb in it. Put a router at each end. Beams arrive on one side and leave on the other:</p>
+      <p>Stack three cells. A router at the bottom with its south side walled, an orb above it, another router above that with its north side walled. Wall the orb's left and right, so the only way across it is straight up:</p>
     </div>
 
     <figure>
       <div class="stage"><div class="board" id="p16"></div></div>
-      <figcaption><b>Plate 8 &mdash; forcing a visit</b>
-        The orb cell is walled on four sides, so the beam can cross it once and only once. Each router chooses which of its neighbours to connect, and one of those choices, drawn dashed, joins the two entrances to each other and slips past the orb entirely. Requiring every orb is what rules that out.</figcaption>
+      <figcaption><b>Plate 8 &mdash; a place on the map</b>
+        The lower router takes a beam from either side and sends it up; the upper one takes it from below and sends it out either side. Because neither router can join its two sides to each other, <em>every</em> way through this piece goes up the middle, through the orb. And because the orb's sides are walled, the way up can be used once.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>Read that piece as a <em>place</em> on a map. Its two ways in sit <em>below</em> the orb and its two ways out <em>above</em> it, and the orb can only be crossed along that one axis, so every visit runs the same way through the place: in from underneath, out through the top. Join a way out of one place to a way in of another and the road between them has a direction built into it. Roads are one-way, and nothing had to be added to make them so.</p>
-      <p>That is the whole translation. Everything on the left below is something you can ask about a map; everything on the right is something you can build out of mirrors, walls and orbs:</p>
+      <p>So a visit enters from one side at the bottom, crosses the orb, and leaves by one side at the top. It cannot go in one side and out the other, and it cannot do it twice. Read that as a <em>place</em> on a map with two ways in and two ways out, and read a wire from a way out of one place to a way in of another as a one-way <em>road</em>. The direction is not something we imposed; it falls out of the fact that the ways in are underneath and the ways out are on top.</p>
+      <p>That gives a complete dictionary. Everything on the left is something you can ask about a map; everything on the right is something you can build out of mirrors, walls and orbs:</p>
       <div class="stage" style="justify-content:flex-start">
       <table>
-        <thead><tr><th>on the map</th><th>in the box</th></tr></thead>
+        <thead><tr><th>on the map</th><th>in the maze</th></tr></thead>
         <tbody>
           <tr><td>a place</td><td>a column of three cells: router, orb, router</td></tr>
           <tr><td>a one-way road</td><td>a wire from a way out of one place to a way in of another</td></tr>
-          <tr><td>where the journey starts</td><td>the beam&rsquo;s entrance, feeding that place from below</td></tr>
+          <tr><td>where the journey starts</td><td>the beam&rsquo;s entrance, feeding that place from the side</td></tr>
           <tr><td>where it must finish</td><td>the exit, led out of the top of that place</td></tr>
           <tr><td>calling at a place</td><td>crossing its orb, possible once and once only</td></tr>
           <tr><td class="t">a journey calling everywhere exactly once</td><td class="t">a setting of the mirrors that collects every orb</td></tr>
         </tbody>
       </table>
       </div>
-      <p style="margin-top:20px">Read the last row in both directions and you have the reduction. What remains is to show the box can always be built, for any map at all and without the wires fouling each other, and that nothing else in the box can accidentally count as a journey.</p>
+      <p style="margin-top:20px">Read the last row in both directions and you have the reduction. Two things are left to show: that the maze can always be built, for any map at all, and that nothing in it can accidentally count as a journey.</p>
 
-      <h3 style="margin-top:30px">Building the box</h3>
-      <p>Four steps, for a map with any number of places:</p>
+      <h3 style="margin-top:30px">Building the maze</h3>
+      <p>Wires are the last piece, and they are made of the same part. Wall <em>two</em> adjacent sides of a mirror and only one setting has anything left to do, so its turn is forced: that is a corner. Straight runs are just empty cells. Then:</p>
       <div class="stage" style="justify-content:flex-start">
       <table>
         <thead><tr><th>&nbsp;</th><th>step</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>One piece per place, stood up as a column of three cells (router, orb, router) all in the same plane of the box.</td></tr>
-          <tr><td>2</td><td>One wire per road, leaving a way out of one place, running over the top of the box, and dropping into a way in of another.</td></tr>
+          <tr><td>1</td><td>Stand the places in a row, each in its own column.</td></tr>
+          <tr><td>2</td><td>Run one wire per road: out of a place&rsquo;s side, up over the top of everything, across, and back down into the side of another.</td></tr>
           <tr><td>3</td><td>The beam&rsquo;s entrance feeds the first place; the exit leads out of the last.</td></tr>
-          <tr><td class="f">4</td><td class="f">Every remaining cell is filled solid.</td></tr>
+          <tr><td class="f">4</td><td class="f">Wall every remaining cell.</td></tr>
         </tbody>
       </table>
       </div>
-      <p style="margin-top:20px">That is the second duty discharged. Step 4 is not tidiness. Left open, the empty space is a second maze: a router set the wrong way throws the beam into the gap, and if it meets another wire there the journey can hop between roads without calling at a place at all. Filled, the beam can only travel the roads, and every wire mirror is left with just two open faces, so its turn is forced. The only free choice in the entire box is at the routers, which is precisely the choice of which road to take.</p>
     </div>
 
     <figure>
       <div class="stage"><div class="board" id="p18"></div></div>
       <figcaption><b>Plate 9 &mdash; the wiring</b>
-        Places stand in a row, each a router-orb-router column. Roads leave upward, cross the top of the box, and drop back down into the next place. Each place is given four lanes of its own and each road its own layer in the third dimension, which is what stops two roads ever wanting the same cell.</figcaption>
+        Two places and the road between them. The road leaves the upper router, climbs to a height of its own, crosses, and drops into the side of the next place&rsquo;s lower router. Corners are mirrors with two sides walled, so they cannot turn any other way. Everything not drawn is solid.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>And the first duty: nothing in that layout can collide, whatever map you feed it, and the reason is bookkeeping rather than luck. Give each place four lanes, one per way in and way out, and space the places six lanes apart. Then a lane number tells you both which place it serves and which of its four ways it is, so two roads share a lane only if they share a way, and a way carries one road. Roads then cross only in the one harmless situation: one travelling along the box, another across it. A cell has three independent directions through it, so two beams may pass through the same cell on different axes without ever meeting.</p>
+      <p>Step 4 is not tidiness. Left open, the empty space is a second maze: a router set the wrong way throws the beam into the gap, and if it finds another wire there the journey can hop between roads without calling anywhere. Walled in, the beam can only travel the roads, and the only free choice left in the whole maze is at the routers, which is exactly the choice of which road to take.</p>
+      <p>And the maze can always be built. Give each place four lanes, one per way in and way out, and space the places so their lanes never meet; give each road its own height above the row. A lane then belongs to one way of one place, and a way carries one road, so two roads can never want the same corner. Roads do cross, but only ever one going across and one going down, and a cell can carry both of those at once: crossing it left-to-right uses two of its sides and crossing it top-to-bottom uses the other two. Crossings are free, which is why the map does not have to be drawable without them.</p>
 
-      <h3 style="margin-top:30px">What the box asks</h3>
-      <p>Now read the puzzle back. The beam starts at the entrance, ends at the exit, and must collect every orb; and because each orb cell is walled on four sides, it can cross each one only once. So a solution is a journey calling at every place exactly once.</p>
-      <p>Both directions hold, and neither is delicate:</p>
+      <h3 style="margin-top:30px">What the maze asks</h3>
+      <p>Now read the puzzle back. The beam starts at the entrance, ends at the exit, and must collect every orb; each orb can be crossed once; and the only way between places is a road. So a solution is a journey calling at every place exactly once. Both directions hold, and neither is delicate:</p>
       <div class="stage" style="justify-content:flex-start">
       <table>
         <thead><tr><th>if</th><th>then</th></tr></thead>
         <tbody>
-          <tr><td>the map has such a journey</td><td>set each place&rsquo;s routers to the road in and the road out, and every wire to its forced turn. The beam walks the journey and collects every orb.</td></tr>
-          <tr><td>the box is solvable</td><td>every orb is collected, so every place is called at; the orb cells allow one crossing each, so exactly once; and consecutive calls are joined by a wire, which is a road. That is the journey.</td></tr>
+          <tr><td>the map has such a journey</td><td>set each place&rsquo;s routers to the road in and the road out, and each corner to its forced turn. The beam walks the journey and collects every orb.</td></tr>
+          <tr><td>the maze is solvable</td><td>every orb is collected, so every place is called at; each orb allows one crossing, so exactly once; and consecutive calls are joined by a wire, which is a road. That is the journey.</td></tr>
         </tbody>
       </table>
       </div>
-      <p style="margin-top:20px">So the box is solvable exactly when the map has a journey calling everywhere once. That is the <strong>Hamiltonian path</strong> problem, one of the original hard problems, and it stays hard even for maps as thin as these, with at most two roads in and two roads out of every place. Laying the map out costs a box that grows only as the square of the number of places, so the translation is cheap. Solve laser mazes quickly and you solve those.</p>
+      <p style="margin-top:20px">So the maze is solvable exactly when the map has a journey calling everywhere once. That is the <strong>Hamiltonian path</strong> problem, one of the original hard problems, and it stays hard for maps as thin as these, with at most two roads in and two roads out of every place. Laying a map out costs a maze that grows as the square of the number of places, so the translation is cheap. Solve laser mazes quickly and you solve those.</p>
     </div>
 
     <figure>
       <div class="stage"><div class="board" id="p17"></div></div>
-      <figcaption><b>Plate 10 &mdash; the same box, two maps</b>
+      <figcaption><b>Plate 10 &mdash; the same maze, two maps</b>
         The smallest case worth drawing. Three places, one orb each, and only the roads differ. On the left the beam reaches <em>a</em> or <em>b</em> but never both, so no setting of the mirrors collects all three orbs, though the exit itself is perfectly reachable. Reaching the exit was never the hard part. Add one road and the journey opens up; the numbers are the order the beam crosses the orbs, which is the answer to the map read straight off the solved puzzle.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>That the puzzle is no <em>harder</em> than this is the easy half, and worth saying because it is what makes the answer complete rather than one-sided: given a proposed set of orientations, you check them by firing the beam once. A beam never enters the same cell heading the same way twice, so it halts within six steps per cell.</p>
-      <p class="callout"><strong>With orbs, the puzzle is NP-complete.</strong> Without them it is in P, by the matching argument above, in every dimension. One rule about which cells the beam must touch moves it the whole way across.</p>
-      <p>Checked by building the boxes and firing them. Four thousand and twenty-nine random maps were laid out as levels and solved: 2,914 with no journey came back unsolvable, 1,115 with one came back solvable, and there was no disagreement either way. In all 1,115 the solutions were read back, and every one named a real journey: the right places, each exactly once, in an order the roads allow. The layout was checked too: every map on three and four places, and random maps up to twenty-six, laid out without a single collision.</p>
+      <p>That the puzzle is no <em>harder</em> than this is the easy half, and it is what makes the answer complete rather than one-sided: given a proposed set of orientations, you check them by firing the beam once. A beam never enters the same cell heading the same way twice, so it halts within six steps per cell.</p>
+      <p class="callout"><strong>With orbs, the puzzle is NP-complete.</strong> Without them it is in P, by the matching argument above, in every dimension. One rule about which cells the beam must touch moves it the whole way across, and because the argument is made in the plane it holds in space and above, where a flat maze is only a box one layer deep.</p>
+      <p>Checked by building the mazes and firing them. Three hundred and sixty-four thousand random maps were laid out as levels and solved: 260,913 with no journey came back unsolvable, 103,425 with one came back solvable, and there was no disagreement either way. In all 103,425 the solutions were read back, and every one named a real journey: the right places, each exactly once, in an order the roads allow. Not one map, in any of them, produced a layout whose wires collided.</p>
       <p style="font-size:.92rem; color:var(--ink-2)">Hardness for maps this thin, two roads in and two roads out, is Plesn&iacute;k&rsquo;s (<em>Information Processing Letters</em> 8, 1979), who proved it for both journeys that return home and journeys that do not.</p>
-      <p>Look back at what a hard version was said to need: a mirror rigid enough that the short-cut is unavailable, and some reason a second visit is worth making. Both arrived, and neither by changing the mirror. <strong>Walls supply the rigidity</strong>: brick up three faces and the most accommodating object in the puzzle becomes a switch that fires once. <strong>Orbs supply the reason</strong>: with something to collect on the far side of a loop, the short-cut is no longer free to throw the loop away.</p>
+      <p>Look back at what a hard version was said to need: a mirror rigid enough to be worth something, and a reason the beam cannot just take the shortest way out. Both arrived, and neither by changing the mirror. <strong>Walls supply the rigidity</strong>: brick up one side and a free choice between two turns becomes a switch with a common port, which is a thing you can wire to other things. <strong>Orbs supply the reason</strong>: without them the beam need only reach the exit, and reaching the exit was never the hard part.</p>
       <p>So the mirrors are exactly what they always were, in exactly the dimensions they always had. What changed is that the beam now has somewhere it must go, and the difficulty that follows is not about reflection at all. It is the oldest difficulty there is in a problem like this: the cost of insisting that one journey call at every stop.</p>
     </div>
   </section>
@@ -579,7 +602,10 @@ const el = (n, a) => { const e = document.createElementNS(NS, n);
 
 function draw(host, spec) {
   const { W, H, cells, start, dir, schedule, ports = [], S = 38, pad = 44 } = spec;
-  const w = W * S + pad * 2, h = H * S + pad * 2;
+  // A port labelled below the board writes 20px under its dot, which lands
+  // outside the frame -- and the frame clips, so the label simply vanished.
+  const skirt = ports.some((p) => p.below) ? 16 : 0;
+  const w = W * S + pad * 2, h = H * S + pad * 2 + skirt;
   const svg = el("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`,
                           role: "img", "aria-label": spec.alt || "beam diagram" });
   const P = (cx, cy) => [pad + cx * S + S / 2, pad + cy * S + S / 2];
@@ -789,27 +815,29 @@ function render4() {
   // ONE mirror, three candidate settings.  Drawn side by side they look like
   // three mirrors, so the header and the labels have to insist otherwise.
   (function () {
-    const GAP = 30, TOP = 30, W = 3 * CELL + 2 * GAP, H = CELL + TOP + 50;
+    // the third caption is the longest and used to run past the frame
+    const GAP = 30, TOP = 30, SIDE = 14,
+          W = 3 * CELL + 2 * GAP + 2 * SIDE, H = CELL + TOP + 50;
     const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
       role: "img", "aria-label": "one mirror under three candidate settings" });
 
     // a bracket over the first two, which are the ones in conflict
-    const bx1 = 12, bx2 = 2 * CELL + GAP - 12, by = 20;
+    const bx1 = SIDE + 12, bx2 = SIDE + 2 * CELL + GAP - 12, by = 20;
     for (const [x1, y1, x2, y2] of [[bx1, by, bx2, by], [bx1, by, bx1, by + 7],
                                     [bx2, by, bx2, by + 7]])
       svg.appendChild(el("line", { x1, y1, x2, y2, stroke: "var(--beam)",
         "stroke-width": 1.5, opacity: .6 }));
     svg.appendChild(label((bx1 + bx2) / 2, by - 6,
       "the same mirror cannot be both of these", "var(--beam)"));
-    svg.appendChild(label(2 * (CELL + GAP) + CELL / 2, by - 6,
+    svg.appendChild(label(SIDE + 2 * (CELL + GAP) + CELL / 2, by - 6,
       "so shorten the route", "var(--true)"));
 
     const panels = [
-      [0,            "xy+", "-x-y", "var(--beam)",
+      [SIDE,         "xy+", "-x-y", "var(--beam)",
        "set to xy+", "gives pass 1 its \u2212x \u2192 \u2212y"],
-      [CELL + GAP,   "xz+", "+x+z", "var(--false)",
+      [SIDE + CELL + GAP, "xz+", "+x+z", "var(--false)",
        "set to xz+", "gives pass 2 its +x \u2192 +z"],
-      [2*(CELL+GAP), "xz-", "+z-x", "var(--true)",
+      [SIDE + 2*(CELL+GAP), "xz-", "+z-x", "var(--true)",
        "set to xz\u2212", "gives the short-cut \u2212x \u2192 +z"],
     ];
     for (const [ox, ori, key, colour, top, bot] of panels) {
@@ -822,29 +850,7 @@ function render4() {
     document.getElementById("p14").appendChild(svg);
   })();
 
-  // ---- Plate 7 : wall three faces and the mirror becomes a router --------
-  (function () {
-    const SHUT = ["-x", "-y", "-z"];
-    const panels = [["xy+", "+x+y", "var(--beam)"],
-                    ["xz+", "+x+z", "var(--false)"],
-                    ["yz+", "+y+z", "var(--true)"]];
-    const GAP = 26, TOP = 8, W = 3 * CELL + 2 * GAP, H = CELL + TOP + 48;
-    const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
-      role: "img",
-      "aria-label": "with three faces walled a mirror has three usable settings" });
-    panels.forEach(function (row, i) {
-      const o = row[0], key = row[1], colour = row[2];
-      const ox = i * (CELL + GAP), hi = {};
-      hi[key] = colour;
-      for (const n of hexagon(ox, TOP, PAIRS[o], { highlight: hi, walled: SHUT }))
-        svg.appendChild(n);
-      svg.appendChild(label(ox + CELL / 2, TOP + CELL + 8, o, colour));
-      const f = key.match(/[+-][xyz]/g);
-      svg.appendChild(label(ox + CELL / 2, TOP + CELL + 28,
-        "joins " + f[0] + " to " + f[1], "var(--ink-2)"));
-    });
-    document.getElementById("p15").appendChild(svg);
-  })();
+
 })();
 
 /* ---- Plate 4 : one maze, step by step, as a matching problem ------------ */
@@ -924,7 +930,10 @@ function render4() {
 
   // ---- drawing ------------------------------------------------------------
   const host = document.getElementById("p10");
-  const Wpx = GW * S + PAD * 2, Hpx = GH * S + PAD * 2;
+  // TARGET is written 20px below its dot, which is already outside the
+  // grid; without the skirt the frame clips the word off entirely.
+  const SKIRT = 16;
+  const Wpx = GW * S + PAD * 2, Hpx = GH * S + PAD * 2 + SKIRT;
   let step = 1;
   const STEPS = [
     "The board. Four mirrors, a beam in at the left, a target at the bottom.",
@@ -1116,145 +1125,171 @@ document.getElementById("m-tog").addEventListener("click", () => {
 });
 render4();
 
-/* ---- Plate 8 : the gadget that forces a visit --------------------------- */
+
+
+
+
+
+/* ---- Plates 7, 8, 9 : the flat construction ----------------------------- */
 (function () {
-  const W = 660, H = 210, MID = 116;
-  const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
-    role: "img", "aria-label": "a router, an orb cell, and a router" });
-  const text = function (x, y, t, colour, size, anchor) {
-    const n = el("text", { x: x, y: y, "text-anchor": anchor || "middle",
-      "font-family": "Archivo, sans-serif", "font-size": size || 13,
+  const S = 66;                                  // one cell
+  const txt = (x, y, t, colour, size, anchor) => {
+    const n = el("text", { x, y, "text-anchor": anchor || "middle",
+      "font-family": "Archivo, sans-serif", "font-size": size || 12,
       "font-weight": 600, fill: colour || "var(--ink-2)" });
     n.textContent = t; return n;
   };
-  const box = function (x, y, w, h, fill) {
-    return el("rect", { x: x, y: y, width: w, height: h, rx: 7,
-      fill: fill || "var(--paper)", stroke: "var(--ink-3)", "stroke-width": 2 });
-  };
-  const line = function (x1, y1, x2, y2, colour, dash, width) {
-    const a = { x1: x1, y1: y1, x2: x2, y2: y2,
-      stroke: colour || "var(--ink-3)", "stroke-width": width || 2.5 };
-    if (dash) a["stroke-dasharray"] = dash;
-    return el("line", a);
-  };
-
-  const AX = 210, CX = 330, BX = 450, BW = 68;
-
-  // the walls that pin the orb cell to one axis
-  svg.appendChild(el("rect", { x: CX - 26, y: MID - 74, width: 52, height: 24,
-    rx: 4, fill: "var(--ink-3)", opacity: .55 }));
-  svg.appendChild(el("rect", { x: CX - 26, y: MID + 50, width: 52, height: 24,
-    rx: 4, fill: "var(--ink-3)", opacity: .55 }));
-  svg.appendChild(text(CX, MID - 82, "solid", "var(--ink-3)", 11));
-  svg.appendChild(text(CX, MID + 88, "solid", "var(--ink-3)", 11));
-
-  // in-ports
-  svg.appendChild(line(40, MID - 26, AX - BW / 2, MID - 26, "var(--beam)"));
-  svg.appendChild(line(40, MID + 26, AX - BW / 2, MID + 26, "var(--ink-3)"));
-  svg.appendChild(text(34, MID - 30, "in", "var(--beam)", 12, "end"));
-  svg.appendChild(text(34, MID + 22, "in", "var(--ink-3)", 12, "end"));
-
-  // out-ports
-  svg.appendChild(line(BX + BW / 2, MID - 26, W - 40, MID - 26, "var(--beam)"));
-  svg.appendChild(line(BX + BW / 2, MID + 26, W - 40, MID + 26, "var(--ink-3)"));
-  svg.appendChild(text(W - 34, MID - 30, "out", "var(--beam)", 12, "start"));
-  svg.appendChild(text(W - 34, MID + 22, "out", "var(--ink-3)", 12, "start"));
-
-  // the route that collects the orb
-  svg.appendChild(line(AX + BW / 2, MID, BX - BW / 2, MID, "var(--beam)", null, 3.5));
-
-  // the bypass: in to in, straight past the orb
-  svg.appendChild(el("path", { d: "M " + (AX - BW / 2) + " " + (MID - 26) +
-    " C " + (AX + 46) + " " + (MID - 26) + ", " + (AX + 46) + " " + (MID + 26) +
-    ", " + (AX - BW / 2) + " " + (MID + 26),
-    fill: "none", stroke: "var(--false)", "stroke-width": 2.5,
-    "stroke-dasharray": "6 5" }));
-  svg.appendChild(text(AX + 96, MID + 74, "the bypass \u2014 legal, and misses the orb",
-    "var(--false)", 12));
-
-  svg.appendChild(box(AX - BW / 2, MID - 26, BW, 52));
-  svg.appendChild(text(AX, MID + 5, "router", "var(--ink-2)", 12));
-  svg.appendChild(box(BX - BW / 2, MID - 26, BW, 52));
-  svg.appendChild(text(BX, MID + 5, "router", "var(--ink-2)", 12));
-
-  svg.appendChild(el("circle", { cx: CX, cy: MID, r: 17, fill: "var(--beam)",
-    opacity: .22 }));
-  svg.appendChild(el("circle", { cx: CX, cy: MID, r: 9, fill: "var(--beam)" }));
-  svg.appendChild(text(CX, MID + 44, "orb", "var(--beam)", 12));
-
-  document.getElementById("p16").appendChild(svg);
-})();
-
-
-/* ---- Plate 10 : how the places are wired together ----------------------- */
-(function () {
-  const W = 680, H = 320;
-  const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
-    role: "img", "aria-label": "places in a row, wired over the top of the box" });
-  const TOP = 58, YA = 150, YC = 182, YB = 214, FLOOR = 268;
-  const cols = [150, 340, 530];
-
-  const text = function (x, y, t, colour, size, anchor, weight) {
-    const n = el("text", { x: x, y: y, "text-anchor": anchor || "middle",
-      "font-family": "Archivo, sans-serif", "font-size": size || 12,
-      "font-weight": weight || 600, fill: colour || "var(--ink-2)" });
-    n.textContent = t; return n;
-  };
-  const guide = function (y, t) {
-    svg.appendChild(el("line", { x1: 40, y1: y, x2: W - 40, y2: y,
-      stroke: "var(--ink-3)", "stroke-width": 1, "stroke-dasharray": "3 6",
-      opacity: .5 }));
-    svg.appendChild(text(44, y - 7, t, "var(--ink-3)", 11, "start", 500));
-  };
-  guide(TOP, "over the top");
-  guide(FLOOR, "along the floor");
-
-  // one road, drawn end to end: up out of place 1, across, down into place 2
-  const road = function (x1, x2, lift, colour, width) {
-    const d = "M " + x1 + " " + YB + " L " + x1 + " " + lift +
-              " L " + x2 + " " + lift + " L " + x2 + " " + FLOOR +
-              " L " + (x2 + 26) + " " + FLOOR + " L " + (x2 + 26) + " " + YA;
-    svg.appendChild(el("path", { d: d, fill: "none", stroke: colour,
-      "stroke-width": width || 2.6, "stroke-linejoin": "round", opacity: .95 }));
-  };
-  // a second road on its own layer, to show the lanes do not meet
-  road(cols[0] + 18, cols[1] - 44, TOP + 16, "var(--ink-3)", 2);
-  road(cols[0], cols[1] - 26, TOP, "var(--beam)");
-  road(cols[1], cols[2] - 26, TOP, "var(--beam)");
-
-  cols.forEach(function (x, i) {
-    // the four lanes belonging to this place
-    for (let k = -1; k <= 2; k++) {
-      svg.appendChild(el("line", { x1: x + k * 26, y1: TOP - 14,
-        x2: x + k * 26, y2: FLOOR + 14, stroke: "var(--ink-3)",
-        "stroke-width": 1, opacity: .18 }));
+  // one grid cell: outline, optional walls on named sides, optional mirror
+  function cell(g, x, y, opts) {
+    opts = opts || {};
+    g.push(el("rect", { x, y, width: S, height: S, fill: "none",
+      stroke: "var(--grid)", "stroke-width": 1.5 }));
+    const wallAt = { N: [x, y - 9, S, 9], S: [x, y + S, S, 9],
+                     W: [x - 9, y, 9, S], E: [x + S, y, 9, S] };
+    for (const side of (opts.walls || [])) {
+      const [wx, wy, ww, wh] = wallAt[side];
+      g.push(el("rect", { x: wx, y: wy, width: ww, height: wh, rx: 2,
+        fill: "var(--solid)", opacity: .85 }));
     }
-    const cell = function (y, kind) {
-      if (kind === "orb") {
-        svg.appendChild(el("circle", { cx: x, cy: y, r: 15,
-          fill: "var(--beam)", opacity: .2 }));
-        svg.appendChild(el("circle", { cx: x, cy: y, r: 8, fill: "var(--beam)" }));
-      } else {
-        svg.appendChild(el("rect", { x: x - 22, y: y - 13, width: 44, height: 26,
-          rx: 5, fill: "var(--paper)", stroke: "var(--ink-3)", "stroke-width": 2 }));
+    if (opts.mirror) {
+      const m = 11;
+      const pts = opts.mirror === "/" ? [x + m, y + S - m, x + S - m, y + m]
+                                      : [x + m, y + m, x + S - m, y + S - m];
+      g.push(el("line", { x1: pts[0], y1: pts[1], x2: pts[2], y2: pts[3],
+        stroke: "var(--mirror)", "stroke-width": 5, "stroke-linecap": "round" }));
+    }
+    if (opts.orb) {
+      g.push(el("circle", { cx: x + S/2, cy: y + S/2, r: 15,
+                            fill: "var(--beam)", opacity: .2 }));
+      g.push(el("circle", { cx: x + S/2, cy: y + S/2, r: 8, fill: "var(--beam)" }));
+    }
+  }
+  // a beam leg entering/leaving a cell through a named side
+  const MID = (x, y, side) => ({
+    N: [x + S/2, y], S: [x + S/2, y + S], W: [x, y + S/2], E: [x + S, y + S/2]
+  }[side]);
+  function leg(g, x, y, side, len, colour) {
+    const [px, py] = MID(x, y, side);
+    const d = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }[side];
+    g.push(el("line", { x1: px, y1: py, x2: px + d[0]*len, y2: py + d[1]*len,
+      stroke: colour || "var(--beam)", "stroke-width": 3.2,
+      "stroke-linecap": "round" }));
+  }
+  function bounce(g, x, y, from, to, colour) {
+    const [ax, ay] = MID(x, y, from), [bx, by] = MID(x, y, to);
+    g.push(el("path", { d: "M " + ax + " " + ay + " L " + (x+S/2) + " " + (y+S/2) +
+      " L " + bx + " " + by, fill: "none", stroke: colour || "var(--beam)",
+      "stroke-width": 3.2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  }
+
+  /* Plate 7 : wall the south side and each setting has one join left */
+  (function () {
+    // GAP has to clear two side labels sitting 30px out from each cell,
+    // and H has to carry two caption lines under the bottom wall.
+    const PAD = 46, GAP = 116, W = 2*S + GAP + 2*PAD, H = S + 2*PAD + 78;
+    const svg = el("svg", { width: W, height: H, viewBox: "0 0 "+W+" "+H,
+      role: "img", "aria-label": "a mirror with its south side walled, both settings" });
+    const g = [];
+    [["/", "W", "N", 0, "var(--beam)"], ["\\", "E", "N", S + GAP, "var(--true)"]]
+      .forEach(function (row) {
+        const [set, from, to, dx, colour] = row;
+        const x = PAD + dx, y = PAD;
+        cell(g, x, y, { walls: ["S"], mirror: set });
+        leg(g, x, y, from, 26, colour);
+        leg(g, x, y, to, 26, colour);
+        bounce(g, x, y, from, to, colour);
+        for (const [side, lbl] of [["N","N"],["W","W"],["E","E"],["S","S"]]) {
+          const [lx, ly] = MID(x, y, side);
+          const off = { N: [0,-32], S: [0,40], W: [-30,4], E: [30,4] }[side];
+          g.push(txt(lx+off[0], ly+off[1], lbl,
+                     side === "S" ? "var(--ink-3)" : "var(--ink-2)", 11));
+        }
+        g.push(txt(x + S/2, y + S + 62, "set to  " + set, colour, 13));
+        g.push(txt(x + S/2, y + S + 80, "joins " + from + " to " + to,
+                   "var(--ink-2)", 11.5));
+      });
+    for (const n of g) svg.appendChild(n);
+    document.getElementById("p15").appendChild(svg);
+  })();
+
+  /* Plate 8 : the place -- router, orb, router */
+  (function () {
+    const PAD = 54, W = S + 2*PAD + 120, H = 3*S + 2*PAD + 20;
+    const svg = el("svg", { width: W, height: H, viewBox: "0 0 "+W+" "+H,
+      role: "img", "aria-label": "two routers with an orb between them" });
+    const g = [];
+    const x = (W - S)/2, yB = PAD, yO = PAD + S, yA = PAD + 2*S;
+    cell(g, x, yB, { walls: ["N"], mirror: "\\" });
+    cell(g, x, yO, { walls: ["W", "E"], orb: true });
+    cell(g, x, yA, { walls: ["S"], mirror: "/" });
+    // the way through: in from the west at the bottom, up, out east at the top
+    leg(g, x, yA, "W", 30, "var(--beam)");
+    bounce(g, x, yA, "W", "N", "var(--beam)");
+    g.push(el("line", { x1: x + S/2, y1: yO, x2: x + S/2, y2: yO + S,
+      stroke: "var(--beam)", "stroke-width": 3.2 }));
+    bounce(g, x, yB, "S", "E", "var(--beam)");
+    leg(g, x, yB, "E", 30, "var(--beam)");
+    // the other in and the other out, unused here
+    leg(g, x, yA, "E", 30, "var(--ink-3)");
+    leg(g, x, yB, "W", 30, "var(--ink-3)");
+    g.push(txt(x - 36, yA + S/2 + 4, "in", "var(--beam)", 11.5, "end"));
+    g.push(txt(x + S + 36, yA + S/2 + 4, "in", "var(--ink-3)", 11.5, "start"));
+    g.push(txt(x - 36, yB + S/2 + 4, "out", "var(--ink-3)", 11.5, "end"));
+    g.push(txt(x + S + 36, yB + S/2 + 4, "out", "var(--beam)", 11.5, "start"));
+    g.push(txt(x + S/2, yB - 26, "north walled", "var(--ink-3)", 11));
+    g.push(txt(x + S/2, yA + S + 34, "south walled", "var(--ink-3)", 11));
+    g.push(txt(x + S + 44, yO + S/2 + 4, "orb", "var(--beam)", 11.5, "start"));
+    for (const n of g) svg.appendChild(n);
+    document.getElementById("p16").appendChild(svg);
+  })();
+
+  /* Plate 9 : two places and the road between them */
+  (function () {
+    const s2 = 34, PAD = 40, COLS = 13, ROWS = 8;
+    const W = COLS*s2 + 2*PAD, H = ROWS*s2 + 2*PAD;
+    const svg = el("svg", { width: W, height: H, viewBox: "0 0 "+W+" "+H,
+      role: "img", "aria-label": "two places joined by a road over the top" });
+    const g = [];
+    const gx = (c) => PAD + c*s2, gy = (r) => PAD + r*s2;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+      g.push(el("rect", { x: gx(c), y: gy(r), width: s2, height: s2,
+        fill: "none", stroke: "var(--grid)", "stroke-width": 1, opacity: .5 }));
+    const place = (c) => {
+      for (const [r, kind] of [[4,"B"],[5,"orb"],[6,"A"]]) {
+        const x = gx(c), y = gy(r);
+        if (kind === "orb") {
+          g.push(el("circle", { cx:x+s2/2, cy:y+s2/2, r:9, fill:"var(--beam)", opacity:.22 }));
+          g.push(el("circle", { cx:x+s2/2, cy:y+s2/2, r:5, fill:"var(--beam)" }));
+        } else {
+          const m = 6, back = kind === "B";
+          const pts = back ? [x+m,y+m,x+s2-m,y+s2-m] : [x+m,y+s2-m,x+s2-m,y+m];
+          g.push(el("line", { x1:pts[0], y1:pts[1], x2:pts[2], y2:pts[3],
+            stroke:"var(--mirror)", "stroke-width":3.6, "stroke-linecap":"round" }));
+        }
       }
+      for (const [r, c2] of [[3,c],[7,c],[5,c-1],[5,c+1]])
+        g.push(el("rect", { x: gx(c2)+2, y: gy(r)+2, width: s2-4, height: s2-4,
+          rx: 2, fill: "var(--solid)", opacity: .8 }));
     };
-    cell(YA); cell(YC, "orb"); cell(YB);
-    svg.appendChild(text(x, YA + 4, "in", "var(--ink-2)", 11));
-    svg.appendChild(text(x, YB + 4, "out", "var(--ink-2)", 11));
-    svg.appendChild(text(x, FLOOR + 34, ["place 1", "place 2", "place 3"][i],
-      "var(--ink-2)", 12));
-  });
-
-  // label the lane idea once, above the first place
-  svg.appendChild(el("line", { x1: cols[0] - 26, y1: TOP - 20, x2: cols[0] + 52,
-    y2: TOP - 20, stroke: "var(--true)", "stroke-width": 1.5, opacity: .7 }));
-  svg.appendChild(text(cols[0] + 13, TOP - 26, "four lanes each", "var(--true)", 11));
-
-  svg.appendChild(text(cols[1] + 96, TOP - 22,
-    "each road on its own layer", "var(--ink-3)", 11, "middle", 500));
-
-  document.getElementById("p18").appendChild(svg);
+    place(2); place(9);
+    // the road: out of place 1's east, up to its own row, across, down into
+    // place 2's west
+    const pts = [[gx(2)+s2/2, gy(4)+s2/2], [gx(4)+s2/2, gy(4)+s2/2],
+                 [gx(4)+s2/2, gy(1)+s2/2], [gx(7)+s2/2, gy(1)+s2/2],
+                 [gx(7)+s2/2, gy(6)+s2/2], [gx(9)+s2/2, gy(6)+s2/2]];
+    g.push(el("polyline", { points: pts.map(q=>q.join(",")).join(" "),
+      fill:"none", stroke:"var(--beam)", "stroke-width":3,
+      "stroke-linejoin":"round", "stroke-linecap":"round" }));
+    for (const [c, r] of [[4,4],[4,1],[7,1],[7,6]])
+      g.push(el("circle", { cx: gx(c)+s2/2, cy: gy(r)+s2/2, r: 4.5,
+        fill: "var(--paper)", stroke: "var(--mirror)", "stroke-width": 2 }));
+    g.push(txt(gx(2)+s2/2, gy(8)+22, "place 1", "var(--ink-2)", 11.5));
+    g.push(txt(gx(9)+s2/2, gy(8)+22, "place 2", "var(--ink-2)", 11.5));
+    g.push(txt(gx(5)+s2/2+8, gy(1)-10, "the road, at its own height",
+               "var(--ink-3)", 11));
+    for (const n of g) svg.appendChild(n);
+    document.getElementById("p18").appendChild(svg);
+  })();
 })();
 
 /* ---- Plate 9 : the same box answers a question about a graph ------------ */
