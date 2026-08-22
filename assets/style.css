@@ -298,53 +298,81 @@ footer {
     margin-top: 0;
 }
 
-.project-ref {
+/* The reference chip.
+   Every declaration is written under .project-card so it outranks the general
+   `.project-card a` rule above (one class + one type beats a lone class). That
+   rule sets display:inline-block, and because the actions row is a flex
+   container the value gets blockified to `block` -- which silently drops
+   align-items and leaves the label jammed against the top of the chip. */
+.project-card .project-ref {
     position: relative;
-    z-index: 2;          /* above the card's stretched overlay */
+    z-index: 2;                  /* above the card's stretched overlay */
     display: inline-flex;
     align-items: center;
-    gap: 0.45em;
-    /* 44px tall including the border, which is the smallest comfortable
-       touch target; the horizontal padding does the same job sideways. */
-    min-height: 44px;
-    padding: 0 0.85em;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    background: #fff;
-    color: var(--ink-soft);
-    font-size: 0.88rem;
-    line-height: 1;
-    text-decoration: none;
-    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
-}
-
-.project-ref:hover {
+    justify-content: center;
+    gap: 0.5em;
+    margin: 0;
+    /* 44px is the smallest comfortable touch target; the chip reaches it
+       through padding rather than a min-height, so the label stays centred
+       whatever the font does. */
+    padding: 0.72em 0.95em;
+    border: 1px solid #d7e0ea;
+    border-radius: 6px;          /* the cards use 8px; a hair tighter reads as nested */
+    background: #f5f8fb;
     color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.project-card .project-ref:hover {
+    background: #fff;
     border-color: var(--accent);
-    background: #f4f8fc;
+    color: #17517f;
     text-decoration: none;
 }
 
-.project-ref:focus-visible {
+.project-card .project-ref:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
 .project-ref-icon {
     flex: 0 0 auto;
-    opacity: 0.8;
+    opacity: 0.75;
+}
+
+/* Leaving the site is worth saying out loud, quietly. */
+.project-ref--external::after {
+    content: '97';
+    font-size: 0.95em;
+    line-height: 1;
+    opacity: 0.7;
+}
+
+/* A finger needs about 44px; a mouse pointer does not, and a chip that tall
+   sits oddly next to a plain text link. So the chip is sized for the pointer
+   actually in use rather than compromising for both. */
+@media (pointer: coarse) {
+    .project-card .project-ref {
+        padding-top: 1.05em;
+        padding-bottom: 1.05em;
+    }
 }
 
 @media (max-width: 600px) {
-    /* Stacked, the row would put the two targets side by side and close
+    /* Stacked, the row would sit the two targets side by side and close
        together. Give the reference the full width underneath instead. */
     .project-card-actions {
         justify-content: flex-start;
     }
 
-    .project-ref {
+    .project-card .project-ref {
         width: 100%;
-        justify-content: center;
     }
 }
 
