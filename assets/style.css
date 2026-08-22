@@ -134,8 +134,9 @@ header nav a:focus-visible {
 }
 
 /* The card is reached through its stretched link, so the ring has to be drawn
-   on the card rather than on the (zero-height) anchor. */
-.project-card:has(a:focus-visible) {
+   on the card rather than on the (zero-height) anchor. Only the stretched link
+   does this: the reference is a visible control and rings itself. */
+.project-card:has(.project-open:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
 }
@@ -233,7 +234,7 @@ footer {
     border-color: #c8c8c8;
 }
 
-.project-card:hover .project-card-text a {
+.project-card:hover .project-card-text .project-open {
     text-decoration: underline;
 }
 
@@ -264,13 +265,87 @@ footer {
     text-decoration: underline;
 }
 
-/* Stretched link: make the whole card a click target for its inner anchor.
-   The pseudo-element overlays the card and inherits the link's destination. */
-.project-card-text a::after {
+/* Stretched link: make the whole card a click target for its main anchor.
+   The pseudo-element overlays the card and inherits the link's destination.
+   Scoped to .project-open -- a card can hold a second link (the reference),
+   and if that one stretched too the two would cover each other. */
+.project-card-text .project-open::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 1;
+}
+
+/* --- card actions: open the project, or open its reference ---------------
+   The two targets are pushed to opposite ends of the row, so a thumb aiming
+   for one is unlikely to catch the other.
+
+   The row itself must stay unpositioned. The stretched overlay is a child of
+   it, and `inset: 0` resolves against the nearest positioned ancestor -- give
+   the row `position: relative` and the overlay shrinks to the row instead of
+   covering the card, which quietly costs you the whole point of the pattern.
+   Only the reference is raised, and it is raised above the overlay. */
+.project-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em 1em;
+    margin-top: 0.8em;
+}
+
+.project-card-actions .project-open {
+    margin-top: 0;
+}
+
+.project-ref {
+    position: relative;
+    z-index: 2;          /* above the card's stretched overlay */
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    /* 44px tall including the border, which is the smallest comfortable
+       touch target; the horizontal padding does the same job sideways. */
+    min-height: 44px;
+    padding: 0 0.85em;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    line-height: 1;
+    text-decoration: none;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.project-ref:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: #f4f8fc;
+    text-decoration: none;
+}
+
+.project-ref:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.project-ref-icon {
+    flex: 0 0 auto;
+    opacity: 0.8;
+}
+
+@media (max-width: 600px) {
+    /* Stacked, the row would put the two targets side by side and close
+       together. Give the reference the full width underneath instead. */
+    .project-card-actions {
+        justify-content: flex-start;
+    }
+
+    .project-ref {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 .footer-block {

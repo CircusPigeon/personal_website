@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirrors and Matching &middot; Ethan Mader</title>
+<meta name="description" content="Why a laser maze is easy to solve in every dimension, and why one extra rule makes it NP-complete.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Mirrors and Matching">
+<meta property="og:description" content="Why a laser maze is easy to solve in every dimension, and why one extra rule makes it NP-complete.">
+<meta property="og:url" content="https://ethan-mader.com/laser_maze_writeup">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+  .back-to-site {
+    display: inline-block;
+    margin-bottom: 26px;
+    font-family: Archivo, system-ui, sans-serif;
+    font-size: .84rem;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .back-to-site:hover { color: var(--ink-2); text-decoration: underline; }
+  .back-to-site:focus-visible {
+    outline: 2px solid var(--beam);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+<title>Mirrors and Matching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+
+<style>
+  /* Light is the base set; both dark paths redefine only tokens. */
+  :root {
+    --paper:  #f1f4f0;
+    --panel:  #e8ede8;
+    --grid:   #d7e0da;
+    --ink:    #14202a;
+    --ink-2:  #4a5c68;
+    --ink-3:  #7d8d95;
+    --rule:   #c9d4ce;
+    --beam:   #d8351c;   /* helium-neon, 632.8 nm */
+    --true:   #0f7f70;
+    --false:  #6b4fa0;
+    --solid:  #14202a;
+    --shadow: 0 1px 2px rgba(20,32,42,.06), 0 8px 24px rgba(20,32,42,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:  #0e1417;
+      --panel:  #151d21;
+      --grid:   #25322f;
+      --ink:    #e5ece8;
+      --ink-2:  #a2b2b8;
+      --ink-3:  #71838b;
+      --rule:   #29363b;
+      --beam:   #ff5c3d;
+      --true:   #3ac7af;
+      --false:  #a98ce0;
+      --solid:  #e5ece8;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:  #0e1417;
+    --panel:  #151d21;
+    --grid:   #25322f;
+    --ink:    #e5ece8;
+    --ink-2:  #a2b2b8;
+    --ink-3:  #71838b;
+    --rule:   #29363b;
+    --beam:   #ff5c3d;
+    --true:   #3ac7af;
+    --false:  #a98ce0;
+    --solid:  #e5ece8;
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Newsreader, Georgia, serif;
+    font-size: 19px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 68px 28px 96px; }
+  .col  { max-width: 34rem; margin-inline: auto; }
+
+  h1 {
+    font-family: Archivo, system-ui, sans-serif;
+    font-weight: 700; font-size: clamp(2.1rem, 5vw, 3.1rem);
+    line-height: 1.04; letter-spacing: -0.02em; margin: 0;
+    text-wrap: balance;
+  }
+  .deck {
+    font-size: 1.16rem; color: var(--ink-2); margin: 18px 0 0;
+    text-wrap: balance;
+  }
+  .eyebrow {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .7rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--ink-3); margin: 0 0 14px;
+  }
+  h2 {
+    font-family: Archivo, system-ui, sans-serif;
+    font-weight: 600; font-size: 1.5rem; letter-spacing: -0.01em;
+    margin: 0 0 4px; text-wrap: balance;
+  }
+  h3 {
+    font-family: Archivo, system-ui, sans-serif;
+    font-weight: 600; font-size: 1.02rem; margin: 0 0 6px;
+  }
+  p { margin: 0; }
+  .col > * + * { margin-top: 18px; }
+  em { font-style: italic; }
+  strong { font-weight: 600; }
+  code {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .86em; background: var(--panel);
+    padding: .1em .34em; border-radius: 3px;
+  }
+  hr { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+
+  header { margin-bottom: 56px; }
+  section { margin-top: 64px; }
+
+  /* ---- plates ---------------------------------------------------------- */
+  figure {
+    margin: 34px 0 0; padding: 26px 24px 20px;
+    background: var(--panel); border: 1px solid var(--rule);
+    border-radius: 4px; box-shadow: var(--shadow);
+  }
+  figcaption {
+    font-family: Archivo, system-ui, sans-serif;
+    font-size: .82rem; color: var(--ink-2); line-height: 1.5;
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule);
+  }
+  figcaption b {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-weight: 500; font-size: .74rem; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-3);
+    display: block; margin-bottom: 5px;
+  }
+  .stage { display: flex; gap: 26px; align-items: flex-start;
+           flex-wrap: wrap; justify-content: center; }
+  .board { overflow-x: auto; }
+  svg { display: block; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+              margin-bottom: 16px; }
+  .ctl {
+    font-family: Archivo, system-ui, sans-serif; font-size: .82rem; font-weight: 600;
+    padding: 7px 13px; border-radius: 3px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .ctl:hover { border-color: var(--ink-3); }
+  .ctl:focus-visible { outline: 2px solid var(--beam); outline-offset: 2px; }
+  .swatch { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .ctl[data-on="1"] { color: var(--true); border-color: var(--true); }
+  .ctl[data-on="0"] { color: var(--false); border-color: var(--false); }
+  .ctl[aria-pressed="true"] { background: var(--ink); color: var(--paper);
+                              border-color: var(--ink); }
+
+  .verdict {
+    font-family: Archivo, system-ui, sans-serif; font-weight: 600;
+    font-size: .92rem; margin-top: 14px; min-height: 1.4em;
+  }
+  .verdict small {
+    display: block; font-family: Newsreader, serif; font-weight: 400;
+    font-size: .82rem; color: var(--ink-2); margin-top: 2px;
+  }
+
+  table {
+    border-collapse: collapse; font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: .82rem; font-variant-numeric: tabular-nums;
+  }
+  th, td { padding: 7px 16px; text-align: left; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 500; font-size: .68rem; letter-spacing: .13em;
+       text-transform: uppercase; color: var(--ink-3); }
+  td.t { color: var(--true); }
+  td.f { color: var(--false); }
+
+  tr.now td:first-child { box-shadow: inset 3px 0 0 var(--beam); }
+
+  .callout {
+    border-left: 2px solid var(--beam); padding: 2px 0 2px 18px;
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ray { stroke-dasharray: none !important; animation: none !important; }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .ray { animation: draw .85s ease-out forwards; }
+</style>
+
+<div class="wrap">
+
+  <a class="back-to-site" href="/projects">&larr; back to projects</a>
+  
+  <header class="col">
+    <p class="eyebrow">Mirror puzzles &middot; in P, and one rule past it</p>
+    <h1>Mirrors and Matching</h1>
+    <p class="deck">A laser maze looks like it should be hard to solve. It is not. Once you see what a mirror really does &mdash; pair up its four sides &mdash; the whole puzzle becomes a graph matching problem, and a classical algorithm settles it in every dimension. Then one small rule about which cells the beam must touch takes the same puzzle all the way to NP-complete.</p>
+  </header>
+
+  <section class="col">
+    <h2>The puzzle</h2>
+    <p>A grid. Some cells hold a diagonal mirror, which you may set to <code>/</code> or <code>\</code>. Some cells hold a solid block. A beam enters at a fixed port and travels in straight lines, turning ninety degrees at every mirror it meets. Choose the orientations so the beam leaves through the target port.</p>
+    <p>Membership in NP is immediate. Reflection is its own inverse, so the beam can never enter a loop &mdash; a repeated state would need two predecessors &mdash; and it halts within <code>4n&sup2;</code> steps. An assignment of orientations is therefore a certificate you check by simulation. The question is whether you have to search for it.</p>
+  </section>
+
+  <section>
+    <div class="col">
+      <h2>What a mirror does</h2>
+      <p>A mirror has exactly two settings, <code>/</code> and <code>\</code>. A beam arriving from a fixed side leaves by one of exactly two routes, and which one depends on nothing but that setting. That is the entire vocabulary of the puzzle.</p>
+    </div>
+
+    <figure>
+      <div class="controls" id="c1"></div>
+      <div class="stage"><div class="board" id="p1"></div></div>
+      <figcaption><b>Plate 1 &mdash; the switch</b>
+        Click the mirror to flip it. The beam enters from the left in both cases; the orientation alone decides whether it leaves through the top port or the bottom one. Nothing else in the grid changed.</figcaption>
+    </figure>
+  </section>
+
+  <section class="col">
+    <h2>Beams cannot merge</h2>
+    <p>Reflection undoes itself, so the beam's step is <strong>reversible</strong>: run it backwards and you get a legal beam again. A useful consequence is that two different beam states can never lead into one &mdash; wherever the beam is, there was exactly one place it could have come from.</p>
+    <p>So light in this puzzle cannot be joined. Two separate paths can never merge into one, however the mirrors are arranged. That is not a want of layout skill; it is arithmetic.</p>
+    <p class="callout">Keep hold of that. The same reversibility that forbids fan-in is what eventually makes the puzzle easy: a beam that ever doubles back retraces its whole path and leaves by the entrance, so a route that reaches the target never uses any part of the board twice.</p>
+  </section>
+
+  <section>
+    <div class="col">
+      <h2>Why flipping mid-flight collapses it</h2>
+      <p>Here is the question the whole thing turns on. When you must commit in advance, one setting has to work for <em>every</em> visit to that mirror at once, so the visits are coupled: the choice made for one has to suit them all. Coupling of that kind is usually where difficulty comes from, and this piece answers twice whether it does here. First for the puzzle as stated, where the answer is no. Then for the puzzle with one rule added, where it is yes.</p>
+      <p>Allow flips while the beam is moving and that coupling vanishes. Every arrival becomes a fresh, local choice; nothing has to agree with anything else. The question stops being &ldquo;is there an assignment?&rdquo; and becomes &ldquo;is there a path?&rdquo; &mdash; and you may as well steer the beam by hand, one bounce at a time.</p>
+      <p>The grid below is the smallest example where the difference bites. The beam visits the red mirror twice, and the target is the <strong>left</strong> port.</p>
+    </div>
+
+    <figure>
+      <div class="controls" id="c4"></div>
+      <div class="stage"><div class="board" id="p4"></div></div>
+      <div class="verdict col" id="v4"></div>
+      <figcaption><b>Plate 2 &mdash; one mirror, two visits</b>
+        The beam meets the marked mirror on the way out and again on the way back. Reaching the left port needs it set <code>/</code> for the first visit and <code>\</code> for the second. Under pre-commitment neither setting works, and both run out of the right-hand port instead. Grey mirrors stand for forced ones &mdash; in a real instance each is pinned by an adjacent block that kills the beam under its other setting.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+        <p>And there is a reason the easy case is <em>very</em> easy rather than merely polynomial. Because reflection is reversible, the move relation is symmetric: if some setting takes the beam from one state to another, the same setting takes the reversed second state back to the reversed first. The reachability graph is therefore undirected, which puts the problem in symmetric logspace &mdash; and by Reingold&rsquo;s theorem that is plain <strong>L</strong>.</p>
+        <p>So the gap is not a matter of degree. Pre-commitment is doing all of the work, and it is doing it because <em>the beam comes back</em>. If every mirror were visited at most once, the two versions would coincide: each choice would be used once, and you could make it greedily on arrival. The difficulty lives entirely in the revisits.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col">
+      <h2>A mirror is really a pairing</h2>
+      <p>So far a mirror has been described by what it does to a beam arriving from one side. There is a better way to look at it, and it settles the question.</p>
+      <p>A mirror does not compute anything. It <strong>pairs up its four sides</strong>. Set to <code>/</code> it joins west to north, and east to south. Set to <code>\</code> it joins west to south, and east to north. What it can never do is join west to east, or north to south &mdash; a mirror cannot let the beam pass straight through.</p>
+      <p>So draw the four joins a mirror is capable of. They form a <strong>square</strong>: north&ndash;west&ndash;south&ndash;east and back to north. And the two settings of the mirror are exactly the two ways of choosing a pair of <em>opposite</em> edges of that square.</p>
+    </div>
+
+    <figure>
+      <div class="stage">
+        <div class="board" id="p9"></div>
+      </div>
+      <figcaption><b>Plate 3 &mdash; the two settings are the two opposite-edge pairs</b>
+        The four joins a mirror can make form a square. A setting picks two opposite edges of it. This is the whole of a mirror&rsquo;s behaviour, and the reason the puzzle turns out to be easy.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+      <p>The useful consequence is immediate. <strong>Any two disjoint edges of a square are opposite edges.</strong> There is no third way to pick two joins that do not share a corner. So if a beam route ever asks one mirror for two joins that share no side, that request is automatically a legal setting &mdash; it can never be contradictory.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col">
+      <h2>The whole maze is one graph</h2>
+      <p>Give every mirror four <strong>ports</strong>, one per side. Two kinds of edge join them. <strong>Corridor</strong> edges are fixed by the layout: leave a port, follow the straight run, and see what the beam meets &mdash; another mirror&rsquo;s port, a block, or the edge of the board. <strong>Turn</strong> edges are the square from the last section, and drawn on the board that square becomes a small diamond inside each mirror cell.</p>
+      <p>Step through the construction on a four-mirror board.</p>
+    </div>
+
+    <figure>
+      <div class="controls" id="c10"></div>
+      <div class="stage">
+        <div class="board" id="p10"></div>
+      </div>
+      <div class="verdict col" id="v10"></div>
+      <figcaption><b>Plate 4 &mdash; one maze, redrawn as a matching problem</b>
+        The beam enters at the left and must leave at the bottom. Nothing here is a metaphor: the ports really are the four sides of each mirror, the corridor edges really are the corridors, and the diamond really is the four turns that mirror can make.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+      <p>The last step is the whole argument. A beam route <strong>alternates</strong>: corridor, turn, corridor, turn, and out. Corridor edges never share a port, so they are a <strong>matching</strong> &mdash; and a path that alternates in and out of a matching, running between two ports the matching misses, is exactly an <strong>augmenting path</strong>.</p>
+      <p>Two things make that an equivalence rather than a picture. A real route never uses a port twice: to do so the beam would have to run through one of a mirror&rsquo;s joins in both directions, and a beam that doubles back retraces its whole path and leaves by the entrance. And any port-disjoint path can be built: the turns it makes at a mirror share no port, so by the square argument they are always one of the two legal settings. Mirrors the route misses, like <em>D</em> above, can be set however you like.</p>
+      <h3 style="margin-top:30px">What the matching actually is</h3>
+      <p>Worth being exact, because the matching is <em>not</em> the list of settings. Take every port &mdash; four per mirror, sixteen here &mdash; and add two more vertices for the entry and the target. Eighteen in all. A perfect matching pairs them up, and for this board it comes out as nine edges:</p>
+      <div class="stage" style="justify-content:flex-start">
+      <table>
+        <thead><tr><th>edges</th><th>kind</th><th>what they are</th></tr></thead>
+        <tbody>
+          <tr><td>IN&ndash;A<sub>W</sub>,&nbsp; A<sub>S</sub>&ndash;B<sub>N</sub>,&nbsp; B<sub>E</sub>&ndash;C<sub>W</sub>,&nbsp; C<sub>S</sub>&ndash;OUT</td><td class="t">corridor</td><td>the four corridors the beam travels</td></tr>
+          <tr><td>A<sub>N</sub>&ndash;A<sub>E</sub>,&nbsp; B<sub>W</sub>&ndash;B<sub>S</sub>,&nbsp; C<sub>N</sub>&ndash;C<sub>E</sub></td><td class="f">turn</td><td>at each mirror the beam visits, the turn it <em>doesn&rsquo;t</em> use</td></tr>
+          <tr><td>D<sub>W</sub>&ndash;D<sub>N</sub>,&nbsp; D<sub>E</sub>&ndash;D<sub>S</sub></td><td class="f">turn</td><td>both turns of the mirror the beam misses</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:20px">Four plus five is nine, covering all eighteen. The beam&rsquo;s path is sitting <em>inside</em> the matching, as the corridor edges; the turn edges are what is left over once the path has taken its share.</p>
+      <p>And that leftover is exactly where the settings are written. At mirror A the beam turns west-to-south, and the matching holds A<sub>N</sub>&ndash;A<sub>E</sub> &mdash; the other half of the same setting. A mirror set to <code>\</code> joins W&ndash;S and E&ndash;N; the beam uses one of those and the matching takes the other. So reading a solution off is immediate: a leftover turn joining N to E means <code>\</code>, one joining W to N means <code>/</code>.</p>
+      <p>Three cases, and only the middle one is the picture people usually have:</p>
+      <div class="stage" style="justify-content:flex-start">
+      <table>
+        <thead><tr><th>the beam</th><th>turn edges in the matching</th><th>where the setting comes from</th></tr></thead>
+        <tbody>
+          <tr><td>misses the mirror (D)</td><td>2 &mdash; both turns of one setting</td><td class="f">either pairing works: free</td></tr>
+          <tr><td>passes once (A, B, C)</td><td>1 &mdash; the unused turn</td><td>that leftover turn names it</td></tr>
+          <tr><td>passes twice</td><td>0 &mdash; all four ports are on the path</td><td>the path itself names it</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:20px">Every case pairs up neatly, which is the point: a perfect matching exists exactly when a legal beam route does.</p>
+      <p class="callout">So finding a solution is finding an augmenting path, and Edmonds&rsquo; algorithm has done that in polynomial time since 1965. One caveat for the fastidious: a perfect matching may differ from the corridor matching by some closed loops as well as by the route. Those loops are harmless &mdash; the route is the piece joining the two ports the corridors missed, and that is the piece you read the settings from.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col">
+      <h2>The algorithm</h2>
+      <p>Four steps, all polynomial:</p>
+      <div class="stage" style="justify-content:flex-start">
+      <table>
+        <thead><tr><th>&nbsp;</th><th>step</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Build the port graph: four ports per mirror, corridor edges, turn edges.</td></tr>
+          <tr><td>2</td><td>Delete every dead port &mdash; one whose corridor runs into a block or off the board.</td></tr>
+          <tr><td>3</td><td>The entry and target ports are now the only ports the corridor matching misses.</td></tr>
+          <tr><td>4</td><td>Ask whether the graph has a perfect matching. Edmonds&rsquo; algorithm answers in polynomial time, and the matching itself hands back the mirror settings.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:20px">Checked against brute force over every setting of every mirror: <strong>4,975</strong> random mazes, with no disagreement in either direction. On <strong>400</strong> mazes whose beam passes through some mirror twice &mdash; the case the proof turns on &mdash; it missed none, and every set of mirror settings it produced was re-simulated and did reach the target.</p>
+      <p>The proof also predicts something checkable: since a route uses each port once, and a mirror&rsquo;s two joins account for four ports, no beam can pass through one mirror more than <strong>twice</strong>. Across 91,677 traced beams the largest number of passes observed was exactly two.</p>
+      <p>It also explains the slack noticed earlier. A beam can pass one mirror at most twice, and mirrors it never reaches are free &mdash; which is why so many settings solve a board that looks tightly constrained.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="col">
+      <h2>Three dimensions</h2>
+      <p>Everything above leans on one fact: a flat mirror cannot pass the beam straight through, so its four joins form a square. In space that fails &mdash; and the puzzle stays easy anyway, for the opposite reason.</p>
+      <p>A mirror in a cube is a tilted plane with <strong>six</strong> orientations. Each swaps two axes and leaves the third alone, so it makes three joins, and one of them is always the untouched axis joining a face to the one directly opposite. Draw the six faces round a circle with opposite faces opposite, and that straight-through join is a <em>diameter</em>:</p>
+    </div>
+
+    <figure>
+      <div class="stage"><div class="board" id="p13"></div></div>
+      <figcaption><b>Plate 5 &mdash; the six orientations of a mirror in space</b>
+        Every orientation makes exactly one join through the middle. That turns out to be the whole rule: a setting is legal precisely when exactly one of its three joins is a diameter. In the plane no join may be a diameter at all.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+      <p>Now the step that carried the proof: <em>any two joins sharing no corner are automatically one legal setting</em>. That is comfortably false in space. Of the 45 ways to pick two joins sharing no face, only <strong>18</strong> occur together in some orientation. A route can genuinely ask a mirror for a combination it cannot deliver, in 27 different ways, and on dense boards it does so constantly.</p>
+      <p>So the matching test <em>over-accepts</em> in space: it records which faces a route occupies, never how the route pairs them, and legality depends on the pairing. That should sink it. It does not, because of something the plane cannot do.</p>
+
+      <h3 style="margin-top:30px">The short-cut</h3>
+      <p>In space, <strong>every pair of faces is a legal join</strong>. All fifteen occur in some orientation &mdash; unlike the plane, where the two diagonals occur in none. That single difference rescues everything.</p>
+      <p>Suppose a route passes <em>one</em> mirror twice. The first pass needs that mirror to make some join, the second pass needs it to make another, and the mirror has a single setting to do both with. If no setting contains both joins, the route is a fiction.</p><p>So shorten it. The beam arrived at face <em>f</em> and, eventually, left at face <em>g</em>; since no route uses a face twice, those differ. <strong>Join <em>f</em> to <em>g</em> directly</strong> and throw away everything in between. Now the mirror is asked for one join instead of two &mdash; and every pair of faces lies in some setting, so it can always oblige:</p>
+    </div>
+
+    <figure>
+      <div class="stage"><div class="board" id="p14"></div></div>
+      <figcaption><b>Plate 6 &mdash; the short-cut</b>
+        All three panels are <em>the same mirror</em>, drawn under three of the six settings from Plate 5. The route&rsquo;s first pass needs the join &minus;x&ndash;&minus;y, which only xy+ supplies; its second pass needs +x&ndash;+z, which only xz+ supplies. One mirror, one setting &mdash; so that route cannot happen. Shortened, it needs only &minus;x&ndash;+z, and xz&minus; supplies that.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+      <p>Repeat until no mirror is used twice. Now every mirror on the route carries a single join, a single join always extends to a legal setting, and mirrors the route misses can be set at random. The route is real.</p>
+      <p class="callout">So a realisable route exists exactly when <em>any</em> port-disjoint route does &mdash; which is an augmenting path, which is Edmonds again. <strong>The three-dimensional puzzle is in P as well, by the very same algorithm.</strong></p>
+      <p>Checked three ways. Against brute force over every assignment of every mirror, on 900 boards the test was right every time. On 1,600 dense boards, where routes asked for the impossible more than seven hundred times, the answer never once came out wrong. And the short-cut itself was run directly: of <strong>1,234</strong> routes that used some mirror twice, <strong>844</strong> were illegal as they stood &mdash; and shortening every one of them produced a route using each mirror at most once, whose settings, when the beam was actually traced through them, reached the target. All 1,234. No failures.</p>
+      <h3 style="margin-top:30px">The algorithm in space</h3>
+      <p>Almost the same four steps, with one extra:</p>
+      <div class="stage" style="justify-content:flex-start">
+      <table>
+        <thead><tr><th>&nbsp;</th><th>step</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Build the port graph: <strong>six</strong> ports per mirror, corridor edges as before, and a turn edge between <em>every</em> pair of a mirror&rsquo;s ports &mdash; in space all fifteen are legal.</td></tr>
+          <tr><td>2</td><td>Delete every dead port, one whose corridor runs into a block or off the board.</td></tr>
+          <tr><td>3</td><td>The entry and target ports are now the only ports the corridor matching misses.</td></tr>
+          <tr><td>4</td><td>Ask for a perfect matching. If there is none, the puzzle is unsolvable.</td></tr>
+          <tr><td class="f">5</td><td class="f">Read the route out of the matching, and <strong>short-cut</strong> it: wherever it uses a mirror twice, join the face it first arrived by to the face it finally left by and delete the detour. Now give every mirror on the route any orientation containing its single join; the rest are free.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:20px">Step 5 is the only thing the plane does not need. There the matching&rsquo;s leftover turns name the settings directly. In space they need not &mdash; the matching can hand back a route that no orientation performs &mdash; so you shorten it first, and then it always can.</p>
+
+      <h3 style="margin-top:30px">Every dimension</h3>
+      <p>Nothing in that argument was about three. A mirror in <em>d</em> dimensions is a plane whose normal points along <code>e<sub>i</sub> &plusmn; e<sub>j</sub></code>: it swaps two axes and ignores the rest. So it has <code>d(d&minus;1)</code> settings, each pairing the <code>2d</code> faces into <em>d</em> joins, of which <code>d&minus;2</code> are straight-through. Counting which pairs of faces are legal joins:</p>
+      <div class="stage" style="justify-content:flex-start">
+      <table>
+        <thead><tr><th>dimension</th><th>faces</th><th>settings</th><th>straight-through joins</th><th>pairs that are legal joins</th></tr></thead>
+        <tbody>
+          <tr><td>2</td><td>4</td><td>2</td><td>0</td><td class="f">4 of 6</td></tr>
+          <tr><td>3</td><td>6</td><td>6</td><td>1</td><td class="t">15 of 15</td></tr>
+          <tr><td>4</td><td>8</td><td>12</td><td>2</td><td class="t">28 of 28</td></tr>
+          <tr><td>5</td><td>10</td><td>20</td><td>3</td><td class="t">45 of 45</td></tr>
+          <tr><td>6</td><td>12</td><td>30</td><td>4</td><td class="t">66 of 66</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:20px">From three up the answer is always <em>all of them</em>, and that is the only thing the short-cut needs. So the argument runs unchanged in every dimension above two, and the puzzle is in P in all of them &mdash; the same graph, the same matching, the same algorithm, just with <code>2d</code> ports per mirror instead of four. The plane is the exception, and it is in P for its own separate reason.</p>
+      <p>Brute-forced in four dimensions too, where a mirror has twelve settings: 400 boards built by tracing a random setting and taking wherever the beam came out, plus 400 with random targets. The test missed none and invented none. Fair warning about that check, though &mdash; four-dimensional space is roomy and none of those beams ever re-entered a mirror, so the sample never exercises the interesting case. The argument is what carries it, not the boards.</p>
+      <p>The two dimensions are easy for opposite reasons, which is the pleasing part. The plane is easy because a mirror can do <em>so little</em>: it cannot pass a beam straight through, so any two compatible-looking joins really are compatible. Space is easy because a mirror can do <em>so much</em>: it reaches every face from every other, so a beam never needs to visit one twice. A puzzle that was genuinely hard would need a mirror somewhere in between &mdash; flexible enough to make double visits worth something, rigid enough that the short-cut is unavailable.</p>
+    </div>
+  </section>
+
+
+  <section>
+    <div class="col">
+      <h2>Orbs</h2>
+      <p>The last section ended on what a hard version of this puzzle would need: a mirror flexible enough that visiting it twice is worth something, yet rigid enough that the short-cut is unavailable. There is a way to get there without touching the mirrors at all. Leave the physics exactly as it is and change what counts as solved.</p>
+      <p>An <strong>orb</strong> is a cell the beam has to pass through. Reaching the exit is no longer enough &mdash; collect every orb on the way or the level is unsolved. Nothing else about the game changes.</p>
+      <p>That is enough to break the proof, and it breaks it at the first step. The short-cut works by deleting a loop: the beam arrives at face <em>f</em>, wanders off, comes back, and finally leaves at face <em>g</em>, so join <em>f</em> to <em>g</em> and throw the middle away. Put an orb in the middle and the shortened route no longer collects it. The route that solves the level may be exactly the one that visits a mirror twice, and there is no longer any way to talk it down to a single visit.</p>
+
+      <h3 style="margin-top:30px">Three faces</h3>
+      <p>Losing the short-cut is not the same as being hard. What makes it hard is that the same six settings, seen from a different angle, hold something rigid. Wall three of a mirror&rsquo;s six faces. A join is usable only when <em>both</em> its faces are open, so reading down the six settings, three of them offer nothing at all and the other three offer exactly one join each:</p>
+    </div>
+
+    <figure>
+      <div class="stage"><div class="board" id="p15"></div></div>
+      <figcaption><b>Plate 7 &mdash; a mirror with three faces walled</b>
+        Filled dots are walled faces. The three settings not shown &mdash; xy&minus;, xz&minus;, yz&minus; &mdash; join every open face to a wall, so a beam arriving at any of them dies. The three that survive connect the three open faces in pairs, one pair each.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+      <p>So a mirror with three open faces is a <strong>router</strong>. It connects two of its three neighbours and kills the third, and whichever pair it picks, it can be crossed only once. Which two neighbours is the only choice it offers &mdash; and that is a choice worth having.</p>
+
+      <h3 style="margin-top:30px">A cell you have to enter</h3>
+      <p>Now build the piece that does the work. Take a cell, wall its four side neighbours so the only way through is along one axis, and put an orb in it. Put a router at each end. Beams arrive on one side and leave on the other:</p>
+    </div>
+
+    <figure>
+      <div class="stage"><div class="board" id="p16"></div></div>
+      <figcaption><b>Plate 8 &mdash; forcing a visit</b>
+        The orb cell is walled on four sides, so the beam can cross it once and only once. Each router chooses which of its neighbours to connect &mdash; and one of those choices, drawn dashed, joins the two entrances to each other and slips past the orb entirely. Requiring every orb is what rules that out.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+      <p>Read that piece as a <em>place</em> on a map. Its two ways in sit <em>below</em> the orb and its two ways out <em>above</em> it, and the orb can only be crossed along that one axis &mdash; so every visit runs the same way through the place: in from underneath, out through the top. Join a way out of one place to a way in of another and the road between them has a direction built into it. Roads are one-way, and nothing had to be added to make them so.</p>
+      <p>That is the whole translation. Everything on the left below is something you can ask about a map; everything on the right is something you can build out of mirrors, walls and orbs:</p>
+      <div class="stage" style="justify-content:flex-start">
+      <table>
+        <thead><tr><th>on the map</th><th>in the box</th></tr></thead>
+        <tbody>
+          <tr><td>a place</td><td>a column of three cells &mdash; router, orb, router</td></tr>
+          <tr><td>a one-way road</td><td>a wire from a way out of one place to a way in of another</td></tr>
+          <tr><td>where the journey starts</td><td>the beam&rsquo;s entrance, feeding that place from below</td></tr>
+          <tr><td>where it must finish</td><td>the exit, led out of the top of that place</td></tr>
+          <tr><td>calling at a place</td><td>crossing its orb &mdash; possible once, and once only</td></tr>
+          <tr><td class="t">a journey calling everywhere exactly once</td><td class="t">a setting of the mirrors that collects every orb</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:20px">Read the last row in both directions and you have the reduction. What remains is to show the box can always be built &mdash; for any map at all, without the wires fouling each other &mdash; and that nothing else in the box can accidentally count as a journey.</p>
+
+      <h3 style="margin-top:30px">Building the box</h3>
+      <p>Four steps, for a map with any number of places:</p>
+      <div class="stage" style="justify-content:flex-start">
+      <table>
+        <thead><tr><th>&nbsp;</th><th>step</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>One piece per place, stood up as a column of three cells &mdash; router, orb, router &mdash; all in the same plane of the box.</td></tr>
+          <tr><td>2</td><td>One wire per road, leaving a way out of one place, running over the top of the box, and dropping into a way in of another.</td></tr>
+          <tr><td>3</td><td>The beam&rsquo;s entrance feeds the first place; the exit leads out of the last.</td></tr>
+          <tr><td class="f">4</td><td class="f">Every remaining cell is filled solid.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:20px">That is the second duty discharged &mdash; step 4 is not tidiness. Left open, the empty space is a second maze: a router set the wrong way throws the beam into the gap, and if it meets another wire there the journey can hop between roads without calling at a place at all. Filled, the beam can only travel the roads &mdash; and every wire mirror is left with just two open faces, so its turn is forced. The only free choice in the entire box is at the routers, which is precisely the choice of which road to take.</p>
+    </div>
+
+    <figure>
+      <div class="stage"><div class="board" id="p18"></div></div>
+      <figcaption><b>Plate 9 &mdash; the wiring</b>
+        Places stand in a row, each a router-orb-router column. Roads leave upward, cross the top of the box, and drop back down into the next place. Each place is given four lanes of its own and each road its own layer in the third dimension, which is what stops two roads ever wanting the same cell.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+      <p>And the first duty: nothing in that layout can collide, whatever map you feed it, and the reason is bookkeeping rather than luck. Give each place four lanes &mdash; one per way in and way out &mdash; and space the places six lanes apart. Then a lane number tells you both which place it serves and which of its four ways it is, so two roads share a lane only if they share a way, and a way carries one road. Roads then cross only in the one harmless situation: one travelling along the box, another across it. A cell has three independent directions through it, so two beams may pass through the same cell on different axes without ever meeting.</p>
+
+      <h3 style="margin-top:30px">What the box asks</h3>
+      <p>Now read the puzzle back. The beam starts at the entrance, ends at the exit, and must collect every orb; and because each orb cell is walled on four sides, it can cross each one only once. So a solution is a journey calling at every place exactly once.</p>
+      <p>Both directions hold, and neither is delicate:</p>
+      <div class="stage" style="justify-content:flex-start">
+      <table>
+        <thead><tr><th>if</th><th>then</th></tr></thead>
+        <tbody>
+          <tr><td>the map has such a journey</td><td>set each place&rsquo;s routers to the road in and the road out, and every wire to its forced turn. The beam walks the journey and collects every orb.</td></tr>
+          <tr><td>the box is solvable</td><td>every orb is collected, so every place is called at; the orb cells allow one crossing each, so exactly once; and consecutive calls are joined by a wire, which is a road. That is the journey.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:20px">So the box is solvable exactly when the map has a journey calling everywhere once &mdash; the <strong>Hamiltonian path</strong> problem, one of the original hard problems, and hard even for maps as thin as these, with at most two roads in and two roads out of every place. Laying the map out costs a box that grows only as the square of the number of places, so the translation is cheap. Solve laser mazes quickly and you solve those.</p>
+    </div>
+
+    <figure>
+      <div class="stage"><div class="board" id="p17"></div></div>
+      <figcaption><b>Plate 10 &mdash; the same box, two maps</b>
+        The smallest case worth drawing. Three places, one orb each, and only the roads differ. On the left the beam reaches <em>a</em> or <em>b</em> but never both, so no setting of the mirrors collects all three orbs &mdash; though the exit itself is perfectly reachable, which is the point: reaching the exit was never the hard part. Add one road and the journey opens up; the numbers are the order the beam crosses the orbs, which is the answer to the map read straight off the solved puzzle.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+      <p>That the puzzle is no <em>harder</em> than this is the easy half, and worth saying because it is what makes the answer complete rather than one-sided: given a proposed set of orientations, you check them by firing the beam once. A beam never enters the same cell heading the same way twice, so it halts within six steps per cell.</p>
+      <p class="callout"><strong>With orbs, the puzzle is NP-complete.</strong> Without them it is in P, by the matching argument above, in every dimension. One rule about which cells the beam must touch moves it the whole way across.</p>
+      <p>Checked by building the boxes and firing them. Four thousand and twenty-nine random maps were laid out as levels and solved: 2,914 with no journey came back unsolvable, 1,115 with one came back solvable, and there was no disagreement either way. In all 1,115 the solutions were read back, and every one named a real journey &mdash; the right places, each exactly once, in an order the roads allow. The layout was checked too: every map on three and four places, and random maps up to twenty-six, laid out without a single collision.</p>
+      <p style="font-size:.92rem; color:var(--ink-2)">Hardness for maps this thin &mdash; two roads in, two roads out &mdash; is Plesn&iacute;k&rsquo;s (<em>Information Processing Letters</em> 8, 1979), who proved it for both journeys that return home and journeys that do not.</p>
+      <p>Look back at what a hard version was said to need: a mirror rigid enough that the short-cut is unavailable, and some reason a second visit is worth making. Both arrived, and neither by changing the mirror. <strong>Walls supply the rigidity</strong> &mdash; brick up three faces and the most accommodating object in the puzzle becomes a switch that fires once. <strong>Orbs supply the reason</strong> &mdash; with something to collect on the far side of a loop, the short-cut is no longer free to throw the loop away.</p>
+      <p>So the mirrors are exactly what they always were, in exactly the dimensions they always had. What changed is that the beam now has somewhere it must go, and the difficulty that follows is not about reflection at all. It is the oldest difficulty there is in a problem like this: the cost of insisting that one journey call at every stop.</p>
+    </div>
+  </section>
+
+  <section class="col">
+    <hr>
+    <p style="margin-top:24px; font-size:.88rem; color:var(--ink-2)"><strong>Related work.</strong> Holzer and Schwoon (<em>FUN</em>, 2004) studied <em>Reflexion</em>, a richer game: a ball crosses a grid of mirrors, walls and diamonds, and you pick the launch direction. Free to turn the mirrors while the ball is moving, it is SL-complete and so solvable in polynomial time; make <em>some</em> of the mirrors settable only before launch and it becomes NP-complete. Kempe (2003) showed a related puzzle, <em>Reflections</em>, NP-complete when the mirrors are <em>placed</em> rather than turned.</p>
+    <p style="margin-top:14px; font-size:.88rem; color:var(--ink-2)">The puzzle here is the plain before-firing case &mdash; mirrors and blocks, one fixed entry &mdash; and the matching argument puts it in P. That sits comfortably beside the results above rather than against them: it means the hardness in <em>Reflexion</em> comes from the <em>mixture</em> of mirrors you may turn mid-flight with mirrors you may not, and not from the static ones by themselves. Adding orbs brings the hardness back by a different door: not mirrors of two kinds, but a requirement about which cells the single beam must touch.</p>
+  </section>
+</div>
+
+<script>
+/* ---------------------------------------------------------------------------
+   One tiny beam tracer drives every plate.  A mirror maps an incoming heading
+   to an outgoing one; the two orientations are the two ways of pairing up the
+   four headings.
+--------------------------------------------------------------------------- */
+const STEP = { R:[1,0], L:[-1,0], U:[0,-1], D:[0,1] };
+const TURN = {
+  "/":  { R:"U", L:"D", U:"R", D:"L" },
+  "\\": { R:"D", L:"U", U:"L", D:"R" },
+};
+
+// schedule maps "x,y" -> [orientation on 1st visit, on 2nd, ...]
+function trace(cells, W, H, start, dir, schedule) {
+  let [x, y] = start, d = dir;
+  const pts = [[x, y]];
+  const seen = new Map();
+  for (let guard = 0; guard < 4 * W * H + 32; guard++) {
+    const [dx, dy] = STEP[d];
+    x += dx; y += dy;
+    if (x < 0 || x >= W || y < 0 || y >= H) { pts.push([x, y]); return { pts, end: "exit", at: [x, y] }; }
+    const key = x + "," + y, c = cells[key];
+    if (c && c.type === "block") { pts.push([x, y]); return { pts, end: "block" }; }
+    if (c && c.type === "mirror") {
+      const n = seen.get(key) || 0; seen.set(key, n + 1);
+      const sched = schedule && schedule[key];
+      const o = sched ? sched[Math.min(n, sched.length - 1)] : c.o;
+      pts.push([x, y]);
+      d = TURN[o][d];
+    }
+  }
+  return { pts, end: "loop" };
+}
+
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a) => { const e = document.createElementNS(NS, n);
+  for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+function draw(host, spec) {
+  const { W, H, cells, start, dir, schedule, ports = [], S = 38, pad = 44 } = spec;
+  const w = W * S + pad * 2, h = H * S + pad * 2;
+  const svg = el("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}`,
+                          role: "img", "aria-label": spec.alt || "beam diagram" });
+  const P = (cx, cy) => [pad + cx * S + S / 2, pad + cy * S + S / 2];
+
+  // grid
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    svg.appendChild(el("rect", { x: pad + x * S, y: pad + y * S, width: S, height: S,
+      fill: "none", stroke: "var(--grid)", "stroke-width": 1 }));
+  }
+
+  // ports
+  for (const p of ports) {
+    const [px, py] = P(p.x, p.y);
+    svg.appendChild(el("circle", { cx: px, cy: py, r: 4.5,
+      fill: p.target ? "var(--beam)" : "none",
+      stroke: p.target ? "var(--beam)" : "var(--ink-3)", "stroke-width": 1.5 }));
+    const t = el("text", { x: px, y: py + (p.below ? 20 : -13), "text-anchor": "middle",
+      "font-family": "Archivo, sans-serif", "font-size": 10.5, "font-weight": 600,
+      fill: p.target ? "var(--beam)" : "var(--ink-3)",
+      "letter-spacing": ".08em" });
+    t.textContent = p.label; svg.appendChild(t);
+  }
+
+  // the beam, drawn as one polyline that animates in
+  const res = trace(cells, W, H, start, dir, schedule);
+  const d = res.pts.map(([x, y]) => P(x, y).join(",")).join(" ");
+  const ray = el("polyline", { points: d, fill: "none", stroke: "var(--beam)",
+    "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round",
+    class: "ray", opacity: .95 });
+  let len = 0;
+  for (let i = 1; i < res.pts.length; i++) {
+    len += Math.abs(res.pts[i][0] - res.pts[i-1][0]) * S
+         + Math.abs(res.pts[i][1] - res.pts[i-1][1]) * S;
+  }
+  ray.style.strokeDasharray = len;
+  ray.style.strokeDashoffset = len;
+  svg.appendChild(ray);
+
+  // cells on top of the ray
+  for (const key in cells) {
+    const c = cells[key], [x, y] = key.split(",").map(Number);
+    const gx = pad + x * S, gy = pad + y * S, m = 7;
+    if (c.type === "block") {
+      svg.appendChild(el("rect", { x: gx + 3, y: gy + 3, width: S - 6, height: S - 6,
+        fill: "var(--solid)", rx: 2 }));
+    } else {
+      const sched = schedule && schedule[key];
+      const o = sched ? sched[0] : c.o;
+      const colour = c.fixed ? "var(--ink-3)"
+                   : sched ? "var(--beam)"
+                   : (o === "/" ? "var(--true)" : "var(--false)");
+      const pts = o === "/" ? [gx + m, gy + S - m, gx + S - m, gy + m]
+                            : [gx + m, gy + m, gx + S - m, gy + S - m];
+      svg.appendChild(el("line", { x1: pts[0], y1: pts[1], x2: pts[2], y2: pts[3],
+        stroke: colour, "stroke-width": 4, "stroke-linecap": "round" }));
+      if (c.label) {
+        const t = el("text", { x: gx + S / 2, y: gy - 6, "text-anchor": "middle",
+          "font-family": "Archivo, sans-serif", "font-size": 11, "font-weight": 700,
+          fill: colour });
+        t.textContent = c.label; svg.appendChild(t);
+      }
+    }
+  }
+  if (res.end === "block") {
+    const [ex, ey] = P(...res.pts[res.pts.length - 1]);
+    for (const sgn of [1, -1]) {
+      svg.appendChild(el("line", { x1: ex - 7, y1: ey - 7 * sgn,
+        x2: ex + 7, y2: ey + 7 * sgn,
+        stroke: "var(--beam)", "stroke-width": 2.6, "stroke-linecap": "round" }));
+    }
+  }
+  host.replaceChildren(svg);
+  return res;
+}
+
+/* ---- Plate 1 : the switch ---------------------------------------------- */
+const p1 = { o: "/" };
+function render1() {
+  const cells = { "2,1": { type: "mirror", o: p1.o } };
+  draw(document.getElementById("p1"), {
+    W: 5, H: 3, cells, start: [-1, 1], dir: "R",
+    alt: "a single mirror deflecting a beam",
+    ports: [{ x: 2, y: -1, label: "TOP" }, { x: 2, y: 3, label: "BOTTOM", below: true }],
+  });
+  const b = document.querySelector("#c1 .ctl");
+  b.dataset.on = p1.o === "/" ? "1" : "0";
+  b.querySelector("span.txt").textContent = p1.o === "/" ? "mirror is /  (true)" : "mirror is \\  (false)";
+}
+document.getElementById("c1").innerHTML =
+  '<button class="ctl" type="button"><i class="swatch"></i><span class="txt"></span></button>';
+document.querySelector("#c1 .ctl").addEventListener("click", () => {
+  p1.o = p1.o === "/" ? "\\" : "/"; render1();
+});
+render1();
+
+/* ---- Plate 2 : pre-set vs mid-flight ----------------------------------- */
+/* The beam leaves M going up, is walked round by four fixed mirrors, and comes
+   back into M from below.  Reaching the LEFT port needs / then \.            */
+const p4 = { mode: "preset", preset: "/" };
+document.getElementById("c4").innerHTML = `
+  <button class="ctl" type="button" id="m-pre" aria-pressed="true">Set before firing</button>
+  <button class="ctl" type="button" id="m-mid" aria-pressed="false">Flip while in flight</button>
+  <button class="ctl" type="button" id="m-tog"><i class="swatch"></i><span class="txt"></span></button>`;
+function render4() {
+  const mid = p4.mode === "mid";
+  const cells = {
+    "3,0": { type: "mirror", o: "/",  fixed: true },
+    "5,0": { type: "mirror", o: "\\", fixed: true },
+    "3,3": { type: "mirror", o: "\\", fixed: true },
+    "5,3": { type: "mirror", o: "/",  fixed: true },
+    "3,2": { type: "mirror", o: p4.preset, label: "M" },
+  };
+  const schedule = mid ? { "3,2": ["/", "\\"] } : null;
+  const res = draw(document.getElementById("p4"), {
+    W: 7, H: 5, cells, start: [-1, 2], dir: "R",
+    alt: "a beam visiting one mirror twice",
+    schedule,
+    ports: [{ x: -1, y: 2, label: "TARGET", target: true },
+            { x: 7, y: 2, label: "WRONG" }],
+  });
+  document.getElementById("m-pre").setAttribute("aria-pressed", String(!mid));
+  document.getElementById("m-mid").setAttribute("aria-pressed", String(mid));
+  const tog = document.getElementById("m-tog");
+  tog.style.display = mid ? "none" : "inline-flex";
+  tog.dataset.on = p4.preset === "/" ? "1" : "0";
+  tog.querySelector("span.txt").textContent = `M is ${p4.preset === "/" ? "/" : "\\"}`;
+
+  const hit = res.end === "exit" && res.at[0] < 0;
+  document.getElementById("v4").innerHTML = mid
+    ? `<span style="color:var(--true)">Reaches the target.</span>
+       <small>Set <code>/</code>, let the beam take the loop, flip to <code>\\</code> before it returns.</small>`
+    : hit
+      ? `<span style="color:var(--true)">Reaches the target.</span>`
+      : `<span style="color:var(--beam)">Misses \u2014 out through the wrong port.</span>
+         <small>Try the other setting. Neither one works: the two visits want opposite orientations.</small>`;
+}
+/* ---- Plates 7 and 8 : mirrors in three dimensions ----------------------- */
+(function () {
+  const FACES = ["+x", "+y", "+z", "-x", "-y", "-z"];   // opposite faces opposite
+  const PAIRS = {
+    "xy+": [["+x","+y"], ["+z","-z"], ["-x","-y"]],
+    "xy-": [["+x","-y"], ["+y","-x"], ["+z","-z"]],
+    "xz+": [["+x","+z"], ["+y","-y"], ["-x","-z"]],
+    "xz-": [["+x","-z"], ["+y","-y"], ["+z","-x"]],
+    "yz+": [["+x","-x"], ["+y","+z"], ["-y","-z"]],
+    "yz-": [["+x","-x"], ["+y","-z"], ["+z","-y"]],
+  };
+  const OPP = { "+x":"-x", "-x":"+x", "+y":"-y", "-y":"+y", "+z":"-z", "-z":"+z" };
+  const R = 40, PAD = 34, CELL = 2 * R + 2 * PAD;
+
+  function hexagon(ox, oy, pairs, opts) {
+    opts = opts || {};
+    const g = [];
+    const at = (f) => {
+      const i = FACES.indexOf(f), th = (i * 60 - 90) * Math.PI / 180;
+      return [ox + PAD + R + R * Math.cos(th), oy + PAD + R + R * Math.sin(th)];
+    };
+    for (const [u, v] of pairs) {
+      const [x1,y1] = at(u), [x2,y2] = at(v);
+      const thru = (OPP[u] === v);
+      let colour = thru ? "var(--true)" : "var(--ink-3)", w = thru ? 4 : 2.5, op = thru ? .95 : .5;
+      if (opts.highlight) {
+        const key = [u,v].sort().join("");
+        const hit = opts.highlight[key];
+        if (hit) { colour = hit; w = 5; op = .95; }
+        else { colour = "var(--ink-3)"; w = 2; op = .22; }
+      }
+      g.push(el("line", { x1, y1, x2, y2, stroke: colour, "stroke-width": w, opacity: op }));
+    }
+    const shut = opts.walled || [];
+    for (const f of FACES) {
+      const [x,y] = at(f);
+      const closed = shut.indexOf(f) >= 0;
+      g.push(el("circle", { cx:x, cy:y, r:4.5,
+                            fill: closed ? "var(--ink-3)" : "var(--paper)",
+                            stroke:"var(--ink-3)", "stroke-width":2 }));
+      const out = 15, i = FACES.indexOf(f), th = (i*60-90)*Math.PI/180;
+      const t = el("text", { x: x + out*Math.cos(th), y: y + out*Math.sin(th) + 4,
+        "text-anchor":"middle", "font-family":"'IBM Plex Mono', monospace",
+        "font-size":10.5, fill:"var(--ink-3)" });
+      t.textContent = f; g.push(t);
+    }
+    return g;
+  }
+
+  function label(x, y, text, colour) {
+    const t = el("text", { x, y, "text-anchor":"middle",
+      "font-family":"Archivo, sans-serif", "font-size":13, "font-weight":600,
+      fill: colour || "var(--ink-2)" });
+    t.textContent = text; return t;
+  }
+
+  // ---- Plate 5 : all six orientations ------------------------------------
+  (function () {
+    const cols = 3, rows = 2, W = cols*CELL, H = rows*(CELL+22);
+    const svg = el("svg", { width:W, height:H, viewBox:"0 0 "+W+" "+H,
+      role:"img", "aria-label":"the six orientations of a mirror in three dimensions" });
+    Object.keys(PAIRS).forEach((o, i) => {
+      const ox = (i % cols) * CELL, oy = Math.floor(i / cols) * (CELL + 22);
+      for (const n of hexagon(ox, oy, PAIRS[o])) svg.appendChild(n);
+      svg.appendChild(label(ox + CELL/2, oy + CELL + 6, o));
+    });
+    document.getElementById("p13").appendChild(svg);
+  })();
+
+  // ---- Plate 6 : the short-cut -------------------------------------------
+  // ONE mirror, three candidate settings.  Drawn side by side they look like
+  // three mirrors, so the header and the labels have to insist otherwise.
+  (function () {
+    const GAP = 30, TOP = 30, W = 3 * CELL + 2 * GAP, H = CELL + TOP + 50;
+    const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
+      role: "img", "aria-label": "one mirror under three candidate settings" });
+
+    // a bracket over the first two, which are the ones in conflict
+    const bx1 = 12, bx2 = 2 * CELL + GAP - 12, by = 20;
+    for (const [x1, y1, x2, y2] of [[bx1, by, bx2, by], [bx1, by, bx1, by + 7],
+                                    [bx2, by, bx2, by + 7]])
+      svg.appendChild(el("line", { x1, y1, x2, y2, stroke: "var(--beam)",
+        "stroke-width": 1.5, opacity: .6 }));
+    svg.appendChild(label((bx1 + bx2) / 2, by - 6,
+      "the same mirror cannot be both of these", "var(--beam)"));
+    svg.appendChild(label(2 * (CELL + GAP) + CELL / 2, by - 6,
+      "so shorten the route", "var(--true)"));
+
+    const panels = [
+      [0,            "xy+", "-x-y", "var(--beam)",
+       "set to xy+", "gives pass 1 its \u2212x \u2192 \u2212y"],
+      [CELL + GAP,   "xz+", "+x+z", "var(--false)",
+       "set to xz+", "gives pass 2 its +x \u2192 +z"],
+      [2*(CELL+GAP), "xz-", "+z-x", "var(--true)",
+       "set to xz\u2212", "gives the short-cut \u2212x \u2192 +z"],
+    ];
+    for (const [ox, ori, key, colour, top, bot] of panels) {
+      const hi = {}; hi[key] = colour;
+      for (const n of hexagon(ox, TOP, PAIRS[ori], { highlight: hi }))
+        svg.appendChild(n);
+      svg.appendChild(label(ox + CELL/2, TOP + CELL + 6,  top, colour));
+      svg.appendChild(label(ox + CELL/2, TOP + CELL + 26, bot, "var(--ink-2)"));
+    }
+    document.getElementById("p14").appendChild(svg);
+  })();
+
+  // ---- Plate 7 : wall three faces and the mirror becomes a router --------
+  (function () {
+    const SHUT = ["-x", "-y", "-z"];
+    const panels = [["xy+", "+x+y", "var(--beam)"],
+                    ["xz+", "+x+z", "var(--false)"],
+                    ["yz+", "+y+z", "var(--true)"]];
+    const GAP = 26, TOP = 8, W = 3 * CELL + 2 * GAP, H = CELL + TOP + 48;
+    const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
+      role: "img",
+      "aria-label": "with three faces walled a mirror has three usable settings" });
+    panels.forEach(function (row, i) {
+      const o = row[0], key = row[1], colour = row[2];
+      const ox = i * (CELL + GAP), hi = {};
+      hi[key] = colour;
+      for (const n of hexagon(ox, TOP, PAIRS[o], { highlight: hi, walled: SHUT }))
+        svg.appendChild(n);
+      svg.appendChild(label(ox + CELL / 2, TOP + CELL + 8, o, colour));
+      const f = key.match(/[+-][xyz]/g);
+      svg.appendChild(label(ox + CELL / 2, TOP + CELL + 28,
+        "joins " + f[0] + " to " + f[1], "var(--ink-2)"));
+    });
+    document.getElementById("p15").appendChild(svg);
+  })();
+})();
+
+/* ---- Plate 4 : one maze, step by step, as a matching problem ------------ */
+(function () {
+  const GW = 5, GH = 4, S = 62, PAD = 44;
+  const MIRS = { A: [1,1], D: [3,1], B: [1,3], C: [3,3] };
+  const MSET = { A: "\\", D: "/", B: "\\", C: "\\" };
+  const CELL = {}; for (const k in MIRS) CELL[MIRS[k].join(",")] = k;
+  const FD  = { W: [-1,0], E: [1,0], N: [0,-1], S: [0,1] };
+  const OPPF = { W: "E", E: "W", N: "S", S: "N" };
+  const ENTERF = { R: "W", L: "E", U: "S", D: "N" };
+  const LEAVEF = { W: "L", E: "R", N: "U", S: "D" };
+  const TA = { R:"U", L:"D", U:"R", D:"L" }, TB = { R:"D", L:"U", U:"L", D:"R" };
+  const START = [-1,1], SDIR = "R", TARGET = [3,4];
+
+  // ---- geometry ----------------------------------------------------------
+  const GX = (cx) => PAD + cx * S, GY = (cy) => PAD + cy * S;
+  function portXY(m, f) {
+    const [cx, cy] = MIRS[m];
+    if (f === "W") return [GX(cx),         GY(cy) + S/2];
+    if (f === "E") return [GX(cx) + S,     GY(cy) + S/2];
+    if (f === "N") return [GX(cx) + S/2,   GY(cy)];
+    return             [GX(cx) + S/2,   GY(cy) + S];
+  }
+  const cellXY = (cx, cy) => [GX(cx) + S/2, GY(cy) + S/2];
+
+  // ---- the corridor structure, computed not typed ------------------------
+  function corridor(m, f) {
+    let [x, y] = MIRS[m]; const [dx, dy] = FD[f];
+    for (;;) {
+      x += dx; y += dy;
+      if (x < 0 || x >= GW || y < 0 || y >= GH) return { out: [x, y] };
+      const k = CELL[x + "," + y];
+      if (k) return { port: [k, OPPF[f]] };
+    }
+  }
+  const CORR = [];                       // {a:[m,f], b:[m,f]}  or  {a, out:[x,y]}
+  const seen = {};
+  for (const m in MIRS) for (const f of ["W","N","E","S"]) {
+    const r = corridor(m, f);
+    if (r.port) {
+      const key = [m + f, r.port.join("")].sort().join("|");
+      if (seen[key]) continue; seen[key] = 1;
+      CORR.push({ a: [m, f], b: r.port });
+    } else CORR.push({ a: [m, f], out: r.out });
+  }
+  // where the entry and target corridors land
+  function march(from, d) {
+    let [x, y] = from;
+    for (;;) {
+      x += (d === "R") - (d === "L"); y += (d === "D") - (d === "U");
+      if (x < 0 || x >= GW || y < 0 || y >= GH) return null;
+      const k = CELL[x + "," + y];
+      if (k) return [k, ENTERF[d]];
+    }
+  }
+  const ENTRY_PORT = march(START, SDIR);
+  const TARGET_PORT = march(TARGET, TARGET[1] >= GH ? "U" : "D");
+
+  // ---- the beam, and the route as a list of ports -------------------------
+  const ROUTE = [];
+  (function () {
+    let x = START[0], y = START[1], d = SDIR;
+    for (let i = 0; i < 200; i++) {
+      x += (d === "R") - (d === "L"); y += (d === "D") - (d === "U");
+      if (x < 0 || x >= GW || y < 0 || y >= GH) return;
+      const k = CELL[x + "," + y];
+      if (k) {
+        ROUTE.push([k, ENTERF[d]]);
+        d = (MSET[k] === "/" ? TA : TB)[d];
+        ROUTE.push([k, { R:"E", L:"W", U:"N", D:"S" }[d]]);
+      }
+    }
+  })();
+  const onRoute = {}; ROUTE.forEach(([m,f]) => onRoute[m+f] = 1);
+  const routeMirrors = {}; ROUTE.forEach(([m]) => routeMirrors[m] = 1);
+
+  // ---- drawing ------------------------------------------------------------
+  const host = document.getElementById("p10");
+  const Wpx = GW * S + PAD * 2, Hpx = GH * S + PAD * 2;
+  let step = 1;
+  const STEPS = [
+    "The board. Four mirrors, a beam in at the left, a target at the bottom.",
+    "Give every mirror four ports \u2014 one per side.",
+    "Corridor edges: leave a port, follow the straight run. No two share a port, so they form a matching.",
+    "Turn edges: the four joins a mirror can make, which on the board is a diamond.",
+    "The route alternates corridor, turn, corridor, turn \u2014 an augmenting path.",
+    "The matching itself: the corridors the beam travels, plus every turn left over.",
+  ];
+
+  function render() {
+    host.innerHTML = "";
+    const svg = el("svg", { width: Wpx, height: Hpx,
+      viewBox: "0 0 " + Wpx + " " + Hpx, role: "img",
+      "aria-label": "a maze redrawn as a graph" });
+
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++)
+      svg.appendChild(el("rect", { x: GX(x), y: GY(y), width: S, height: S,
+        fill: "none", stroke: "var(--grid)", "stroke-width": 1 }));
+
+    // the beam (step 1 and again at step 5)
+    if (step === 1 || step >= 5) {
+      const pts = [];
+      let x = START[0], y = START[1], d = SDIR;
+      pts.push(cellXY(x, y));
+      for (let i = 0; i < 200; i++) {
+        x += (d === "R") - (d === "L"); y += (d === "D") - (d === "U");
+        pts.push(cellXY(x, y));
+        if (x < 0 || x >= GW || y < 0 || y >= GH) break;
+        const k = CELL[x + "," + y];
+        if (k) d = (MSET[k] === "/" ? TA : TB)[d];
+      }
+      svg.appendChild(el("polyline", { points: pts.map(p=>p.join(",")).join(" "),
+        fill: "none", stroke: "var(--beam)", "stroke-width": step >= 5 ? 2 : 2.6,
+        "stroke-linejoin": "round", opacity: step >= 5 ? .3 : .95 }));
+    }
+
+    // at step 6 the matching is drawn instead of the route
+    const MATCH = (step === 6);
+
+    // corridor edges
+    if (step >= 3) {
+      for (const c of CORR) {
+        const [x1,y1] = portXY(c.a[0], c.a[1]);
+        let x2, y2, dead = false;
+        if (c.b) { [x2,y2] = portXY(c.b[0], c.b[1]); }
+        else { const [ox,oy] = c.out; [x2,y2] = cellXY(ox,oy); dead = true; }
+        const used = step >= 5 && c.b &&
+          onRoute[c.a.join("")] && onRoute[c.b.join("")];
+        svg.appendChild(el("line", { x1, y1, x2, y2,
+          stroke: dead ? "var(--ink-3)" : (used ? "var(--beam)" : "var(--ink-2)"),
+          "stroke-width": used ? 5 : 3,
+          "stroke-dasharray": dead ? "3 5" : null,
+          opacity: dead ? .35 : (used ? .95 : .65) }));
+      }
+      // the entry and target corridors
+      for (const [pt, from] of [[ENTRY_PORT, START], [TARGET_PORT, TARGET]]) {
+        if (!pt) continue;
+        const [x1,y1] = portXY(pt[0], pt[1]), [x2,y2] = cellXY(from[0], from[1]);
+        svg.appendChild(el("line", { x1, y1, x2, y2, stroke: "var(--beam)",
+          "stroke-width": step >= 5 ? 5 : 3, opacity: step >= 5 ? .95 : .6 }));
+      }
+    }
+
+    // turn edges: the diamond inside each mirror
+    if (step >= 4) {
+      for (const m in MIRS) {
+        const good = MSET[m] === "/" ? [["W","N"],["E","S"]] : [["W","S"],["E","N"]];
+        for (const [f1,f2] of [["W","N"],["N","E"],["E","S"],["S","W"]]) {
+          const [x1,y1] = portXY(m,f1), [x2,y2] = portXY(m,f2);
+          const isSet = good.some(g => (g[0]===f1&&g[1]===f2)||(g[0]===f2&&g[1]===f1));
+          const used = step >= 5 && onRoute[m+f1] && onRoute[m+f2];
+          // a leftover turn: part of this mirror's setting, but not on the route
+          const leftover = MATCH && isSet && !used;
+          svg.appendChild(el("line", { x1, y1, x2, y2,
+            stroke: leftover ? "var(--false)"
+                  : (used && !MATCH) ? "var(--beam)"
+                  : (step >= 5 && isSet ? "var(--true)" : "var(--ink-3)"),
+            "stroke-width": leftover ? 5 : (used && !MATCH ? 5 : 2.5),
+            "stroke-dasharray": (used || isSet) ? null : "4 4",
+            opacity: leftover ? .95 : (used ? (MATCH ? .25 : .95) : (isSet ? .5 : .28)) }));
+        }
+      }
+    }
+
+    // the mirrors themselves
+    for (const m in MIRS) {
+      const [cx,cy] = MIRS[m], gx = GX(cx), gy = GY(cy), q = 13;
+      const o = MSET[m];
+      const pts = o === "/" ? [gx+q, gy+S-q, gx+S-q, gy+q]
+                            : [gx+q, gy+q,   gx+S-q, gy+S-q];
+      const off = step >= 5 && !routeMirrors[m];
+      svg.appendChild(el("line", { x1:pts[0], y1:pts[1], x2:pts[2], y2:pts[3],
+        stroke: off ? "var(--ink-3)" : "var(--ink)", "stroke-width": 4,
+        "stroke-linecap": "round", opacity: off ? .45 : 1 }));
+      const t = el("text", { x: gx + 9, y: gy + 17, "font-family":"Archivo, sans-serif",
+        "font-size": 12, "font-weight": 700, fill: "var(--ink-3)" });
+      t.textContent = m; svg.appendChild(t);
+    }
+
+    // ports
+    if (step >= 2) {
+      for (const m in MIRS) for (const f of ["W","N","E","S"]) {
+        const [x,y] = portXY(m,f);
+        const lit = step >= 5 && onRoute[m+f];
+        svg.appendChild(el("circle", { cx:x, cy:y, r: lit ? 5.5 : 4.5,
+          fill: lit ? "var(--beam)" : "var(--paper)",
+          stroke: lit ? "var(--beam)" : "var(--ink-3)", "stroke-width": 2 }));
+      }
+    }
+
+    for (const [pt, lbl, tgt] of [[START,"IN",false],[TARGET,"TARGET",true]]) {
+      const [x,y] = cellXY(pt[0], pt[1]);
+      svg.appendChild(el("circle", { cx:x, cy:y, r:4.5, fill: tgt?"var(--beam)":"none",
+        stroke:"var(--beam)", "stroke-width":1.5 }));
+      const t = el("text", { x, y: y + (tgt ? 20 : -13), "text-anchor":"middle",
+        "font-family":"Archivo, sans-serif", "font-size":10.5, "font-weight":600,
+        fill:"var(--beam)", "letter-spacing":".08em" });
+      t.textContent = lbl; svg.appendChild(t);
+    }
+    host.appendChild(svg);
+
+    for (const b of document.querySelectorAll("#c10 .ctl"))
+      b.setAttribute("aria-pressed", (+b.dataset.s === step) ? "true" : "false");
+    const extra = step === 6
+      ? "<small>Nine edges over eighteen points, each covered once. The beam&rsquo;s path is in there as the corridor edges; the leftover turns spell out the settings. Mirror <em>D</em> keeps both of its turns, which is why it is free.</small>"
+      : step === 5
+      ? "<small>The three turns the beam makes, plus the two corridors nothing uses (A&ndash;D and D&ndash;C), together cover every port exactly once: a perfect matching. Mirror <em>D</em> is off the route, so it is free.</small>"
+      : (step === 3
+         ? "<small>Dashed edges run off the board or into a block; those ports are dead and get deleted.</small>"
+         : (step === 4 ? "<small>Solid diamond edges are the setting shown; dashed ones are the other setting.</small>" : ""));
+    document.getElementById("v10").innerHTML =
+      '<span>' + STEPS[step-1] + "</span>" + extra;
+  }
+
+  document.getElementById("c10").innerHTML = STEPS.map((_, i) =>
+    '<button class="ctl" type="button" data-s="' + (i+1) + '">' + (i+1) + "</button>"
+  ).join("") + '<span style="color:var(--ink-3);font-size:.8rem;margin-left:6px">step</span>';
+  for (const b of document.querySelectorAll("#c10 .ctl"))
+    b.addEventListener("click", () => { step = +b.dataset.s; render(); });
+  render();
+})();
+
+/* ---- Plate 3 : a mirror as a pairing of its four sides ------------------ */
+(function () {
+  const S = 150, pad = 46, host = document.getElementById("p9");
+  const wrap = el("svg", { width: 2 * S + 3 * pad, height: S + 2 * pad + 26,
+      viewBox: "0 0 " + (2 * S + 3 * pad) + " " + (S + 2 * pad + 26),
+      role: "img", "aria-label": "the two settings of a mirror as pairings" });
+  const POS = { N: [0.5, 0], W: [0, 0.5], S: [0.5, 1], E: [1, 0.5] };
+  function panel(ox, joins, label, colour) {
+    const P = (k) => [ox + POS[k][0] * S, pad + POS[k][1] * S];
+    // the square of all four possible joins, faint
+    for (const [a, b] of [["N","W"],["W","S"],["S","E"],["E","N"]]) {
+      const [x1,y1] = P(a), [x2,y2] = P(b);
+      wrap.appendChild(el("line", { x1, y1, x2, y2, stroke: "var(--rule)",
+        "stroke-width": 2, "stroke-dasharray": "4 4" }));
+    }
+    // the two chosen joins
+    for (const [a, b] of joins) {
+      const [x1,y1] = P(a), [x2,y2] = P(b);
+      wrap.appendChild(el("line", { x1, y1, x2, y2, stroke: colour,
+        "stroke-width": 4.5, "stroke-linecap": "round" }));
+    }
+    for (const k in POS) {
+      const [x,y] = P(k);
+      wrap.appendChild(el("circle", { cx: x, cy: y, r: 6,
+        fill: "var(--paper)", stroke: "var(--ink-3)", "stroke-width": 2 }));
+      const t = el("text", { x: x + (k==="E"?16:k==="W"?-16:0),
+        y: y + (k==="S"?18:k==="N"?-12:4), "text-anchor": "middle",
+        "font-family": "'IBM Plex Mono', monospace", "font-size": 12,
+        fill: "var(--ink-3)" });
+      t.textContent = k; wrap.appendChild(t);
+    }
+    const lab = el("text", { x: ox + S / 2, y: pad + S + 44, "text-anchor": "middle",
+      "font-family": "Archivo, sans-serif", "font-size": 14, "font-weight": 600,
+      fill: colour });
+    lab.textContent = label; wrap.appendChild(lab);
+  }
+  panel(pad, [["W","N"],["E","S"]], "the  /  setting", "var(--true)");
+  panel(2 * pad + S, [["W","S"],["E","N"]], "the  \\  setting", "var(--false)");
+  host.appendChild(wrap);
+})();
+
+document.getElementById("m-pre").addEventListener("click", () => { p4.mode = "preset"; render4(); });
+document.getElementById("m-mid").addEventListener("click", () => { p4.mode = "mid"; render4(); });
+document.getElementById("m-tog").addEventListener("click", () => {
+  p4.preset = p4.preset === "/" ? "\\" : "/"; render4();
+});
+render4();
+
+/* ---- Plate 8 : the gadget that forces a visit --------------------------- */
+(function () {
+  const W = 660, H = 210, MID = 116;
+  const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
+    role: "img", "aria-label": "a router, an orb cell, and a router" });
+  const text = function (x, y, t, colour, size, anchor) {
+    const n = el("text", { x: x, y: y, "text-anchor": anchor || "middle",
+      "font-family": "Archivo, sans-serif", "font-size": size || 13,
+      "font-weight": 600, fill: colour || "var(--ink-2)" });
+    n.textContent = t; return n;
+  };
+  const box = function (x, y, w, h, fill) {
+    return el("rect", { x: x, y: y, width: w, height: h, rx: 7,
+      fill: fill || "var(--paper)", stroke: "var(--ink-3)", "stroke-width": 2 });
+  };
+  const line = function (x1, y1, x2, y2, colour, dash, width) {
+    const a = { x1: x1, y1: y1, x2: x2, y2: y2,
+      stroke: colour || "var(--ink-3)", "stroke-width": width || 2.5 };
+    if (dash) a["stroke-dasharray"] = dash;
+    return el("line", a);
+  };
+
+  const AX = 210, CX = 330, BX = 450, BW = 68;
+
+  // the walls that pin the orb cell to one axis
+  svg.appendChild(el("rect", { x: CX - 26, y: MID - 74, width: 52, height: 24,
+    rx: 4, fill: "var(--ink-3)", opacity: .55 }));
+  svg.appendChild(el("rect", { x: CX - 26, y: MID + 50, width: 52, height: 24,
+    rx: 4, fill: "var(--ink-3)", opacity: .55 }));
+  svg.appendChild(text(CX, MID - 82, "solid", "var(--ink-3)", 11));
+  svg.appendChild(text(CX, MID + 88, "solid", "var(--ink-3)", 11));
+
+  // in-ports
+  svg.appendChild(line(40, MID - 26, AX - BW / 2, MID - 26, "var(--beam)"));
+  svg.appendChild(line(40, MID + 26, AX - BW / 2, MID + 26, "var(--ink-3)"));
+  svg.appendChild(text(34, MID - 30, "in", "var(--beam)", 12, "end"));
+  svg.appendChild(text(34, MID + 22, "in", "var(--ink-3)", 12, "end"));
+
+  // out-ports
+  svg.appendChild(line(BX + BW / 2, MID - 26, W - 40, MID - 26, "var(--beam)"));
+  svg.appendChild(line(BX + BW / 2, MID + 26, W - 40, MID + 26, "var(--ink-3)"));
+  svg.appendChild(text(W - 34, MID - 30, "out", "var(--beam)", 12, "start"));
+  svg.appendChild(text(W - 34, MID + 22, "out", "var(--ink-3)", 12, "start"));
+
+  // the route that collects the orb
+  svg.appendChild(line(AX + BW / 2, MID, BX - BW / 2, MID, "var(--beam)", null, 3.5));
+
+  // the bypass: in to in, straight past the orb
+  svg.appendChild(el("path", { d: "M " + (AX - BW / 2) + " " + (MID - 26) +
+    " C " + (AX + 46) + " " + (MID - 26) + ", " + (AX + 46) + " " + (MID + 26) +
+    ", " + (AX - BW / 2) + " " + (MID + 26),
+    fill: "none", stroke: "var(--false)", "stroke-width": 2.5,
+    "stroke-dasharray": "6 5" }));
+  svg.appendChild(text(AX + 96, MID + 74, "the bypass \u2014 legal, and misses the orb",
+    "var(--false)", 12));
+
+  svg.appendChild(box(AX - BW / 2, MID - 26, BW, 52));
+  svg.appendChild(text(AX, MID + 5, "router", "var(--ink-2)", 12));
+  svg.appendChild(box(BX - BW / 2, MID - 26, BW, 52));
+  svg.appendChild(text(BX, MID + 5, "router", "var(--ink-2)", 12));
+
+  svg.appendChild(el("circle", { cx: CX, cy: MID, r: 17, fill: "var(--beam)",
+    opacity: .22 }));
+  svg.appendChild(el("circle", { cx: CX, cy: MID, r: 9, fill: "var(--beam)" }));
+  svg.appendChild(text(CX, MID + 44, "orb", "var(--beam)", 12));
+
+  document.getElementById("p16").appendChild(svg);
+})();
+
+
+/* ---- Plate 10 : how the places are wired together ----------------------- */
+(function () {
+  const W = 680, H = 320;
+  const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
+    role: "img", "aria-label": "places in a row, wired over the top of the box" });
+  const TOP = 58, YA = 150, YC = 182, YB = 214, FLOOR = 268;
+  const cols = [150, 340, 530];
+
+  const text = function (x, y, t, colour, size, anchor, weight) {
+    const n = el("text", { x: x, y: y, "text-anchor": anchor || "middle",
+      "font-family": "Archivo, sans-serif", "font-size": size || 12,
+      "font-weight": weight || 600, fill: colour || "var(--ink-2)" });
+    n.textContent = t; return n;
+  };
+  const guide = function (y, t) {
+    svg.appendChild(el("line", { x1: 40, y1: y, x2: W - 40, y2: y,
+      stroke: "var(--ink-3)", "stroke-width": 1, "stroke-dasharray": "3 6",
+      opacity: .5 }));
+    svg.appendChild(text(44, y - 7, t, "var(--ink-3)", 11, "start", 500));
+  };
+  guide(TOP, "over the top");
+  guide(FLOOR, "along the floor");
+
+  // one road, drawn end to end: up out of place 1, across, down into place 2
+  const road = function (x1, x2, lift, colour, width) {
+    const d = "M " + x1 + " " + YB + " L " + x1 + " " + lift +
+              " L " + x2 + " " + lift + " L " + x2 + " " + FLOOR +
+              " L " + (x2 + 26) + " " + FLOOR + " L " + (x2 + 26) + " " + YA;
+    svg.appendChild(el("path", { d: d, fill: "none", stroke: colour,
+      "stroke-width": width || 2.6, "stroke-linejoin": "round", opacity: .95 }));
+  };
+  // a second road on its own layer, to show the lanes do not meet
+  road(cols[0] + 18, cols[1] - 44, TOP + 16, "var(--ink-3)", 2);
+  road(cols[0], cols[1] - 26, TOP, "var(--beam)");
+  road(cols[1], cols[2] - 26, TOP, "var(--beam)");
+
+  cols.forEach(function (x, i) {
+    // the four lanes belonging to this place
+    for (let k = -1; k <= 2; k++) {
+      svg.appendChild(el("line", { x1: x + k * 26, y1: TOP - 14,
+        x2: x + k * 26, y2: FLOOR + 14, stroke: "var(--ink-3)",
+        "stroke-width": 1, opacity: .18 }));
+    }
+    const cell = function (y, kind) {
+      if (kind === "orb") {
+        svg.appendChild(el("circle", { cx: x, cy: y, r: 15,
+          fill: "var(--beam)", opacity: .2 }));
+        svg.appendChild(el("circle", { cx: x, cy: y, r: 8, fill: "var(--beam)" }));
+      } else {
+        svg.appendChild(el("rect", { x: x - 22, y: y - 13, width: 44, height: 26,
+          rx: 5, fill: "var(--paper)", stroke: "var(--ink-3)", "stroke-width": 2 }));
+      }
+    };
+    cell(YA); cell(YC, "orb"); cell(YB);
+    svg.appendChild(text(x, YA + 4, "in", "var(--ink-2)", 11));
+    svg.appendChild(text(x, YB + 4, "out", "var(--ink-2)", 11));
+    svg.appendChild(text(x, FLOOR + 34, ["place 1", "place 2", "place 3"][i],
+      "var(--ink-2)", 12));
+  });
+
+  // label the lane idea once, above the first place
+  svg.appendChild(el("line", { x1: cols[0] - 26, y1: TOP - 20, x2: cols[0] + 52,
+    y2: TOP - 20, stroke: "var(--true)", "stroke-width": 1.5, opacity: .7 }));
+  svg.appendChild(text(cols[0] + 13, TOP - 26, "four lanes each", "var(--true)", 11));
+
+  svg.appendChild(text(cols[1] + 96, TOP - 22,
+    "each road on its own layer", "var(--ink-3)", 11, "middle", 500));
+
+  document.getElementById("p18").appendChild(svg);
+})();
+
+/* ---- Plate 9 : the same box answers a question about a graph ------------ */
+(function () {
+  const W = 660, H = 220;
+  const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
+    role: "img", "aria-label": "two small graphs and the verdict for each" });
+  const text = function (x, y, t, colour, size, weight) {
+    const n = el("text", { x: x, y: y, "text-anchor": "middle",
+      "font-family": "Archivo, sans-serif", "font-size": size || 13,
+      "font-weight": weight || 600, fill: colour || "var(--ink-2)" });
+    n.textContent = t; return n;
+  };
+  const NODES = { s: [0, 0], a: [-58, 74], b: [58, 74] };
+
+  function panel(ox, edges, path, verdict, colour, note) {
+    const cy = 52;
+    const onPath = new Set(path.map(function (e) { return e[0] + e[1]; }));
+    // roads not taken first, so the journey draws over them
+    const order = edges.slice().sort(function (a, b) {
+      return (onPath.has(a[0] + a[1]) ? 1 : 0) - (onPath.has(b[0] + b[1]) ? 1 : 0);
+    });
+    for (const e of order) {
+      const lit = onPath.has(e[0] + e[1]);
+      const stroke = lit ? "var(--beam)" : "var(--ink-3)";
+      const wide = lit ? 3.4 : 2;
+      const from = NODES[e[0]], to = NODES[e[1]];
+      const x1 = ox + from[0], y1 = cy + from[1];
+      const x2 = ox + to[0], y2 = cy + to[1];
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len, r = 21;
+      svg.appendChild(el("line", { x1: x1 + ux * r, y1: y1 + uy * r,
+        x2: x2 - ux * (r + 7), y2: y2 - uy * (r + 7),
+        stroke: stroke, "stroke-width": wide, opacity: lit ? .95 : .45 }));
+      const hx = x2 - ux * (r + 7), hy = y2 - uy * (r + 7);
+      svg.appendChild(el("path", { d: "M " + hx + " " + hy +
+        " L " + (hx - ux * 9 + uy * 5) + " " + (hy - uy * 9 - ux * 5) +
+        " L " + (hx - ux * 9 - uy * 5) + " " + (hy - uy * 9 + ux * 5) + " Z",
+        fill: stroke, opacity: lit ? .95 : .45 }));
+    }
+    // the order the journey calls at them, if there is one
+    const calls = [];
+    if (path.length) {
+      calls.push(path[0][0]);
+      for (const e of path) calls.push(e[1]);
+    }
+    for (const k in NODES) {
+      const n = NODES[k];
+      const at = calls.indexOf(k);
+      svg.appendChild(el("circle", { cx: ox + n[0], cy: cy + n[1], r: 21,
+        fill: "var(--paper)",
+        stroke: at >= 0 ? "var(--beam)" : "var(--ink-3)",
+        "stroke-width": at >= 0 ? 3 : 2 }));
+      svg.appendChild(text(ox + n[0], cy + n[1] + 5, k,
+        at >= 0 ? "var(--beam)" : "var(--ink-2)", 14));
+      if (at >= 0) {
+        svg.appendChild(el("circle", { cx: ox + n[0] + 17, cy: cy + n[1] - 15,
+          r: 8.5, fill: "var(--beam)" }));
+        svg.appendChild(text(ox + n[0] + 17, cy + n[1] - 11, String(at + 1),
+          "var(--paper)", 10));
+      }
+    }
+    svg.appendChild(text(ox, cy + 132, verdict, colour, 14));
+    svg.appendChild(text(ox, cy + 154, note, "var(--ink-2)", 12, 400));
+  }
+
+  panel(165, [["s", "a"], ["s", "b"]], [],
+        "no setting collects all three", "var(--false)",
+        "whichever road is taken, one orb is left behind");
+  panel(495, [["s", "a"], ["s", "b"], ["a", "b"]], [["s", "a"], ["a", "b"]],
+        "solvable", "var(--true)",
+        "the beam calls at s, then a, then b");
+
+  document.getElementById("p17").appendChild(svg);
+})();
+</script>
+
+</body>
+</html>
