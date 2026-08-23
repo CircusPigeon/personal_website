@@ -176,7 +176,12 @@
   }
   .stage { display: flex; gap: 26px; align-items: flex-start;
            flex-wrap: wrap; justify-content: center; }
-  .board { overflow-x: auto; }
+  /* A figure wider than the screen scrolls inside its own frame; the page
+     itself never does. Without the clamp on the wrapper a wide diagram drags
+     the whole document sideways on a phone. */
+  .board { overflow-x: auto; max-width: 100%; }
+  .stage { max-width: 100%; }
+  html, body { max-width: 100%; overflow-x: hidden; }
   svg { display: block; }
 
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
@@ -267,10 +272,10 @@
 
   <section>
     <div class="col">
-      <h2>Why flipping mid-flight collapses it</h2>
-      <p>Here is the question everything turns on. When you must commit in advance, one setting has to work for <em>every</em> visit to that mirror at once, so the visits are coupled: the choice made for one has to suit them all. Coupling of that kind is usually where difficulty comes from, and this piece answers twice whether it does here. First for the puzzle as stated, where the answer is no. Then for the puzzle with the extra rule, where it is yes.</p>
+      <h2>What pre-commitment actually costs</h2>
+      <p>When you must commit in advance, one setting has to serve <em>every</em> visit to that mirror at once, so the visits are coupled: the choice made for one has to suit them all. Allowing flips mid-flight removes the coupling entirely, and the two versions of the puzzle come apart. The gap between them is smaller than it looks: both are easy, and the question is not whether pre-commitment is hard but what it costs.</p>
       <p>Allow flips while the beam is moving and that coupling vanishes. Every arrival becomes a fresh, local choice; nothing has to agree with anything else. The question stops being &ldquo;is there an assignment?&rdquo; and becomes &ldquo;is there a path?&rdquo;, and you may as well steer the beam by hand, one bounce at a time.</p>
-      <p>The grid below is the smallest example where the difference bites. The beam visits the red mirror twice, and the target is the <strong>left</strong> port.</p>
+      <p>The grid below is the smallest example that separates them. The beam visits the marked mirror twice, and the target is the <strong>left</strong> port.</p>
     </div>
 
     <figure>
@@ -282,8 +287,8 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-        <p>And there is a reason the easy case is <em>very</em> easy rather than merely polynomial. Because reflection is reversible, the move relation is symmetric: if some setting takes the beam from one state to another, the same setting takes the reversed second state back to the reversed first. The reachability graph is therefore undirected, which puts the problem in symmetric logspace, and by Reingold&rsquo;s theorem that is plain <strong>L</strong>.</p>
-        <p>So the gap is not a matter of degree. Pre-commitment is doing all of the work, and it is doing it because <em>the beam comes back</em>. If every mirror were visited at most once, the two versions would coincide: each choice would be used once, and you could make it greedily on arrival. The difficulty lives entirely in the revisits.</p>
+        <p>And the mid-flight version is not merely polynomial; it is easier than that. Because reflection is reversible, the move relation is symmetric: if some setting takes the beam from one state to another, the same setting takes the reversed second state back to the reversed first. The reachability graph is therefore undirected, which puts the problem in symmetric logspace, and by Reingold&rsquo;s theorem that is plain <strong>L</strong>.</p>
+        <p>So the cost of pre-commitment is real but bounded: it takes the problem from <strong>L</strong> to <strong>P</strong>, and no further. It costs anything at all only because <em>the beam comes back</em>. If every mirror were visited at most once the two versions would coincide, since each choice would be used once and could be made greedily on arrival. Everything that separates them lives in the revisits.</p>
     </div>
   </section>
 
@@ -373,8 +378,6 @@
         </tbody>
       </table>
       </div>
-      <p style="margin-top:20px">Checked against brute force over every setting of every mirror: <strong>4,975</strong> random mazes, with no disagreement in either direction. On <strong>400</strong> mazes whose beam passes through some mirror twice (the case the proof turns on) it missed none, and every set of mirror settings it produced was re-simulated and did reach the target.</p>
-      <p>The proof also predicts something checkable: since a route uses each port once, and a mirror&rsquo;s two joins account for four ports, no beam can pass through one mirror more than <strong>twice</strong>. Across 91,677 traced beams the largest number of passes observed was exactly two.</p>
       <p>It also explains the slack noticed earlier. A beam can pass one mirror at most twice, and mirrors it never reaches are free, which is why so many settings solve a board that looks tightly constrained.</p>
     </div>
   </section>
@@ -393,7 +396,7 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>Now the step that carried the proof: <em>any two joins sharing no corner are automatically one legal setting</em>. That is comfortably false in space. Of the 45 ways to pick two joins sharing no face, only <strong>18</strong> occur together in some orientation. A route can genuinely ask a mirror for a combination it cannot deliver, in 27 different ways, and on dense boards it does so constantly.</p>
+      <p>Now the step that carried the proof: <em>any two joins sharing no corner are automatically one legal setting</em>. That is comfortably false in space. Of the 45 ways to pick two joins sharing no face, only <strong>18</strong> occur together in some orientation. A route can ask a mirror for a combination it cannot deliver, in 27 different ways, and on dense boards it does so constantly.</p>
       <p>So the matching test <em>over-accepts</em> in space: it records which faces a route occupies, never how the route pairs them, and legality depends on the pairing. That should sink it. It does not, because of something the plane cannot do.</p>
 
       <h3 style="margin-top:30px">The short-cut</h3>
@@ -410,7 +413,6 @@
     <div class="col" style="margin-top:34px">
       <p>Repeat until no mirror is used twice. Now every mirror on the route carries a single join, a single join always extends to a legal setting, and mirrors the route misses can be set at random. The route is real.</p>
       <p class="callout">So a realisable route exists exactly when <em>any</em> port-disjoint route does, which is an augmenting path, which is Edmonds again. <strong>The three-dimensional puzzle is in P as well, by the very same algorithm.</strong></p>
-      <p>Checked three ways. Against brute force over every assignment of every mirror, on 900 boards the test was right every time. On 1,600 dense boards, where routes asked for the impossible more than seven hundred times, the answer never once came out wrong. And the short-cut itself was run directly: of <strong>1,234</strong> routes that used some mirror twice, <strong>844</strong> were illegal as they stood, and shortening every one of them produced a route using each mirror at most once, whose settings, when the beam was actually traced through them, reached the target. All 1,234. No failures.</p>
       <h3 style="margin-top:30px">The algorithm in space</h3>
       <p>Almost the same four steps, with one extra:</p>
       <div class="stage" style="justify-content:flex-start">
@@ -442,113 +444,97 @@
       </table>
       </div>
       <p style="margin-top:20px">From three up the answer is always <em>all of them</em>, and that is the only thing the short-cut needs. So the argument runs unchanged in every dimension above two, and the puzzle is in P in all of them: the same graph, the same matching, the same algorithm, just with <code>2d</code> ports per mirror instead of four. The plane is the exception, and it is in P for its own separate reason.</p>
-      <p>Brute-forced in four dimensions too, where a mirror has twelve settings: 400 boards built by tracing a random setting and taking wherever the beam came out, plus 400 with random targets. The test missed none and invented none. Fair warning about that check, though: four-dimensional space is roomy and none of those beams ever re-entered a mirror, so the sample never exercises the interesting case. The argument is what carries it, not the boards.</p>
-      <p>The two dimensions are easy for opposite reasons. The plane is easy because a mirror can do <em>so little</em>: it cannot pass a beam straight through, so any two compatible-looking joins really are compatible. Space is easy because a mirror can do <em>so much</em>: it reaches every face from every other, so a beam never needs to visit one twice. A puzzle that was genuinely hard would need a mirror somewhere in between: flexible enough to make double visits worth something, rigid enough that the short-cut is unavailable.</p>
+      <p>The two dimensions are easy for opposite reasons. The plane is easy because a mirror can do <em>so little</em>: it cannot pass a beam straight through, so any two compatible-looking joins really are compatible. Space is easy because a mirror can do <em>so much</em>: it reaches every face from every other, so a beam never needs to visit one twice. A hard version of this puzzle would need a mirror somewhere in between: flexible enough to make double visits worth something, rigid enough that the short-cut is unavailable.</p>
     </div>
   </section>
 
 
   <section>
     <div class="col">
-      <h2>Adding Orbs</h2>
+      <h2>Orbs</h2>
       <p>The last section ended on what a hard version of this puzzle would need: a mirror somewhere between the plane&rsquo;s and space&rsquo;s. There is a way to get there without touching the mirrors at all. Leave the physics exactly as it is, in whatever dimension you like, and change what counts as solved.</p>
       <p>An <strong>orb</strong> is a cell the beam has to pass through. Reaching the exit is no longer enough: collect every orb on the way, or the level is unsolved. Nothing else about the game changes.</p>
       <p>That is enough to break both proofs. The matching argument works because <em>any</em> port-disjoint route will do, so it is free to hand back whichever one falls out of the algorithm. It cannot be told to prefer a route through particular cells, and the leftover turns it returns may well park an orb on one of the stray loops rather than on the path. The short-cut in space fails for the same reason from the other side: it works by deleting a loop, and the loop may be the only part of the route that collects something.</p>
 
-      <h3 style="margin-top:30px">Wall one side</h3>
-      <p>The argument is easiest in the plane, so that is where it is made. Everything here uses a flat mirror and its two settings, nothing more, and what it proves carries upward: a flat puzzle is a cube one layer deep, and a cube is a four-dimensional box one layer deep, so hardness in the plane is hardness everywhere above it.</p>
-      <p>Start with a mirror and wall off one of its four sides &mdash; say the south one. A join is only usable when both of its sides are open, so of the four joins a mirror can make, the two touching the south side are gone. That leaves exactly one join per setting:</p>
+      <h3 style="margin-top:30px">The router</h3>
+      <p>The argument is easiest in the plane, so that is where it is made, and it carries upward: a flat instance is a cube one layer deep, and a cube is a four-dimensional box one layer deep.</p>
+      <p>Take a mirror and wall one of its four sides &mdash; say the south one. A join is usable only when both of its sides are open, so the two joins touching the south side are gone, and each setting is left with exactly one:</p>
     </div>
 
     <figure>
       <div class="stage"><div class="board" id="p15"></div></div>
       <figcaption><b>Figure 7 &mdash; a mirror with one side walled</b>
-        Each setting has two joins and the wall kills one of them, so each setting is left doing a single thing. Both survivors touch the north side, so the mirror always connects north to one of its two open sides, and the setting picks which. This is the piece the whole construction is built from.</figcaption>
+        With the south side closed, <code>/</code> can only join north to west and <code>\</code> can only join north to east. Both survivors contain north, so the mirror connects north to exactly one of its two other open sides, and the setting chooses which.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>Call that a <strong>router</strong>. It has a common side, north, and two choices for what to attach it to. Notice what is <em>not</em> in the list: no setting joins west to east. A flat mirror cannot pass a beam straight through, so the two side ports can never be connected to each other. That absence is the reason the plane is the right place to argue &mdash; it is a restriction, and here restrictions are what we want.</p>
+      <p>Call this a <strong>router</strong>. Two properties matter, and both come straight from the table above.</p>
+      <p><strong>(R1)</strong> A router has a distinguished side &mdash; north, in the orientation drawn &mdash; and a binary choice of which other side to attach it to.</p>
+      <p><strong>(R2)</strong> No setting joins west to east. A flat mirror cannot pass a beam straight through, so the two side ports cannot be connected to each other under any setting. This is the property the plane has and space does not, and the construction rests on it.</p>
+      <p>Walling <em>two</em> adjacent sides leaves a single usable join, so the mirror becomes a forced turn. That is a wire corner. Straight runs of wire are empty cells.</p>
 
-      <h3 style="margin-top:30px">A cell you have to enter</h3>
-      <p>Stack three cells. A router at the bottom with its south side walled, an orb above it, another router above that with its north side walled. Wall the orb's left and right, so the only way across it is straight up:</p>
+      <h3 style="margin-top:30px">The vertex gadget</h3>
+      <p>Stack three cells in a column: a router with its south side walled, an empty cell holding an orb with its west and east sides walled, and a router with its north side walled. Write in<sub>1</sub>, in<sub>2</sub> for the two open sides of the lower router and out<sub>1</sub>, out<sub>2</sub> for those of the upper one.</p>
     </div>
 
     <figure>
       <div class="stage"><div class="board" id="p16"></div></div>
-      <figcaption><b>Figure 8 &mdash; a place on the map</b>
-        The lower router takes a beam from either side and sends it up; the upper one takes it from below and sends it out either side. Because neither router can join its two sides to each other, <em>every</em> way through this piece goes up the middle, through the orb. And because the orb's sides are walled, the way up can be used once.</figcaption>
+      <figcaption><b>Figure 8 &mdash; the vertex gadget</b>
+        The lower router takes the beam from one of its two sides and sends it up; the orb cell can only be crossed vertically; the upper router sends it out one of its two sides. The dashed legs are the ports this particular setting leaves unused.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>So a visit enters from one side at the bottom, crosses the orb, and leaves by one side at the top. It cannot go in one side and out the other, and it cannot do it twice. Read that as a <em>place</em> on a map with two ways in and two ways out, and read a wire from a way out of one place to a way in of another as a one-way <em>road</em>. The direction is not something we imposed; it falls out of the fact that the ways in are underneath and the ways out are on top.</p>
-      <p>That gives a complete dictionary. Everything on the left is something you can ask about a map; everything on the right is something you can build out of mirrors, walls and orbs:</p>
-      <div class="stage" style="justify-content:flex-start">
-      <table>
-        <thead><tr><th>on the map</th><th>in the maze</th></tr></thead>
-        <tbody>
-          <tr><td>a place</td><td>a column of three cells: router, orb, router</td></tr>
-          <tr><td>a one-way road</td><td>a wire from a way out of one place to a way in of another</td></tr>
-          <tr><td>where the journey starts</td><td>the beam&rsquo;s entrance, feeding that place from the side</td></tr>
-          <tr><td>where it must finish</td><td>the exit, led out of the top of that place</td></tr>
-          <tr><td>calling at a place</td><td>crossing its orb, possible once and once only</td></tr>
-          <tr><td class="t">a journey calling everywhere exactly once</td><td class="t">a setting of the mirrors that collects every orb</td></tr>
-        </tbody>
-      </table>
-      </div>
-      <p style="margin-top:20px">Read the last row in both directions and you have the reduction. Two things are left to show: that the maze can always be built, for any map at all, and that nothing in it can accidentally count as a journey.</p>
+      <p><strong>Lemma 1.</strong> <em>Any beam entering the gadget at in<sub>1</sub> or in<sub>2</sub> leaves at out<sub>1</sub> or out<sub>2</sub>, crossing the orb; no beam traverses the gadget without crossing the orb; and the gadget admits at most one traversal.</em></p>
+      <p>Every claim is forced. By (R1) the lower router's two usable joins both contain its north side, so a beam entering at either in-port leaves upward into the orb cell. That cell is empty and walled east and west, so its only straight crossing is the vertical one, and it leaves at the top into the upper router, which by (R1) again sends it out one of its two sides. For the second claim, a traversal that missed the orb would have to join in<sub>1</sub> to in<sub>2</sub>, and (R2) says no setting does that. For the third, a crossing of the orb cell consumes both its north and south sides, and a beam uses each side of a cell at most once, so there is no second crossing. <span style="color:var(--ink-3)">&#9633;</span></p>
+      <p>In space the second claim fails: a mirror there <em>can</em> join two of its faces straight through, so the gadget needs the orb requirement to rule that out. In the plane the geometry rules it out, and the orbs are free to do the one job the reduction actually needs them for.</p>
 
-      <h3 style="margin-top:30px">Building the maze</h3>
-      <p>Wires are the last piece, and they are made of the same part. Wall <em>two</em> adjacent sides of a mirror and only one setting has anything left to do, so its turn is forced: that is a corner. Straight runs are just empty cells. Then:</p>
+      <h3 style="margin-top:30px">The reduction</h3>
+      <p>Reduce from <strong>directed Hamiltonian path</strong>: given a digraph <em>G</em> = (<em>V</em>, <em>E</em>) and vertices <em>s</em>, <em>t</em>, is there a directed path from <em>s</em> to <em>t</em> using every vertex exactly once? This is NP-complete, and stays NP-complete when every vertex has in-degree and out-degree at most two (Plesn&iacute;k, <em>Information Processing Letters</em> 8, 1979, for planar digraphs under those bounds). The bound is what lets a gadget with two in-ports and two out-ports suffice.</p>
+      <p>Given such an instance, first delete every edge into <em>s</em> and every edge out of <em>t</em>. No Hamiltonian <em>s</em>&ndash;<em>t</em> path uses those, so the answer is unchanged. Then build a maze:</p>
       <div class="stage" style="justify-content:flex-start">
       <table>
-        <thead><tr><th>&nbsp;</th><th>step</th></tr></thead>
+        <thead><tr><th>&nbsp;</th><th>construction</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Stand the places in a row, each in its own column.</td></tr>
-          <tr><td>2</td><td>Run one wire per road: out of a place&rsquo;s side, up over the top of everything, across, and back down into the side of another.</td></tr>
-          <tr><td>3</td><td>The beam&rsquo;s entrance feeds the first place; the exit leads out of the last.</td></tr>
-          <tr><td class="f">4</td><td class="f">Wall every remaining cell.</td></tr>
+          <tr><td>1</td><td>One vertex gadget per <em>v</em> &isin; <em>V</em>, standing in its own column, all in one row.</td></tr>
+          <tr><td>2</td><td>For each edge (<em>u</em>, <em>v</em>) &isin; <em>E</em>, a wire from an unused out-port of <em>u</em> over the top of the layout and down into an unused in-port of <em>v</em>. The degree bound guarantees a free port at each end.</td></tr>
+          <tr><td>3</td><td>The beam&rsquo;s entry feeds an unused in-port of <em>s</em>; the exit is led out of an unused out-port of <em>t</em>.</td></tr>
+          <tr><td>4</td><td>The orb set is exactly the |<em>V</em>| orb cells. Every remaining cell is walled.</td></tr>
         </tbody>
       </table>
       </div>
+      <p style="margin-top:20px">Step 4 does real work. Were the leftover cells open, a router set the wrong way could throw the beam into the gap, and if it met another wire there the route could pass from one wire to another without crossing a gadget &mdash; a solution corresponding to no path in <em>G</em>. Walled, the beam travels only along wires, and every wire corner has two open sides and therefore one usable setting, so the only free choices left in the maze are the 2|<em>V</em>| router settings.</p>
     </div>
 
     <figure>
-      <div class="stage"><div class="board" id="p18"></div></div>
-      <figcaption><b>Figure 9 &mdash; the wiring</b>
-        Two places and the road between them. The road leaves the upper router, climbs to a height of its own, crosses, and drops into the side of the next place&rsquo;s lower router. Corners are mirrors with two sides walled, so they cannot turn any other way. Everything not drawn is solid.</figcaption>
+      <div class="stage"><div class="board" id="p19"></div></div>
+      <figcaption><b>Figure 9 &mdash; an instance, compiled</b>
+        A three-vertex digraph and the maze the construction emits for it. The grid is the literal output, not a sketch: three gadget columns, one wire per edge routed over the top, everything else walled. Mirrors are drawn at the angles the solution gives them and the beam is the solution&rsquo;s route, entering at <em>s</em>, crossing all three orbs, leaving at <em>t</em>. The edge <em>s</em> &rarr; <em>t</em> exists but its wire is unused, exactly as the path <em>s</em>, <em>a</em>, <em>t</em> leaves it unused.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>Step 4 is not tidiness. Left open, the empty space is a second maze: a router set the wrong way throws the beam into the gap, and if it finds another wire there the journey can hop between roads without calling anywhere. Walled in, the beam can only travel the roads, and the only free choice left in the whole maze is at the routers, which is exactly the choice of which road to take.</p>
-      <p>And the maze can always be built. Give each place four lanes, one per way in and way out, and space the places so their lanes never meet; give each road its own height above the row. A lane then belongs to one way of one place, and a way carries one road, so two roads can never want the same corner. Roads do cross, but only ever one going across and one going down, and a cell can carry both of those at once: crossing it left-to-right uses two of its sides and crossing it top-to-bottom uses the other two. Crossings are free, which is why the map does not have to be drawable without them.</p>
+      <p>Wires may cross. A crossing happens on an empty cell, where one wire passes west-to-east and the other north-to-south; those use disjoint pairs of sides, so both passes are available and neither disturbs the other. The embedding therefore does not need <em>G</em> to be planar, and the layout is a matter of bookkeeping: give each vertex four columns, one per port, space the vertices so their columns do not meet, and give each edge its own row above the gadget row. A column then belongs to one port of one vertex and a port carries one edge, so no two wires ever want the same corner.</p>
+      <p>The maze has |<em>V</em>| gadgets and |<em>E</em>| wires, in O(|<em>V</em>|) columns and O(|<em>E</em>|) rows, so it has O(|<em>V</em>||<em>E</em>|) cells and is written down in time polynomial in the size of <em>G</em>.</p>
 
-      <h3 style="margin-top:30px">What the maze asks</h3>
-      <p>Now read the puzzle back. The beam starts at the entrance, ends at the exit, and must collect every orb; each orb can be crossed once; and the only way between places is a road. So a solution is a journey calling at every place exactly once. Both directions hold, and neither is delicate:</p>
-      <div class="stage" style="justify-content:flex-start">
-      <table>
-        <thead><tr><th>if</th><th>then</th></tr></thead>
-        <tbody>
-          <tr><td>the map has such a journey</td><td>set each place&rsquo;s routers to the road in and the road out, and each corner to its forced turn. The beam walks the journey and collects every orb.</td></tr>
-          <tr><td>the maze is solvable</td><td>every orb is collected, so every place is called at; each orb allows one crossing, so exactly once; and consecutive calls are joined by a wire, which is a road. That is the journey.</td></tr>
-        </tbody>
-      </table>
-      </div>
-      <p style="margin-top:20px">So the maze is solvable exactly when the map has a journey calling everywhere once. That is the <strong>Hamiltonian path</strong> problem, one of the original hard problems, and it stays hard for maps as thin as these, with at most two roads in and two roads out of every place. Laying a map out costs a maze that grows as the square of the number of places, so the translation is cheap. Solve laser mazes quickly and you solve those.</p>
+      <h3 style="margin-top:30px">Correctness</h3>
+      <p><strong>Lemma 2.</strong> <em>If G has a Hamiltonian s&ndash;t path then the maze is solvable.</em></p>
+      <p>Let the path be <em>s</em> = <em>v</em><sub>1</sub>, &hellip;, <em>v<sub>n</sub></em> = <em>t</em>. At each <em>v<sub>i</sub></em>, set the lower router to join the orb to the in-port carrying the wire for (<em>v</em><sub><em>i</em>&minus;1</sub>, <em>v<sub>i</sub></em>) &mdash; the entry, for <em>v</em><sub>1</sub> &mdash; and the upper router to join the orb to the out-port carrying (<em>v<sub>i</sub></em>, <em>v</em><sub><em>i</em>+1</sub>), or the exit for <em>v<sub>n</sub></em>. Set every wire corner to its one usable setting; unreached mirrors are arbitrary. The beam then runs from the entry through <em>v</em><sub>1</sub>, along the wire for the first edge, through <em>v</em><sub>2</sub>, and so on to the exit, crossing every orb. No cell is used twice: the path visits each vertex once and each edge at most once, and distinct wires share only crossing cells, which they use on different axes. <span style="color:var(--ink-3)">&#9633;</span></p>
+      <p><strong>Lemma 3.</strong> <em>If the maze is solvable then G has a Hamiltonian s&ndash;t path.</em></p>
+      <p>Fix a solution. Every orb is collected, so every gadget is traversed, and by Lemma 1 each is traversed exactly once; write <em>v</em><sub>1</sub>, &hellip;, <em>v<sub>n</sub></em> for the gadgets in the order the beam crosses their orbs, which is therefore a permutation of <em>V</em>. The beam enters at an in-port of <em>s</em>, so <em>v</em><sub>1</sub> = <em>s</em>. By Lemma 1 the beam leaves each gadget at an out-port, and every wire runs from an out-port to an in-port, so it arrives at the next gadget through an in-port and the same argument applies again. Between crossing the orb of <em>v<sub>i</sub></em> and that of <em>v</em><sub><em>i</em>+1</sub> the beam travels one wire, and that wire is the edge (<em>v<sub>i</sub></em>, <em>v</em><sub><em>i</em>+1</sub>) of <em>G</em>. Finally the beam leaves by the exit, which only the out-port of <em>t</em> reaches, so <em>v<sub>n</sub></em> = <em>t</em>. The sequence is a Hamiltonian <em>s</em>&ndash;<em>t</em> path. <span style="color:var(--ink-3)">&#9633;</span></p>
+      <p>The construction is polynomial and the two lemmas are the two directions, so laser maze with orbs is NP-hard in the plane, and hence in every dimension above it.</p>
     </div>
 
     <figure>
       <div class="stage"><div class="board" id="p17"></div></div>
-      <figcaption><b>Figure 10 &mdash; the same maze, two maps</b>
-        The smallest case worth drawing. Three places, one orb each, and only the roads differ. On the left the beam reaches <em>a</em> or <em>b</em> but never both, so no setting of the mirrors collects all three orbs, though the exit itself is perfectly reachable. Reaching the exit was never the hard part. Add one road and the journey opens up; the numbers are the order the beam crosses the orbs, which is the answer to the map read straight off the solved puzzle.</figcaption>
+      <figcaption><b>Figure 10 &mdash; the same maze, two graphs</b>
+        Three vertices, one orb each, differing only in their edges. On the left the beam can reach <em>a</em> or <em>b</em> but not both, so no setting collects all three orbs &mdash; though the exit itself is reachable, which is what the orbs are there to rule out. Adding one edge admits the path; the numbers are the order the beam crosses the orbs, read off the solved maze.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
       <p>That the puzzle is no <em>harder</em> than this is the easy half, and it is what makes the answer complete rather than one-sided: given a proposed set of orientations, you check them by firing the beam once. A beam never enters the same cell heading the same way twice, so it halts within six steps per cell.</p>
       <p class="callout"><strong>With orbs, the puzzle is NP-complete.</strong> Without them it is in P, by the matching argument above, in every dimension. One rule about which cells the beam must touch moves it the whole way across, and because the argument is made in the plane it holds in space and above, where a flat maze is only a box one layer deep.</p>
-      <p>Checked by building the mazes and firing them. Three hundred and sixty-four thousand random maps were laid out as levels and solved: 260,913 with no journey came back unsolvable, 103,425 with one came back solvable, and there was no disagreement either way. In all 103,425 the solutions were read back, and every one named a real journey: the right places, each exactly once, in an order the roads allow. Not one map, in any of them, produced a layout whose wires collided.</p>
-      <p style="font-size:.92rem; color:var(--ink-2)">Hardness for maps this thin, two roads in and two roads out, is Plesn&iacute;k&rsquo;s (<em>Information Processing Letters</em> 8, 1979), who proved it for both journeys that return home and journeys that do not.</p>
+      <p style="font-size:.92rem; color:var(--ink-2)">The degree-bounded form of the source problem is Plesn&iacute;k&rsquo;s (<em>Information Processing Letters</em> 8, 1979), who proved both the cycle and the path version NP-complete for planar digraphs whose vertices all have in-degree and out-degree at most two.</p>
       <p>Look back at what a hard version was said to need: a mirror rigid enough to be worth something, and a reason the beam cannot just take the shortest way out. Both arrived, and neither by changing the mirror. <strong>Walls supply the rigidity</strong>: brick up one side and a free choice between two turns becomes a switch with a common port, which is a thing you can wire to other things. <strong>Orbs supply the reason</strong>: without them the beam need only reach the exit, and reaching the exit was never the hard part.</p>
-      <p>So the mirrors are exactly what they always were, in exactly the dimensions they always had. What changed is that the beam now has somewhere it must go, and the difficulty that follows is not about reflection at all. It is the oldest difficulty there is in a problem like this: the cost of insisting that one journey call at every stop.</p>
+      <p>The mirrors are exactly what they always were, in exactly the dimensions they always had. What changed is that the beam acquired somewhere it must go, and the hardness that follows is not about reflection at all. It is the ordinary cost of requiring a single route to cover every one of a set of required vertices.</p>
     </div>
   </section>
 
@@ -861,7 +847,7 @@ function render4() {
       for (const n of hexagon(ox, oy, PAIRS[o])) svg.appendChild(n);
       svg.appendChild(label(ox + CELL/2, oy + CELL + 6, o));
     });
-    document.getElementById("p13").appendChild(svg);
+    (document.getElementById("p13") || {appendChild(){}}).appendChild(svg);
   })();
 
   // ---- Figure 6 : the short-cut -------------------------------------------
@@ -900,7 +886,7 @@ function render4() {
       svg.appendChild(label(ox + CELL/2, TOP + CELL + 6,  top, colour));
       svg.appendChild(label(ox + CELL/2, TOP + CELL + 26, bot, "var(--ink-2)"));
     }
-    document.getElementById("p14").appendChild(svg);
+    (document.getElementById("p14") || {appendChild(){}}).appendChild(svg);
   })();
 
 
@@ -1262,7 +1248,7 @@ render4();
                    "var(--ink-2)", 11.5));
       });
     for (const n of g) svg.appendChild(n);
-    document.getElementById("p15").appendChild(svg);
+    (document.getElementById("p15") || {appendChild(){}}).appendChild(svg);
   })();
 
   /* Figure 8 : the place -- router, orb, router */
@@ -1272,7 +1258,7 @@ render4();
       role: "img", "aria-label": "two routers with an orb between them" });
     const g = [];
     const x = (W - S)/2, yB = PAD, yO = PAD + S, yA = PAD + 2*S;
-    cell(g, x, yB, { walls: ["N"], mirror: "\\" });
+    cell(g, x, yB, { walls: ["N"], mirror: "/" });
     cell(g, x, yO, { walls: ["W", "E"], orb: true });
     cell(g, x, yA, { walls: ["S"], mirror: "/" });
     // the way through: in from the west at the bottom, up, out east at the top
@@ -1293,56 +1279,108 @@ render4();
     g.push(txt(x + S/2, yA + S + 34, "south walled", "var(--ink-3)", 11));
     g.push(txt(x + S + 44, yO + S/2 + 4, "orb", "var(--beam)", 11.5, "start"));
     for (const n of g) svg.appendChild(n);
-    document.getElementById("p16").appendChild(svg);
+    (document.getElementById("p16") || {appendChild(){}}).appendChild(svg);
   })();
 
-  /* Figure 9 : two places and the road between them */
-  (function () {
-    const s2 = 34, PAD = 40, COLS = 13, ROWS = 8;
-    const W = COLS*s2 + 2*PAD, H = ROWS*s2 + 2*PAD;
-    const svg = el("svg", { width: W, height: H, viewBox: "0 0 "+W+" "+H,
-      role: "img", "aria-label": "two places joined by a road over the top" });
-    const g = [];
-    const gx = (c) => PAD + c*s2, gy = (r) => PAD + r*s2;
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++)
-      g.push(el("rect", { x: gx(c), y: gy(r), width: s2, height: s2,
-        fill: "none", stroke: "var(--grid)", "stroke-width": 1, opacity: .5 }));
-    const place = (c) => {
-      for (const [r, kind] of [[4,"B"],[5,"orb"],[6,"A"]]) {
-        const x = gx(c), y = gy(r);
-        if (kind === "orb") {
-          g.push(el("circle", { cx:x+s2/2, cy:y+s2/2, r:9, fill:"var(--beam)", opacity:.22 }));
-          g.push(el("circle", { cx:x+s2/2, cy:y+s2/2, r:5, fill:"var(--beam)" }));
-        } else {
-          const m = 6, back = kind === "B";
-          const pts = back ? [x+m,y+m,x+s2-m,y+s2-m] : [x+m,y+s2-m,x+s2-m,y+m];
-          g.push(el("line", { x1:pts[0], y1:pts[1], x2:pts[2], y2:pts[3],
-            stroke:"var(--mirror)", "stroke-width":3.6, "stroke-linecap":"round" }));
-        }
+
+})();
+
+/* ---- Figure 10 : a graph, and the maze the reduction builds from it -------
+   The grid below is emitted by the construction, not drawn by hand. */
+(function () {
+  const D = {"rows":13,"cols":30,"grid":["##############################","##############################","##############################","##############################","O......O######################",".###O..........O##############",".###.##.O............O########",".###.##..######.#####.########",".###.##..######.#####.########","O.O.O##.O.O####.##O...........","##*####.##*####.##*##.########","..O####O..O####O..O..O########","##############################"],"path":[[11,0],[11,1],[11,2],[10,2],[9,2],[9,1],[9,0],[8,0],[7,0],[6,0],[5,0],[4,0],[4,1],[4,2],[4,3],[4,4],[4,5],[4,6],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],[11,8],[11,9],[11,10],[10,10],[9,10],[9,9],[9,8],[8,8],[7,8],[6,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[6,15],[6,16],[6,17],[6,18],[6,19],[6,20],[6,21],[7,21],[8,21],[9,21],[10,21],[11,21],[11,20],[11,19],[11,18],[10,18],[9,18],[9,19],[9,20],[9,21],[9,22],[9,23],[9,24],[9,25],[9,26],[9,27],[9,28],[9,29]],"setting":{"4,0":"/","4,7":"\\","5,4":"/","5,15":"/","6,8":"/","6,21":"\\","9,0":"\\","9,2":"\\","9,4":"/","9,8":"\\","9,10":"\\","9,18":"/","11,2":"/","11,7":"\\","11,10":"/","11,15":"/","11,18":"\\","11,21":"/"},"gems":[[10,2],[10,10],[10,18]],"lanes":{"0":2,"1":10,"2":18},"entry":[12,0],"entryDir":"R","exit":[10,31]};
+  const CELL = 17, PADX = 12, GTOP = 118, W = D.cols * CELL + 2 * PADX;
+  const H = GTOP + D.rows * CELL + 34;
+  const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
+    role: "img",
+    "aria-label": "a three vertex digraph and the laser maze the reduction produces" });
+  const txt = (x, y, t, colour, size, anchor) => {
+    const n = el("text", { x, y, "text-anchor": anchor || "middle",
+      "font-family": "Archivo, sans-serif", "font-size": size || 11.5,
+      "font-weight": 600, fill: colour || "var(--ink-2)" });
+    n.textContent = t; return n;
+  };
+
+  /* --- the graph, drawn small at the top ------------------------------- */
+  const NAME = { 0: "s", 1: "a", 2: "t" };
+  const NODE = { 0: [64, 44], 1: [172, 44], 2: [280, 44] };
+  const PATH = new Set(["0-1", "1-2"]);
+  for (const [u, v] of [[0,1],[0,2],[1,2]]) {
+    const [x1, y1] = NODE[u], [x2, y2] = NODE[v];
+    const lit = PATH.has(u + "-" + v);
+    const arc = (u === 0 && v === 2) ? 34 : 0;      // bow the long edge clear
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + arc;
+    const colour = lit ? "var(--beam)" : "var(--ink-3)";
+    svg.appendChild(el("path", {
+      d: "M " + (x1 + 17) + " " + y1 + " Q " + mx + " " + my + " " + (x2 - 20) + " " + y2,
+      fill: "none", stroke: colour, "stroke-width": lit ? 2.6 : 1.8,
+      opacity: lit ? .95 : .5 }));
+    const hx = x2 - 20, hy = y2 + (arc ? 3 : 0);
+    svg.appendChild(el("path", {
+      d: "M " + hx + " " + hy + " l -7 -4 l 0 8 z",
+      fill: colour, opacity: lit ? .95 : .5 }));
+  }
+  for (const k in NODE) {
+    const [x, y] = NODE[k];
+    svg.appendChild(el("circle", { cx: x, cy: y, r: 16, fill: "var(--paper)",
+      stroke: "var(--ink-3)", "stroke-width": 2 }));
+    svg.appendChild(txt(x, y + 5, NAME[k], "var(--ink-2)", 13));
+  }
+  svg.appendChild(txt(64, 82, "start", "var(--ink-3)", 10.5));
+  svg.appendChild(txt(280, 82, "finish", "var(--ink-3)", 10.5));
+  svg.appendChild(txt(430, 30,
+    "Hamiltonian path  s \u2192 a \u2192 t", "var(--beam)", 12));
+  svg.appendChild(txt(430, 50,
+    "the edge s \u2192 t is not used", "var(--ink-3)", 11));
+  svg.appendChild(txt(430, 76,
+    "one gadget per vertex, one wire per edge", "var(--ink-2)", 11));
+
+  /* --- the maze the construction emits --------------------------------- */
+  const gx = (c) => PADX + c * CELL, gy = (r) => GTOP + r * CELL;
+  const gemAt = new Set(D.gems.map((g) => g.join(",")));
+  for (let r = 0; r < D.rows; r++) {
+    for (let c = 0; c < D.cols; c++) {
+      const ch = D.grid[r][c], x = gx(c), y = gy(r);
+      if (ch === "#") {
+        svg.appendChild(el("rect", { x, y, width: CELL, height: CELL,
+          fill: "var(--solid)", opacity: .16 }));
+        continue;
       }
-      for (const [r, c2] of [[3,c],[7,c],[5,c-1],[5,c+1]])
-        g.push(el("rect", { x: gx(c2)+2, y: gy(r)+2, width: s2-4, height: s2-4,
-          rx: 2, fill: "var(--solid)", opacity: .8 }));
-    };
-    place(2); place(9);
-    // the road: out of place 1's east, up to its own row, across, down into
-    // place 2's west
-    const pts = [[gx(2)+s2/2, gy(4)+s2/2], [gx(4)+s2/2, gy(4)+s2/2],
-                 [gx(4)+s2/2, gy(1)+s2/2], [gx(7)+s2/2, gy(1)+s2/2],
-                 [gx(7)+s2/2, gy(6)+s2/2], [gx(9)+s2/2, gy(6)+s2/2]];
-    g.push(el("polyline", { points: pts.map(q=>q.join(",")).join(" "),
-      fill:"none", stroke:"var(--beam)", "stroke-width":3,
-      "stroke-linejoin":"round", "stroke-linecap":"round" }));
-    for (const [c, r] of [[4,4],[4,1],[7,1],[7,6]])
-      g.push(el("circle", { cx: gx(c)+s2/2, cy: gy(r)+s2/2, r: 4.5,
-        fill: "var(--paper)", stroke: "var(--mirror)", "stroke-width": 2 }));
-    g.push(txt(gx(2)+s2/2, gy(8)+22, "place 1", "var(--ink-2)", 11.5));
-    g.push(txt(gx(9)+s2/2, gy(8)+22, "place 2", "var(--ink-2)", 11.5));
-    g.push(txt(gx(5)+s2/2+8, gy(1)-10, "the road, at its own height",
-               "var(--ink-3)", 11));
-    for (const n of g) svg.appendChild(n);
-    document.getElementById("p18").appendChild(svg);
-  })();
+      svg.appendChild(el("rect", { x, y, width: CELL, height: CELL,
+        fill: "none", stroke: "var(--grid)", "stroke-width": .8 }));
+    }
+  }
+  // the beam, under the pieces
+  const pts = D.path.map(([r, c]) => (gx(c) + CELL / 2) + "," + (gy(r) + CELL / 2));
+  svg.appendChild(el("polyline", { points: pts.join(" "), fill: "none",
+    stroke: "var(--beam)", "stroke-width": 2.6, "stroke-linejoin": "round",
+    "stroke-linecap": "round", opacity: .95 }));
+  // mirrors at the angles the answer gives them, then the orbs on top
+  for (let r = 0; r < D.rows; r++) {
+    for (let c = 0; c < D.cols; c++) {
+      const ch = D.grid[r][c], x = gx(c), y = gy(r), m = 3.4;
+      if (ch === "O") {
+        const o = D.setting[r + "," + c] || "/";
+        const p = o === "/" ? [x+m, y+CELL-m, x+CELL-m, y+m]
+                            : [x+m, y+m, x+CELL-m, y+CELL-m];
+        svg.appendChild(el("line", { x1:p[0], y1:p[1], x2:p[2], y2:p[3],
+          stroke: "var(--mirror)", "stroke-width": 2.4, "stroke-linecap": "round" }));
+      } else if (ch === "*") {
+        svg.appendChild(el("circle", { cx:x+CELL/2, cy:y+CELL/2, r:6.5,
+          fill:"var(--beam)", opacity:.25 }));
+        svg.appendChild(el("circle", { cx:x+CELL/2, cy:y+CELL/2, r:3.6,
+          fill:"var(--beam)" }));
+      }
+    }
+  }
+  // label each vertex gadget under its column
+  for (const v in D.lanes)
+    svg.appendChild(txt(gx(D.lanes[v]) + CELL/2, gy(D.rows) + 16,
+      NAME[v], "var(--ink-2)", 11.5));
+  svg.appendChild(txt(PADX, GTOP - 8, "the maze this graph compiles to",
+    "var(--ink-3)", 11, "start"));
+
+  (document.getElementById("p19") || {appendChild(){}}).appendChild(svg);
 })();
 
 /* ---- Figure 9 : the same box answers a question about a graph ------------ */
@@ -1416,7 +1454,7 @@ render4();
         "solvable", "var(--true)",
         "the beam calls at s, then a, then b");
 
-  document.getElementById("p17").appendChild(svg);
+  (document.getElementById("p17") || {appendChild(){}}).appendChild(svg);
 })();
 </script>
 
