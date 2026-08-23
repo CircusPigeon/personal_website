@@ -252,7 +252,7 @@
   <section>
     <div class="col">
       <h2>What a mirror does</h2>
-      <p>A mirror has exactly two settings, <code>/</code> and <code>\</code>. A beam arriving from a fixed side leaves by one of exactly two routes, and which one depends on nothing but that setting. That is the entire vocabulary of the puzzle.</p>
+      <p>A mirror has exactly two settings, <code>/</code> and <code>\</code>. A beam arriving from a fixed side leaves by one of exactly two routes, and which one depends on nothing but that setting. That is all a mirror does.</p>
     </div>
 
     <figure>
@@ -266,8 +266,8 @@
   <section class="col">
     <h2>Beams cannot merge</h2>
     <p>Reflection undoes itself, so the beam's step is <strong>reversible</strong>: run it backwards and you get a legal beam again. A useful consequence is that two different beam states can never lead into one: wherever the beam is, there was exactly one place it could have come from.</p>
-    <p>So light in this puzzle cannot be joined. Two separate paths can never merge into one, however the mirrors are arranged. That is not a want of layout skill; it is arithmetic.</p>
-    <p class="callout">Keep hold of that. The same reversibility that forbids fan-in is what eventually makes the puzzle easy: a beam that ever doubles back retraces its whole path and leaves by the entrance, so a route that reaches the target never uses any part of the board twice.</p>
+    <p>So light in this puzzle cannot be joined. Two separate paths can never merge into one, however the mirrors are arranged. No layout can manage it, because the step is injective.</p>
+    <p class="callout">The same reversibility that forbids fan-in is what makes the puzzle easy later on: a beam that ever doubles back retraces its whole path and leaves by the entrance, so a route that reaches the target never uses any part of the board twice.</p>
   </section>
 
   <section>
@@ -287,7 +287,7 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-        <p>And the mid-flight version is not merely polynomial; it is easier than that. Because reflection is reversible, the move relation is symmetric: if some setting takes the beam from one state to another, the same setting takes the reversed second state back to the reversed first. The reachability graph is therefore undirected, which puts the problem in symmetric logspace, and by Reingold&rsquo;s theorem that is plain <strong>L</strong>.</p>
+        <p>The mid-flight version is easier still than polynomial. Because reflection is reversible, the move relation is symmetric: if some setting takes the beam from one state to another, the same setting takes the reversed second state back to the reversed first. The reachability graph is therefore undirected, which puts the problem in symmetric logspace, and by Reingold&rsquo;s theorem that is plain <strong>L</strong>.</p>
         <p>So the cost of pre-commitment is real but bounded: it takes the problem from <strong>L</strong> to <strong>P</strong>, and no further. It costs anything at all only because <em>the beam comes back</em>. If every mirror were visited at most once the two versions would coincide, since each choice would be used once and could be made greedily on arrival. Everything that separates them lives in the revisits.</p>
     </div>
   </section>
@@ -295,7 +295,7 @@
   <section>
     <div class="col">
       <h2>A mirror is really a pairing</h2>
-      <p>So far a mirror has been described by what it does to a beam arriving from one side. There is a better way to look at it, and it settles the question.</p>
+      <p>So far a mirror has been described by what it does to a beam arriving from one side. A second description is less obvious and more useful, and it is the one the algorithm needs.</p>
       <p>A mirror does not compute anything. It <strong>pairs up its four sides</strong>. Set to <code>/</code> it joins west to north, and east to south. Set to <code>\</code> it joins west to south, and east to north. What it can never do is join west to east, or north to south, because a mirror cannot let the beam pass straight through.</p>
       <p>So draw the four joins a mirror is capable of. They form a <strong>square</strong>: north&ndash;west&ndash;south&ndash;east and back to north. And the two settings of the mirror are exactly the two ways of choosing a pair of <em>opposite</em> edges of that square.</p>
     </div>
@@ -309,7 +309,7 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>The useful consequence is immediate. <strong>Any two disjoint edges of a square are opposite edges.</strong> There is no third way to pick two joins that do not share a corner. So if a beam route ever asks one mirror for two joins that share no side, that request is automatically a legal setting, and can never be contradictory.</p>
+      <p>Now, <strong>any two disjoint edges of a square are opposite edges.</strong> There is no third way to pick two joins that do not share a corner. So if a beam route ever asks one mirror for two joins that share no side, that request is automatically a legal setting, and can never be contradictory.</p>
     </div>
   </section>
 
@@ -331,10 +331,10 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>The last step is the whole argument. A beam route <strong>alternates</strong>: corridor, turn, corridor, turn, and out. Corridor edges never share a port, so they are a <strong>matching</strong>, and a path that alternates in and out of a matching, running between two ports the matching misses, is exactly an <strong>augmenting path</strong>.</p>
+      <p>That leaves one step, and it completes the argument. A beam route <strong>alternates</strong>: corridor, turn, corridor, turn, and out. Corridor edges never share a port, so they are a <strong>matching</strong>, and a path that alternates in and out of a matching, running between two ports the matching misses, is exactly an <strong>augmenting path</strong>.</p>
       <p>Two things make that an equivalence rather than a picture. A real route never uses a port twice: to do so the beam would have to run through one of a mirror&rsquo;s joins in both directions, and a beam that doubles back retraces its whole path and leaves by the entrance. And any port-disjoint path can be built: the turns it makes at a mirror share no port, so by the square argument they are always one of the two legal settings. Mirrors the route misses, like <em>D</em> above, can be set however you like.</p>
       <h3 style="margin-top:30px">What the matching actually is</h3>
-      <p>Worth being exact, because the matching is <em>not</em> the list of settings. Take every port, four per mirror and sixteen here, and add two more vertices for the entry and the target. Eighteen in all. A perfect matching pairs them up, and for this board it comes out as nine edges:</p>
+      <p>Being exact matters here, because the matching is <em>not</em> the list of settings. Take every port, four per mirror and sixteen here, and add two more vertices for the entry and the target. Eighteen in all. A perfect matching pairs them up, and for this board it comes out as nine edges:</p>
       <div class="stage" style="justify-content:flex-start">
       <table>
         <thead><tr><th>edges</th><th>kind</th><th>what they are</th></tr></thead>
@@ -397,11 +397,11 @@
 
     <div class="col" style="margin-top:34px">
       <p>Now the step that carried the proof: <em>any two joins sharing no corner are automatically one legal setting</em>. That is comfortably false in space. Of the 45 ways to pick two joins sharing no face, only <strong>18</strong> occur together in some orientation. A route can ask a mirror for a combination it cannot deliver, in 27 different ways, and on dense boards it does so constantly.</p>
-      <p>So the matching test <em>over-accepts</em> in space: it records which faces a route occupies, never how the route pairs them, and legality depends on the pairing. That should sink it. It does not, because of something the plane cannot do.</p>
+      <p>So the matching test <em>over-accepts</em> in space: it records which faces a route occupies, never how the route pairs them, and legality depends on the pairing. That would sink the argument, except that space permits something the plane forbids.</p>
 
       <h3 style="margin-top:30px">The short-cut</h3>
-      <p>In space, <strong>every pair of faces is a legal join</strong>. All fifteen occur in some orientation, unlike the plane, where the two diagonals occur in none. That single difference rescues everything.</p>
-      <p>Suppose a route passes <em>one</em> mirror twice. The first pass needs that mirror to make some join, the second pass needs it to make another, and the mirror has a single setting to do both with. If no setting contains both joins, the route is a fiction.</p><p>So shorten it. The beam arrived at face <em>f</em> and, eventually, left at face <em>g</em>; since no route uses a face twice, those differ. <strong>Join <em>f</em> to <em>g</em> directly</strong> and throw away everything in between. Now the mirror is asked for one join instead of two, and every pair of faces lies in some setting, so it can always oblige:</p>
+      <p>In space, <strong>every pair of faces is a legal join</strong>. All fifteen occur in some orientation, unlike the plane, where the two diagonals occur in none. The rest of the argument runs on that difference.</p>
+      <p>Suppose a route passes <em>one</em> mirror twice. The first pass needs that mirror to make some join, the second pass needs it to make another, and the mirror has a single setting to do both with. If no setting contains both joins, no assignment performs that route.</p><p>So shorten it. The beam arrived at face <em>f</em> and, eventually, left at face <em>g</em>; since no route uses a face twice, those differ. <strong>Join <em>f</em> to <em>g</em> directly</strong> and throw away everything in between. Now the mirror is asked for one join instead of two, and every pair of faces lies in some setting, so it can always oblige:</p>
     </div>
 
     <figure>
@@ -411,7 +411,7 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>Repeat until no mirror is used twice. Now every mirror on the route carries a single join, a single join always extends to a legal setting, and mirrors the route misses can be set at random. The route is real.</p>
+      <p>Repeat until no mirror is used twice. Now every mirror on the route carries a single join, a single join always extends to a legal setting, and mirrors the route misses can be set at random, so the shortened route is realisable.</p>
       <p class="callout">So a realisable route exists exactly when <em>any</em> port-disjoint route does, which is an augmenting path, which is Edmonds again. <strong>The three-dimensional puzzle is in P as well, by the very same algorithm.</strong></p>
       <h3 style="margin-top:30px">The algorithm in space</h3>
       <p>Almost the same four steps, with one extra:</p>
@@ -444,7 +444,7 @@
       </table>
       </div>
       <p style="margin-top:20px">From three up the answer is always <em>all of them</em>, and that is the only thing the short-cut needs. So the argument runs unchanged in every dimension above two, and the puzzle is in P in all of them: the same graph, the same matching, the same algorithm, just with <code>2d</code> ports per mirror instead of four. The plane is the exception, and it is in P for its own separate reason.</p>
-      <p>The two dimensions are easy for opposite reasons. The plane is easy because a mirror can do <em>so little</em>: it cannot pass a beam straight through, so any two compatible-looking joins really are compatible. Space is easy because a mirror can do <em>so much</em>: it reaches every face from every other, so a beam never needs to visit one twice. A hard version of this puzzle would need a mirror somewhere in between: flexible enough to make double visits worth something, rigid enough that the short-cut is unavailable.</p>
+      <p>The two cases are easy for opposite reasons. In the plane a mirror is too restricted to cause trouble: it cannot pass a beam straight through, so any two compatible-looking joins really are compatible. In space it is too permissive: it reaches every face from every other, so a beam never needs to visit one twice. A hard version would need a mirror between the two extremes, where a second visit to a mirror is both possible and constrained.</p>
     </div>
   </section>
 
@@ -485,7 +485,7 @@
 
     <div class="col" style="margin-top:34px">
       <p><strong>Lemma 1.</strong> <em>Any beam entering the gadget at in<sub>1</sub> or in<sub>2</sub> leaves at out<sub>1</sub> or out<sub>2</sub>, crossing the orb; no beam traverses the gadget without crossing the orb; and the gadget admits at most one traversal.</em></p>
-      <p>Every claim is forced. By (R1) the lower router's two usable joins both contain its north side, so a beam entering at either in-port leaves upward into the orb cell. That cell is empty and walled east and west, so its only straight crossing is the vertical one, and it leaves at the top into the upper router, which by (R1) again sends it out one of its two sides. For the second claim, a traversal that missed the orb would have to join in<sub>1</sub> to in<sub>2</sub>, and (R2) says no setting does that. For the third, a crossing of the orb cell consumes both its north and south sides, and a beam uses each side of a cell at most once, so there is no second crossing. <span style="color:var(--ink-3)">&#9633;</span></p>
+      <p>Each part follows from the two properties. By (R1) the lower router's two usable joins both contain its north side, so a beam entering at either in-port leaves upward into the orb cell. That cell is empty and walled east and west, so its only straight crossing is the vertical one, and it leaves at the top into the upper router, which by (R1) again sends it out one of its two sides. For the second claim, a traversal that missed the orb would have to join in<sub>1</sub> to in<sub>2</sub>, and (R2) says no setting does that. For the third, a crossing of the orb cell consumes both its north and south sides, and a beam uses each side of a cell at most once, so there is no second crossing. <span style="color:var(--ink-3)">&#9633;</span></p>
       <p>In space the second claim fails: a mirror there <em>can</em> join two of its faces straight through, so the gadget needs the orb requirement to rule that out. In the plane the geometry rules it out, and the orbs are free to do the one job the reduction actually needs them for.</p>
 
       <h3 style="margin-top:30px">The reduction</h3>
@@ -502,7 +502,7 @@
         </tbody>
       </table>
       </div>
-      <p style="margin-top:20px">Step 4 does real work. Were the leftover cells open, a router set the wrong way could throw the beam into the gap, and if it met another wire there the route could pass from one wire to another without crossing a gadget &mdash; a solution corresponding to no path in <em>G</em>. Walled, the beam travels only along wires, and every wire corner has two open sides and therefore one usable setting, so the only free choices left in the maze are the 2|<em>V</em>| router settings.</p>
+      <p style="margin-top:20px">The walling in step 4 is not cosmetic. Were the leftover cells open, a router set the wrong way could throw the beam into the gap, and if it met another wire there the route could pass from one wire to another without crossing a gadget &mdash; a solution corresponding to no path in <em>G</em>. Walled, the beam travels only along wires, and every wire corner has two open sides and therefore one usable setting, so the only free choices left in the maze are the 2|<em>V</em>| router settings.</p>
     </div>
 
     <figure>
@@ -530,11 +530,11 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>That the puzzle is no <em>harder</em> than this is the easy half, and it is what makes the answer complete rather than one-sided: given a proposed set of orientations, you check them by firing the beam once. A beam never enters the same cell heading the same way twice, so it halts within six steps per cell.</p>
+      <p>Membership in NP is the other half of the claim, and it is immediate: given a proposed set of orientations, check them by firing the beam once. A beam never enters the same cell heading the same way twice, so it halts within six steps per cell.</p>
       <p class="callout"><strong>With orbs, the puzzle is NP-complete.</strong> Without them it is in P, by the matching argument above, in every dimension. One rule about which cells the beam must touch moves it the whole way across, and because the argument is made in the plane it holds in space and above, where a flat maze is only a box one layer deep.</p>
       <p style="font-size:.92rem; color:var(--ink-2)">The degree-bounded form of the source problem is Plesn&iacute;k&rsquo;s (<em>Information Processing Letters</em> 8, 1979), who proved both the cycle and the path version NP-complete for planar digraphs whose vertices all have in-degree and out-degree at most two.</p>
-      <p>Look back at what a hard version was said to need: a mirror rigid enough to be worth something, and a reason the beam cannot just take the shortest way out. Both arrived, and neither by changing the mirror. <strong>Walls supply the rigidity</strong>: brick up one side and a free choice between two turns becomes a switch with a common port, which is a thing you can wire to other things. <strong>Orbs supply the reason</strong>: without them the beam need only reach the exit, and reaching the exit was never the hard part.</p>
-      <p>The mirrors are exactly what they always were, in exactly the dimensions they always had. What changed is that the beam acquired somewhere it must go, and the hardness that follows is not about reflection at all. It is the ordinary cost of requiring a single route to cover every one of a set of required vertices.</p>
+      <p>Earlier the question was what a hard version would need: a mirror whose settings can be wired into a choice, and a requirement that stops the beam taking the shortest route to the exit. Both came without altering the mirror. Walling one side does the first &mdash; a free choice between two turns becomes a switch with a common port. Requiring the orbs does the second, since otherwise the beam need only reach the exit.</p>
+      <p>The mirrors are unchanged, in unchanged dimensions. All that is new is a set of cells the beam has to visit, and the hardness that follows has nothing to do with reflection. It is the difficulty that makes Hamiltonian path hard in the first place: one route, and every required vertex on it.</p>
     </div>
   </section>
 
