@@ -412,6 +412,23 @@
 
     <div class="col" style="margin-top:34px">
       <p>Repeat until no mirror is used twice. Now every mirror on the route carries a single join, a single join always extends to a legal setting, and mirrors the route misses can be set at random, so the shortened route is realisable.</p>
+
+      <h3 style="margin-top:30px">Why over-accepting is harmless</h3>
+      <p>On the face of it the test looks unsound. It hands back <em>a</em> port-disjoint route. It does not hand back a realisable one, and there is no obvious reason the route it happens to return should be repairable rather than junk. If some matchings gave repairable routes and others did not, the algorithm would have to search among matchings.</p>
+      <p>It does not, because the splice is a construction rather than a search: at every double visit it is available, and its availability does not depend on the route. Three facts:</p>
+      <div class="stage" style="justify-content:flex-start">
+      <table>
+        <thead><tr><th>&nbsp;</th><th>why the splice is always available</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>No route uses a port twice, so the face the beam first arrived by and the face it last left by are <em>different</em> faces, and {<em>f</em>, <em>g</em>} is a genuine pair.</td></tr>
+          <tr><td>2</td><td>In space every pair of distinct faces is a join of some orientation. So {<em>f</em>, <em>g</em>} is legal, whichever two faces they are.</td></tr>
+          <tr><td>3</td><td>The spliced route is a subsequence of the original, so it is still port-disjoint; and the discarded excursion leaves the mirror and returns to it, so what remains still runs from the entry to the target.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:20px">A splice removes visits and never adds one, since the route it leaves behind is a sub-route of the one it started with. A mirror visited <em>k</em> times collapses to a single visit in one step, by joining the first face entered to the last face left. So the total number of visits strictly decreases, the process terminates, and it terminates at a route that uses every mirror at most once. Such a route asks each of its mirrors for one join, and a single join always extends to a legal setting.</p>
+      <p>So the algorithm never has to choose between matchings. <em>Any</em> perfect matching gives a port-disjoint route, and <em>every</em> port-disjoint route splices down to a realisable one. So an over-accepted route wants simplifying rather than rejecting, and the simplification cannot fail.</p>
+      <p>That also places step 5 in the argument. For <em>deciding</em> whether a level is solvable, the algorithm is finished at step 4: a perfect matching exists exactly when a solution does, and the matching's existence is all the decision needs. Step 5 is what turns a matching into the actual mirror settings, and it is what proves the harder direction &mdash; that a matching implies a solution.</p>
       <p class="callout">So a realisable route exists exactly when <em>any</em> port-disjoint route does, which is an augmenting path, which is Edmonds again. <strong>The three-dimensional puzzle is in P as well, by the very same algorithm.</strong></p>
       <h3 style="margin-top:30px">The algorithm in space</h3>
       <p>Almost the same four steps, with one extra:</p>
