@@ -186,6 +186,60 @@ export const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
 export const UNIT_SPHERE = new THREE.SphereGeometry(1, 16, 12);
 const SPHERE = new THREE.SphereGeometry(0.5, 20, 14);
 
+// --- orb hint labels ---------------------------------------------------------
+
+// The number pinned to an orb when the hint is on: black on a pale disc,
+// drawn to a canvas and hung on a camera-facing sprite.  A sprite rather than
+// anything in the scene proper because the numeral has to stay square-on
+// however the box is turned, and the disc because a bare black numeral would
+// disappear against a dark orb and a pale one against a lit orb.
+const LABEL_PX = 128;                     // canvas resolution, not world size
+export const LABEL_SIZE = 0.55;           // world units across, in a 5-cell box
+export const LABEL_LIFT = 0.34;           // clear of the orb, so it hides nothing
+
+// A bigger box is framed from further back, so a label of fixed world size
+// would shrink on screen as the levels grow -- unreadable by 8^3.  Growing it
+// with the box instead keeps every level's labels the same size to look at.
+export function labelScale(size) {
+  return Math.max(size[0], size[1], size[2]) / 5;
+}
+
+export function orbLabel(n) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = LABEL_PX;
+  const g = canvas.getContext("2d");
+  const mid = LABEL_PX / 2;
+
+  g.beginPath();
+  g.arc(mid, mid, mid - 7, 0, Math.PI * 2);
+  g.fillStyle = "#f4f7fb";
+  g.fill();
+  g.lineWidth = 6;
+  g.strokeStyle = "#0b0d12";
+  g.stroke();
+
+  const text = String(n);
+  g.fillStyle = "#0b0d12";
+  g.font = `700 ${text.length > 1 ? 60 : 82}px 'Space Grotesk', system-ui, sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(text, mid, mid + 3);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;   // no mip chain; it is already small
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: texture,
+    transparent: true,
+    // A hint you cannot see is not a hint, so the labels draw over the box
+    // rather than getting lost behind a mirror in front of them.
+    depthTest: false,
+    depthWrite: false,
+  }));
+  sprite.renderOrder = 10;
+  sprite.scale.setScalar(LABEL_SIZE);
+  return sprite;
+}
+
 export function basicMaterial(colour, opacity = 1) {
   return new THREE.MeshBasicMaterial({
     color: colour,
@@ -294,6 +348,16 @@ export function portMarkers(level) {
 // Free a subtree's geometries and materials before dropping it.
 export function disposeTree(root) {
   root.traverse((node) => {
+    // Orb hint labels are sprites, and each owns a canvas texture that nothing
+    // else shares.  Levels are torn down and rebuilt every time you change
+    // one, so leaving these behind would leak a texture per orb per level.
+    if (node.isSprite) {
+      if (node.material) {
+        if (node.material.map) node.material.map.dispose();
+        node.material.dispose();
+      }
+      return;
+    }
     if (!node.isMesh) return;
     if (node.geometry && node.geometry.userData.shared !== true
         && node.geometry !== UNIT_BOX && node.geometry !== SPHERE

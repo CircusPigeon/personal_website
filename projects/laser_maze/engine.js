@@ -96,7 +96,7 @@ export class Level {
   // `cells` holds only the non-empty ones, keyed by "x,y,z".  `start` is
   // [cell, direction] with the cell just *outside* the box that the beam comes
   // from; `exit` is the outside cell the beam must leave by.
-  constructor(name, size, cells, start, exitCell, orbs) {
+  constructor(name, size, cells, start, exitCell, orbs, orbOrder) {
     this.name = name;
     this.size = size;
     this.cells = cells;
@@ -104,6 +104,16 @@ export class Level {
     this.exit = exitCell;
     this.orbs = orbs || [];          // [[x,y,z], ...], may be empty
     this.orbKeys = new Set(this.orbs.map(key));
+    // The orbs in the order the intended solution collects them, which is what
+    // the hint numbers.  There is no solver in this build, so a level either
+    // arrives with this recorded by the editor or has no hint to give.
+    this.orbOrder = orbOrder || [];
+    this.orbNumbers = new Map(this.orbOrder.map((c, i) => [key(c), i + 1]));
+  }
+
+  // Whether the hint has something to show: every orb numbered, exactly once.
+  get hasHint() {
+    return this.orbs.length > 0 && this.orbNumbers.size === this.orbs.length;
   }
 
   inside(cell) {
@@ -275,5 +285,14 @@ export function levelFromJSON(data, fallbackName) {
   for (const entry of data.blocks || []) cells[key(entry.map(Number))] = BLOCK;
 
   const orbs = (data.orbs || []).map((entry) => entry.map(Number));
-  return new Level(String(data.name || name), size, cells, start, exitCell, orbs);
+  const orbKeys = new Set(orbs.map(key));
+  const orbOrder = (data.orb_order || []).map((entry) => entry.map(Number));
+  // A hint that numbers a cell twice, or one that is not an orb, would put a
+  // number somewhere misleading.  Drop the whole thing rather than draw it:
+  // `hasHint` then reads false and the button greys out, which is honest.
+  const named = new Set(orbOrder.map(key));
+  const sound = orbOrder.every((c) => orbKeys.has(key(c)))
+             && named.size === orbOrder.length;
+  return new Level(String(data.name || name), size, cells, start, exitCell,
+                   orbs, sound ? orbOrder : []);
 }

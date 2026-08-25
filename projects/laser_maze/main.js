@@ -52,6 +52,7 @@ const elRight = $("lm-right");
 const elMirror = $("lm-mirror");
 const btnFire = $("lm-fire");
 const btnSound = $("lm-btn-sound");
+const btnHint = $("lm-btn-hint");
 
 // --- sound -------------------------------------------------------------------
 
@@ -284,6 +285,11 @@ let bounceStep = 0;
 let solved = false;
 let orbMeshes = new Map();
 let missingOrbs = [];
+// Orb hint labels, cell key -> sprite.  The toggle is deliberately kept across
+// levels: someone who has asked for hints wants them on the next level too,
+// and it is one keypress to turn them off again.
+let orbLabels = new Map();
+let hintOn = false;
 
 // --- board -------------------------------------------------------------------
 
@@ -294,6 +300,7 @@ function clearBoard() {
   }
   mirrorSlots.clear();
   blockMeshes.clear();
+  orbLabels.clear();
   hitboxes = [];
   beamParts = [];
   ghostParts = [];
@@ -334,6 +341,18 @@ function buildScene() {
     boardGroup.add(mesh);
     orbMeshes.set(E.key(cell), mesh);
   }
+
+  orbLabels = new Map();
+  const labelGrow = S.labelScale(level.size);
+  level.orbOrder.forEach((cell, at) => {
+    const sprite = S.orbLabel(at + 1);
+    sprite.scale.setScalar(S.LABEL_SIZE * labelGrow);
+    sprite.position.copy(S.toWorld(cell, level.size));
+    sprite.position.y += S.LABEL_LIFT * labelGrow;
+    boardGroup.add(sprite);
+    orbLabels.set(E.key(cell), sprite);
+  });
+  applyHint();
 
   for (const cell of level.mirrors) {
     const group = new THREE.Group();
@@ -412,6 +431,32 @@ function applySlice() {
     setOpacity(slot.frame, shown ? 1.0 : 0.12);
     if (shown && playing) hitboxes.push(slot.hit);
   }
+}
+
+// The hint is an overlay rather than part of the box: the labels ignore the
+// slice, exactly as the orbs they belong to already do, and they stay off on
+// the title screen, where a hovered level is a preview and not yet a puzzle.
+function applyHint() {
+  const show = hintOn && screenMode === PLAY;
+  for (const sprite of orbLabels.values()) sprite.visible = show;
+  if (!btnHint) return;
+
+  const usable = !!level && level.hasHint;
+  btnHint.disabled = !usable;
+  btnHint.classList.toggle("lm-on", usable && hintOn);
+  btnHint.setAttribute("aria-pressed", usable && hintOn ? "true" : "false");
+  btnHint.title = !usable
+    ? (level && level.orbs.length ? "no hint recorded for this level"
+                                 : "this level has no orbs")
+    : (hintOn ? "hide the orb order (H)"
+              : "number the orbs in the order to collect them (H)");
+}
+
+function toggleHint() {
+  if (!level || !level.hasHint) return;
+  hintOn = !hintOn;
+  applyHint();
+  sfx.play("ui");
 }
 
 function setOpacity(mesh, opacity) {
@@ -757,6 +802,7 @@ function syncScreen() {
   else refreshHud();
   frameCamera();
   applySlice();
+  applyHint();
 }
 
 // --- title screen ------------------------------------------------------------
@@ -974,6 +1020,7 @@ window.addEventListener("keydown", (e) => {
 
   const target = selected || hovered;
   if (k === "m") { toMenu(); return; }
+  if (k === "h") { unlockAudio(); toggleHint(); refreshHud(); return; }
   if (k === " ") { e.preventDefault(); unlockAudio(); firePressed(); }
   else if (k === "r") { unlockAudio(); loadLevel(index); sfx.play("ui"); }
   else if (k === "n") { unlockAudio(); loadLevel(index + 1); sfx.play("ui"); }
@@ -1017,6 +1064,7 @@ function bindControls() {
   btnFire.addEventListener("click", () => { unlockAudio(); firePressed(); refreshHud(); });
   btnSound.addEventListener("click", toggleMute);
   $("lm-btn-menu").addEventListener("click", toMenu);
+  btnHint.addEventListener("click", () => { unlockAudio(); toggleHint(); });
   $("lm-btn-reset").addEventListener("click", () => {
     unlockAudio(); loadLevel(index); sfx.play("ui");
   });
