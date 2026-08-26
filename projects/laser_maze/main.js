@@ -285,9 +285,10 @@ let bounceStep = 0;
 let solved = false;
 let orbMeshes = new Map();
 let missingOrbs = [];
-// Orb hint labels, cell key -> sprite.  The toggle is deliberately kept across
-// levels: someone who has asked for hints wants them on the next level too,
-// and it is one keypress to turn them off again.
+// Orb hint labels, cell key -> sprite.  The toggle resets with every level:
+// a hint is something you ask for about the puzzle in front of you, and having
+// the answer already on screen when a new one opens takes the level away
+// before you have looked at it.
 let orbLabels = new Map();
 let hintOn = false;
 
@@ -752,6 +753,10 @@ let baseTitleAt = 0;   // what the title screen shows when nothing is hovered
 let titleAt = -1;      // what it is showing right now
 
 function mountLevel(entry) {
+  // A hint is asked for about the puzzle in front of you, so it does not carry
+  // over to the next one.  Re-mounting the same level keeps it, so Reset does
+  // not take the hint away from someone still working on that board.
+  if (entry !== levelEntry) hintOn = false;
   levelEntry = entry;
   level = entry.level;
   orient = E.startingOrientation(level);
