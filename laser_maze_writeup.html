@@ -567,7 +567,8 @@
 
       <h3 style="margin-top:30px">Fan-out without copying</h3>
       <p>A satisfiability reduction has to let one variable be read by every clause that mentions it, and that is awkward here, because a beam cannot copy itself. Reflection is reversible, so beams never merge and never split.</p>
-      <p>A beam can block instead. A corridor carries one passage, so when a single stretch of beam runs the length of a chain of corridors, every one of them is spent, and any later stretch that wanted one is turned away. A choice made once can be read by any number of later stretches, and nothing has been duplicated.</p>
+      <p>What it can do is get in its own way. The route is one continuous path and it never runs down the same corridor twice, because a beam that doubles back retraces its steps and leaves by the entrance. So a corridor the route uses early is closed to it later.</p>
+      <p>That is enough to record a bit. Lay a long line of corridors and let the route either run its whole length or keep off it altogether. Call the line a <strong>rail</strong>. Running the rail uses up every corridor along it at once, so one decision, taken in one place, can be read at as many places as the rail is long, and nothing has been copied.</p>
 
       <h3 style="margin-top:30px">The construction</h3>
       <p>Reduce from <strong>3-satisfiability</strong>: given a Boolean formula in conjunctive normal form with three literals per clause, is there an assignment making every clause true? Every cell not named below is walled, so the beam travels only along the wires laid for it.</p>
@@ -577,7 +578,7 @@
         <tbody>
           <tr><td>router</td><td>a mirror with one side walled</td><td>both surviving joins share the side opposite the wall, so it carries one passage: a binary choice one way, a merge the other</td></tr>
           <tr><td>backbone</td><td>a chain of corridors, an orb on each, joined by routers</td><td>drives the beam through every gadget in turn</td></tr>
-          <tr><td>variable</td><td>a router opening onto two long rails</td><td>the rail taken is spent end to end, the other left whole</td></tr>
+          <tr><td>variable</td><td>a router opening onto its two rails, one standing for true and one for false</td><td>the rail taken is used up end to end, the other left untouched</td></tr>
           <tr><td class="f">shared corridor</td><td class="f">one corridor of a rail, with a router at each end</td><td class="f">a rail and one clause wire both need it, and a router carries one passage, so they exclude each other</td></tr>
           <tr><td>clause</td><td>a small tree of routers over three literal wires</td><td>lets the beam through when some literal's corridor is still free</td></tr>
         </tbody>
@@ -599,7 +600,7 @@
       <h3 style="margin-top:30px">Correctness</h3>
       <p>Each backbone corridor has a router stem at either end, and crossing a corridor spends both of its ports, so a beam that crosses one comes out inside the gadget on the far side. There is nowhere else for it to go, and both halves of the argument follow from that.</p>
       <p><strong>The beam cannot abandon a rail part-way.</strong> A rail's only exits along its length are the corridors it shares, and leaving by one puts the beam on a clause wire, which delivers it to a backbone corridor in the clause half of the board. Crossing that corridor collects an orb standing later in the order than the one the beam still owes, so the route is rejected. Every rail is therefore run end to end, and the rails taken are a consistent assignment: one of the two per variable, never both and never neither.</p>
-      <p><strong>The beam cannot skip a clause.</strong> The corridor before a clause gadget carries an orb, so it is crossed, so the beam arrives inside the gadget. The entry router forces it onto one of the three literal wires, and each wire runs across the corridor it shares with that literal's rail. It is free only if that rail was left whole, so every clause has a literal that is true.</p>
+      <p><strong>The beam cannot skip a clause.</strong> The corridor before a clause gadget carries an orb, so it is crossed, so the beam arrives inside the gadget. The entry router forces it onto one of the three literal wires, and each wire runs across the corridor it shares with that literal's rail. It is free only if that rail was left untouched, so every clause has a literal that is true.</p>
       <p>The other direction is the construction read forwards. A satisfying assignment says which rail to take at each variable and which literal to use at each clause, and the beam then runs the backbone and collects the orbs in the order they are numbered. The board has one gadget per variable and per clause and wires of polynomial length, so it is written down in polynomial time, and membership in NP is by firing the beam, as before.</p>
       <p>One orb in the layout is there only to separate the variable half of the backbone from the clause half. Without it the last variable's rail has a way out: leaving it puts the beam on the corridor before the first clause, which would be carrying the very orb it still owed, and the order would not catch it. With the separator, every orb in the clause half stands later than every orb in the variable half.</p>
       <p class="callout"><strong>With the whole collection order given in advance, the puzzle is still NP-complete.</strong> The hint prunes the search, which is why the game offers it, but it does not change the complexity.</p>
