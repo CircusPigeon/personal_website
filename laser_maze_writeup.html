@@ -267,8 +267,8 @@
 
   <section class="col">
     <h2>The puzzle</h2>
-    <p>A grid. Some cells hold a diagonal mirror, which you may set to <code>/</code> or <code>\</code>. Some cells hold a solid block. A beam enters at a fixed port and travels in straight lines, turning ninety degrees at every mirror it meets. Choose the orientations so the beam leaves through the target port.</p>
-    <p>Membership in NP is immediate. Reflection is its own inverse, so the beam can never enter a loop, since a repeated state would need two predecessors, and it halts within <code>4n&sup2;</code> steps. An assignment of orientations is therefore a certificate you check by simulation. The question is whether you have to search for it.</p>
+    <p>We are given an <em>n</em> by <em>n</em> grid of cells. Some cells hold a diagonal mirror, which you may set to <code>/</code> or <code>\</code>, and some hold a solid block. A beam enters at a fixed port on the boundary and travels in straight lines, turning ninety degrees at every mirror it meets. The problem is to choose the orientations so that the beam leaves through the target port.</p>
+    <p>Membership in NP is immediate. Reflection is its own inverse, so the beam can never enter a loop, since a repeated state would need two predecessors. A state is a cell together with a heading, so there are <code>4n&sup2;</code> of them and the beam halts within that many steps. An assignment of orientations is therefore a certificate you check by simulation. The question is whether you have to search for it.</p>
   </section>
 
   <section>
@@ -288,7 +288,7 @@
   <section class="col">
     <h2>Beams cannot merge</h2>
     <p>Reflection undoes itself, so the beam's step is <strong>reversible</strong>: run it backwards and you get a legal beam again. A useful consequence is that two different beam states can never lead into one: wherever the beam is, there was exactly one place it could have come from.</p>
-    <p>So light in this puzzle cannot be joined. Two separate paths can never merge into one, however the mirrors are arranged. No layout can manage it, because the step is injective.</p>
+    <p>So light in this puzzle cannot be merged. Two separate paths can never merge into one, however the mirrors are arranged. No layout can manage it, because the step is injective.</p>
     <p class="callout">The same reversibility that forbids fan-in is what makes the puzzle easy later on: a beam that ever doubles back retraces its whole path and leaves by the entrance, so a route that reaches the target never passes through the same face of a cell twice.</p>
   </section>
 
@@ -309,7 +309,7 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-        <p>The mid-flight version is easier still than polynomial. Both relations the beam travels along are unordered pairs. A line joins two ports, and a mirror&rsquo;s join is a pair of sides it may be crossed in either direction. Tag each port with which of the two kinds of step comes next and the question becomes plain undirected reachability, which is symmetric logspace, and by Reingold&rsquo;s theorem that is plain <strong>L</strong>.</p>
+        <p>The mid-flight version is easier than polynomial. Both of the moves the beam makes are unordered pairs. A straight run joins the two mirror sides at its ends, and a mirror&rsquo;s join is a pair of its sides the beam may cross either way. Tag each side with which of the two kinds of move comes next and the question becomes plain undirected reachability, which is symmetric logspace, and by Reingold&rsquo;s theorem that is plain <strong>L</strong>.</p>
         <p>So the cost of pre-commitment is real but bounded: it takes the problem from <strong>L</strong> to <strong>P</strong>, and no further. It costs anything at all only when the beam returns to a mirror it has already used. If every mirror were visited at most once the two versions would coincide, since each choice would be used once and could be made greedily on arrival. Everything that separates them lives in the revisits.</p>
     </div>
   </section>
@@ -405,7 +405,7 @@
         </tbody>
       </table>
       </div>
-      <p>It also explains a slack the puzzle shows in play. A mirror in the plane has four sides and a pass consumes two of them, so no beam passes the same mirror more than twice, and mirrors it never reaches are unconstrained. Hence so many settings solve a board that looks tightly constrained.</p>
+      <p>It also explains why so many settings solve a board that looks tightly constrained. A mirror in the plane has four sides and a pass consumes two of them, so no beam passes the same mirror more than twice, and mirrors it never reaches are unconstrained.</p>
     </div>
   </section>
 
@@ -504,7 +504,7 @@
   <section>
     <div class="col">
       <h2>Orbs</h2>
-      <p>The last section ended on what a hard version of this puzzle would need: a mirror somewhere between the plane&rsquo;s and space&rsquo;s. There is a way to get there without touching the mirrors at all. Leave the physics exactly as it is, in whatever dimension you like, and change what counts as solved.</p>
+      <p>The last section ended on what a hard version of this puzzle would need: a mirror falling between the flat one and the one in space. There is a way to get there without touching the mirrors at all. Leave the physics exactly as it is, in whatever dimension you like, and change what counts as solved.</p>
       <p>An <strong>orb</strong> is a cell the beam has to pass through. Reaching the exit is no longer enough: collect every orb on the way, or the level is unsolved. Nothing else about the game changes.</p>
       <p>That is enough to break both proofs. The matching argument works because it needs only some port-disjoint route, so it is free to hand back whichever one falls out of the algorithm. It cannot be told to prefer a route through particular cells, and the leftover turns it returns may well park an orb on one of the stray loops rather than on the path. The short-cut in space fails for the same reason from the other side: it works by deleting a loop, and the loop may be the only part of the route that collects something.</p>
 
@@ -520,8 +520,8 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>Call this a <strong>router</strong>. Two properties matter, and both come straight from the table above.</p>
-      <p><strong>(R1)</strong> A router has a distinguished side &mdash; north, in the orientation drawn &mdash; and a binary choice of which other side to attach it to. Call that side its <strong>stem</strong> and the other two its <strong>branches</strong>, since every passage runs between the stem and one branch.</p>
+      <p>Call this a <strong>router</strong>. Two properties matter, and both come straight from the figure above.</p>
+      <p><strong>(R1)</strong> A router has a distinguished side &mdash; north, in the orientation drawn &mdash; and a binary choice of which other side to attach it to. Call the distinguished side its <strong>stem</strong> and the other two its <strong>branches</strong>, since every passage runs between the stem and one branch.</p>
       <p><strong>(R2)</strong> No setting joins west to east. A flat mirror cannot pass a beam straight through, so the two side ports cannot be connected to each other under any setting. This is the property the plane has and space does not, and the construction rests on it.</p>
       <p>A run of empty cells carries the beam straight across, and that run is one line. To bend it, wall two adjacent sides of a mirror: only one join survives, so the mirror becomes a forced turn. A chain of lines joined by such turns is a <strong>wire</strong>.</p>
 
@@ -541,8 +541,8 @@
       <p>In space the second claim fails: a mirror there does join one pair of its faces straight through, so the gadget needs the orb requirement to rule that out. In the plane the geometry rules it out, and the orbs are free to do the one job the reduction actually needs them for.</p>
 
       <h3 style="margin-top:30px">The reduction</h3>
-      <p>Reduce from <strong>directed Hamiltonian path</strong>: given a digraph <em>G</em> = (<em>V</em>, <em>E</em>) and vertices <em>s</em>, <em>t</em>, is there a directed path from <em>s</em> to <em>t</em> using every vertex exactly once? This is NP-complete, and stays NP-complete when every vertex has in-degree and out-degree at most two (and stays so for planar digraphs too). The bound is what lets a gadget with two in-ports and two out-ports suffice.</p>
-      <p>Given such an instance, first delete every edge into <em>s</em> and every edge out of <em>t</em>. No Hamiltonian <em>s</em>&ndash;<em>t</em> path uses those, so the answer is unchanged. Then build a maze:</p>
+      <p>Reduce from <strong>directed Hamiltonian path</strong>: given a digraph <em>G</em> = (<em>V</em>, <em>E</em>) and vertices <em>s</em>, <em>t</em>, is there a directed path from <em>s</em> to <em>t</em> using every vertex exactly once? This is NP-complete, and remains so when every vertex has in-degree and out-degree at most two, even on planar digraphs. The bound is what lets a gadget with two in-ports and two out-ports suffice.</p>
+      <p>Given such an instance, first delete every edge into <em>s</em> and every edge out of <em>t</em>. No Hamiltonian <em>s</em>&ndash;<em>t</em> path uses those, so the answer is unchanged, and it leaves both of <em>s</em>&rsquo;s in-ports and both of <em>t</em>&rsquo;s out-ports free for the beam to enter and leave by. Then build a maze:</p>
       <div class="stage" style="justify-content:flex-start">
       <table>
         <thead><tr><th>&nbsp;</th><th>construction</th></tr></thead>
@@ -583,7 +583,7 @@
 
     <div class="col" style="margin-top:34px">
       <p>Membership in NP is the other half of the claim. The certificate is an assignment of orientations to the mirrors, and the verifier simulates the beam under that assignment, checking that it leaves by the target port and that every orb lies on the route. The simulation terminates because a beam never enters the same cell heading the same way twice, which bounds it by four steps per cell in the plane and 2<em>d</em> of them in <em>d</em> dimensions, so the check is linear in the size of the board.</p>
-      <p class="callout"><strong>Theorem 2.</strong> <em>With orbs, the puzzle is NP-complete in every dimension from two up.</em> Hardness is by reduction from directed Hamiltonian path on planar digraphs of in-degree and out-degree at most two, and membership in NP is by simulating the beam under a proposed assignment of orientations. One rule about which cells the beam must touch carries the problem the whole way from Theorem 1, and because the argument is made in the plane it holds in space and above, where a flat maze is only a box one layer deep.</p>
+      <p class="callout"><strong>Theorem 2.</strong> <em>With orbs, the puzzle is NP-complete in every dimension from two up.</em> Hardness is by reduction from directed Hamiltonian path with in-degree and out-degree at most two, and membership in NP is by simulating the beam under a proposed assignment of orientations. One rule about which cells the beam must touch carries the problem the whole way from Theorem 1, and because the argument is made in the plane it holds in space and above, where a flat maze is only a box one layer deep.</p>
       <p style="font-size:.92rem; color:var(--ink-2)">The degree-bounded form of the source problem rests on Plesn&iacute;k (<em>Information Processing Letters</em> 8, 1979), who proved the Hamiltonian <em>cycle</em> problem NP-complete for planar digraphs whose vertices all have in-degree and out-degree at most two. The path version used here follows by splitting one vertex into a source carrying its out-edges and a sink carrying its in-edges, which leaves both the planarity and the degree bounds intact.</p>
       <p>Earlier the question was what a hard version would need: a mirror whose settings can be wired into a choice, and a requirement that stops the beam taking the shortest route to the exit. Both came without altering the mirror. Walling one side does the first &mdash; a free choice between two turns becomes a switch with a common port. Requiring the orbs does the second, since otherwise the beam need only reach the exit.</p>
       <p>The mirrors are unchanged, in unchanged dimensions. All that is new is a set of cells the beam has to visit, and the hardness that follows has nothing to do with reflection. It is the difficulty that makes Hamiltonian path hard in the first place: one route, and every required vertex on it.</p>
@@ -628,7 +628,7 @@
     <figure>
       <div class="stage"><div class="board" id="p20"></div></div>
       <figcaption><b>Figure 11 &mdash; the shared line</b>
-        Walled to a single vertical passage, with a router at either end. The rail arrives from the west and the clause wire from the east, and both need the same two ports, so the setting decides which gets through. The other turns into a wall and is absorbed. Running the rail shuts the clause wire out, and leaving the rail alone lets it by.</figcaption>
+        Walled to a single vertical passage, with a router at either end. The rail arrives from the west and the clause wire from the east, and both need the same two ports, so the setting decides which gets through. The other turns aside into a wall and is absorbed. Running the rail shuts the clause wire out, and leaving the rail alone lets it by.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
@@ -649,7 +649,7 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>So the gadget passes exactly when the literal it was pointed at is true. Say that is <em>x</em>. If <em>x</em> is true the beam never ran <em>x</em>&rsquo;s false rail, the line is untouched, and the crossing works. If <em>x</em> is false the rail was run end to end, both ends of the line are already used, and the beam turns into a wall and is absorbed.</p>
+      <p>So the gadget passes exactly when the literal it was pointed at is true. Say that is <em>x</em>. If <em>x</em> is true the beam never ran <em>x</em>&rsquo;s false rail, the line is untouched, and the crossing works. If <em>x</em> is false the rail was run end to end, both ends of the line are already used, and the beam turns aside into a wall and is absorbed.</p>
       <p>What it does not get to do is back out and try &not;<em>y</em> instead. Every mirror is set before the beam is fired, so the two routers are a choice made by whoever sets the board, not a search the beam carries out. A setting that takes the beam through the gadget therefore exists exactly when at least one of the three literals is true, which is what the clause asks for.</p>
 
       <h3 style="margin-top:30px">Why the order gives nothing away</h3>
@@ -671,10 +671,10 @@
       <p>The line before a clause gadget carries an orb, so it is crossed, and by the observation above the beam is then inside that gadget. Its entry router forces the beam onto one of the three literal wires, and each wire runs across the line it shares with that literal&rsquo;s rail. That line is passable only if the rail was left untouched, which by Lemma 4 is exactly the case in which the literal is true. <span style="color:var(--ink-3)">&#9633;</span></p>
       <p>The other direction is the construction read forwards. A satisfying assignment says which rail to take at each variable and which literal to use at each clause, and the beam then runs the backbone and collects the orbs in the order they are numbered. The board has one gadget per variable and per clause and wires of polynomial length, so it is written down in polynomial time. Membership in NP is as before, the certificate being an assignment of orientations and the verifier a simulation of the beam, which here reads off the sequence in which the orbs are crossed and compares it with the one the input names. <span style="color:var(--ink-3)">&#9633;</span></p>
       <p>One orb in the layout does nothing but separate the variable half of the backbone from the clause half, and it is there for the argument rather than for the board. Lemma 4 needs every orb in the clause half to stand later than every orb in the variable half, and without the separator that holds everywhere except at the join between the two, where leaving the last variable&rsquo;s rail puts the beam on a line carrying the very orb it still owed. The separator removes the exception.</p>
-      <p>The embedding is explicit. Each variable takes two bands of four rows, one for each of its rails, with the selector and the merger side by side in the left margin, which keeps the backbone local rather than sending it across the board twice per variable. Each clause takes a fixed block of columns carrying its four routers together with the three lines its literals share, and its wires reach those lines from below, crossing the rails on empty cells, which is free for the reason given earlier. A variable therefore adds a constant number of rows and a clause a constant number of columns, so for <em>n</em> variables and <em>m</em> clauses the board is O(<em>n</em> + <em>m</em>) cells on a side.</p>
+      <p>The embedding is explicit. Each variable takes two bands of four rows, one for each of its rails, with the selector and the merger side by side in the left margin, which keeps the backbone local rather than sending it across the board twice per variable. Each clause takes a fixed block of columns carrying its four routers together with the three lines its literals share, and its wires reach those lines from below, crossing the rails on empty cells, which costs nothing because the two wires use disjoint pairs of a cell&rsquo;s sides. A variable therefore adds a constant number of rows and a clause a constant number of columns, so for <em>n</em> variables and <em>m</em> clauses the board is O(<em>n</em> + <em>m</em>) cells on a side.</p>
       <p class="callout"><strong>Theorem 3.</strong> <em>The puzzle stays NP-complete in every dimension from two up when the order the orbs must be collected in is given as part of the input.</em> Hardness is by reduction from 3-satisfiability, and membership in NP is again by simulating the beam under a proposed assignment, the verifier now also checking that the orbs arrive in the given order. The hint prunes the search without changing the complexity.</p>
-      <p>Theorem 3 does not subsume Theorem 2. Dropping the order only ever adds solutions, since a route that collects the orbs in the given order collects them in any case, so a board unsolvable in one particular order may be solvable in some other. These boards are exactly that case. Lemma 4 is the only place the order is used and it carries real weight: without it the beam may leave a rail through one of its shared lines, reach the clause half early, and still arrive at the exit having collected everything in some other sequence. The unordered puzzle has to be settled on its own terms, which is what Theorem 2 does, so neither result is a corollary of the other.</p>
-      <p>How many orbs there are is a separate question. This construction spends one per variable and one per clause, so it says nothing about a board carrying only a handful. Take the number of orbs <code>k</code> as a parameter. At <code>k</code> = 0 the puzzle is Theorem 1 and so in P, and whether it is fixed-parameter tractable in <code>k</code> or W[1]-hard, the parameterised counterpart of NP-hard, is open. Nothing here settles even whether it is in P for each fixed <code>k</code>. The <code>k!</code> bound ties the two variants together in one direction only. It is an FPT-reduction from the unordered puzzle to the ordered one, so an FPT algorithm for the ordered version would give one for the unordered, and W[1]-hardness of the unordered version would carry up to the ordered. The converse is not available, for the same reason Theorem 3 does not subsume Theorem 2.</p>
+      <p>Theorem 3 does not subsume Theorem 2. Dropping the order only ever adds solutions, since a route that collects the orbs in the given order collects them in any case, so a board unsolvable in one particular order may be solvable in some other. These boards are exactly that case. Lemma 4 is the only place the order is used, and it carries real weight: without it the beam may leave a rail through one of its shared lines, reach the clause half early, and still arrive at the exit having collected everything in some other sequence. The unordered puzzle has to be settled on its own terms, which is what Theorem 2 does, so neither result is a corollary of the other.</p>
+      <p>How many orbs there are is a separate question. This construction spends one per variable and one per clause, so it says nothing about a board carrying only a handful. Take the number of orbs <code>k</code> as a parameter. At <code>k</code> = 0 the puzzle is the one Theorem 1 settles, and so in P, and whether it is fixed-parameter tractable in <code>k</code> or W[1]-hard, the parameterised counterpart of NP-hard, is open. Nothing here settles even whether it is in P for each fixed <code>k</code>. The <code>k!</code> bound ties the two variants together in one direction only. It is an FPT-reduction from the unordered puzzle to the ordered one, so an FPT algorithm for the ordered version would give one for the unordered, and W[1]-hardness of the unordered version would carry up to the ordered. The converse is not available, for the same reason Theorem 3 does not subsume Theorem 2.</p>
     </div>
   </section>
 
