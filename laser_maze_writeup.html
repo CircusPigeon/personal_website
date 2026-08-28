@@ -130,9 +130,13 @@
     color: var(--ink-3); margin: 0 0 14px;
   }
   h2 {
+    /* The section title is what separates one stretch of the piece from
+       the next, so it carries that on its own: large, heavy, and given
+       room above rather than ruled off. */
     font-family: Archivo, system-ui, sans-serif;
-    font-weight: 600; font-size: 1.5rem; letter-spacing: -0.01em;
-    margin: 0 0 4px; text-wrap: balance;
+    font-weight: 700; font-size: clamp(1.5rem, 2.4vw, 1.78rem);
+    line-height: 1.15; letter-spacing: -0.018em;
+    margin: 0 0 10px; text-wrap: balance;
   }
   h3 {
     font-family: Archivo, system-ui, sans-serif;
@@ -150,7 +154,20 @@
   hr { border: 0; border-top: 1px solid var(--rule); margin: 0; }
 
   header { margin-bottom: 56px; }
-  section { margin-top: 64px; }
+  section { margin-top: 92px; }
+
+  /* ---- divisions -------------------------------------------------------
+     The four headline titles. No rule and no label: they carry themselves on
+     size and on the space above them. */
+  .division { max-width: 34rem; margin: 122px auto 0; }
+  .division.first { margin-top: 0; }
+  .division h2 {
+    font-size: clamp(2.05rem, 4.3vw, 2.72rem); font-weight: 700;
+    line-height: 1.05; letter-spacing: -0.028em; margin: 0;
+  }
+  .division p.lede { color: var(--ink-2); margin-top: 13px; font-size: 1.06rem; }
+  .division + section { margin-top: 42px; }
+
 
   /* ---- figures ---------------------------------------------------------- */
   figure {
@@ -240,8 +257,13 @@
   <header class="col">
     <p class="eyebrow">Mirror puzzles &middot; polynomial, then NP-complete</p>
     <h1>Mirrors, Matchings, and Satisfiability</h1>
-    <p class="deck">A laser maze looks like it should be hard to solve. It is not. A mirror only ever pairs up its four sides, and once you see that, the whole puzzle becomes a graph matching problem that a classical algorithm settles, in every dimension. Then an additional rule about which cells the beam must touch takes the same puzzle all the way to NP-complete.</p>
+    <p class="deck">While a laser maze may look complicated, there is actually a polynomial-time algorithm to find a solution. A mirror only ever pairs up its four sides, and with this observation the whole puzzle becomes a graph matching problem that the classic Blossom algorithm can solve. Interestingly, this extends to higher dimensions. However, an additional rule about which cells the beam must pass through (by adding collectible orbs) makes the same puzzle NP-complete. This is true regardless of whether the orbs can be collected in any order, or whether a specific ordering is required.</p>
   </header>
+
+  <section class="division first">
+    <h2>Introduction</h2>
+    <p class="lede">The rules, the single fact about reflection that everything rests on, and what it costs to set the mirrors before firing rather than during.</p>
+  </section>
 
   <section class="col">
     <h2>The puzzle</h2>
@@ -287,9 +309,14 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-        <p>The mid-flight version is easier still than polynomial. Both relations the beam travels along are unordered pairs. A corridor joins two ports, and a mirror&rsquo;s join is a pair of sides it may be crossed in either direction. Tag each port with which of the two kinds of step comes next and the question becomes plain undirected reachability, which is symmetric logspace, and by Reingold&rsquo;s theorem that is plain <strong>L</strong>.</p>
+        <p>The mid-flight version is easier still than polynomial. Both relations the beam travels along are unordered pairs. A line joins two ports, and a mirror&rsquo;s join is a pair of sides it may be crossed in either direction. Tag each port with which of the two kinds of step comes next and the question becomes plain undirected reachability, which is symmetric logspace, and by Reingold&rsquo;s theorem that is plain <strong>L</strong>.</p>
         <p>So the cost of pre-commitment is real but bounded: it takes the problem from <strong>L</strong> to <strong>P</strong>, and no further. It costs anything at all only when the beam returns to a mirror it has already used. If every mirror were visited at most once the two versions would coincide, since each choice would be used once and could be made greedily on arrival. Everything that separates them lives in the revisits.</p>
     </div>
+  </section>
+
+  <section class="division">
+    <h2>No orbs is in P for every dimension</h2>
+    <p class="lede">A mirror pairs up its sides. That turns a board into a graph whose perfect matchings are exactly its solutions, and the argument carries into every dimension.</p>
   </section>
 
   <section>
@@ -316,7 +343,7 @@
   <section>
     <div class="col">
       <h2>The whole maze is one graph</h2>
-      <p>Give every mirror four <strong>ports</strong>, one per side. Two kinds of edge join them. <strong>Corridor</strong> edges are fixed by the layout: leave a port, follow the straight run, and see what the beam meets: another mirror&rsquo;s port, a block, or the edge of the board. <strong>Turn</strong> edges are the square from the last section, and drawn on the board that square becomes a small diamond inside each mirror cell.</p>
+      <p>Give every mirror four <strong>ports</strong>, one per side. Two kinds of edge join them. <strong>Line</strong> edges are fixed by the layout: leave a port, follow the straight run, and see what the beam meets: another mirror&rsquo;s port, a block, or the edge of the board. <strong>Turn</strong> edges are the square from the last section, and drawn on the board that square becomes a small diamond inside each mirror cell.</p>
       <p>Step through the construction on a four-mirror board.</p>
     </div>
 
@@ -327,11 +354,11 @@
       </div>
       <div class="verdict col" id="v10"></div>
       <figcaption><b>Figure 4 &mdash; one maze, redrawn as a matching problem</b>
-        The numbered buttons step through the construction. The beam enters at the left and must leave at the bottom. Nothing here is a metaphor: the ports really are the four sides of each mirror, the corridor edges really are the corridors, and the diamond really is the four turns that mirror can make.</figcaption>
+        The numbered buttons step through the construction. The beam enters at the left and must leave at the bottom. Nothing here is a metaphor: the ports really are the four sides of each mirror, the line edges really are the lines, and the diamond really is the four turns that mirror can make.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>That leaves one step, and it completes the argument. A beam route <strong>alternates</strong>: corridor, turn, corridor, turn, and out. Corridor edges never share a port, so they are a <strong>matching</strong>, and a path that alternates in and out of a matching, running between two ports the matching misses, is exactly an <strong>augmenting path</strong>.</p>
+      <p>That leaves one step, and it completes the argument. A beam route <strong>alternates</strong>: line, turn, line, turn, and out. Line edges never share a port, so they are a <strong>matching</strong>, and a path that alternates in and out of a matching, running between two ports the matching misses, is exactly an <strong>augmenting path</strong>.</p>
       <p>Two things are needed to make that an equivalence. A real route never uses a port twice: to do so the beam would have to run through one of a mirror&rsquo;s joins in both directions, and a beam that doubles back retraces its whole path and leaves by the entrance. And any port-disjoint path can be built: the turns it makes at a mirror share no port, so by the square argument they are always one of the two legal settings. Mirrors the route misses, like <em>D</em> above, can be set however you like.</p>
       <h3 style="margin-top:30px">What the matching actually is</h3>
       <p>Being exact matters here, because the matching is not itself the list of settings. Take every port, four per mirror and sixteen here, and add two more vertices for the entry and the target. Eighteen in all. A perfect matching pairs them up, and for this board it comes out as nine edges:</p>
@@ -339,13 +366,13 @@
       <table>
         <thead><tr><th>edges</th><th>kind</th><th>what they are</th></tr></thead>
         <tbody>
-          <tr><td>IN&ndash;A<sub>W</sub>,&nbsp; A<sub>S</sub>&ndash;B<sub>N</sub>,&nbsp; B<sub>E</sub>&ndash;C<sub>W</sub>,&nbsp; C<sub>S</sub>&ndash;OUT</td><td class="t">corridor</td><td>the four corridors the beam travels</td></tr>
+          <tr><td>IN&ndash;A<sub>W</sub>,&nbsp; A<sub>S</sub>&ndash;B<sub>N</sub>,&nbsp; B<sub>E</sub>&ndash;C<sub>W</sub>,&nbsp; C<sub>S</sub>&ndash;OUT</td><td class="t">line</td><td>the four lines the beam travels</td></tr>
           <tr><td>A<sub>N</sub>&ndash;A<sub>E</sub>,&nbsp; B<sub>W</sub>&ndash;B<sub>S</sub>,&nbsp; C<sub>N</sub>&ndash;C<sub>E</sub></td><td class="f">turn</td><td>at each mirror the beam visits, the turn it does not use</td></tr>
           <tr><td>D<sub>W</sub>&ndash;D<sub>N</sub>,&nbsp; D<sub>E</sub>&ndash;D<sub>S</sub></td><td class="f">turn</td><td>both turns of the mirror the beam misses</td></tr>
         </tbody>
       </table>
       </div>
-      <p style="margin-top:20px">Four plus five is nine, covering all eighteen. The beam&rsquo;s path sits in the matching as its corridor edges, and the turn edges are what the path leaves over.</p>
+      <p style="margin-top:20px">Four plus five is nine, covering all eighteen. The beam&rsquo;s path sits in the matching as its line edges, and the turn edges are what the path leaves over.</p>
       <p>And that leftover is exactly where the settings are written. At mirror A the beam turns west-to-south, and the matching holds A<sub>N</sub>&ndash;A<sub>E</sub>, the other half of the same setting. A mirror set to <code>\</code> joins W&ndash;S and E&ndash;N. The beam uses one of those and the matching takes the other. So reading a solution off is immediate: a leftover turn joining N to E means <code>\</code>, one joining W to N means <code>/</code>.</p>
       <p>Three cases, and only the middle one is the picture people usually have:</p>
       <div class="stage" style="justify-content:flex-start">
@@ -359,7 +386,7 @@
       </table>
       </div>
       <p style="margin-top:20px">Every case pairs up neatly, and that is what the argument needs: a perfect matching exists exactly when a legal beam route does.</p>
-      <p class="callout">So finding a solution is finding an augmenting path, and Edmonds&rsquo; algorithm has done that in polynomial time since 1965. One caveat for the fastidious: a perfect matching may differ from the corridor matching by some closed loops as well as by the route. Those loops are harmless: the route is the piece joining the two ports the corridors missed, and that is the piece you read the settings from.</p>
+      <p class="callout">So finding a solution is finding an augmenting path, and Edmonds&rsquo; algorithm has done that in polynomial time since 1965. One caveat for the fastidious: a perfect matching may differ from the line matching by some closed loops as well as by the route. Those loops are harmless: the route is the piece joining the two ports the lines missed, and that is the piece you read the settings from.</p>
     </div>
   </section>
 
@@ -371,9 +398,9 @@
       <table>
         <thead><tr><th>&nbsp;</th><th>step</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Build the port graph: four ports per mirror, corridor edges, turn edges.</td></tr>
-          <tr><td>2</td><td>Delete every dead port, one whose corridor runs into a block or off the board.</td></tr>
-          <tr><td>3</td><td>The entry and target ports are now the only ports the corridor matching misses.</td></tr>
+          <tr><td>1</td><td>Build the port graph: four ports per mirror, line edges, turn edges.</td></tr>
+          <tr><td>2</td><td>Delete every dead port, one whose line runs into a block or off the board.</td></tr>
+          <tr><td>3</td><td>The entry and target ports are now the only ports the line matching misses.</td></tr>
           <tr><td>4</td><td>Ask whether the graph has a perfect matching. Edmonds&rsquo; algorithm answers in polynomial time, and the matching itself hands back the mirror settings.</td></tr>
         </tbody>
       </table>
@@ -437,9 +464,9 @@
       <table>
         <thead><tr><th>&nbsp;</th><th>step</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>Build the port graph: <strong>six</strong> ports per mirror, corridor edges as before, and a turn edge between each pair of a mirror&rsquo;s ports, since in space all fifteen are legal.</td></tr>
-          <tr><td>2</td><td>Delete every dead port, one whose corridor runs into a block or off the board.</td></tr>
-          <tr><td>3</td><td>The entry and target ports are now the only ports the corridor matching misses.</td></tr>
+          <tr><td>1</td><td>Build the port graph: <strong>six</strong> ports per mirror, line edges as before, and a turn edge between each pair of a mirror&rsquo;s ports, since in space all fifteen are legal.</td></tr>
+          <tr><td>2</td><td>Delete every dead port, one whose line runs into a block or off the board.</td></tr>
+          <tr><td>3</td><td>The entry and target ports are now the only ports the line matching misses.</td></tr>
           <tr><td>4</td><td>Ask for a perfect matching. If there is none, the puzzle is unsolvable.</td></tr>
           <tr><td class="f">5</td><td class="f">Read the route out of the matching, and <strong>short-cut</strong> it: wherever it visits a mirror more than once, join the face it first arrived by to the face it finally left by and delete the detour. Now give every mirror on the route any orientation containing its single join. The rest are free.</td></tr>
         </tbody>
@@ -462,11 +489,17 @@
         </tbody>
       </table>
       </div>
-      <p style="margin-top:20px">From three up the answer is always all of them &mdash; all <code>d</code>(2<code>d</code>&minus;1) pairs, in <code>d</code> dimensions &mdash; and that is the only thing the short-cut needs. So the argument runs unchanged in every dimension above two, and the puzzle is in P in all of them: the same graph, the same matching, the same algorithm, just with <code>2d</code> ports per mirror instead of four. The plane is the exception, and it is in P for its own separate reason.</p>
+      <p style="margin-top:20px">From three up the answer is always all of them &mdash; all <code>d</code>(2<code>d</code>&minus;1) pairs, in <code>d</code> dimensions &mdash; and that is the only thing the short-cut needs. So the argument runs unchanged in every dimension above two, and the puzzle is in P for all of them: the same graph, the same matching, the same algorithm, just with <code>2d</code> ports per mirror instead of four. The plane is the exception, and it is in P for its own separate reason.</p>
+      <p class="callout"><strong>Theorem 1.</strong> <em>With no orbs, the puzzle is in P for every fixed dimension.</em> A board is solvable exactly when its port graph has a perfect matching, and Edmonds&rsquo; algorithm finds one in polynomial time. In the plane the matching names the settings outright. From three dimensions up it need not, and the short-cut turns whatever route it hands back into one that some assignment performs.</p>
       <p>The two cases are easy for opposite reasons. In the plane a mirror is too restricted to cause trouble: it cannot pass a beam straight through, so any two compatible-looking joins really are compatible. In space it is too permissive: it reaches every face from every other, so a route that returns to a mirror can always be spliced into one that does not. A hard version would need a mirror between the two extremes, at which a repeat visit is both possible and constrained.</p>
     </div>
   </section>
 
+
+  <section class="division">
+    <h2>Unordered orbs is NP-complete</h2>
+    <p class="lede">Require the beam to cross a given set of cells and both proofs above fail. Directed Hamiltonian path reduces to what is left.</p>
+  </section>
 
   <section>
     <div class="col">
@@ -490,7 +523,7 @@
       <p>Call this a <strong>router</strong>. Two properties matter, and both come straight from the table above.</p>
       <p><strong>(R1)</strong> A router has a distinguished side &mdash; north, in the orientation drawn &mdash; and a binary choice of which other side to attach it to. Call that side its <strong>stem</strong> and the other two its <strong>branches</strong>, since every passage runs between the stem and one branch.</p>
       <p><strong>(R2)</strong> No setting joins west to east. A flat mirror cannot pass a beam straight through, so the two side ports cannot be connected to each other under any setting. This is the property the plane has and space does not, and the construction rests on it.</p>
-      <p>A run of empty cells carries the beam in a straight line, and a line of them is a wire. To turn a wire, wall two adjacent sides of a mirror: that leaves a single usable join, so the mirror becomes a forced turn, and a corner of a wire.</p>
+      <p>A run of empty cells carries the beam straight across, and that run is one line. To bend it, wall two adjacent sides of a mirror: only one join survives, so the mirror becomes a forced turn. A chain of lines joined by such turns is a <strong>wire</strong>.</p>
 
       <h3 style="margin-top:30px">The vertex gadget</h3>
       <p>Stack three cells in a column: a router with its south side walled, an empty cell holding an orb with its west and east sides walled, and a router with its north side walled. Write in<sub>1</sub>, in<sub>2</sub> for the two open sides of the lower router and out<sub>1</sub>, out<sub>2</sub> for those of the upper one.</p>
@@ -508,7 +541,7 @@
       <p>In space the second claim fails: a mirror there does join one pair of its faces straight through, so the gadget needs the orb requirement to rule that out. In the plane the geometry rules it out, and the orbs are free to do the one job the reduction actually needs them for.</p>
 
       <h3 style="margin-top:30px">The reduction</h3>
-      <p>Reduce from <strong>directed Hamiltonian path</strong>: given a digraph <em>G</em> = (<em>V</em>, <em>E</em>) and vertices <em>s</em>, <em>t</em>, is there a directed path from <em>s</em> to <em>t</em> using every vertex exactly once? This is NP-complete, and stays NP-complete when every vertex has in-degree and out-degree at most two (Plesn&iacute;k 1979, for planar digraphs under those bounds). The bound is what lets a gadget with two in-ports and two out-ports suffice.</p>
+      <p>Reduce from <strong>directed Hamiltonian path</strong>: given a digraph <em>G</em> = (<em>V</em>, <em>E</em>) and vertices <em>s</em>, <em>t</em>, is there a directed path from <em>s</em> to <em>t</em> using every vertex exactly once? This is NP-complete, and stays NP-complete when every vertex has in-degree and out-degree at most two (and stays so for planar digraphs too). The bound is what lets a gadget with two in-ports and two out-ports suffice.</p>
       <p>Given such an instance, first delete every edge into <em>s</em> and every edge out of <em>t</em>. No Hamiltonian <em>s</em>&ndash;<em>t</em> path uses those, so the answer is unchanged. Then build a maze:</p>
       <div class="stage" style="justify-content:flex-start">
       <table>
@@ -549,12 +582,17 @@
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <p>Membership in NP is the other half of the claim, and it is immediate: given a proposed set of orientations, check them by firing the beam once. A beam never enters the same cell heading the same way twice, so it halts within four steps per cell in the plane, and 2<em>d</em> of them in <em>d</em> dimensions.</p>
-      <p class="callout"><strong>With orbs, the puzzle is NP-complete.</strong> Without them it is in P, by the matching argument above, in every dimension. One rule about which cells the beam must touch moves it the whole way across, and because the argument is made in the plane it holds in space and above, where a flat maze is only a box one layer deep.</p>
-      <p style="font-size:.92rem; color:var(--ink-2)">The degree-bounded form of the source problem is Plesn&iacute;k&rsquo;s (<em>Information Processing Letters</em> 8, 1979), who proved both the cycle and the path version NP-complete for planar digraphs whose vertices all have in-degree and out-degree at most two.</p>
+      <p>Membership in NP is the other half of the claim. The certificate is an assignment of orientations to the mirrors, and the verifier simulates the beam under that assignment, checking that it leaves by the target port and that every orb lies on the route. The simulation terminates because a beam never enters the same cell heading the same way twice, which bounds it by four steps per cell in the plane and 2<em>d</em> of them in <em>d</em> dimensions, so the check is linear in the size of the board.</p>
+      <p class="callout"><strong>Theorem 2.</strong> <em>With orbs, the puzzle is NP-complete in every dimension from two up.</em> Hardness is by reduction from directed Hamiltonian path on planar digraphs of in-degree and out-degree at most two, and membership in NP is by simulating the beam under a proposed assignment of orientations. One rule about which cells the beam must touch carries the problem the whole way from Theorem 1, and because the argument is made in the plane it holds in space and above, where a flat maze is only a box one layer deep.</p>
+      <p style="font-size:.92rem; color:var(--ink-2)">The degree-bounded form of the source problem rests on Plesn&iacute;k (<em>Information Processing Letters</em> 8, 1979), who proved the Hamiltonian <em>cycle</em> problem NP-complete for planar digraphs whose vertices all have in-degree and out-degree at most two. The path version used here follows by splitting one vertex into a source carrying its out-edges and a sink carrying its in-edges, which leaves both the planarity and the degree bounds intact.</p>
       <p>Earlier the question was what a hard version would need: a mirror whose settings can be wired into a choice, and a requirement that stops the beam taking the shortest route to the exit. Both came without altering the mirror. Walling one side does the first &mdash; a free choice between two turns becomes a switch with a common port. Requiring the orbs does the second, since otherwise the beam need only reach the exit.</p>
       <p>The mirrors are unchanged, in unchanged dimensions. All that is new is a set of cells the beam has to visit, and the hardness that follows has nothing to do with reflection. It is the difficulty that makes Hamiltonian path hard in the first place: one route, and every required vertex on it.</p>
     </div>
+  </section>
+
+  <section class="division">
+    <h2>Ordered orbs is NP-complete</h2>
+    <p class="lede">Give the solver the collection order as well and the puzzle is hard still, by a reduction from 3-satisfiability.</p>
   </section>
 
   <section>
@@ -567,8 +605,8 @@
 
       <h3 style="margin-top:30px">Fan-out without copying</h3>
       <p>A satisfiability reduction has to let one variable be read by every clause that mentions it, and that is awkward here, because a beam cannot copy itself. Reflection is reversible, so beams never merge and never split.</p>
-      <p>What it can do is get in its own way. The route is one continuous path and it never runs down the same corridor twice, because a beam that doubles back retraces its steps and leaves by the entrance. So a corridor the route uses early is closed to it later.</p>
-      <p>That is enough to record a bit. Lay a long line of corridors and let the route either run its whole length or keep off it altogether. Call the line a <strong>rail</strong>. Running the rail uses up every corridor along it at once, so one decision, taken in one place, can be read at as many places as the rail is long, and nothing has been copied.</p>
+      <p>What it can do is get in its own way. The route is one continuous path and it never runs down the same line twice, because a beam that doubles back retraces its steps and leaves by the entrance. So a line the route uses early is closed to it later.</p>
+      <p>That is enough to record a bit. Lay a long chain of lines and let the route either run its whole length or keep off it altogether. Call the chain a <strong>rail</strong>. Running the rail uses up every line along it at once, so one decision, taken in one place, can be read at as many places as the rail is long, and nothing has been copied.</p>
 
       <h3 style="margin-top:30px">The construction</h3>
       <p>Reduce from <strong>3-satisfiability</strong>: given a Boolean formula in conjunctive normal form with three literals per clause, is there an assignment making every clause true? Every cell not named below is walled, so the beam travels only along the wires laid for it.</p>
@@ -577,19 +615,19 @@
         <thead><tr><th>piece</th><th>what it is</th><th>what it does</th></tr></thead>
         <tbody>
           <tr><td>router</td><td>a mirror with one side walled</td><td>both surviving joins share the side opposite the wall, so it carries one passage: a binary choice one way, a merge the other</td></tr>
-          <tr><td>backbone</td><td>a chain of corridors, an orb on each, joined by routers</td><td>drives the beam through every variable gadget in turn, then through every clause gadget</td></tr>
+          <tr><td>backbone</td><td>a chain of lines, an orb on each, joined by routers</td><td>drives the beam through every variable gadget in turn, then through every clause gadget</td></tr>
           <tr><td>variable</td><td>a router opening onto its two rails, one standing for true and one for false</td><td>the rail taken is used up end to end, the other left untouched</td></tr>
-          <tr><td class="f">shared corridor</td><td class="f">one corridor of a rail, with a router at each end</td><td class="f">a rail and one clause wire both need it, and a router carries one passage, so they exclude each other</td></tr>
-          <tr><td>clause</td><td>a small tree of routers over three literal wires</td><td>lets the beam through when some literal's corridor is still free</td></tr>
+          <tr><td class="f">shared line</td><td class="f">one line of a rail, with a router at each end</td><td class="f">a rail and one clause wire both need it, and a router carries one passage, so they exclude each other</td></tr>
+          <tr><td>clause</td><td>a small tree of routers over three literal wires</td><td>lets the beam through when some literal's line is still free</td></tr>
         </tbody>
       </table>
       </div>
-      <p style="margin-top:20px">The corridors shared with the literal <em>x</em> sit on the rail standing for <em>x</em> being false, so one of them is free exactly when the literal is true. A variable occurring five times gets five of them spaced along that rail, and running the rail closes all five at once.</p>
+      <p style="margin-top:20px">The lines shared with the literal <em>x</em> sit on the rail standing for <em>x</em> being false, so one of them is free exactly when the literal is true. A variable occurring five times gets five of them spaced along that rail, and running the rail closes all five at once. Nothing bounds how often a variable may occur. The reduction from Hamiltonian path needed a degree bound because a vertex gadget has four ports and no more, but a rail has no such ceiling: it is made as long as the formula asks, and one passage spends the whole of it.</p>
     </div>
 
     <figure>
       <div class="stage"><div class="board" id="p20"></div></div>
-      <figcaption><b>Figure 11 &mdash; the shared corridor</b>
+      <figcaption><b>Figure 11 &mdash; the shared line</b>
         Walled to a single vertical passage, with a router at either end. The rail arrives from the west and the clause wire from the east, and both need the same two ports, so the setting decides which gets through. The other turns into a wall and is absorbed. Running the rail shuts the clause wire out, and leaving the rail alone lets it by.</figcaption>
     </figure>
 
@@ -600,39 +638,49 @@
       <h3 style="margin-top:30px">The clause gadget</h3>
       <p>Take the clause (<em>x</em> &or; &not;<em>y</em> &or; <em>z</em>). Its gadget has to pass the beam exactly when one of those three literals is true, and it comes in three parts.</p>
       <p><strong>Choosing a literal.</strong> One router offers two ways on, so two routers in a row offer three. The beam arrives from the backbone at the first router&rsquo;s stem and leaves either straight onto the wire for <em>x</em>, or onward to a second router, which puts it on the wire for &not;<em>y</em> or the wire for <em>z</em>.</p>
-      <p><strong>Crossing.</strong> Each of the three wires runs to the shared corridor belonging to its own literal and crosses it, in at one end and out at the other. The wire for <em>x</em> meets a corridor on <em>x</em>&rsquo;s false rail, the wire for &not;<em>y</em> meets one on <em>y</em>&rsquo;s true rail, and the wire for <em>z</em> meets one on <em>z</em>&rsquo;s false rail.</p>
+      <p><strong>Crossing.</strong> Each of the three wires runs to the shared line belonging to its own literal and crosses it, in at one end and out at the other. The wire for <em>x</em> meets a line on <em>x</em>&rsquo;s false rail, the wire for &not;<em>y</em> meets one on <em>y</em>&rsquo;s true rail, and the wire for <em>z</em> meets one on <em>z</em>&rsquo;s false rail.</p>
       <p><strong>Merging.</strong> Two more routers put the three wires back together, since a router taken the other way carries either branch to its stem, and the beam rejoins the backbone.</p>
-      <p>So the gadget passes exactly when the literal it was pointed at is true. Say that is <em>x</em>. If <em>x</em> is true the beam never ran <em>x</em>&rsquo;s false rail, the corridor is untouched, and the crossing works. If <em>x</em> is false the rail was run end to end, both ends of the corridor are already used, and the beam turns into a wall and is absorbed.</p>
-      <p>What it does not get to do is back out and try &not;<em>y</em> instead. Every mirror is set before the beam is fired, so the two routers are a choice made by whoever sets the board, not a search the beam carries out. A setting that takes the beam through the gadget therefore exists exactly when at least one of the three literals is true, which is what the clause asks for.</p>
     </div>
 
     <figure>
       <div class="stage"><div class="board" id="p21"></div></div>
       <figcaption><b>Figure 12 &mdash; inside a clause gadget</b>
-        A schematic rather than a grid, unlike Figure 9, since what matters here is which wire reaches which corridor. The clause (<em>x</em> &or; &not;<em>y</em> &or; <em>z</em>). Two routers on the left choose which of the three wires the beam takes, each wire crosses the shared corridor belonging to its literal, and two routers on the right put them back together. Here the beam has been pointed along &not;<em>y</em>, whose corridor is untouched because <em>y</em>&rsquo;s true rail was never run. The wire for <em>x</em> is blocked: <em>x</em> is false, so its false rail was run end to end and both ends of that corridor are spoken for. The wire for <em>z</em> would have worked too. Nothing is tried and abandoned &mdash; the settings fix the way through before the beam is fired.</figcaption>
+        A schematic rather than a grid, unlike Figure 9, since what matters here is which wire reaches which line. The clause (<em>x</em> &or; &not;<em>y</em> &or; <em>z</em>). Two routers on the left choose which of the three wires the beam takes, each wire crosses the shared line belonging to its literal, and two routers on the right put them back together. Here the beam has been pointed along &not;<em>y</em>, whose line is untouched because <em>y</em>&rsquo;s true rail was never run. The wire for <em>x</em> is blocked: <em>x</em> is false, so its false rail was run end to end and both ends of that line are spoken for. The wire for <em>z</em> would have worked too. Nothing is tried and abandoned &mdash; the settings fix the way through before the beam is fired.</figcaption>
     </figure>
 
     <div class="col" style="margin-top:34px">
-      <h3>Why the order gives nothing away</h3>
-      <p>Every orb sits on the backbone, in the order it is laid out, so every solution of every instance collects them in the same sequence. That sequence can be written down from the formula without solving anything, and it is the same whether the formula is satisfiable or not. A solver handed it learns nothing about the answer.</p>
+      <p>So the gadget passes exactly when the literal it was pointed at is true. Say that is <em>x</em>. If <em>x</em> is true the beam never ran <em>x</em>&rsquo;s false rail, the line is untouched, and the crossing works. If <em>x</em> is false the rail was run end to end, both ends of the line are already used, and the beam turns into a wall and is absorbed.</p>
+      <p>What it does not get to do is back out and try &not;<em>y</em> instead. Every mirror is set before the beam is fired, so the two routers are a choice made by whoever sets the board, not a search the beam carries out. A setting that takes the beam through the gadget therefore exists exactly when at least one of the three literals is true, which is what the clause asks for.</p>
 
-      <h3 style="margin-top:30px">Correctness</h3>
-      <p>Each backbone corridor has a router stem at either end, and crossing a corridor spends both of its ports, so a beam that crosses one comes out inside the gadget on the far side. There is nowhere else for it to go, and both halves of the argument follow from that.</p>
+      <h3 style="margin-top:30px">Why the order gives nothing away</h3>
+      <p>Every orb sits on the backbone, in the order it is laid out, so every solution of every instance collects them in the same sequence. That sequence can be written down from the formula without solving anything, and it is the same whether the formula is satisfiable or not. A solver handed it learns nothing about the answer.</p>
+    </div>
+
+    <figure>
+      <div class="stage"><div class="board" id="p22"></div></div>
+      <figcaption><b>Figure 13 &mdash; the whole board</b>
+        Figure 12 from further off. The first clause is the one drawn there, and the assignment is the one it depicts: <em>x</em> and <em>y</em> false, <em>z</em> true. The whole construction for (<em>x</em> &or; &not;<em>y</em> &or; <em>z</em>) &and; (&not;<em>x</em> &or; <em>y</em> &or; &not;<em>z</em>), with the gadgets as blocks since Figures 11 and 12 open them up. The backbone enters at the top left, runs the three variable gadgets, passes the separator, and visits both clauses. Each variable sends the beam down one of its two rails, drawn as a loop out and back, and running a rail shuts every line along it. The first clause has two ways through and takes &not;<em>y</em>, the one Figure 12 follows. The second has exactly one, through &not;<em>x</em>. The orbs are numbered in the order the backbone meets them, which the formula alone fixes.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:34px">
+      <h3>Correctness</h3>
+      <p>Each backbone line has a router stem at either end, and crossing a line spends both of its ports, so a beam that crosses one comes out inside the gadget on the far side. There is nowhere else for it to go, and both halves of the argument follow from that.</p>
       <p><strong>Lemma 4.</strong> <em>In any solution the beam runs each variable&rsquo;s chosen rail from end to end, so the rails taken record a consistent assignment.</em></p>
-      <p>A rail&rsquo;s only exits along its length are the corridors it shares, and leaving by one puts the beam on a clause wire, which delivers it to a backbone corridor in the clause half of the board. Crossing that corridor collects an orb standing later in the order than the one the beam still owes, so the route is rejected. If instead the wire meets a router set against it the beam is absorbed, which is no solution either. Every rail is therefore run whole. One of the two is run at each variable, never both and never neither, since the selector is a router and the backbone gives the beam nowhere else to go. <span style="color:var(--ink-3)">&#9633;</span></p>
+      <p>A rail&rsquo;s only exits along its length are the lines it shares, and leaving by one puts the beam on a clause wire, which delivers it to a backbone line in the clause half of the board. Crossing that line collects an orb standing later in the order than the one the beam still owes, so the route is rejected. If instead the wire meets a router set against it the beam is absorbed, which is no solution either. Every rail is therefore run whole. One of the two is run at each variable, never both and never neither, since the selector is a router and the backbone gives the beam nowhere else to go. <span style="color:var(--ink-3)">&#9633;</span></p>
       <p><strong>Lemma 5.</strong> <em>In any solution, every clause has a literal that the assignment of Lemma 4 makes true.</em></p>
-      <p>The corridor before a clause gadget carries an orb, so it is crossed, and by the observation above the beam is then inside that gadget. Its entry router forces the beam onto one of the three literal wires, and each wire runs across the corridor it shares with that literal&rsquo;s rail. That corridor is passable only if the rail was left untouched, which by Lemma 4 is exactly the case in which the literal is true. <span style="color:var(--ink-3)">&#9633;</span></p>
-      <p>The other direction is the construction read forwards. A satisfying assignment says which rail to take at each variable and which literal to use at each clause, and the beam then runs the backbone and collects the orbs in the order they are numbered. The board has one gadget per variable and per clause and wires of polynomial length, so it is written down in polynomial time, and membership in NP is by firing the beam, as before. <span style="color:var(--ink-3)">&#9633;</span></p>
-      <p>One orb in the layout does nothing but separate the variable half of the backbone from the clause half, and it is there for the argument rather than for the board. Lemma 4 needs every orb in the clause half to stand later than every orb in the variable half, and without the separator that holds everywhere except at the join between the two, where leaving the last variable&rsquo;s rail puts the beam on a corridor carrying the very orb it still owed. The separator removes the exception.</p>
-      <p>The embedding is explicit. Each variable takes two bands of four rows, one for each of its rails, with the selector and the merger side by side in the left margin, which keeps the backbone local rather than sending it across the board twice per variable. Each clause takes a fixed block of columns carrying its four routers together with the three corridors its literals share, and its wires reach those corridors from below, crossing the rails on empty cells, which is free for the reason given earlier. A variable therefore adds a constant number of rows and a clause a constant number of columns, so for <em>n</em> variables and <em>m</em> clauses the board is O(<em>n</em> + <em>m</em>) cells on a side.</p>
-      <p class="callout"><strong>With the whole collection order given in advance, the puzzle is still NP-complete.</strong> The hint prunes the search without changing the complexity.</p>
-      <p>How many orbs there are is a separate question. This construction spends one per variable and one per clause, so it says nothing about a board carrying only a handful, and by the <code>k!</code> bound the ordered and unordered versions stand or fall together there. Whether the puzzle is tractable when the number of orbs is bounded is not settled here.</p>
+      <p>The line before a clause gadget carries an orb, so it is crossed, and by the observation above the beam is then inside that gadget. Its entry router forces the beam onto one of the three literal wires, and each wire runs across the line it shares with that literal&rsquo;s rail. That line is passable only if the rail was left untouched, which by Lemma 4 is exactly the case in which the literal is true. <span style="color:var(--ink-3)">&#9633;</span></p>
+      <p>The other direction is the construction read forwards. A satisfying assignment says which rail to take at each variable and which literal to use at each clause, and the beam then runs the backbone and collects the orbs in the order they are numbered. The board has one gadget per variable and per clause and wires of polynomial length, so it is written down in polynomial time. Membership in NP is as before, the certificate being an assignment of orientations and the verifier a simulation of the beam, which here reads off the sequence in which the orbs are crossed and compares it with the one the input names. <span style="color:var(--ink-3)">&#9633;</span></p>
+      <p>One orb in the layout does nothing but separate the variable half of the backbone from the clause half, and it is there for the argument rather than for the board. Lemma 4 needs every orb in the clause half to stand later than every orb in the variable half, and without the separator that holds everywhere except at the join between the two, where leaving the last variable&rsquo;s rail puts the beam on a line carrying the very orb it still owed. The separator removes the exception.</p>
+      <p>The embedding is explicit. Each variable takes two bands of four rows, one for each of its rails, with the selector and the merger side by side in the left margin, which keeps the backbone local rather than sending it across the board twice per variable. Each clause takes a fixed block of columns carrying its four routers together with the three lines its literals share, and its wires reach those lines from below, crossing the rails on empty cells, which is free for the reason given earlier. A variable therefore adds a constant number of rows and a clause a constant number of columns, so for <em>n</em> variables and <em>m</em> clauses the board is O(<em>n</em> + <em>m</em>) cells on a side.</p>
+      <p class="callout"><strong>Theorem 3.</strong> <em>The puzzle stays NP-complete in every dimension from two up when the order the orbs must be collected in is given as part of the input.</em> Hardness is by reduction from 3-satisfiability, and membership in NP is again by simulating the beam under a proposed assignment, the verifier now also checking that the orbs arrive in the given order. The hint prunes the search without changing the complexity.</p>
+      <p>Theorem 3 does not subsume Theorem 2. Dropping the order only ever adds solutions, since a route that collects the orbs in the given order collects them in any case, so a board unsolvable in one particular order may be solvable in some other. These boards are exactly that case. Lemma 4 is the only place the order is used and it carries real weight: without it the beam may leave a rail through one of its shared lines, reach the clause half early, and still arrive at the exit having collected everything in some other sequence. The unordered puzzle has to be settled on its own terms, which is what Theorem 2 does, so neither result is a corollary of the other.</p>
+      <p>How many orbs there are is a separate question. This construction spends one per variable and one per clause, so it says nothing about a board carrying only a handful. Take the number of orbs <code>k</code> as a parameter. At <code>k</code> = 0 the puzzle is Theorem 1 and so in P, and whether it is fixed-parameter tractable in <code>k</code> or W[1]-hard, the parameterised counterpart of NP-hard, is open. Nothing here settles even whether it is in P for each fixed <code>k</code>. The <code>k!</code> bound ties the two variants together in one direction only. It is an FPT-reduction from the unordered puzzle to the ordered one, so an FPT algorithm for the ordered version would give one for the unordered, and W[1]-hardness of the unordered version would carry up to the ordered. The converse is not available, for the same reason Theorem 3 does not subsume Theorem 2.</p>
     </div>
   </section>
 
   <section class="col">
     <hr>
-    <p style="margin-top:24px; font-size:.88rem; color:var(--ink-2)"><strong>Related work.</strong> Holzer and Schwoon (<em>FUN</em>, 2004) studied <em>Reflexion</em>, a richer game: a ball crosses a grid of mirrors, walls and diamonds, and you pick the launch direction. Free to turn the mirrors while the ball is moving, it is SL-complete, and since Reingold proved SL = L that is plain <strong>L</strong>, which is where the mid-flight version above lands too. Make only some of the mirrors settable before launch and it becomes NP-complete. Kempe (2003) showed a related puzzle, <em>Reflections</em>, NP-complete when the mirrors are placed rather than turned.</p>
+    <p style="margin-top:24px; font-size:.88rem; color:var(--ink-2)"><strong>Related work.</strong> Holzer and Schwoon (<em>FUN</em>, 2004) studied <em>Reflexion</em>, a richer game: a ball crosses a grid of mirrors, walls and diamonds, and you pick the launch direction. Free to turn the mirrors while the ball is moving, it is SL-complete, and since Reingold proved SL = L that is plain <strong>L</strong>, which is where the mid-flight version above lands too. Fix some of the mirrors before launch, leaving the rest free to turn, and it becomes NP-complete. Kempe (2003) showed a related puzzle, <em>Reflections</em>, NP-complete when the mirrors are placed rather than turned.</p>
     <p style="margin-top:14px; font-size:.88rem; color:var(--ink-2)">The puzzle here is the plain before-firing case, mirrors and blocks with one fixed entry, and the matching argument puts it in P. That agrees with the results above. It locates the hardness in <em>Reflexion</em> in the mixture of mirrors you may turn mid-flight with mirrors you may not, and not in the static ones by themselves. Adding orbs brings the hardness back by a different door, one that needs only a requirement about which cells the single beam must touch.</p>
   </section>
 </div>
@@ -1013,8 +1061,8 @@ function render4() {
   }
   const cellXY = (cx, cy) => [GX(cx) + S/2, GY(cy) + S/2];
 
-  // ---- the corridor structure, computed not typed ------------------------
-  function corridor(m, f) {
+  // ---- the line structure, computed not typed ------------------------
+  function straightRun(m, f) {
     let [x, y] = MIRS[m]; const [dx, dy] = FD[f];
     for (;;) {
       x += dx; y += dy;
@@ -1026,14 +1074,14 @@ function render4() {
   const CORR = [];                       // {a:[m,f], b:[m,f]}  or  {a, out:[x,y]}
   const seen = {};
   for (const m in MIRS) for (const f of ["W","N","E","S"]) {
-    const r = corridor(m, f);
+    const r = straightRun(m, f);
     if (r.port) {
       const key = [m + f, r.port.join("")].sort().join("|");
       if (seen[key]) continue; seen[key] = 1;
       CORR.push({ a: [m, f], b: r.port });
     } else CORR.push({ a: [m, f], out: r.out });
   }
-  // where the entry and target corridors land
+  // where the entry and target lines land
   function march(from, d) {
     let [x, y] = from;
     for (;;) {
@@ -1074,10 +1122,10 @@ function render4() {
   const STEPS = [
     "The board. Four mirrors, a beam in at the left, a target at the bottom.",
     "Give every mirror four ports \u2014 one per side.",
-    "Corridor edges: leave a port, follow the straight run. No two share a port, so they form a matching.",
+    "Line edges: leave a port, follow the straight run. No two share a port, so they form a matching.",
     "Turn edges: the four joins a mirror can make, which on the board is a diamond.",
-    "The route alternates corridor, turn, corridor, turn \u2014 an augmenting path.",
-    "The matching itself: the corridors the beam travels, plus every turn left over.",
+    "The route alternates line, turn, line, turn \u2014 an augmenting path.",
+    "The matching itself: the lines the beam travels, plus every turn left over.",
   ];
 
   function render() {
@@ -1110,7 +1158,7 @@ function render4() {
     // at step 6 the matching is drawn instead of the route
     const MATCH = (step === 6);
 
-    // corridor edges
+    // line edges
     if (step >= 3) {
       for (const c of CORR) {
         const [x1,y1] = portXY(c.a[0], c.a[1]);
@@ -1125,7 +1173,7 @@ function render4() {
           "stroke-dasharray": dead ? "3 5" : null,
           opacity: dead ? .35 : (used ? .95 : .65) }));
       }
-      // the entry and target corridors
+      // the entry and target lines
       for (const [pt, from] of [[ENTRY_PORT, START], [TARGET_PORT, TARGET]]) {
         if (!pt) continue;
         const [x1,y1] = portXY(pt[0], pt[1]), [x2,y2] = cellXY(from[0], from[1]);
@@ -1195,9 +1243,9 @@ function render4() {
     for (const b of document.querySelectorAll("#c10 .ctl"))
       b.setAttribute("aria-pressed", (+b.dataset.s === step) ? "true" : "false");
     const extra = step === 6
-      ? "<small>Nine edges over eighteen points, each covered once. The beam&rsquo;s path is in there as the corridor edges, and the leftover turns spell out the settings. Mirror <em>D</em> keeps both of its turns, which is why it is free.</small>"
+      ? "<small>Nine edges over eighteen points, each covered once. The beam&rsquo;s path is in there as the line edges, and the leftover turns spell out the settings. Mirror <em>D</em> keeps both of its turns, which is why it is free.</small>"
       : step === 5
-      ? "<small>The three turns the beam makes, plus the two corridors nothing uses (A&ndash;D and D&ndash;C), together cover every port exactly once: a perfect matching. Mirror <em>D</em> is off the route, so it is free.</small>"
+      ? "<small>The three turns the beam makes, plus the two lines nothing uses (A&ndash;D and D&ndash;C), together cover every port exactly once: a perfect matching. Mirror <em>D</em> is off the route, so it is free.</small>"
       : (step === 3
          ? "<small>Dashed edges run off the board or into a block. Those ports are dead and get deleted.</small>"
          : (step === 4 ? "<small>Solid diamond edges are the setting shown, dashed ones the other setting.</small>" : ""));
@@ -1379,7 +1427,7 @@ render4();
     (document.getElementById("p16") || {appendChild(){}}).appendChild(svg);
   })();
 
-  /* Figure 11 : one corridor, wanted by a rail and by a clause wire */
+  /* Figure 11 : one line, wanted by a rail and by a clause wire */
   (function () {
     // The side labels are what set the width: each sits 34px out from the cell
     // and runs about 40px, so the two panels need ~170px between them or the
@@ -1388,7 +1436,7 @@ render4();
     const W = 2*S + GAP + 2*PADX, H = 3*S + PADY + 84;
     const svg = el("svg", { width: W, height: H, viewBox: "0 0 "+W+" "+H,
       role: "img",
-      "aria-label": "one corridor shared between a rail and a clause wire, in its two settings" });
+      "aria-label": "one line shared between a rail and a clause wire, in its two settings" });
     const g = [];
     const DEAD = "var(--false)", IDLE = "var(--ink-3)";
 
@@ -1398,7 +1446,7 @@ render4();
       cell(g, x, yC, { walls: ["W", "E"] });
       cell(g, x, yP, { walls: ["S"], mirror: set });
 
-      // what gets through: in at the bottom, up the corridor, out at the top
+      // what gets through: in at the bottom, up the line, out at the top
       leg(g, x, yP, live.in, 28, live.colour);
       bounce(g, x, yP, live.in, "N", live.colour);
       g.push(el("line", { x1: x + S/2, y1: yC, x2: x + S/2, y2: yC + S,
@@ -1427,7 +1475,7 @@ render4();
     }
 
     panel(0, "/", { in: "W", out: "E", colour: "var(--beam)" },
-          { in: "E", out: "W" }, "the rail has the corridor");
+          { in: "E", out: "W" }, "the rail has the line");
     panel(S + GAP, "\\", { in: "E", out: "W", colour: "var(--true)" },
           { in: "W", out: "E" }, "the clause wire has it");
 
@@ -1437,12 +1485,12 @@ render4();
 
 /* ---- Figure 12 : inside a clause gadget ---------------------------------
    A schematic, not a grid: what matters here is which wire reaches which
-   corridor, and a faithful cell layout would bury that under its own plumbing. */
+   line, and a faithful cell layout would bury that under its own plumbing. */
 (function () {
   const W = 660, H = 296;
   const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
     role: "img",
-    "aria-label": "a clause gadget: two routers choose one of three literal wires, each crossing its own shared corridor, then two routers merge them back" });
+    "aria-label": "a clause gadget: two routers choose one of three literal wires, each crossing its own shared line, then two routers merge them back" });
   const txt = (x, y, t, colour, size, anchor) => {
     const n = el("text", { x, y, "text-anchor": anchor || "middle",
       "font-family": "Archivo, sans-serif", "font-size": size || 11.5,
@@ -1454,7 +1502,7 @@ render4();
     "stroke-width": w || 2.8, "stroke-linejoin": "round", "stroke-linecap": "round" });
 
   const TOP = 60, MID = 148, BOT = 236;          // the three literal wires
-  const G0 = 262, G1 = 398, GH = 17;             // the shared-corridor box
+  const G0 = 262, G1 = 398, GH = 17;             // the shared-line box
   const R1 = 132, R2 = 190, R3 = 452, R4 = 512;  // router positions
 
   // --- the wires --------------------------------------------------------
@@ -1469,7 +1517,7 @@ render4();
   svg.appendChild(wire("M " + R3 + " " + MID + " L " + R4 + " " + MID, LIVE));
   svg.appendChild(wire("M " + R4 + " " + MID + " L 634 " + MID, LIVE));
 
-  // --- the shared corridors ---------------------------------------------
+  // --- the shared lines ---------------------------------------------
   [[TOP, "on x's false rail", "already used", BLOCKED, true],
    [MID, "on y's true rail",  "untouched",    LIVE,    false],
    [BOT, "on z's false rail", "untouched",    IDLE,    false]].forEach(function (row) {
@@ -1477,7 +1525,7 @@ render4();
     svg.appendChild(el("rect", { x: G0, y: y - GH, width: G1 - G0, height: 2 * GH,
       rx: 4, fill: "var(--panel)", stroke: colour, "stroke-width": 2 }));
     if (shut) {
-      // the corridor's ends are spoken for, so the way through is walled
+      // the line's ends are spoken for, so the way through is walled
       svg.appendChild(el("rect", { x: (G0 + G1) / 2 - 5, y: y - GH, width: 10,
         height: 2 * GH, fill: "var(--solid)", opacity: .9 }));
     } else {
@@ -1503,6 +1551,129 @@ render4();
   svg.appendChild(txt(634, MID - 16, "back to the backbone", "var(--ink-3)", 10.5, "end"));
 
   (document.getElementById("p21") || {appendChild(){}}).appendChild(svg);
+})();
+
+/* Figure 13 : the whole board for one small formula -----------------------
+   Blocks rather than cells, since Figures 11 and 12 already show the insides.
+   What this one carries is the shape of the thing: which rail each clause
+   wire reaches, and where the orbs fall along the backbone. */
+(function () {
+  const W = 680, H = 400;
+  const svg = el("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H,
+    role: "img",
+    "aria-label": "the whole board for a two-clause formula: three variable gadgets with their rails across the top, two clause gadgets below, and the backbone threading through all of them in a fixed order" });
+  const LIVE = "var(--beam)", SHUT = "var(--false)", IDLE = "var(--ink-3)",
+        INK = "var(--ink-2)", BG = "var(--paper)";
+  const txt = (x, y, t, colour, size, anchor) => {
+    const n = el("text", { x, y, "text-anchor": anchor || "middle",
+      "font-family": "Archivo, sans-serif", "font-size": size || 10.5,
+      "font-weight": 600, fill: colour || INK });
+    n.textContent = t; return n;
+  };
+  const line = (d, colour, w) => el("path", { d, fill: "none", stroke: colour,
+    "stroke-width": w || 2.2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+
+  const X0 = 158, X1 = 612, BB = 60, RET = 13;
+  const rails = [
+    { y:  34, name: "x true",  run: false },
+    { y:  64, name: "x false", run: true  },
+    { y: 102, name: "y true",  run: false },
+    { y: 132, name: "y false", run: true  },
+    { y: 170, name: "z true",  run: true  },
+    { y: 200, name: "z false", run: false },
+  ];
+  // one shared line per occurrence, on the rail that makes its literal false
+  const occ = [
+    { rail: 1, x: 240, lit: "x" }, { rail: 2, x: 292, lit: "\u00acy" },
+    { rail: 5, x: 344, lit: "z" },
+    { rail: 0, x: 452, lit: "\u00acx" }, { rail: 3, x: 504, lit: "y" },
+    { rail: 4, x: 556, lit: "\u00acz" },
+  ];
+  const CLY = 318, CLH = 46, ROW = CLY + CLH / 2;
+  const clauses = [
+    { x0: 212, x1: 372, label: "(x \u2228 \u00acy \u2228 z)", takes: 1 },
+    { x0: 428, x1: 588, label: "(\u00acx \u2228 y \u2228 \u00acz)", takes: 3 },
+  ];
+  const sel = [0, 1, 2].map(v => (rails[2*v].y + rails[2*v+1].y) / 2);
+  const mer = [0, 1, 2].map(v => rails[2*v+1].y + RET + 8);
+
+  // --- the rails, each a loop out along its spine and back along its return
+  rails.forEach(function (r) {
+    const c = r.run ? LIVE : IDLE;
+    svg.appendChild(line("M " + X0 + " " + r.y + " L " + X1 + " " + r.y +
+                         " L " + X1 + " " + (r.y + RET) + " L " + X0 + " " + (r.y + RET), c));
+    svg.appendChild(txt(X0 + 3, r.y - 6,
+      r.name + (r.run ? "  \u2014 run" : "  \u2014 untouched"), c, 9.5, "start"));
+  });
+
+  // --- selector and merger, side by side in the left margin
+  [0, 1, 2].forEach(function (v) {
+    const up = rails[2*v], dn = rails[2*v+1], j = mer[v];
+    const cu = up.run ? LIVE : IDLE, cd = dn.run ? LIVE : IDLE;
+    svg.appendChild(line("M 120 " + sel[v] + " L " + X0 + " " + up.y, cu));
+    svg.appendChild(line("M 120 " + sel[v] + " L " + X0 + " " + dn.y, cd));
+    svg.appendChild(line("M " + X0 + " " + (up.y+RET) + " L 140 " + (up.y+RET) +
+                         " L 140 " + j + " L 96 " + j, cu));
+    svg.appendChild(line("M " + X0 + " " + (dn.y+RET) + " L 128 " + (dn.y+RET) +
+                         " L 128 " + j + " L 96 " + j, cd));
+    [[120, sel[v]], [96, j]].forEach(function (n) {
+      svg.appendChild(el("circle", { cx: n[0], cy: n[1], r: 5.5,
+        fill: BG, stroke: LIVE, "stroke-width": 2.2 }));
+    });
+    if (v === 0) {
+      svg.appendChild(txt(120, sel[v] - 14, "selector", INK, 9));
+      svg.appendChild(txt(106, j + 3, "merger", INK, 9, "start"));
+    }
+  });
+
+  // --- the shared lines, and the clause wires rising to them
+  clauses.forEach(function (cl, jx) {
+    for (let t = 0; t < 3; t++) {
+      const i = 3*jx + t, o = occ[i], r = rails[o.rail];
+      const c = r.run ? SHUT : (cl.takes === i ? LIVE : IDLE);
+      svg.appendChild(line("M " + o.x + " " + CLY + " L " + o.x + " " + (r.y + 7.5), c, 2));
+      svg.appendChild(el("rect", { x: o.x - 17, y: r.y - 7.5, width: 34, height: 15, rx: 3,
+        fill: BG, stroke: c, "stroke-width": 2.2 }));
+      svg.appendChild(txt(o.x, r.y + 3.5, o.lit, c, 9.5));
+    }
+    svg.appendChild(el("rect", { x: cl.x0, y: CLY, width: cl.x1 - cl.x0, height: CLH, rx: 6,
+      fill: BG, stroke: LIVE, "stroke-width": 2.2 }));
+    svg.appendChild(txt((cl.x0 + cl.x1) / 2, CLY + 29, cl.label, LIVE, 12.5));
+  });
+
+  // --- the backbone, threading the gadgets in order
+  const segs = ["M " + BB + " 14 L " + BB + " " + sel[0] + " L 120 " + sel[0]];
+  for (let v = 0; v < 3; v++) {
+    const next = v < 2 ? sel[v+1] : ROW;
+    segs.push("M 96 " + mer[v] + " L " + BB + " " + mer[v] + " L " + BB + " " + next +
+              " L " + (v < 2 ? 120 : clauses[0].x0) + " " + next);
+  }
+  segs.push("M " + clauses[0].x1 + " " + ROW + " L " + clauses[1].x0 + " " + ROW);
+  segs.push("M " + clauses[1].x1 + " " + ROW + " L 650 " + ROW);
+  segs.forEach(function (d) { svg.appendChild(line(d, LIVE, 2.6)); });
+
+  // --- the orbs, numbered in the order the backbone meets them
+  [[BB, (mer[0]+sel[1])/2, 1, ""], [BB, (mer[1]+sel[2])/2, 2, ""],
+   [BB, (mer[2]+ROW)/2, 3, "the separator"],
+   [(clauses[0].x1+clauses[1].x0)/2, ROW, 4, ""], [620, ROW, 5, ""]
+  ].forEach(function (o) {
+    svg.appendChild(el("circle", { cx: o[0], cy: o[1], r: 8.5,
+      fill: BG, stroke: LIVE, "stroke-width": 2.2 }));
+    svg.appendChild(txt(o[0], o[1] + 3.5, String(o[2]), LIVE, 10));
+    if (o[3]) svg.appendChild(txt(o[0] + 14, o[1] + 3.5, o[3], INK, 9, "start"));
+  });
+
+  svg.appendChild(txt(BB, 10, "in", LIVE, 10));
+  svg.appendChild(txt(656, ROW + 3.5, "out", LIVE, 10, "start"));
+  svg.appendChild(txt(X1, 16, "x false, y false, z true", INK, 10.5, "end"));
+
+  [[200, LIVE, "the route the beam takes"], [372, IDLE, "left free, not used"],
+   [516, SHUT, "shut by a rail"]].forEach(function (row) {
+    svg.appendChild(line("M " + row[0] + " 384 L " + (row[0]+18) + " 384", row[1], 2.6));
+    svg.appendChild(txt(row[0] + 24, 388, row[2], INK, 9.5, "start"));
+  });
+
+  (document.getElementById("p22") || {appendChild(){}}).appendChild(svg);
 })();
 
 
