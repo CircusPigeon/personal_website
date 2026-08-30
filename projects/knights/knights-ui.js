@@ -357,13 +357,17 @@
 
     el('span', 'kn-spacer', bar);
 
-    var autoLab = el('label', null, bar2);
+    // Up on the first row, hard right. That leaves the second row to the
+    // controls you actually press, which then fit on one line instead of
+    // wrapping onto a third.
+    el('span', 'kn-spacer', bar);
+    var autoLab = el('label', null, bar);
     var autoBox = el('input', null, autoLab);
     autoBox.type = 'checkbox'; autoBox.checked = true;
     autoLab.appendChild(document.createTextNode('Auto X'));
     autoLab.insertBefore(autoBox, autoLab.firstChild);
 
-    var soundLab = el('label', null, bar2);
+    var soundLab = el('label', null, bar);
     var soundBox = el('input', null, soundLab);
     soundBox.type = 'checkbox'; soundBox.checked = true;
     soundLab.appendChild(document.createTextNode('Sound'));
@@ -375,7 +379,11 @@
     // A touch screen has no right button, so clearing needs a control of its
     // own rather than only the gesture.
     var hiClearBtn = el('button', null, bar2);
-    hiClearBtn.textContent = 'Clear lines';
+    // Just "Clear": it sits beside Highlight and only appears with it, so the
+    // pairing carries the meaning, and the longer label pushed the clock onto
+    // a second row in bishops.
+    hiClearBtn.textContent = 'Clear';
+    hiClearBtn.title = 'Clear the highlighted diagonals';
     hiBtn.textContent = 'Highlight';
     hiBtn.title = 'Click a square to ring one diagonal through it, again for the other, again for none.';
 

@@ -158,7 +158,14 @@
   background: var(--kn-accent); color: var(--kn-accent-ink);
   border-color: transparent; font-weight: 600;
 }
-.kn button.kn-on:hover { color: var(--kn-accent-ink); filter: brightness(1.12); }
+/* Needs to outrank .kn button:not(.kn-cell):hover above, which has one more
+   class than the old form of this rule and so was winning -- painting the
+   label accent-green on an accent-green button. Invisible on a desktop hover,
+   and stuck that way on a phone, where the hover does not end when you lift
+   your finger. */
+.kn button.kn-on:not(.kn-cell):hover:not(:disabled) {
+  color: var(--kn-accent-ink); border-color: transparent; filter: brightness(1.12);
+}
 .kn button.kn-primary {
   background: var(--kn-accent); color: var(--kn-accent-ink);
   border-color: transparent; font-weight: 600;
@@ -267,7 +274,7 @@
 
 /* ----------------------------------------------------------- notes ---- */
 .kn-status {
-  min-height: 1.5rem; margin: .8rem 0 0; font-size: .9rem;
+  min-height: 1.5rem; margin: .45rem 0 0; font-size: .9rem;
   color: var(--kn-ink-soft); text-align: center;
 }
 .kn-status.kn-err { color: var(--kn-danger); }
