@@ -109,6 +109,16 @@
   // The key for the puzzle of the day. UTC, not local time: the leaderboard
   // rolls over on the server's day, and a player in Sydney asking a New York
   // server for "today" has to mean the same day or the score is refused.
+  // 2026-08-30 is how the leaderboard is keyed, not how a date is read.
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                'August', 'September', 'October', 'November', 'December'];
+
+  function prettyDay(key) {
+    var p = String(key).split('-');
+    if (p.length !== 3) return String(key);
+    return Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1] + ' ' + p[0];
+  }
+
   function utcDayKey(date) {
     var d = date || new Date();
     return d.getUTCFullYear() + '-' +
@@ -753,7 +763,7 @@
       // not blur its backdrop as well; two blurs stack into a smear.
       wrap.classList.add('kn-noblur');
       gateCard.innerHTML = '';
-      el('p', 'kn-gateday', gateCard).textContent = dailyKey;
+      el('p', 'kn-gateday', gateCard).textContent = prettyDay(dailyKey);
       el('h2', null, gateCard).textContent =
         mode === 'bishops' ? 'Bishops' : 'Knights';
       // The piece count is on the board a second later and was never the thing
@@ -828,7 +838,7 @@
       lbCard.innerHTML = '';
       el('h2', null, lbCard).textContent =
         (mode === 'bishops' ? 'Bishops' : 'Knights') + ' \u2014 today\u2019s times';
-      el('p', 'kn-lbdate', lbCard).textContent = key;
+      el('p', 'kn-lbdate', lbCard).textContent = prettyDay(key);
       var body = el('div', 'kn-lbbody', lbCard);
       el('p', 'kn-lbempty', body).textContent = 'Loading\u2026';
       var close = el('button', null, lbCard);

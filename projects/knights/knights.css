@@ -14,26 +14,30 @@
 
 :root {
   --kn-bg: #f2f5f8;
-  --kn-panel: #f8fbf9;
+  --kn-panel: #e9eef4;
   --kn-ink: #151d1a;
-  --kn-ink-soft: #5c6b65;
+  --kn-ink-soft: #5a6a7a;
   --kn-edge: #141c19;          /* region boundary */
   --kn-piece: #101815;         /* knights and marks */
-  --kn-grid: #aab5b0;          /* cell separator, drawn as the grid gap */
+  --kn-grid: #a9b4c0;          /* cell separator, drawn as the grid gap */
   --kn-accent: #1a5c4d;
   --kn-accent-ink: #f8fbf9;
   --kn-danger: #b23a2c;
   --kn-danger-bg: #f4d2cc;
   --kn-good: #1a6b4a;
-  --kn-line: #151d1a1f;
+  --kn-line: #35485c22;
   --kn-hi-edge: #ffffff;
   --kn-hi-shade: #0f231d59;
   --kn-shadow: 0 1px 2px #0f231d12, 0 6px 20px #0f231d0d;
   --kn-radius: 10px;
   --kn-board-max: 34rem;       /* override to resize the board on your page */
 
-  --kn-display: Newsreader, "Iowan Old Style", Palatino, Georgia, serif;
-  --kn-ui: Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* The site's own pairing, so the game reads as part of it rather than as a
+     visitor. Source Serif 4 carries the headings on every other page here and
+     Roboto the body; the two 3D games use Space Grotesk, which is their own
+     register and not one a quiet grid puzzle should borrow. */
+  --kn-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --kn-ui: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --kn-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
   /* Region fills. Spread across the hue circle and kept clear of the accent,
@@ -47,9 +51,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --kn-bg: #0d0f16;
-    --kn-panel: #19211f;
+    --kn-panel: #18202a;
     --kn-ink: #e3e9e6;
-    --kn-ink-soft: #94a09b;
+    --kn-ink-soft: #92a0b0;
     --kn-edge: #05090a;
     --kn-piece: #eef4f1;
     --kn-grid: #46524e;
@@ -74,9 +78,9 @@
 /* An explicit dark choice wins over a light OS. */
 :root[data-theme="dark"] {
   --kn-bg: #0d0f16;
-  --kn-panel: #19211f;
+  --kn-panel: #18202a;
   --kn-ink: #e3e9e6;
-  --kn-ink-soft: #94a09b;
+  --kn-ink-soft: #92a0b0;
   --kn-edge: #05090a;
   --kn-piece: #eef4f1;
   --kn-grid: #46524e;
@@ -350,7 +354,7 @@
    element as well as the class: .kn button:not(.kn-cell) above carries an
    element in it, so a pure two-class selector loses to it and the muted colour
    silently never lands. */
-.kn .kn-tabs { display: flex; align-items: baseline; gap: 1.1rem; }
+.kn .kn-tabs { display: flex; align-items: baseline; gap: 1.9rem; }
 .kn button.kn-tab {
   font-family: var(--kn-display);
   font-size: clamp(1.9rem, 5.6vw, 2.6rem); font-weight: 500;
@@ -467,4 +471,64 @@
   font-family: var(--kn-display); font-size: 2.1rem; line-height: 1.1;
   color: var(--kn-ink) !important; margin: 0 0 1rem !important;
   font-variant-numeric: tabular-nums;
+}
+
+
+/* ---------------------------------------------------- controls, redone ---- */
+/* The bar is a surface the board sits under, not a panel competing with it, so
+   it takes the page's own panel tone and a hairline instead of a shadow. */
+.kn-controls {
+  background: var(--kn-panel);
+  box-shadow: none;
+  border: 1px solid var(--kn-line);
+}
+
+/* Sentence case at a readable size. Small uppercase letter-spaced text is for
+   labelling a thing once, not for two switches you read every visit. */
+.kn-bar label {
+  font-size: .84rem; text-transform: none; letter-spacing: 0; font-weight: 400;
+  gap: .45rem; cursor: pointer; user-select: none;
+}
+
+/* A checkbox in the game's own accent rather than whatever the browser paints,
+   which was a red tick sitting alone on a green and blue page. */
+.kn .kn-bar input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  width: 1.05rem; height: 1.05rem; margin: 0; flex: 0 0 auto;
+  border: 1px solid var(--kn-grid); border-radius: 5px;
+  background: var(--kn-bg); cursor: pointer;
+  display: inline-grid; place-content: center;
+  transition: background-color .12s, border-color .12s;
+}
+.kn .kn-bar input[type="checkbox"]::before {
+  content: ""; width: .62rem; height: .62rem; transform: scale(0);
+  transition: transform .12s ease-out;
+  background: var(--kn-accent-ink);
+  clip-path: polygon(14% 47%, 0 61%, 39% 100%, 100% 22%, 86% 9%, 38% 71%);
+}
+.kn .kn-bar input[type="checkbox"]:checked {
+  background: var(--kn-accent); border-color: var(--kn-accent);
+}
+.kn .kn-bar input[type="checkbox"]:checked::before { transform: scale(1); }
+.kn .kn-bar input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--kn-accent); outline-offset: 2px;
+}
+.kn-bar label:hover input[type="checkbox"]:not(:checked) { border-color: var(--kn-accent); }
+
+/* ------------------------------------------------ leaderboard, redone ---- */
+.kn-lbcard h2 { color: var(--kn-ink) !important; }
+.kn-lbdate {
+  margin: 0 0 1rem !important; font-family: var(--kn-ui);
+  font-size: .78rem; letter-spacing: .06em; text-transform: uppercase;
+}
+/* The first three get their number in the accent. Nothing more: a medal per
+   row would be three more colours on a page that already carries twelve. */
+.kn-lbrows li:nth-child(-n+3) .kn-lbrank { color: var(--kn-accent); font-weight: 600; }
+/* ...except on your own row, which is already painted in the accent. Left to
+   the rule above, a first place of your own drew the number in the same colour
+   as the strip behind it and the rank vanished. */
+.kn-lbrows li.kn-lbmine .kn-lbrank { color: var(--kn-accent-ink); }
+.kn-lbrows li { padding: .34rem .4rem; }
+.kn-lbempty {
+  color: var(--kn-ink-soft); font-style: italic;
 }
