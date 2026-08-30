@@ -826,6 +826,13 @@
         el('span', 'kn-lbname', li).textContent = String(r.name);
         el('span', 'kn-lbtime', li).textContent = fmtTime(r.ms);
       });
+
+      // On a long board your own row is the one you opened this to find, and
+      // hunting for it through two hundred names is not much of a reward.
+      var own = ol.querySelector('.kn-lbmine');
+      if (own && ol.scrollHeight > ol.clientHeight) {
+        ol.scrollTop = Math.max(0, own.offsetTop - ol.clientHeight / 2 + own.offsetHeight / 2);
+      }
     }
 
     function closeBoard() {
