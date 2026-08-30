@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
-    <link rel="stylesheet" href="projects/knights/knights.css?v=98675">
+    <link rel="stylesheet" href="projects/knights/knights.css?v=3982">
 
     <style>
       /* The page holds still. A puzzle played by dragging across a board is
@@ -48,8 +48,10 @@
          measures it; this is the fallback before that first runs. */
       .kn-boardwrap { width: min(100%, 34rem, var(--kn-board-max, 34rem)); }
       @media (max-height: 560px) { #knights { padding-top: 10px; } }
-      /* Nothing on the board should be interpreted as a page gesture. */
-      .kn-board { touch-action: manipulation; }
+      /* none, not manipulation: manipulation still lets the browser claim a
+         drag as a pan, which swallowed the gesture that paints a run of Xs
+         across a row. The board is a drawing surface and wants every event. */
+      .kn-board { touch-action: none; }
 
       /* Pinned to the corner in the same place and the same words as the
          write-up's, because a player who came from the site should not have to
@@ -112,7 +114,16 @@
           foot = foot || document.querySelector('.kn-foot');
           if (!host || !wrap) return;
           var top = wrap.getBoundingClientRect().top;
-          var below = (foot ? foot.offsetHeight : 0) + 16;
+          // Everything that sits under the board: the hint line, which keeps
+          // its height whether or not it is holding a hint, and the link below.
+          // The hint line is bounded, so reserve its ceiling rather than its
+          // current height -- otherwise the board is sized while the line is
+          // empty and a hint has nowhere to go.
+          var note = document.querySelector('.kn-status');
+          var noteH = note
+            ? Math.max(note.offsetHeight, parseFloat(getComputedStyle(note).maxHeight) || 0)
+            : 0;
+          var below = noteH + (foot ? foot.offsetHeight : 0) + 16;
           var avail = Math.max(200, Math.floor(window.innerHeight - top - below));
           if (Math.abs(avail - last) < 2) return;      // no feedback loop
           last = avail;
@@ -129,15 +140,16 @@
       })();
     </script>
 
-    <script src="projects/knights/knights.js?v=98675"></script>
-    <script src="projects/knights/knights-ui.js?v=98675"></script>
+    <script src="projects/knights/knights.js?v=3982"></script>
+    <script src="projects/knights/knights-ui.js?v=3982"></script>
     <script>
       KnightsUI.mount(document.getElementById('knights'), {
         n: 9,
         preset: 'packing',
         daily: true,
         leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
-        dailies: 'projects/knights/dailies.json?v=98675'
+        dailies: 'projects/knights/dailies.json?v=3982',
+        generator: 'projects/knights/knights-worker.js?v=3982'
       });
     </script>
 </body>

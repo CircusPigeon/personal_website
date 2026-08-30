@@ -1,0 +1,70 @@
+/*
+ * knights-worker.js - builds boards off the main thread.
+ *
+ * Generating a board is cheap for knights (about 90ms) and expensive for
+ * bishops (about a second, because the generator searches to a time budget
+ * looking for one that plays well). A second of arithmetic on the main thread
+ * is a frozen tab, which is exactly what it felt like. Here it is a second of
+ * a background thread nobody is watching.
+ *
+ * The page keeps one spare board per game and asks for the next as soon as it
+ * takes one, so pressing New puzzle hands over a board that was built while
+ * the previous one was being played.
+ *
+ * Every board is walked with the hint ladder before it is sent, so what comes
+ * back is known to be finishable without a guess -- the same guarantee the
+ * shipped daily table carries.
+ */
+/* global importScripts, Knights, self */
+importScripts('knights.js');
+
+// Brutal boards are not offered: they are slow to find and, for bishops, ask
+// for more look-ahead than this game wants.
+var LEVELS = ['easy', 'medium', 'hard'];
+
+self.onmessage = function (e) {
+  var msg = e.data || {};
+  var preset = msg.preset === 'bishops' ? 'bishops' : 'packing';
+  var n = msg.n || 9;
+  var id = msg.id;
+
+  // A few attempts: a level is a request rather than a promise, and a board
+  // that will not walk cleanly is thrown away rather than sent.
+  for (var attempt = 0; attempt < 4; attempt++) {
+    var want = LEVELS[Math.floor(Math.random() * LEVELS.length)];
+    var p;
+    try {
+      p = Knights.generate({
+        n: n,
+        preset: preset,
+        difficulty: want,
+        seed: 'fly/' + preset + '/' + Date.now() + '/' + attempt + '/' + Math.random(),
+        timeBudgetMs: msg.budgetMs || (preset === 'bishops' ? 900 : 700)
+      });
+    } catch (err) { p = null; }
+    if (!p || p.difficulty === 'brutal') continue;
+
+    var ok = false;
+    try {
+      ok = Knights.hintSolvable(p, Knights.makeBoard(p.n, p.rules)).ok;
+    } catch (err2) { ok = false; }
+    if (!ok) continue;
+
+    // Sent in the shape of a row of the daily table, so the page can rebuild
+    // it through the same path it uses for the shipped boards.
+    self.postMessage({
+      id: id,
+      row: {
+        date: null,
+        n: p.n,
+        k: p.k,
+        preset: preset,
+        difficulty: p.difficulty,
+        regionOf: Array.prototype.slice.call(p.regionOf),
+        solution: Array.prototype.slice.call(p.solution)
+      }
+    });
+    return;
+  }
+  self.postMessage({ id: id, row: null });
+};

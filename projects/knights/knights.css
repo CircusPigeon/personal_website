@@ -398,7 +398,22 @@
 
 /* The status line is now only ever a hint, so it can be quiet until there is
    one rather than holding a gap open under the board. */
-.kn-status:empty { min-height: 0; margin: 0; }
+/* The line keeps its height whether or not it holds a hint, and is bounded
+   above as well. It used to collapse when empty, so a hint appearing moved
+   everything below it; then it was only floored, so a long hint on a narrow
+   screen grew past its reservation and ran into the link underneath. Bounded
+   both ways, the box never changes size, and a hint too long for it scrolls
+   inside rather than pushing the page around. */
+.kn-status {
+  min-height: 2.6rem; max-height: 2.6rem;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+@media (max-width: 560px) {
+  .kn-status {
+    font-size: .82rem; line-height: 1.4;
+    min-height: 3.4rem; max-height: 3.4rem;
+  }
+}
 .kn-subline { margin: .35rem 0 0; }
 
 /* --------------------------------------------------------- start gate ---- */
@@ -427,10 +442,6 @@
 .kn .kn-choice { font-weight: 500; }
 .kn .kn-choice + .kn-choice { margin-left: -1px; }
 
-/* The hidden attribute sets display:none from the UA sheet, which any author
-   display rule outranks -- and .kn label sets one. Without this the level
-   picker stays on screen while the daily is selected. */
-.kn .kn-bar label[hidden] { display: none; }
 .kn-postedbox { margin-bottom: .4rem; }
 
 /* One blur at a time. The veiled board is already blurred, so an overlay laid

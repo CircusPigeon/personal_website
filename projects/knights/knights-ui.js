@@ -185,10 +185,19 @@
   function colourRegions(puzzle, paletteSize) {
     var n = puzzle.n, k = puzzle.k, adj = [], i, j;
     for (i = 0; i < k; i++) adj.push({});
+    // Corners count. Two regions meeting only at a point were allowed the same
+    // shade, and where that happened the boundary between them vanished and the
+    // pair read as one region. Four offsets rather than two -- right, down and
+    // both diagonals -- which between them cover every touching pair once.
+    var OFFS = [[0, 1], [1, 0], [1, 1], [1, -1]];
     for (i = 0; i < n * n; i++) {
       var r = (i / n) | 0, c = i % n, a = puzzle.regionOf[i];
-      if (c + 1 < n) { var b = puzzle.regionOf[i + 1]; if (a !== b) { adj[a][b] = 1; adj[b][a] = 1; } }
-      if (r + 1 < n) { var d = puzzle.regionOf[i + n]; if (a !== d) { adj[a][d] = 1; adj[d][a] = 1; } }
+      for (j = 0; j < OFFS.length; j++) {
+        var rr = r + OFFS[j][0], cc = c + OFFS[j][1];
+        if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
+        var b = puzzle.regionOf[rr * n + cc];
+        if (a !== b) { adj[a][b] = 1; adj[b][a] = 1; }
+      }
     }
     var order = [];
     for (i = 0; i < k; i++) order.push(i);
@@ -216,7 +225,10 @@
       // URL of the shipped answer table. With one, the puzzle of the day is a
       // lookup; without one it is generated here, which costs a couple of
       // seconds for bishops and freezes the tab while it runs.
-      dailies: null
+      dailies: null,
+      // URL of the generator worker. With one, New puzzle serves a board built
+      // in the background; without one it falls back to the shipped table.
+      generator: null
     }, options || {});
 
     container.classList.add('kn');
@@ -266,6 +278,9 @@
       mode = id;
       paintTabs();
     loadDailies();
+    startGenerator();
+    requestSpare('packing');
+    requestSpare('bishops');
       if (isDaily) newGame(null, dailyKey || utcDayKey());
       else newGame();
     }
@@ -303,33 +318,14 @@
     var bar = el('div', 'kn-bar', controls);
     var bar2 = el('div', 'kn-bar', controls);
 
-    function control(labelText, values, initial) {
-      var lab = el('label', null, bar);
-      lab.appendChild(document.createTextNode(labelText));
-      var sel = el('select', null, lab);
-      values.forEach(function (v) {
-        var o = el('option', null, sel);
-        o.value = String(v[0]); o.textContent = v[1];
-        if (String(v[0]) === String(initial)) o.selected = true;
-      });
-      return sel;
-    }
-
     var dailyBtn = el('button', 'kn-choice', bar);
     dailyBtn.textContent = "Today\u2019s puzzle";
     var newBtn = el('button', 'kn-choice', bar);
     newBtn.textContent = 'New puzzle';
 
-    var diffSel = control('Level', [
-      ['', 'Any'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'],
-      ['brutal', 'Brutal']
-    ], opts.difficulty || '');
-    var diffLab = diffSel.parentNode;
-
     function paintChoice() {
       dailyBtn.classList.toggle('kn-on', isDaily);
       newBtn.classList.toggle('kn-on', !isDaily);
-      diffLab.hidden = isDaily;
     }
 
     el('span', 'kn-spacer', bar);
@@ -358,8 +354,10 @@
 
 
     var undoBtn = el('button', null, bar2); undoBtn.textContent = 'Undo';
-    var clearBtn = el('button', null, bar2); clearBtn.textContent = 'Clear';
     var hintBtn = el('button', null, bar2); hintBtn.textContent = 'Hint';
+    // Last, because it throws the board away: the one control you want to be
+    // sure you meant to press should not sit between two you press constantly.
+    var clearBtn = el('button', null, bar2); clearBtn.textContent = 'Reset';
     el('span', 'kn-spacer', bar2);
     var clock = el('span', 'kn-clock', bar2); clock.textContent = '0:00';
 
@@ -401,9 +399,57 @@
     var isDaily = false, dailyKey = null, submitted = false, gated = false;
     var dailyTable = null, dailyPending = null;
 
+    /* ------------------------------------------------------- fresh boards */
+    // One spare board per game, built in the background while the current one
+    // is being played, so New puzzle never waits on the generator.
+    var gen = null, spare = { packing: null, bishops: null }, genSeq = 0;
+
+    function startGenerator() {
+      if (gen || !opts.generator || typeof Worker !== 'function') return;
+      try {
+        gen = new Worker(opts.generator);
+      } catch (e) { gen = null; return; }   // falls back to the shipped table
+      gen.onmessage = function (e) {
+        var d = e.data || {};
+        if (d.row) spare[d.row.preset] = d.row;
+      };
+      gen.onerror = function () { gen = null; };
+    }
+
+    function requestSpare(which) {
+      if (!gen || spare[which]) return;
+      gen.postMessage({ id: ++genSeq, preset: which, n: opts.n });
+    }
+
+    function takeSpare(which) {
+      var row = spare[which];
+      spare[which] = null;
+      requestSpare(which);        // start the next one straight away
+      return row;
+    }
+
     // Fetched once and kept. A failure is not fatal: the generator still
     // produces the identical board, only slowly, so the game degrades to what
     // it did before rather than breaking.
+    // A board for the level asked for, taken from the shipped table rather
+    // than generated. The table already holds four hundred boards per game
+    // across the difficulties, every one of them checked solvable by hints
+    // alone, so there is nothing to gain by building another one -- and for
+    // bishops building one costs four seconds of frozen tab.
+    function pickFromTable() {
+      if (!dailyTable) return null;
+      var today = utcDayKey(), pool = [], k, row;
+      for (k in dailyTable) {
+        row = dailyTable[k];
+        if (row.preset !== mode) continue;
+        // not today's board: that one is theirs to play as the daily
+        if (row.date === today) continue;
+
+        pool.push(row);
+      }
+      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    }
+
     function loadDailies() {
       if (dailyPending) return dailyPending;
       if (!opts.dailies || typeof fetch !== 'function') {
@@ -692,7 +738,7 @@
       gateCard.innerHTML = '';
       el('p', 'kn-gateday', gateCard).textContent = dailyKey;
       el('h2', null, gateCard).textContent =
-        (mode === 'bishops' ? 'Bishops' : 'Knights') + ' \u00b7 ' + puzzle.difficulty;
+        mode === 'bishops' ? 'Bishops' : 'Knights';
       el('p', null, gateCard).textContent =
         puzzle.k + ' ' + (puzzle.rules.bishop ? 'bishops' : 'knights') + ' to place.';
 
@@ -993,9 +1039,7 @@
 
     autoBox.addEventListener('change', paintAll);
     soundBox.addEventListener('change', function () { sfx.enabled(soundBox.checked); });
-    [diffSel].forEach(function (s) {
-      s.addEventListener('change', function () { newGame(); });
-    });
+
     newBtn.addEventListener('click', function () { newGame(); });
     dailyBtn.addEventListener('click', function () { newGame(null, utcDayKey()); });
     if (lbBtn) lbBtn.addEventListener('click', openBoard);
@@ -1025,13 +1069,14 @@
       // thread. This has to be a timeout, not requestAnimationFrame: a page
       // loaded in a background tab gets no animation frames at all, and the
       // board would sit unbuilt until the tab was focused.
-      if (dayKey) loadDailies().then(function () { setTimeout(build, 16); });
-      else setTimeout(build, 16);
+      // Every path reads the table now, and it is fetched once and kept, so
+      // waiting on it costs nothing after the first board.
+      loadDailies().then(function () { setTimeout(build, 16); });
 
       function build() {
         var n = opts.n;
         var preset = mode;
-        var difficulty = diffSel.value || null;
+
         var t0 = Date.now();
         var p;
         if (dayKey) {
@@ -1043,13 +1088,20 @@
           var row = dailyTable && dailyTable[dayKey + ':' + mode];
           p = row ? Knights.fromRow(row) : Knights.daily(dayKey, { preset: mode });
           isDaily = !!p; dailyKey = p ? dayKey : null; submitted = false;
-          if (p) diffSel.value = '';
+
         } else {
           isDaily = false; dailyKey = null; submitted = false;
-          p = Knights.generate({
-            n: n, preset: preset, difficulty: difficulty,
-            seed: forcedSeed || null
-          });
+          // A named seed has to be honoured, and a level the table cannot
+          // supply (bishops has no brutal boards) still needs the generator.
+          // A board built in the background if one is ready, otherwise one
+          // from the shipped table so the click is still answered at once.
+          var pick = forcedSeed ? null : (takeSpare(mode) || pickFromTable());
+          if (pick) {
+            p = Knights.fromRow(pick);
+            p.dailyKey = null;
+          } else {
+            p = Knights.generate({ n: n, preset: preset, seed: forcedSeed || null });
+          }
         }
         if (!p) {
           setStatus(dayKey ? 'Could not build today\u2019s puzzle. Try again.'
@@ -1067,11 +1119,11 @@
         clock.textContent = '0:00';
         winBox.classList.remove('kn-show');
 
-        sub.textContent = (isDaily ? 'Daily \u00b7 ' : '') +
-          p.k + ' ' + (p.rules.bishop ? 'bishops' : 'knights') +
-          ' \u00b7 ' + p.difficulty +
-          (!isDaily && p.requested && p.requested !== p.difficulty
-            ? ' (no ' + p.requested + ' one found)' : '');
+        // No difficulty label. It measures how much look-ahead the solver
+        // needed, which is not the same as how hard a board feels, and an
+        // unreliable number on the board only invites it to be trusted.
+        sub.textContent = (isDaily ? 'Daily · ' : '') +
+          p.k + ' ' + (p.rules.bishop ? 'bishops' : 'knights');
         if (isDaily) {
           var done = todayRecord(mode, dailyKey);
           if (done) sub.title = 'You solved this one in ' + fmtTime(done.ms) + '.';
@@ -1090,7 +1142,6 @@
       var q = new URLSearchParams(window.location.search);
       if (q.get('seed')) initialSeed = q.get('seed');
       if (q.get('mode') === 'bishops' || q.get('mode') === 'packing') mode = q.get('mode');
-      if (q.get('d')) diffSel.value = q.get('d');
     }
     paintTabs();
     if (opts.daily || (opts.readQueryString && typeof window !== 'undefined' &&
