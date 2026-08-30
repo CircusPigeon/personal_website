@@ -104,6 +104,8 @@
   // Default look-ahead ceilings, per preset. Knights barely needs any, so
   // it is left uncapped; bishops is capped to keep it deductive.
   var PROBE_CEILING = { bishops: 8 };
+  // The deepest chain of forced moves a hint may ask a player to follow.
+  var MAX_CHAIN = 3;
 
   // Bishops needs a longer search than the others: only a minority of its
   // layouts come in under the look-ahead ceiling, so the generator has to
@@ -307,9 +309,16 @@
       // columns are. Merged into one family the rule could never fire: every
       // cell lies on one of each, so a single region always touches at least
       // two members and the count never matches.
+      // Every diagonal, including the single-cell ones in the corners. They
+      // constrain nothing by themselves, which is why they were once skipped,
+      // but the counting rule needs the family to COVER the board: it argues
+      // that j regions penned inside j lines fill those lines exactly, and
+      // that only follows if every cell those regions can use lies on some
+      // line of the family. Drop the corners and a region reaching one is
+      // counted as penned when it is not, and the rule crosses off a square
+      // that legitimately holds a piece.
       [[byDown, diagDown], [byUp, diagUp]].forEach(function (pair) {
         Object.keys(pair[0]).forEach(function (key) {
-          if (pair[0][key].length < 2) return;   // a length-1 diagonal constrains nothing
           pair[1].push(groups.length); groups.push(pair[0][key]);
         });
       });
@@ -946,8 +955,9 @@
       }
       [down, up].forEach(function (m) {
         var fam = [];
+        // Every diagonal, corners included: the counting rule needs the family
+        // to cover the board, not merely to hold the interesting lines.
         Object.keys(m).forEach(function (key) {
-          if (m[key].length < 2) return;
           b = B.bs();
           for (j = 0; j < m[key].length; j++) B.set(b, m[key][j]);
           fam.push(b);
@@ -1146,7 +1156,15 @@
     }
     return { type: 'deep', cells: [] };
 
+    // The first contradiction found is not the one to hand over. Every step of
+    // the chain is a move the player has to see before the point lands, and a
+    // chain of eleven is not a hint, it is a proof. So the candidates are all
+    // tried and the shortest argument wins -- stopping early once one is found
+    // short enough that looking further could not help much.
+    var EASY_CHAIN = 2;
+
     function probeOnce(singlesOnly) {
+      var best = null;
       for (var i2 = 0; i2 < cands.length; i2++) {
         var x = cands[i2];
         var trial = { possible: Int32Array.from(possible), filled: Uint8Array.from(filled) };
@@ -1157,16 +1175,20 @@
         // So the chain in between is not a detail, it is the argument.
         var chain = [];
         var dead = settle(B, puzzle, trial, rsets, fams, chain, singlesOnly);
-        if (dead >= 0) {
+        if (dead >= 0 && (!best || chain.length < best.len)) {
           var dd = Int32Array.from(rsets[dead]); B.and(dd, possible);
-          return {
-            type: 'eliminate', cells: [x], reason: 'contradiction',
-            region: dead, because: B.list(dd),
-            forced: singlesOnly ? chain : [], complete: singlesOnly
+          best = {
+            len: chain.length,
+            hint: {
+              type: 'eliminate', cells: [x], reason: 'contradiction',
+              region: dead, because: B.list(dd),
+              forced: singlesOnly ? chain.slice() : [], complete: singlesOnly
+            }
           };
+          if (best.len <= EASY_CHAIN) break;
         }
       }
-      return null;
+      return best ? best.hint : null;
     }
   }
 
@@ -1176,7 +1198,7 @@
   // through, nobody can get stuck.
   function hintSolvable(puzzle, board) {
     var B = board || makeBoard(puzzle.n, puzzle.rules);
-    var placed = [], crossed = [], steps = 0;
+    var placed = [], crossed = [], steps = 0, maxChain = 0;
     var guard = 12 * puzzle.n * puzzle.n;
     while (placed.length < puzzle.k && steps < guard) {
       var h = hint(puzzle, placed, B, crossed);
@@ -1184,6 +1206,10 @@
       if (h.type === 'forced') {
         placed.push(h.square);
       } else if (h.type === 'eliminate') {
+        // How far ahead the hardest step asks the player to see. A board whose
+        // easiest available argument runs to eleven forced moves is solvable
+        // without guessing and still no fun to be handed.
+        if (h.forced && h.forced.length > maxChain) maxChain = h.forced.length;
         var fresh = 0;
         for (var i = 0; i < h.cells.length; i++) {
           if (crossed.indexOf(h.cells[i]) < 0) { crossed.push(h.cells[i]); fresh++; }
@@ -1197,7 +1223,7 @@
     var got = placed.slice().sort(function (a, b) { return a - b; }).join();
     var want = puzzle.solution.slice().sort(function (a, b) { return a - b; }).join();
     if (got !== want) return { ok: false, why: 'wrong board', steps: steps, placed: placed.length };
-    return { ok: true, steps: steps, crossed: crossed.length };
+    return { ok: true, steps: steps, crossed: crossed.length, maxChain: maxChain };
   }
 
   // YYYY-MM-DD for a date, which is the natural key for a daily puzzle.
@@ -1223,7 +1249,9 @@
     var mix = opt.difficulties || DAILY_MIX;
     var rng = makeRNG('knights-daily:' + key);
     var want = mix[rng.int(mix.length)];
-    var tries = opt.attempts || 16;
+    // Boards shallow enough to be explained are a minority for bishops, so the
+    // search has to be allowed to look a good deal harder than it once did.
+    var tries = opt.attempts || 60;
 
     for (var attempt = 0; attempt < tries; attempt++) {
       // A fresh salt per attempt, so a key whose first board fails the walk
@@ -1239,6 +1267,11 @@
       if (!p) continue;
       var walk = hintSolvable(p, makeBoard(p.n, p.rules));
       if (!walk.ok) continue;
+      // Solvable by hints is not enough on its own: the hints have to be
+      // followable. A cap on the deepest chain any of them needs is what keeps
+      // a board from being technically fair and practically opaque.
+      var cap = opt.maxChain === undefined ? MAX_CHAIN : opt.maxChain;
+      if (cap !== null && walk.maxChain > cap) continue;
       p.dailyKey = key;
       p.wanted = want;
       p.hintSteps = walk.steps;

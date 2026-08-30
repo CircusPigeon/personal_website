@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
-    <link rel="stylesheet" href="projects/knights/knights.css?v=3982">
+    <link rel="stylesheet" href="projects/knights/knights.css?v=8038">
 
     <style>
       /* The page holds still. A puzzle played by dragging across a board is
@@ -85,7 +85,7 @@
 
       .kn-foot {
         flex: 0 0 auto;
-        max-width: 46rem; margin: 0 auto; padding: 0 16px 14px;
+        max-width: 46rem; margin: 0 auto; padding: 14px 16px 16px;
         font-family: Archivo, system-ui, sans-serif; font-size: .85rem;
         color: var(--kn-ink-soft); text-align: center;
       }
@@ -140,16 +140,16 @@
       })();
     </script>
 
-    <script src="projects/knights/knights.js?v=3982"></script>
-    <script src="projects/knights/knights-ui.js?v=3982"></script>
+    <script src="projects/knights/knights.js?v=8038"></script>
+    <script src="projects/knights/knights-ui.js?v=8038"></script>
     <script>
       KnightsUI.mount(document.getElementById('knights'), {
         n: 9,
         preset: 'packing',
         daily: true,
         leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
-        dailies: 'projects/knights/dailies.json?v=3982',
-        generator: 'projects/knights/knights-worker.js?v=3982'
+        dailies: 'projects/knights/dailies.json?v=8038',
+        generator: 'projects/knights/knights-worker.js?v=8038'
       });
     </script>
 </body>

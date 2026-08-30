@@ -405,13 +405,20 @@
    both ways, the box never changes size, and a hint too long for it scrolls
    inside rather than pushing the page around. */
 .kn-status {
-  min-height: 2.6rem; max-height: 2.6rem;
+  /* Two full lines, which is what every hint the ladder writes comes to.
+     2.6rem was three pixels short of that, so each one was quietly clipped. */
+  min-height: 3rem; max-height: 3rem;
   overflow-y: auto; overscroll-behavior: contain;
+  /* The bar is suppressed the same way the rest of the site suppresses it.
+     A scroll bar on two lines of text reads as a broken box, and the line can
+     still be scrolled by wheel or touch on the rare hint that overruns. */
+  scrollbar-width: none;
 }
+.kn-status::-webkit-scrollbar { display: none; }
 @media (max-width: 560px) {
   .kn-status {
     font-size: .82rem; line-height: 1.4;
-    min-height: 3.4rem; max-height: 3.4rem;
+    min-height: 3.7rem; max-height: 3.7rem;
   }
 }
 .kn-subline { margin: .35rem 0 0; }
@@ -444,10 +451,15 @@
 
 .kn-postedbox { margin-bottom: .4rem; }
 
-/* One blur at a time. The veiled board is already blurred, so an overlay laid
-   over it must not blur its own backdrop as well -- the two stack and the card
-   ends up floating in a smear. */
-.kn-boardwrap.kn-noblur .kn-win { backdrop-filter: none; }
+/* One veil at a time. The board is already blurred behind the start card, so
+   an overlay opened on top of it must add neither a second blur nor a second
+   scrim: the blur was the obvious half, but the darkening stacked too, and
+   going from the gate's light tint to the leaderboard's heavier one over an
+   already-blurred board is what read as doubling up. Same weight as the gate. */
+.kn-boardwrap.kn-noblur .kn-win {
+  backdrop-filter: none;
+  background: #0a121038;
+}
 
 /* The finished card says the time, so the time is the thing to look at. */
 .kn-wintime {

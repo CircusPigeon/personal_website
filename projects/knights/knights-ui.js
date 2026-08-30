@@ -124,8 +124,25 @@
 
   function readStore() {
     try {
-      return JSON.parse(localStorage.getItem(STORE) || '{}') || {};
+      return migrate(JSON.parse(localStorage.getItem(STORE) || '{}') || {});
     } catch (e) { return {}; }
+  }
+
+  // Solves recorded before the two games kept separate boards sat at the top
+  // level, and when records moved under modes[game] those were left behind:
+  // the board still knew you had solved it, and the page no longer asked.
+  // Knights was the only game then, so that is where they belong.
+  function migrate(st) {
+    if (!st || !st.days) return st || {};
+    st.modes = st.modes || {};
+    var m = st.modes.packing = st.modes.packing || { days: {}, streak: 0 };
+    Object.keys(st.days).forEach(function (k) {
+      if (!m.days[k]) m.days[k] = st.days[k];
+    });
+    if (st.streak && !m.streak) { m.streak = st.streak; m.streakDay = st.streakDay; }
+    delete st.days; delete st.streak; delete st.streakDay;
+    writeStore(st);
+    return st;
   }
 
   function writeStore(o) {
@@ -1050,7 +1067,7 @@
     // have to open anything to find out what game they are playing.
     function describeRules() {
       var r = puzzle.rules, piece = r.bishop ? 'bishop' : 'knight';
-      var parts = ['one ' + piece + ' per colour'];
+      var parts = ['one ' + piece + ' per region'];
       if (r.knight) parts.push('none a knight&rsquo;s move apart');
       if (r.bishop) parts.push('none sharing a diagonal');
       if (r.touch) parts.push('none touching');
