@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="projects/knights/knights.css?v=14510">
+    <link rel="stylesheet" href="projects/knights/knights.css?v=14897">
 
     <style>
       /* The page holds still. A puzzle played by dragging across a board is
@@ -127,11 +127,18 @@
           // The hint line is bounded, so reserve its ceiling rather than its
           // current height -- otherwise the board is sized while the line is
           // empty and a hint has nowhere to go.
+          // offsetHeight excludes margins, and the hint line carries a top
+          // margin of its own -- leaving it out made the estimate a few pixels
+          // optimistic, which is exactly enough to push the last line of a
+          // bishops hint off a short phone.
           var note = document.querySelector('.kn-status');
-          var noteH = note
-            ? Math.max(note.offsetHeight, parseFloat(getComputedStyle(note).maxHeight) || 0)
-            : 0;
-          var below = noteH + 16;
+          var noteH = 0;
+          if (note) {
+            var ns = getComputedStyle(note);
+            noteH = Math.max(note.offsetHeight, parseFloat(ns.maxHeight) || 0) +
+                    (parseFloat(ns.marginTop) || 0) + (parseFloat(ns.marginBottom) || 0);
+          }
+          var below = noteH + 20;
           var avail = Math.max(200, Math.floor(window.innerHeight - top - below));
           if (Math.abs(avail - last) < 2) return;      // no feedback loop
           last = avail;
@@ -142,22 +149,32 @@
         // The board is rebuilt on every new puzzle, and the controls can wrap
         // to a second line, so re-measure when the layout changes rather than
         // only at load.
-        var target = document.getElementById('knights');
-        if (window.ResizeObserver && target) new ResizeObserver(fit).observe(target);
+        // Watch the things that actually change height, not the container.
+        // #knights fills the body and never resizes, so observing only that
+        // meant switching to bishops -- which adds two more buttons and wraps
+        // the bar onto another line -- never re-fitted the board, and the hint
+        // was pushed off the bottom of a page that cannot scroll.
+        if (window.ResizeObserver) {
+          var ro = new ResizeObserver(fit);
+          ['#knights', '.kn-controls', '.kn-head', '.kn-ruleline'].forEach(function (sel) {
+            var el = document.querySelector(sel);
+            if (el) ro.observe(el);
+          });
+        }
         [0, 60, 400, 1200].forEach(function (d) { setTimeout(fit, d); });
       })();
     </script>
 
-    <script src="projects/knights/knights.js?v=14510"></script>
-    <script src="projects/knights/knights-ui.js?v=14510"></script>
+    <script src="projects/knights/knights.js?v=14897"></script>
+    <script src="projects/knights/knights-ui.js?v=14897"></script>
     <script>
       KnightsUI.mount(document.getElementById('knights'), {
         n: 9,
         preset: 'packing',
         daily: true,
         leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
-        dailies: 'projects/knights/dailies.json?v=14510',
-        generator: 'projects/knights/knights-worker.js?v=14510'
+        dailies: 'projects/knights/dailies.json?v=14897',
+        generator: 'projects/knights/knights-worker.js?v=14897'
       });
     </script>
 </body>

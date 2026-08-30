@@ -557,8 +557,13 @@
   /* The two names are the title of the page and were reading as a label.
      8.6vw puts them at about 32px on a 375 screen instead of 30, and lets them
      keep growing on a larger phone rather than stopping at the floor. */
-  .kn button.kn-tab { font-size: clamp(2.15rem, 8.6vw, 2.6rem); }
-  .kn .kn-tabs { gap: 1.4rem; }
+  /* Sized so the two names and the leaderboard share one row. Any larger and
+     the button wraps, which costs a whole line on the screen with the least of
+     it -- and bishops needs that line, since its extra controls wrap the bar. */
+  .kn button.kn-tab { font-size: clamp(1.75rem, 7.1vw, 2.3rem); }
+  .kn .kn-tabs { gap: 1.05rem; }
+  .kn button.kn-lbbig { font-size: .8rem; padding: .38rem .6rem; gap: .35rem; }
+  .kn button.kn-lbbig svg { width: .95rem; height: .95rem; }
   .kn-controls { padding: .1rem .5rem; border-radius: 8px; }
   .kn-bar { gap: .35rem; padding: .38rem 0; }
   .kn-bar label { font-size: .78rem; gap: .35rem; }
