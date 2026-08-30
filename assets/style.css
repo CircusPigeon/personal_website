@@ -872,3 +872,84 @@ video.pub-figure {
         transform: none;
     }
 }
+
+/* ---- puzzle of the day -------------------------------------------------
+   A single link rather than a card with a button inside it: the whole block
+   goes to the same place, and one target is easier to hit than two. It sits
+   above the introduction because its whole purpose is to be found by someone
+   returning for the day's board, not read once. */
+.daily-block {
+    display: flex;
+    align-items: center;
+    gap: 1.1em;
+    margin: 0 0 2em;
+    padding: 0.9em 1.1em;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.daily-block:hover,
+.daily-block:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+}
+
+.daily-board {
+    width: 62px;
+    height: 62px;
+    flex: 0 0 auto;
+    border-radius: 5px;
+}
+
+.daily-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12em;
+    min-width: 0;      /* so a long state line wraps instead of stretching the row */
+    flex: 1 1 auto;
+}
+
+.daily-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+
+.daily-title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.daily-state {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    line-height: 1.45;
+}
+
+/* Once today's board is done the line is a result rather than a description,
+   so it earns the accent. */
+.daily-block.is-solved .daily-state { color: var(--accent); }
+
+.daily-cta {
+    flex: 0 0 auto;
+    align-self: center;
+    font-weight: 500;
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.daily-block:hover .daily-cta { text-decoration: underline; }
+
+@media (max-width: 560px) {
+    .daily-block { flex-wrap: wrap; gap: 0.9em; }
+    .daily-board { width: 48px; height: 48px; }
+    .daily-cta { width: 100%; text-align: right; }
+}

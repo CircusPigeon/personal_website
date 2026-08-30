@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knights and Bishops - Ethan Mader</title>
+    <meta name="description" content="Two daily logic puzzles. Place one piece in every region of the grid so that no two of them attack each other -- as knights, or as bishops.">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Knights and Bishops | Ethan Mader">
+    <meta property="og:description" content="Two daily logic puzzles. Place one piece in every region of the grid so that no two of them attack each other -- as knights, or as bishops.">
+    <meta property="og:url" content="https://ethan-mader.com/knights">
+    <meta name="twitter:card" content="summary">
+
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+    <link rel="stylesheet" href="projects/knights/knights.css?v=96565">
+
+    <style>
+      html, body {
+        margin: 0; min-height: 100%;
+        background: var(--kn-bg); color: var(--kn-ink);
+      }
+      /* The board is the page, so it is centred with room to breathe rather
+         than dropped into the site's usual column. */
+      #knights { max-width: 46rem; margin: 0 auto; padding: 56px 16px 48px; }
+
+      /* Pinned to the corner in the same place and the same words as the
+         write-up's, because a player who came from the site should not have to
+         look for the way back. Fixed means it leaves the flow, so it carries
+         its own ground to stay legible over the board. */
+      .back-to-site {
+        position: fixed;
+        top: 18px;
+        left: 22px;
+        z-index: 50;
+        padding: 4px 9px;
+        margin: -4px -9px;
+        border-radius: 4px;
+        background: var(--kn-bg);
+        font-family: Archivo, system-ui, sans-serif;
+        font-size: .9rem;
+        color: var(--kn-ink-soft);
+        text-decoration: none;
+      }
+      .back-to-site:hover { color: var(--kn-ink); text-decoration: underline; }
+      .back-to-site:focus-visible {
+        outline: 2px solid var(--kn-accent);
+        outline-offset: 3px;
+      }
+      /* On a narrow screen the link would sit on top of the title, so it
+         becomes part of the flow instead. */
+      @media (max-width: 640px) {
+        .back-to-site { position: static; display: inline-block; margin: 14px 0 0 16px; }
+        #knights { padding-top: 12px; }
+      }
+
+      .kn-foot {
+        max-width: 46rem; margin: 0 auto; padding: 0 16px 56px;
+        font-family: Archivo, system-ui, sans-serif; font-size: .85rem;
+        color: var(--kn-ink-soft); text-align: center;
+      }
+      .kn-foot a { color: inherit; }
+      .kn-foot a:hover { color: var(--kn-ink); }
+    </style>
+</head>
+<body>
+    <a class="back-to-site" href="/projects">&larr; back to site</a>
+
+    <div id="knights"></div>
+
+    <p class="kn-foot"><a href="/knights_writeup">Why this is hard</a></p>
+
+    <script src="projects/knights/knights.js?v=96565"></script>
+    <script src="projects/knights/knights-ui.js?v=96565"></script>
+    <script>
+      KnightsUI.mount(document.getElementById('knights'), {
+        n: 9,
+        preset: 'packing',
+        daily: true,
+        leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
+        dailies: 'projects/knights/dailies.json?v=96565'
+      });
+    </script>
+</body>
+</html>

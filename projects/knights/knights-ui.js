@@ -1,0 +1,1083 @@
+/*!
+ * knights-ui.js - the playable interface. Depends on knights.js.
+ *
+ *   KnightsUI.mount(document.getElementById('knights'), { n: 9 });
+ *
+ * Everything is built into the container element passed in, so the same page
+ * can host more than one board.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./knights.js'));
+  else root.KnightsUI = factory(root.Knights);
+}(typeof self !== 'undefined' ? self : this, function (Knights) {
+  'use strict';
+
+  var EMPTY = 0, MARK = 1, KNIGHT = 2, AUTO = 3;
+
+  // The pieces are painted with currentColor rather than a class. A <use>
+  // clones the symbol into a shadow tree that document selectors cannot
+  // reach, so a `.kn-piece { fill: ... }` rule silently does nothing and the
+  // knights come out default black. Inherited properties do cross that
+  // boundary, which makes `color` the one reliable handle.
+  var KNIGHT_SVG =
+    '<symbol id="kn-knight-sym" viewBox="0 0 100 100">' +
+      '<path fill="currentColor" d="' +
+        'M30 87 C30 73 33 64 41 56 C46 51 45 46 40 45 L23 51 ' +
+        'C15 53 12 43 20 38 L38 27 C44 23 49 18 52 10 L56 3 L66 17 ' +
+        'C77 29 82 46 79 63 C78 73 75 80 73 87 Z' +
+      '"/>' +
+      '<path fill="currentColor" d="M23 86 H81 V96 H23 Z"/>' +
+      '<circle cx="37" cy="39" r="2.8" fill="var(--kn-panel)"/>' +
+    '</symbol>' +
+    '<symbol id="kn-bishop-sym" viewBox="0 0 100 100">' +
+      '<path fill="currentColor" d="' +
+        'M50 3 C57 9 57 17 50 22 C65 33 73 48 73 62 C73 74 63 83 50 83 ' +
+        'C37 83 27 74 27 62 C27 48 35 33 50 22 Z' +
+      '"/>' +
+      '<path fill="var(--kn-panel)" d="M57 34 L64 41 L45 60 L38 53 Z"/>' +
+      '<path fill="currentColor" d="M31 85 H69 V91 H31 Z"/>' +
+      '<path fill="currentColor" d="M22 93 H78 V99 H22 Z"/>' +
+    '</symbol>';
+
+  // A few short tones, synthesised rather than loaded, so the whole game stays
+  // a single file with no assets. The context is created lazily on the first
+  // real interaction, which is also what browser autoplay rules require.
+  function makeSound() {
+    var ctx = null, on = true;
+    function audio() {
+      if (!on) return null;
+      try {
+        if (!ctx) {
+          var Ctor = window.AudioContext || window.webkitAudioContext;
+          if (!Ctor) return null;
+          ctx = new Ctor();
+        }
+        if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+        return ctx;
+      } catch (e) { return null; }
+    }
+    // one note: frequency, length, waveform, peak volume, start offset, and an
+    // optional glide to a second frequency
+    function note(freq, dur, type, peak, at, glide) {
+      var c = audio();
+      if (!c) return;
+      var t0 = c.currentTime + (at || 0);
+      var osc = c.createOscillator(), gain = c.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      if (glide) osc.frequency.exponentialRampToValueAtTime(glide, t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain); gain.connect(c.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    }
+    return {
+      enabled: function (v) { on = v; },
+      place: function () { note(196, 0.13, 'triangle', 0.16); note(587, 0.09, 'sine', 0.05); },
+      lift:  function () { note(300, 0.10, 'sine', 0.09, 0, 180); },
+      cross: function () { note(1180, 0.035, 'sine', 0.035); },
+      wrong: function () { note(150, 0.16, 'sawtooth', 0.05); note(142, 0.18, 'sawtooth', 0.05, 0.07); },
+      hintTone: function () { note(784, 0.10, 'sine', 0.07); note(1046, 0.14, 'sine', 0.07, 0.09); },
+      win:   function () {
+        [523, 659, 784, 1046].forEach(function (f, i) {
+          note(f, i === 3 ? 0.42 : 0.16, 'triangle', 0.10, i * 0.10);
+        });
+      }
+    };
+  }
+
+  function el(tag, cls, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function fmtTime(ms) {
+    var s = Math.floor(ms / 1000);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function todaySeed() {
+    var d = new Date();
+    return 'daily-' + d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+  }
+
+  // The key for the puzzle of the day. UTC, not local time: the leaderboard
+  // rolls over on the server's day, and a player in Sydney asking a New York
+  // server for "today" has to mean the same day or the score is refused.
+  function utcDayKey(date) {
+    var d = date || new Date();
+    return d.getUTCFullYear() + '-' +
+      String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getUTCDate()).padStart(2, '0');
+  }
+
+  // Solve records live in localStorage so the site's front page can show
+  // today's state without a round trip. Every read is guarded: a private
+  // window, or a browser set to block site data, throws on access rather
+  // than returning empty.
+  var STORE = 'knights.v1';
+
+  function readStore() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE) || '{}') || {};
+    } catch (e) { return {}; }
+  }
+
+  function writeStore(o) {
+    try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) { /* no store */ }
+  }
+
+  function yesterdayOf(key) {
+    var p = key.split('-').map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    d.setUTCDate(d.getUTCDate() - 1);
+    return utcDayKey(d);
+  }
+
+  // A streak counts consecutive days solved, so it advances only when the day
+  // before this one was also solved, and resets otherwise.
+  function recordSolve(mode, key, ms) {
+    var st = readStore();
+    st.modes = st.modes || {};
+    var m = st.modes[mode] = st.modes[mode] || { days: {}, streak: 0 };
+    if (m.days[key] && m.days[key].ms <= ms) return m;      // keep the best
+    var fresh = !m.days[key];
+    m.days[key] = { ms: ms, at: Date.now() };
+    if (fresh) {
+      m.streak = m.days[yesterdayOf(key)] ? (m.streak || 0) + 1 : 1;
+      m.streakDay = key;
+    }
+    writeStore(st);
+    return m;
+  }
+
+  // Whether a time has already gone up for this game today. The worker is
+  // what actually enforces one attempt a day; this only stops the page from
+  // asking for a name it knows will be refused.
+  function markPosted(mode, key) {
+    var st = readStore();
+    st.modes = st.modes || {};
+    var m = st.modes[mode] = st.modes[mode] || { days: {}, streak: 0 };
+    m.posted = m.posted || {};
+    m.posted[key] = true;
+    writeStore(st);
+  }
+
+  function hasPosted(mode, key) {
+    var m = (readStore().modes || {})[mode];
+    return !!(m && m.posted && m.posted[key]);
+  }
+
+  // What the front page reads: today's record for one game.
+  function todayRecord(mode, key) {
+    var m = (readStore().modes || {})[mode];
+    return m && m.days ? m.days[key || utcDayKey()] : null;
+  }
+
+  // Colour the regions so that no two touching regions share a shade. Greedy
+  // over the region adjacency graph, preferring the least-used colour, which
+  // keeps repeats far apart on the board.
+  function colourRegions(puzzle, paletteSize) {
+    var n = puzzle.n, k = puzzle.k, adj = [], i, j;
+    for (i = 0; i < k; i++) adj.push({});
+    for (i = 0; i < n * n; i++) {
+      var r = (i / n) | 0, c = i % n, a = puzzle.regionOf[i];
+      if (c + 1 < n) { var b = puzzle.regionOf[i + 1]; if (a !== b) { adj[a][b] = 1; adj[b][a] = 1; } }
+      if (r + 1 < n) { var d = puzzle.regionOf[i + n]; if (a !== d) { adj[a][d] = 1; adj[d][a] = 1; } }
+    }
+    var order = [];
+    for (i = 0; i < k; i++) order.push(i);
+    order.sort(function (x, y) { return Object.keys(adj[y]).length - Object.keys(adj[x]).length; });
+
+    var colour = new Array(k).fill(-1), used = new Array(paletteSize).fill(0);
+    order.forEach(function (g) {
+      var taken = {};
+      Object.keys(adj[g]).forEach(function (h) { if (colour[h] >= 0) taken[colour[h]] = 1; });
+      var best = -1;
+      for (j = 0; j < paletteSize; j++) if (!taken[j] && (best < 0 || used[j] < used[best])) best = j;
+      if (best < 0) best = 0;
+      colour[g] = best; used[best]++;
+    });
+    return colour;
+  }
+
+  function mount(container, options) {
+    var opts = Object.assign({
+      n: 9, preset: 'packing', difficulty: null, seed: null,
+      palette: 12, readQueryString: true,
+      // Base URL of the leaderboard worker. Without one the daily still works
+      // and still records locally; only the shared board disappears.
+      leaderboard: null, daily: false,
+      // URL of the shipped answer table. With one, the puzzle of the day is a
+      // lookup; without one it is generated here, which costs a couple of
+      // seconds for bishops and freezes the tab while it runs.
+      dailies: null
+    }, options || {});
+
+    container.classList.add('kn');
+    container.innerHTML = '';
+    var svgDefs = el('div', null, container);
+    svgDefs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    svgDefs.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg">' + KNIGHT_SVG + '</svg>';
+
+    /* ---------------------------------------------------------- chrome */
+    var head = el('div', 'kn-head', container);
+    var MODES = [
+      { id: 'packing', label: 'Knights' },
+      { id: 'bishops', label: 'Bishops' }
+    ];
+    var mode = opts.preset === 'bishops' ? 'bishops' : 'packing';
+
+    var tabs = el('div', 'kn-tabs', head);
+    tabs.setAttribute('role', 'tablist');
+    var tabEls = MODES.map(function (m) {
+      var b = el('button', 'kn-tab', tabs);
+      b.type = 'button';
+      b.textContent = m.label;
+      b.setAttribute('role', 'tab');
+      b.addEventListener('click', function () { setMode(m.id); });
+      return b;
+    });
+
+    function paintTabs() {
+      tabEls.forEach(function (b, i) {
+        var on = MODES[i].id === mode;
+        b.classList.toggle('kn-tabon', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        // Only the selected tab is in the tab order; the arrow keys move
+        // between them, which is how a tab strip is expected to behave.
+        b.tabIndex = on ? 0 : -1;
+      });
+    }
+
+    // Switching game keeps you where you were: on the daily of the other game
+    // if you were on a daily, on a fresh board of it otherwise.
+    function setMode(id, force) {
+      if (id === mode && !force) return;
+      mode = id;
+      paintTabs();
+    loadDailies();
+      if (isDaily) newGame(null, dailyKey || utcDayKey());
+      else newGame();
+    }
+
+    tabs.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var at = MODES.map(function (m) { return m.id; }).indexOf(mode);
+      var next = MODES[(at + (e.key === 'ArrowRight' ? 1 : MODES.length - 1)) % MODES.length];
+      setMode(next.id);
+      tabEls[MODES.indexOf(next)].focus();
+    });
+
+    var lbBtn = null;
+    if (opts.leaderboard) {
+      lbBtn = el('button', 'kn-lbbig', head);
+      lbBtn.type = 'button';
+      lbBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+        '<path d="M6 4h12v3a6 6 0 0 1-12 0z" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.7" stroke-linejoin="round"/>' +
+        '<path d="M6 5H4a3 3 0 0 0 3 3M18 5h2a3 3 0 0 1-3 3" fill="none" ' +
+        'stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' +
+        '<path d="M12 13v4m-3 3h6" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.7" stroke-linecap="round"/></svg><span>Leaderboard</span>';
+    }
+    // On its own line rather than beside the tabs: sitting inline it landed
+    // next to the tab that is NOT selected, so a knights board read as
+    // "Bishops - 18 knights".
+    var subLine = el('p', 'kn-subline', container);
+    var sub = el('span', 'kn-sub', subLine);
+    var ruleLine = el('p', 'kn-ruleline', container);
+
+    var controls = el('div', 'kn-controls', container);
+    var bar = el('div', 'kn-bar', controls);
+    var bar2 = el('div', 'kn-bar', controls);
+
+    function control(labelText, values, initial) {
+      var lab = el('label', null, bar);
+      lab.appendChild(document.createTextNode(labelText));
+      var sel = el('select', null, lab);
+      values.forEach(function (v) {
+        var o = el('option', null, sel);
+        o.value = String(v[0]); o.textContent = v[1];
+        if (String(v[0]) === String(initial)) o.selected = true;
+      });
+      return sel;
+    }
+
+    var dailyBtn = el('button', 'kn-choice', bar);
+    dailyBtn.textContent = "Today\u2019s puzzle";
+    var newBtn = el('button', 'kn-choice', bar);
+    newBtn.textContent = 'New puzzle';
+
+    var diffSel = control('Level', [
+      ['', 'Any'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'],
+      ['brutal', 'Brutal']
+    ], opts.difficulty || '');
+    var diffLab = diffSel.parentNode;
+
+    function paintChoice() {
+      dailyBtn.classList.toggle('kn-on', isDaily);
+      newBtn.classList.toggle('kn-on', !isDaily);
+      diffLab.hidden = isDaily;
+    }
+
+    el('span', 'kn-spacer', bar);
+
+    var autoLab = el('label', null, bar2);
+    var autoBox = el('input', null, autoLab);
+    autoBox.type = 'checkbox'; autoBox.checked = true;
+    autoLab.appendChild(document.createTextNode('Auto X'));
+    autoLab.insertBefore(autoBox, autoLab.firstChild);
+
+    var soundLab = el('label', null, bar2);
+    var soundBox = el('input', null, soundLab);
+    soundBox.type = 'checkbox'; soundBox.checked = true;
+    soundLab.appendChild(document.createTextNode('Sound'));
+    soundLab.insertBefore(soundBox, soundLab.firstChild);
+
+    // Diagonals are the thing worth marking in bishops and nothing else needs
+    // it, so the control only appears in that mode.
+    var hiBtn = el('button', null, bar2);
+    hiBtn.textContent = 'Highlight';
+    hiBtn.title = 'Click a square to ring both its diagonals. Click again for one, again for the other, again for none. Right-click clears.';
+
+
+    var undoBtn = el('button', null, bar2); undoBtn.textContent = 'Undo';
+    var clearBtn = el('button', null, bar2); clearBtn.textContent = 'Clear';
+    var hintBtn = el('button', null, bar2); hintBtn.textContent = 'Hint';
+    el('span', 'kn-spacer', bar2);
+    var clock = el('span', 'kn-clock', bar2); clock.textContent = '0:00';
+
+    var wrap = el('div', 'kn-boardwrap', container);
+    var board = el('div', 'kn-board', wrap);
+    var winBox = el('div', 'kn-win', wrap);
+    // Clicking off the card dismisses it, so nobody has to hunt for a button
+    // just to go back and look at the board they finished.
+    winBox.addEventListener('click', function (e) {
+      if (e.target === winBox) winBox.classList.remove('kn-show');
+    });
+    var winCard = el('div', 'kn-wincard', winBox);
+
+    // The daily board arrives covered. Until now the clock started on the
+    // first move, which meant the board could be read, worked out, and then
+    // "started" -- so a posted time need not have included the thinking. The
+    // cover also makes the start deliberate rather than accidental.
+    var gateBox = el('div', 'kn-win kn-gate', wrap);
+    var gateCard = el('div', 'kn-wincard kn-gatecard', gateBox);
+
+    var lbBox = el('div', 'kn-win', wrap);
+    lbBox.addEventListener('click', function (e) {
+      if (e.target === lbBox) lbBox.classList.remove('kn-show');
+    });
+    var lbCard = el('div', 'kn-wincard kn-lbcard', lbBox);
+
+    var status = el('p', 'kn-status', container);
+
+
+    /* ----------------------------------------------------------- state */
+    var sfx = makeSound();
+    var puzzle = null, engineBoard = null, cellState = null, cellEls = [];
+    var history = [], startedAt = 0, elapsed = 0, ticking = null, solved = false;
+    var warned = false;      // so the clash tone fires once, not on every repaint
+    // Highlights live as a set of diagonals, not of cells, so that removing one
+    // cannot punch holes in another that happens to cross it.
+    var highlighting = false, marked = {}, cycle4 = {};
+    var hintTimer = null;
+    var isDaily = false, dailyKey = null, submitted = false, gated = false;
+    var dailyTable = null, dailyPending = null;
+
+    // Fetched once and kept. A failure is not fatal: the generator still
+    // produces the identical board, only slowly, so the game degrades to what
+    // it did before rather than breaking.
+    function loadDailies() {
+      if (dailyPending) return dailyPending;
+      if (!opts.dailies || typeof fetch !== 'function') {
+        dailyPending = Promise.resolve(null);
+        return dailyPending;
+      }
+      dailyPending = fetch(opts.dailies)
+        .then(function (r) { return r.json(); })
+        .then(function (rows) {
+          dailyTable = {};
+          rows.forEach(function (row) { dailyTable[row.date + ':' + row.preset] = row; });
+          return dailyTable;
+        })
+        .catch(function () { return null; });
+      return dailyPending;
+    }
+
+    function setStatus(msg, isErr) {
+      status.textContent = msg || '';
+      status.classList.toggle('kn-err', !!isErr);
+    }
+
+    // The interval only writes elapsed every 250ms, so stopping has to take a
+    // final reading. Without it the time banked is whatever the last tick
+    // happened to say -- up to a quarter second early, and exactly 0:00 for a
+    // solve that lands before the first tick.
+    function stopClock() {
+      if (!ticking) return;
+      clearInterval(ticking); ticking = null;
+      if (startedAt) elapsed = Date.now() - startedAt;
+    }
+    function startClock() {
+      if (ticking || solved) return;
+      startedAt = Date.now() - elapsed;
+      ticking = setInterval(function () {
+        elapsed = Date.now() - startedAt;
+        clock.textContent = fmtTime(elapsed);
+      }, 250);
+    }
+
+    /* ------------------------------------------------------- rendering */
+    function buildBoard() {
+      var n = puzzle.n;
+      board.innerHTML = '';
+      // Rows must be sized explicitly too. Left to auto, a grid row takes its
+      // height from its content, so a cell holding a knight measured taller
+      // than an empty one and the whole board twitched as pieces went down.
+      board.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
+      board.style.gridTemplateRows = 'repeat(' + n + ', 1fr)';
+      cellEls = [];
+      var colours = colourRegions(puzzle, opts.palette);
+
+      for (var i = 0; i < n * n; i++) {
+        var r = (i / n) | 0, c = i % n, g = puzzle.regionOf[i];
+        var cell = el('button', 'kn-cell', board);
+        cell.type = 'button';
+        cell.dataset.i = String(i);
+        cell.style.background = 'var(--kn-r' + (colours[g] % opts.palette) + ')';
+
+        // Region outlines: both cells along a boundary draw their own half, so
+        // the line is symmetric and lands on the grid gap between them. The
+        // colour is opaque, so overlapping corners stay one flat tone rather
+        // than the dark pinpricks that translucent insets leave behind.
+        var sh = [];
+        if (r === 0 || puzzle.regionOf[i - n] !== g) sh.push('inset 0 2px 0 var(--kn-edge)');
+        if (r === n - 1 || puzzle.regionOf[i + n] !== g) sh.push('inset 0 -2px 0 var(--kn-edge)');
+        if (c === 0 || puzzle.regionOf[i - 1] !== g) sh.push('inset 2px 0 0 var(--kn-edge)');
+        if (c === n - 1 || puzzle.regionOf[i + 1] !== g) sh.push('inset -2px 0 0 var(--kn-edge)');
+        if (sh.length) cell.style.boxShadow = sh.join(',');
+
+        cellEls.push(cell);
+      }
+      paintAll();
+    }
+
+    function pieceSym() {
+      return puzzle && puzzle.rules.bishop ? 'kn-bishop-sym' : 'kn-knight-sym';
+    }
+
+    function cellLabel(i) {
+      var n = puzzle.n, r = (i / n) | 0, c = i % n;
+      var what = cellState[i] === KNIGHT ? (puzzle.rules.bishop ? 'bishop' : 'knight')
+               : cellState[i] === MARK ? 'ruled out'
+               : cellState[i] === AUTO ? 'ruled out automatically' : 'empty';
+      return 'row ' + (r + 1) + ', column ' + (c + 1) +
+             ', region ' + (puzzle.regionOf[i] + 1) + ', ' + what;
+    }
+
+    function paintCell(i, badSet) {
+      var cell = cellEls[i], v = cellState[i];
+      cell.innerHTML = v === KNIGHT
+        ? '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#' + pieceSym() + '"/></svg>'
+        : (v === MARK || v === AUTO)
+          ? '<svg class="kn-mark' + (v === AUTO ? ' kn-auto' : '') +
+            '" viewBox="0 0 24 24" aria-hidden="true">' +
+            '<line x1="4" y1="4" x2="20" y2="20"/><line x1="20" y1="4" x2="4" y2="20"/></svg>'
+          : '';
+      cell.classList.toggle('kn-bad', !!(badSet && badSet[i]));
+      cell.setAttribute('aria-label', cellLabel(i));
+    }
+
+    function paintAll() {
+      var knights = [], i;
+      for (i = 0; i < cellState.length; i++) if (cellState[i] === KNIGHT) knights.push(i);
+
+      // Auto crosses are recomputed from scratch on every repaint rather than
+      // tracked incrementally. That is what makes removing a piece clean up
+      // after itself: the coverage set is rebuilt from whatever pieces are
+      // actually on the board, so a cross that nothing covers any more simply
+      // is not regenerated. Crosses you placed yourself are a different state
+      // and are never touched here.
+      if (autoBox.checked) {
+        var covered = engineBoard.bs(), filled = {};
+        knights.forEach(function (x) {
+          engineBoard.or(covered, engineBoard.conflict[x]);
+          filled[puzzle.regionOf[x]] = 1;
+        });
+        // A region holds exactly one piece, so once it has one the rest of it
+        // is out too. That is a separate reason from attacking and it needs
+        // saying separately: with the touch rule a knight already covers all
+        // eight of its neighbours, so a compact region gets crossed off by
+        // accident and the omission never shows. A bishop covers diagonals and
+        // neighbours only, so the far end of its own region stayed blank.
+        for (i = 0; i < cellState.length; i++) {
+          if (filled[puzzle.regionOf[i]] && cellState[i] !== KNIGHT) engineBoard.set(covered, i);
+        }
+        for (i = 0; i < cellState.length; i++) {
+          if (cellState[i] === AUTO && !engineBoard.has(covered, i)) cellState[i] = EMPTY;
+          else if (cellState[i] === EMPTY && engineBoard.has(covered, i)) cellState[i] = AUTO;
+        }
+      } else {
+        for (i = 0; i < cellState.length; i++) if (cellState[i] === AUTO) cellState[i] = EMPTY;
+      }
+
+      // A cell is lit when either diagonal through it is marked.
+      for (i = 0; i < cellState.length; i++) {
+        var hr = (i / puzzle.n) | 0, hc = i % puzzle.n;
+        var lit = !!(marked['d' + (hr - hc)] || marked['u' + (hr + hc)]);
+        cellEls[i].classList.toggle('kn-hi', lit);
+      }
+
+      var report = Knights.check(puzzle, knights, engineBoard);
+      var badSet = {};
+      report.badCells.forEach(function (c) { badSet[c] = 1; });
+      for (i = 0; i < cellState.length; i++) paintCell(i, badSet);
+
+      if (report.conflicts.length || report.doubledRegions.length) {
+        if (!warned) { sfx.wrong(); warned = true; }
+      } else warned = false;
+
+      if (report.complete && !solved) win();
+      undoBtn.disabled = history.length === 0;
+    }
+
+    function win() {
+      solved = true;
+      stopClock();
+      sfx.win();
+      winCard.innerHTML = '';
+      var h = el('h2', null, winCard); h.textContent = 'Solved';
+      var p = el('p', null, winCard);
+      p.textContent = puzzle.k + ' ' + (puzzle.rules.bishop ? 'bishops' : 'knights') +
+        ', none attacking, in ' + fmtTime(elapsed) + '.';
+
+      if (isDaily) {
+        var m = recordSolve(mode, dailyKey, elapsed);
+        if (m.streak > 1) {
+          el('p', 'kn-streak', winCard).textContent = m.streak + ' days in a row.';
+        }
+      }
+
+      // The name is asked for here rather than behind a button: the moment
+      // someone finishes is the one moment they care what their time was. It
+      // is asked once: a second solve of the same day shows the board instead,
+      // because the time is already in and cannot be replaced.
+      if (isDaily && opts.leaderboard && hasPosted(mode, dailyKey)) {
+        showAlreadyPosted();
+      } else if (isDaily && opts.leaderboard && !submitted) {
+        askName();
+      } else {
+        winButtons();
+      }
+      winBox.classList.add('kn-show');
+      setStatus('');
+    }
+
+    function showAlreadyPosted() {
+      var box = el('div', 'kn-postedbox', winCard);
+      el('p', 'kn-namenote', box).textContent =
+        'Your time for today is already up. One a day.';
+      winButtons();
+      fetch(lbUrl('/board?mode=' + mode + '&date=' + encodeURIComponent(dailyKey)))
+        .then(function (r) { return r.json(); })
+        .then(function (d) { rankRows(box, (d && d.rows) || [], readStore().name); })
+        .catch(function () { /* the note above still says what happened */ });
+    }
+
+    function winButtons(focusIt) {
+      var again = el('button', 'kn-primary', winCard); again.textContent = 'New puzzle';
+      again.addEventListener('click', function () {
+        winBox.classList.remove('kn-show'); newGame();
+      });
+      var close = el('button', null, winCard); close.textContent = 'Close';
+      close.style.marginLeft = '.4rem';
+      close.addEventListener('click', function () { winBox.classList.remove('kn-show'); });
+      (focusIt === false ? close : again).focus();
+    }
+
+    function askName() {
+      var form = el('div', 'kn-namebox', winCard);
+      el('label', 'kn-namelab', form).textContent = 'Post your time as';
+      var row = el('div', 'kn-namerow', form);
+      var input = el('input', 'kn-nameinput', row);
+      input.type = 'text';
+      input.maxLength = 20;
+      input.placeholder = 'name';
+      input.value = readStore().name || '';
+      var go = el('button', 'kn-primary', row); go.textContent = 'Post';
+      var note = el('p', 'kn-namenote', form);
+      var skip = el('button', 'kn-skip', form); skip.textContent = 'Not this time';
+
+      function finish(msg, rows) {
+        form.remove();
+        if (msg) el('p', 'kn-namenote', winCard).textContent = msg;
+        if (rows) rankRows(winCard, rows, readStore().name);
+        winButtons();
+      }
+
+      skip.addEventListener('click', function () { finish(''); });
+
+      go.addEventListener('click', function () {
+        var name = input.value.trim();
+        if (!name) { note.textContent = 'A name is needed to post a time.'; input.focus(); return; }
+        var st = readStore(); st.name = name; writeStore(st);
+        go.disabled = true; note.textContent = 'Posting\u2026';
+        fetch(lbUrl('/score'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            date: dailyKey, mode: mode, ms: elapsed, name: name,
+            solution: Array.prototype.slice.call(puzzle.solution)
+          })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            // A refusal because a time is already up is not a failure to
+            // report: the day is simply done, and the board still comes back
+            // with it, so record it and show where they stand.
+            if (d && d.posted) {
+              markPosted(mode, dailyKey);
+              submitted = true;
+              finish('Your time for today is already up. One a day.', (d && d.rows) || []);
+              return;
+            }
+            if (d && d.error) { go.disabled = false; note.textContent = d.error; return; }
+            markPosted(mode, dailyKey);
+            submitted = true;
+            finish(d && d.rank ? 'Posted \u00b7 ' + ordinal(d.rank) + ' today.' : 'Posted.',
+                   (d && d.rows) || []);
+          })
+          .catch(function () {
+            go.disabled = false;
+            note.textContent = 'Could not reach the leaderboard. Your time is saved here.';
+          });
+      });
+
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); go.click(); }
+      });
+      input.focus();
+      input.select();
+    }
+
+    function ordinal(k) {
+      var t = k % 100;
+      if (t >= 11 && t <= 13) return k + 'th';
+      return k + ({ 1: 'st', 2: 'nd', 3: 'rd' }[k % 10] || 'th');
+    }
+
+    function showGate() {
+      gated = true;
+      board.classList.add('kn-veiled');
+      gateCard.innerHTML = '';
+      el('p', 'kn-gateday', gateCard).textContent = dailyKey;
+      el('h2', null, gateCard).textContent =
+        (mode === 'bishops' ? 'Bishops' : 'Knights') + ' \u00b7 ' + puzzle.difficulty;
+      el('p', null, gateCard).textContent =
+        puzzle.k + ' ' + (puzzle.rules.bishop ? 'bishops' : 'knights') + ' to place.';
+
+      var done = todayRecord(mode, dailyKey);
+      if (done) {
+        el('p', 'kn-gatedone', gateCard).textContent =
+          'You solved this in ' + fmtTime(done.ms) + '.';
+      }
+      var go = el('button', 'kn-primary', gateCard);
+      go.textContent = done ? 'Play again' : 'Start';
+      go.addEventListener('click', openGate);
+      gateBox.classList.add('kn-show');
+      go.focus();
+    }
+
+    function openGate() {
+      gated = false;
+      board.classList.remove('kn-veiled');
+      gateBox.classList.remove('kn-show');
+      // The clock runs from here, not from the first move: the time posted
+      // should be the time the board was visible.
+      elapsed = 0;
+      clock.textContent = '0:00';
+      startClock();
+    }
+
+    function hideGate() {
+      gated = false;
+      board.classList.remove('kn-veiled');
+      gateBox.classList.remove('kn-show');
+    }
+
+    /* ----------------------------------------------------- leaderboard */
+    function lbUrl(path) {
+      return String(opts.leaderboard).replace(/\/+$/, '') + path;
+    }
+
+    function rankRows(host, rows, mine) {
+      if (!rows.length) {
+        el('p', 'kn-lbempty', host).textContent = 'No times posted yet today.';
+        return;
+      }
+      var ol = el('ol', 'kn-lbrows', host);
+      rows.forEach(function (r, i) {
+        var li = el('li', null, ol);
+        if (mine && String(r.name).toLowerCase() === String(mine).toLowerCase()) {
+          li.className = 'kn-lbmine';
+        }
+        // Names come from other players, so they are set as text and never
+        // as markup.
+        el('span', 'kn-lbrank', li).textContent = String(i + 1);
+        el('span', 'kn-lbname', li).textContent = String(r.name);
+        el('span', 'kn-lbtime', li).textContent = fmtTime(r.ms);
+      });
+    }
+
+    function openBoard() {
+      var key = dailyKey || utcDayKey();
+      lbCard.innerHTML = '';
+      el('h2', null, lbCard).textContent =
+        (mode === 'bishops' ? 'Bishops' : 'Knights') + ' \u2014 today\u2019s times';
+      el('p', 'kn-lbdate', lbCard).textContent = key;
+      var body = el('div', 'kn-lbbody', lbCard);
+      el('p', 'kn-lbempty', body).textContent = 'Loading\u2026';
+      var close = el('button', null, lbCard);
+      close.textContent = 'Close';
+      close.addEventListener('click', function () { lbBox.classList.remove('kn-show'); });
+      lbBox.classList.add('kn-show');
+      close.focus();
+
+      fetch(lbUrl('/board?mode=' + mode + '&date=' + encodeURIComponent(key)))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          body.innerHTML = '';
+          rankRows(body, (d && d.rows) || [], readStore().name);
+        })
+        .catch(function () {
+          body.innerHTML = '';
+          el('p', 'kn-lbempty', body).textContent =
+            'The leaderboard is not reachable right now.';
+        });
+    }
+
+    /* ----------------------------------------------------- interaction */
+    function setCell(i, v, record) {
+      if (solved || cellState[i] === v) return;
+      if (record !== false) history.push({ i: i, from: cellState[i] });
+      var was = cellState[i];
+      cellState[i] = v;
+      if (v === KNIGHT) sfx.place();
+      else if (was === KNIGHT) sfx.lift();
+      else if (v === MARK) sfx.cross();
+      startClock();
+    }
+
+    function cycle(i) {
+      clearHintMarks();
+      var v = cellState[i];
+      var next = (v === KNIGHT) ? EMPTY : (v === MARK) ? KNIGHT : MARK;
+      // An auto-mark behaves like an empty cell: clicking it starts the cycle.
+      if (v === AUTO) next = MARK;
+      setCell(i, next);
+      paintAll();
+    }
+
+    var dragging = false, dragValue = null;
+
+    board.addEventListener('pointerdown', function (e) {
+      var t = e.target.closest('.kn-cell');
+      if (!t || solved || gated) return;
+      e.preventDefault();
+      var i = Number(t.dataset.i);
+
+      if (highlighting) {
+        var hr = (i / puzzle.n) | 0, hc = i % puzzle.n;
+        if (e.button === 2) { marked = {}; cycle4 = {}; }   // right-click clears
+        else {
+          // Clicking one square walks it round four states: both diagonals,
+          // then each on its own, then neither. A picker would need a second
+          // control and a second decision before any click did anything; this
+          // needs neither, and the square you are looking at is the one that
+          // changes. Down runs north-west to south-east, where row minus
+          // column is constant; up runs south-west to north-east.
+          var kd = 'd' + (hr - hc), ku = 'u' + (hr + hc);
+          var step = (cycle4[i] || 0) % 4;
+          cycle4[i] = step + 1;
+          delete marked[kd]; delete marked[ku];
+          if (step === 0) { marked[kd] = 1; marked[ku] = 1; }
+          else if (step === 1) { marked[kd] = 1; }
+          else if (step === 2) { marked[ku] = 1; }
+        }
+        paintAll();
+        return;
+      }
+
+      if (e.button === 2) {                       // right-click toggles a knight
+        setCell(i, cellState[i] === KNIGHT ? EMPTY : KNIGHT);
+        paintAll();
+        return;
+      }
+      cycle(i);
+      // A drag after the first click paints the same mark across cells, which
+      // is how you rule out a whole row without twenty separate clicks.
+      dragging = true;
+      dragValue = cellState[i] === MARK ? MARK : null;
+    });
+
+    // Drag painting is driven off pointermove and elementFromPoint rather
+    // than pointerover. A touch pointer stays captured by the element it
+    // started on, so pointerover never fires for the cells a finger slides
+    // across and the whole gesture would be dead on a phone.
+    board.addEventListener('pointermove', function (e) {
+      if (!dragging || dragValue === null || solved) return;
+      var t = document.elementFromPoint(e.clientX, e.clientY);
+      t = t && t.closest ? t.closest('.kn-cell') : null;
+      if (!t || !board.contains(t)) return;
+      var i = Number(t.dataset.i);
+      if (cellState[i] === EMPTY || cellState[i] === AUTO) { setCell(i, dragValue); paintAll(); }
+    });
+
+    window.addEventListener('pointerup', function () { dragging = false; dragValue = null; });
+    board.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+    board.addEventListener('keydown', function (e) {
+      var t = e.target.closest('.kn-cell');
+      if (!t) return;
+      var i = Number(t.dataset.i), n = puzzle.n, r = (i / n) | 0, c = i % n, to = null;
+      if (e.key === 'ArrowUp' && r > 0) to = i - n;
+      else if (e.key === 'ArrowDown' && r < n - 1) to = i + n;
+      else if (e.key === 'ArrowLeft' && c > 0) to = i - 1;
+      else if (e.key === 'ArrowRight' && c < n - 1) to = i + 1;
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(i); cellEls[i].focus(); return; }
+      if (to !== null) { e.preventDefault(); cellEls[to].focus(); }
+    });
+
+    undoBtn.addEventListener('click', function () {
+      var last = history.pop();
+      if (!last) return;
+      cellState[last.i] = last.from;
+      solved = false;
+      paintAll();
+    });
+
+    clearBtn.addEventListener('click', function () {
+      marked = {}; cycle4 = {};
+      for (var i = 0; i < cellState.length; i++) cellState[i] = EMPTY;
+      history = []; solved = false;
+      winBox.classList.remove('kn-show');
+      paintAll();
+    });
+
+    // Wipe whatever the last hint drew before drawing the next one. Letting two
+    // sets of marks sit on the board at once reads as one confused hint rather
+    // than two clear ones.
+    function clearHintMarks() {
+      if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+      for (var q = 0; q < cellEls.length; q++) {
+        cellEls[q].classList.remove('kn-hintcell', 'kn-hintwhy', 'kn-hintstep');
+      }
+    }
+
+    hintBtn.addEventListener('click', function () {
+      if (gated) return;
+      clearHintMarks();
+      var pieces = [], crossed = [], i;
+      for (i = 0; i < cellState.length; i++) {
+        if (cellState[i] === KNIGHT) pieces.push(i);
+        else if (cellState[i] === MARK) crossed.push(i);
+      }
+      var h = Knights.hint(puzzle, pieces, engineBoard, crossed);
+      var piece = puzzle.rules.bishop ? 'bishop' : 'knight';
+      var lines = puzzle.rules.bishop ? 'diagonals' : 'lines';
+      var flash = h.cells || [], why = [], steps = [];
+      var msg = '', bad = false;
+
+      if (h.type === 'done') {
+        msg = 'That is everything, and all of it is right.';
+      } else if (h.type === 'remove') {
+        msg = 'The flashing ' + piece + ' is not in the right place. Take it off.';
+        bad = true;
+      } else if (h.type === 'uncross') {
+        msg = 'The flashing square is crossed off, but a ' + piece +
+              ' does belong there. Clear that cross.';
+        bad = true;
+      } else if (h.type === 'stuck') {
+        msg = 'A region has no squares left, so something already on the board is wrong.';
+        bad = true;
+      } else if (h.type === 'forced') {
+        msg = 'This region has only one square left, so its ' + piece + ' goes there.';
+      } else if (h.type === 'eliminate') {
+        var many = h.cells.length > 1;
+        var lead = many ? 'You can cross these off. ' : 'You can cross this off. ';
+        msg = lead + (
+          h.reason === 'squeeze'
+            ? 'The outlined squares are all one region has left, and every one of ' +
+              'them attacks it, so a ' + piece + ' here would leave that region ' +
+              'nowhere to go.'
+          : h.reason === 'count'
+            ? h.count + ' regions between them can only reach ' + h.count + ' of the ' +
+              lines + ' - the outlined squares are all they have left - so those ' +
+              lines + ' are already claimed.'
+            : h.complete
+              ? 'Put a ' + piece + ' here and it forces the dashed squares; after ' +
+                'those, the outlined region has nothing left.'
+              : 'Put a ' + piece + ' here and work the position through: the ' +
+                'outlined region ends up with nothing left. This one takes more ' +
+                'than a single chain of forced moves.'
+        );
+        why = h.because || [];
+        steps = h.forced || [];
+      } else {
+        msg = 'Nothing follows from the board as it stands.';
+      }
+
+      setStatus(msg, bad);
+      sfx.hintTone();
+      // The square to cross off pulses; the region that justifies it is
+      // outlined more quietly, so the reason can be checked rather than taken
+      // on trust.
+      steps.forEach(function (c) {
+        if (flash.indexOf(c) < 0) cellEls[c].classList.add('kn-hintstep');
+      });
+      why.forEach(function (c) {
+        if (flash.indexOf(c) < 0 && steps.indexOf(c) < 0) cellEls[c].classList.add('kn-hintwhy');
+      });
+      flash.forEach(function (c) { cellEls[c].classList.add('kn-hintcell'); });
+      hintTimer = setTimeout(clearHintMarks, 6000);
+    });
+
+    hiBtn.addEventListener('click', function () {
+      highlighting = !highlighting;
+      hiBtn.classList.toggle('kn-on', highlighting);
+      hiBtn.title = highlighting
+        ? 'Click a square to ring its diagonals. Click again to narrow to one, then the other, then none.'
+        : 'Ring the diagonals through a square';
+    });
+
+    autoBox.addEventListener('change', paintAll);
+    soundBox.addEventListener('change', function () { sfx.enabled(soundBox.checked); });
+    [diffSel].forEach(function (s) {
+      s.addEventListener('change', function () { newGame(); });
+    });
+    newBtn.addEventListener('click', function () { newGame(); });
+    dailyBtn.addEventListener('click', function () { newGame(null, utcDayKey()); });
+    if (lbBtn) lbBtn.addEventListener('click', openBoard);
+
+    /* -------------------------------------------------------- new game */
+    // The rules are a single quiet line rather than a panel: there are only
+    // ever three of them, they change with the mode, and a player should not
+    // have to open anything to find out what game they are playing.
+    function describeRules() {
+      var r = puzzle.rules, piece = r.bishop ? 'bishop' : 'knight';
+      var parts = ['one ' + piece + ' per colour'];
+      if (r.knight) parts.push('none a knight&rsquo;s move apart');
+      if (r.bishop) parts.push('none sharing a diagonal');
+      if (r.touch) parts.push('none touching');
+      if (r.rowcol) parts.push('one per row and column');
+      ruleLine.innerHTML = parts.join(' &middot; ');
+    }
+
+    function newGame(forcedSeed, dayKey) {
+      // Nothing is announced here. A clash is already shown on the board and
+      // heard; the board's own state says what is left; and a wait short
+      // enough not to be noticed does not need narrating. The line exists for
+      // hints, which are the one thing with no other way to reach the player.
+      setStatus('');
+      stopClock();
+      // Yield once so the status paints before the generator takes the
+      // thread. This has to be a timeout, not requestAnimationFrame: a page
+      // loaded in a background tab gets no animation frames at all, and the
+      // board would sit unbuilt until the tab was focused.
+      if (dayKey) loadDailies().then(function () { setTimeout(build, 16); });
+      else setTimeout(build, 16);
+
+      function build() {
+        var n = opts.n;
+        var preset = mode;
+        var difficulty = diffSel.value || null;
+        var t0 = Date.now();
+        var p;
+        if (dayKey) {
+          // The puzzle of the day comes from the shipped table, which is the
+          // same file the leaderboard checks answers against, so the board a
+          // player sees and the board the server scores cannot differ. Only if
+          // the table is missing or the date falls outside it does this fall
+          // back to rebuilding the board from the date.
+          var row = dailyTable && dailyTable[dayKey + ':' + mode];
+          p = row ? Knights.fromRow(row) : Knights.daily(dayKey, { preset: mode });
+          isDaily = !!p; dailyKey = p ? dayKey : null; submitted = false;
+          if (p) diffSel.value = '';
+        } else {
+          isDaily = false; dailyKey = null; submitted = false;
+          p = Knights.generate({
+            n: n, preset: preset, difficulty: difficulty,
+            seed: forcedSeed || null
+          });
+        }
+        if (!p) {
+          setStatus(dayKey ? 'Could not build today\u2019s puzzle. Try again.'
+                           : 'Could not build a puzzle with those settings. Try again.', true);
+          return;
+        }
+        puzzle = p;
+        engineBoard = Knights.makeBoard(p.n, p.rules);
+        cellState = new Uint8Array(p.n * p.n);
+        history = []; solved = false; elapsed = 0;
+        marked = {}; cycle4 = {}; highlighting = false;
+        hiBtn.classList.remove('kn-on');
+        hiBtn.style.display = p.rules.bishop ? '' : 'none';
+        clock.textContent = '0:00';
+        winBox.classList.remove('kn-show');
+
+        sub.textContent = (isDaily ? 'Daily \u00b7 ' : '') +
+          p.k + ' ' + (p.rules.bishop ? 'bishops' : 'knights') +
+          ' \u00b7 ' + p.difficulty +
+          (!isDaily && p.requested && p.requested !== p.difficulty
+            ? ' (no ' + p.requested + ' one found)' : '');
+        if (isDaily) {
+          var done = todayRecord(mode, dailyKey);
+          if (done) sub.title = 'You solved this one in ' + fmtTime(done.ms) + '.';
+        }
+        if (isDaily) showGate(); else hideGate();
+        paintChoice();
+        buildBoard();
+        describeRules();
+
+      }
+    }
+
+    /* ---------------------------------------------------------- launch */
+    var initialSeed = opts.seed;
+    if (opts.readQueryString && typeof window !== 'undefined') {
+      var q = new URLSearchParams(window.location.search);
+      if (q.get('seed')) initialSeed = q.get('seed');
+      if (q.get('mode') === 'bishops' || q.get('mode') === 'packing') mode = q.get('mode');
+      if (q.get('d')) diffSel.value = q.get('d');
+    }
+    paintTabs();
+    if (opts.daily || (opts.readQueryString && typeof window !== 'undefined' &&
+        new URLSearchParams(window.location.search).get('daily') !== null)) {
+      newGame(null, utcDayKey());
+    } else {
+      newGame(initialSeed);
+    }
+
+    return {
+      newGame: newGame,
+      get puzzle() { return puzzle; }
+    };
+  }
+
+  return {
+    mount: mount, todaySeed: todaySeed, utcDayKey: utcDayKey,
+    todayRecord: todayRecord,
+    // The site's front page reads these to show today's state without
+    // loading the game.
+    readStore: readStore
+  };
+}));

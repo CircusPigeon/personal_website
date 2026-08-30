@@ -40,6 +40,16 @@
         </nav>
     </header>
     <main>
+        <a class="daily-block" href="/knights">
+            <img src="assets/images/projects/knights.svg" alt="" class="daily-board" aria-hidden="true">
+            <span class="daily-text">
+                <span class="daily-eyebrow">Puzzle of the day</span>
+                <span class="daily-title">Knights and Bishops</span>
+                <span class="daily-state" id="daily-state">One piece in every region, no two attacking. Two games, a new board in each every day.</span>
+            </span>
+            <span class="daily-cta">Play &rarr;</span>
+        </a>
+
         <div class="about-container">
             <div class="profile-block">
                 <img src="assets/images/home/prof_pic.jpg" alt="Ethan Mader" class="profile-pic">
@@ -102,5 +112,53 @@
     <footer>
         <p></p>
     </footer>
+    <script>
+      // The front page says whether today's boards are already done, which is
+      // the whole reason to come back to it. The game writes this from the same
+      // origin, so it is only ever a local read -- no request, and nothing to
+      // wait for. Every access is guarded: a private window or a browser set to
+      // block site data throws here rather than returning empty, and the block
+      // should simply keep its default line when that happens.
+      (function () {
+        var host = document.getElementById('daily-state');
+        var block = document.querySelector('.daily-block');
+        if (!host || !block) return;
+        var store;
+        try { store = JSON.parse(localStorage.getItem('knights.v1') || '{}') || {}; }
+        catch (e) { return; }
+
+        var d = new Date();
+        var key = d.getUTCFullYear() + '-' +
+                  String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
+                  String(d.getUTCDate()).padStart(2, '0');
+
+        function clock(ms) {
+          var s = Math.floor(ms / 1000);
+          return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        }
+        function done(mode) {
+          var m = (store.modes || {})[mode];
+          return m && m.days ? m.days[key] : null;
+        }
+        function streak(mode) {
+          var m = (store.modes || {})[mode];
+          return m && m.streakDay === key ? m.streak : 0;
+        }
+
+        var kn = done('packing'), bi = done('bishops');
+        if (!kn && !bi) return;
+
+        var parts = [];
+        if (kn) parts.push('Knights ' + clock(kn.ms));
+        if (bi) parts.push('Bishops ' + clock(bi.ms));
+        var line = 'Solved today: ' + parts.join(', ') + '.';
+        var run = Math.max(streak('packing'), streak('bishops'));
+        if (run > 1) line += ' ' + run + ' days in a row.';
+        else if (kn && !bi) line += ' Bishops unsolved.';
+        else if (bi && !kn) line += ' Knights unsolved.';
+        host.textContent = line;
+        block.classList.add('is-solved');
+      })();
+    </script>
 </body>
 </html>
