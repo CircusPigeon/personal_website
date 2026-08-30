@@ -13,8 +13,8 @@
     --paper:  #f2f5f8;
     --panel:  #e8eef4;
     --ink:    #131c18;
-    --ink-2:  #47584f;
-    --ink-3:  #78887f;
+    --ink-2:  #48596a;
+    --ink-3:  #7a8b9b;
     --rule:   #c8d4e0;
     --pine:   #1a5c4d;
     --warn:   #8a3a2c;
@@ -22,14 +22,14 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --paper: #0d0f16; --panel: #151b26; --ink: #e3e9e6; --ink-2: #a4b2ab;
-      --ink-3: #74847c; --rule: #29323f; --pine: #54b596; --warn: #ef7466; --fig-light: #1b2230; --fig-dark: #2a3342; --fig-grid: #3b4657; --fig-band1: rgba(84,181,150,.26); --fig-band2: rgba(239,116,102,.22); --fig-piece: #e3e9e6; --fig-dead: #7c8b84; --fig-edge: #54b596; --fig-note: #a4b2ab;
+      --paper: #0d0f16; --panel: #151b26; --ink: #e3e9e6; --ink-2: #a2b2b8;
+      --ink-3: #71838b; --rule: #29323f; --pine: #54b596; --warn: #ef7466; --fig-light: #1b2230; --fig-dark: #2a3342; --fig-grid: #3b4657; --fig-band1: rgba(84,181,150,.26); --fig-band2: rgba(239,116,102,.22); --fig-piece: #e3e9e6; --fig-dead: #7c8b84; --fig-edge: #54b596; --fig-note: #a4b2ab;
       --shadow: none;
     }
   }
   :root[data-theme="dark"] {
-    --paper: #0d0f16; --panel: #151b26; --ink: #e3e9e6; --ink-2: #a4b2ab;
-    --ink-3: #74847c; --rule: #29323f; --pine: #54b596; --warn: #ef7466; --fig-light: #1b2230; --fig-dark: #2a3342; --fig-grid: #3b4657; --fig-band1: rgba(84,181,150,.26); --fig-band2: rgba(239,116,102,.22); --fig-piece: #e3e9e6; --fig-dead: #7c8b84; --fig-edge: #54b596; --fig-note: #a4b2ab;
+    --paper: #0d0f16; --panel: #151b26; --ink: #e3e9e6; --ink-2: #a2b2b8;
+    --ink-3: #71838b; --rule: #29323f; --pine: #54b596; --warn: #ef7466; --fig-light: #1b2230; --fig-dark: #2a3342; --fig-grid: #3b4657; --fig-band1: rgba(84,181,150,.26); --fig-band2: rgba(239,116,102,.22); --fig-piece: #e3e9e6; --fig-dead: #7c8b84; --fig-edge: #54b596; --fig-note: #a4b2ab;
     --shadow: none;
   }
 
@@ -493,7 +493,8 @@
 <section class="col">
   <h2>Variables</h2>
   <p>For integers <em>U</em>, <em>V</em> such that the cells below lie on the board, write</p>
-  <pre>D(U, V) = { (r, c), (r, c+1), (r, c+2) },   where (r, c) = (U + V, U &minus; V)</pre>
+  <pre>D(U, V) = { (r, c), (r, c+1), (r, c+2) }
+      where  (r, c) = (U + V, U &minus; V)</pre>
   <p>and call it a <strong>domino</strong>. It is three cells in a row, hence orthogonally connected.</p>
 
   <div class="claim">

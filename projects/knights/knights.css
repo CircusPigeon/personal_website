@@ -441,7 +441,8 @@
   text-transform: uppercase; color: var(--kn-ink-soft);
 }
 .kn-gatecard h2 { color: var(--kn-ink) !important; text-transform: capitalize; }
-.kn-gatedone { color: var(--kn-good) !important; margin-top: -.6rem !important; }
+/* The negative margin tucked this under a piece count that is no longer there. */
+.kn-gatedone { color: var(--kn-good) !important; }
 
 /* The pair that chooses which kind of board you are on. Styled as a segmented
    choice rather than as two buttons, because only one of them is ever true and

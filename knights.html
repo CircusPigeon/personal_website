@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
-    <link rel="stylesheet" href="projects/knights/knights.css?v=8038">
+    <link rel="stylesheet" href="projects/knights/knights.css?v=8125">
 
     <style>
       /* The page holds still. A puzzle played by dragging across a board is
@@ -68,10 +68,15 @@
         background: var(--kn-bg);
         font-family: Archivo, system-ui, sans-serif;
         font-size: .9rem;
-        color: var(--kn-ink-soft);
+        /* The same grey the two write-ups use for theirs. It is written out
+           rather than taken from a --kn- token because the game's palette is
+           green and the write-ups are blue-grey; the link is shared chrome and
+           should look the same wherever you meet it. */
+        color: #7a8b9b;
         text-decoration: none;
       }
       .back-to-site:hover { color: var(--kn-ink); text-decoration: underline; }
+      @media (prefers-color-scheme: dark) { .back-to-site { color: #71838b; } }
       .back-to-site:focus-visible {
         outline: 2px solid var(--kn-accent);
         outline-offset: 3px;
@@ -140,16 +145,16 @@
       })();
     </script>
 
-    <script src="projects/knights/knights.js?v=8038"></script>
-    <script src="projects/knights/knights-ui.js?v=8038"></script>
+    <script src="projects/knights/knights.js?v=8125"></script>
+    <script src="projects/knights/knights-ui.js?v=8125"></script>
     <script>
       KnightsUI.mount(document.getElementById('knights'), {
         n: 9,
         preset: 'packing',
         daily: true,
         leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
-        dailies: 'projects/knights/dailies.json?v=8038',
-        generator: 'projects/knights/knights-worker.js?v=8038'
+        dailies: 'projects/knights/dailies.json?v=8125',
+        generator: 'projects/knights/knights-worker.js?v=8125'
       });
     </script>
 </body>

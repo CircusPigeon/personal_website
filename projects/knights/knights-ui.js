@@ -756,14 +756,11 @@
       el('p', 'kn-gateday', gateCard).textContent = dailyKey;
       el('h2', null, gateCard).textContent =
         mode === 'bishops' ? 'Bishops' : 'Knights';
-      el('p', null, gateCard).textContent =
-        puzzle.k + ' ' + (puzzle.rules.bishop ? 'bishops' : 'knights') + ' to place.';
-
+      // The piece count is on the board a second later and was never the thing
+      // anyone opened this card to find out. Whether today is already done is.
       var done = todayRecord(mode, dailyKey);
-      if (done) {
-        el('p', 'kn-gatedone', gateCard).textContent =
-          'You solved this in ' + fmtTime(done.ms) + '.';
-      }
+      el('p', done ? 'kn-gatedone' : null, gateCard).textContent =
+        done ? 'You solved it in ' + fmtTime(done.ms) + '.' : 'Not solved yet.';
       var go = el('button', 'kn-primary', gateCard);
       go.textContent = done ? 'Play again' : 'Start';
       go.addEventListener('click', openGate);
