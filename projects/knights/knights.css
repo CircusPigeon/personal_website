@@ -554,11 +554,21 @@
    board takes the width back off the margins and the menu gives up some of
    its padding. Nothing is removed -- the same controls, closer together. */
 @media (max-width: 560px) {
+  /* The two names are the title of the page and were reading as a label.
+     8.6vw puts them at about 32px on a 375 screen instead of 30, and lets them
+     keep growing on a larger phone rather than stopping at the floor. */
+  .kn button.kn-tab { font-size: clamp(2.15rem, 8.6vw, 2.6rem); }
+  .kn .kn-tabs { gap: 1.4rem; }
   .kn-controls { padding: .1rem .5rem; border-radius: 8px; }
   .kn-bar { gap: .35rem; padding: .38rem 0; }
   .kn-bar label { font-size: .78rem; gap: .35rem; }
   .kn .kn-bar input[type="checkbox"] { width: .95rem; height: .95rem; }
-  .kn select, .kn button:not(.kn-cell) { font-size: .8rem; padding: .26rem .45rem; }
+  /* Not the tabs. This ties with .kn button.kn-tab on specificity and comes
+     later in the file, so without the exclusion it silently shrank the two
+     names to .8rem -- which is why they read as a label rather than a title. */
+  .kn select, .kn button:not(.kn-cell):not(.kn-tab) {
+    font-size: .8rem; padding: .26rem .45rem;
+  }
   .kn button.kn-lbbig { font-size: .86rem; padding: .42rem .7rem; }
   .kn-clock { font-size: .95rem; }
   .kn-ruleline { font-size: .8rem; margin-bottom: .55rem; }

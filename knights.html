@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="projects/knights/knights.css?v=13921">
+    <link rel="stylesheet" href="projects/knights/knights.css?v=14510">
 
     <style>
       /* The page holds still. A puzzle played by dragging across a board is
@@ -56,10 +56,7 @@
       @media (max-height: 560px) { #knights { padding-top: 10px; } }
       /* Half the side padding on a phone: sixteen pixels a side is a fifth of
          a cell, and the board is what people came for. */
-      @media (max-width: 560px) {
-        #knights { padding: 10px 7px 6px; }
-        .kn-foot { padding: 10px 12px 12px; }
-      }
+      @media (max-width: 560px) { #knights { padding: 38px 7px 8px; } }
       /* none, not manipulation: manipulation still lets the browser claim a
          drag as a pan, which swallowed the gesture that paints a run of Xs
          across a row. The board is a drawing surface and wants every event. */
@@ -69,10 +66,9 @@
          write-up's, because a player who came from the site should not have to
          look for the way back. Fixed means it leaves the flow, so it carries
          its own ground to stay legible over the board. */
-      .back-to-site {
+      .corner-link {
         position: fixed;
         top: 18px;
-        left: 22px;
         z-index: 50;
         padding: 4px 9px;
         margin: -4px -9px;
@@ -87,35 +83,31 @@
         color: #7a8b9b;
         text-decoration: none;
       }
-      .back-to-site:hover { color: var(--kn-ink); text-decoration: underline; }
-      @media (prefers-color-scheme: dark) { .back-to-site { color: #71838b; } }
-      .back-to-site:focus-visible {
+      .corner-left { left: 22px; }
+      .corner-right { right: 22px; }
+      .corner-link:hover { color: var(--kn-ink); text-decoration: underline; }
+      @media (prefers-color-scheme: dark) { .corner-link { color: #71838b; } }
+      .corner-link:focus-visible {
         outline: 2px solid var(--kn-accent);
         outline-offset: 3px;
       }
-      /* On a narrow screen the link would sit on top of the title, so it
-         becomes part of the flow instead. */
-      @media (max-width: 640px) {
-        .back-to-site { position: static; display: inline-block; margin: 14px 0 0 16px; }
-        #knights { padding-top: 12px; }
+      /* Both corners stay pinned on a phone -- they are short, they sit above
+         the tabs, and keeping them out of the flow is what frees the row the
+         board wanted. */
+      @media (max-width: 560px) {
+        .corner-link { top: 12px; font-size: .82rem; }
+        .corner-left { left: 12px; }
+        .corner-right { right: 12px; }
       }
 
-      .kn-foot {
-        flex: 0 0 auto;
-        max-width: 46rem; margin: 0 auto; padding: 14px 16px 16px;
-        font-family: var(--kn-ui); font-size: .85rem;
-        color: var(--kn-ink-soft); text-align: center;
-      }
-      .kn-foot a { color: inherit; }
-      .kn-foot a:hover { color: var(--kn-ink); }
+
     </style>
 </head>
 <body>
-    <a class="back-to-site" href="/projects">&larr; back to site</a>
+    <a class="corner-link corner-left" href="/projects">&larr; back to site</a>
+    <a class="corner-link corner-right" href="/knights_writeup">why this is hard</a>
 
     <div id="knights"></div>
-
-    <p class="kn-foot"><a href="/knights_writeup">Why this is hard</a></p>
 
     <script>
       // Size the board to the space that is actually left. The page does not
@@ -124,11 +116,10 @@
       // rows under the fold. Measured rather than assumed, because the chrome
       // above the board changes height when the controls wrap.
       (function () {
-        var host, wrap, foot, last = 0;
+        var host, wrap, last = 0;
         function fit() {
           host = host || document.getElementById('knights');
           wrap = wrap || document.querySelector('.kn-boardwrap');
-          foot = foot || document.querySelector('.kn-foot');
           if (!host || !wrap) return;
           var top = wrap.getBoundingClientRect().top;
           // Everything that sits under the board: the hint line, which keeps
@@ -140,7 +131,7 @@
           var noteH = note
             ? Math.max(note.offsetHeight, parseFloat(getComputedStyle(note).maxHeight) || 0)
             : 0;
-          var below = noteH + (foot ? foot.offsetHeight : 0) + 16;
+          var below = noteH + 16;
           var avail = Math.max(200, Math.floor(window.innerHeight - top - below));
           if (Math.abs(avail - last) < 2) return;      // no feedback loop
           last = avail;
@@ -157,16 +148,16 @@
       })();
     </script>
 
-    <script src="projects/knights/knights.js?v=13921"></script>
-    <script src="projects/knights/knights-ui.js?v=13921"></script>
+    <script src="projects/knights/knights.js?v=14510"></script>
+    <script src="projects/knights/knights-ui.js?v=14510"></script>
     <script>
       KnightsUI.mount(document.getElementById('knights'), {
         n: 9,
         preset: 'packing',
         daily: true,
         leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
-        dailies: 'projects/knights/dailies.json?v=13921',
-        generator: 'projects/knights/knights-worker.js?v=13921'
+        dailies: 'projects/knights/dailies.json?v=14510',
+        generator: 'projects/knights/knights-worker.js?v=14510'
       });
     </script>
 </body>

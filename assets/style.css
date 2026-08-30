@@ -881,9 +881,9 @@ video.pub-figure {
 .daily-block {
     display: flex;
     align-items: center;
-    gap: 1.1em;
+    gap: 1.15em;
     margin: 0 0 2em;
-    padding: 0.9em 1.1em;
+    padding: 0.8em 1.1em;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     background: #fff;
@@ -900,10 +900,13 @@ video.pub-figure {
 }
 
 .daily-board {
-    width: 62px;
-    height: 62px;
+    /* Big enough to read as a board. At 62px it was a favicon sitting in a
+       row of its own whitespace; at 76 the regions and the pieces are
+       legible and the block looks like it is showing you something. */
+    width: 76px;
+    height: 76px;
     flex: 0 0 auto;
-    border-radius: 5px;
+    border-radius: 6px;
 }
 
 .daily-text {
