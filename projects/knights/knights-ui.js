@@ -259,6 +259,10 @@
     // if you were on a daily, on a fresh board of it otherwise.
     function setMode(id, force) {
       if (id === mode && !force) return;
+      // Anything open belongs to the board being left behind, so it goes with
+      // it. Without this the leaderboard or the finished card from one game
+      // stayed up over the other game's board.
+      closeOverlays();
       mode = id;
       paintTabs();
     loadDailies();
@@ -345,8 +349,12 @@
     // Diagonals are the thing worth marking in bishops and nothing else needs
     // it, so the control only appears in that mode.
     var hiBtn = el('button', null, bar2);
+    // A touch screen has no right button, so clearing needs a control of its
+    // own rather than only the gesture.
+    var hiClearBtn = el('button', null, bar2);
+    hiClearBtn.textContent = 'Clear lines';
     hiBtn.textContent = 'Highlight';
-    hiBtn.title = 'Click a square to ring both its diagonals. Click again for one, again for the other, again for none. Right-click clears.';
+    hiBtn.title = 'Click a square to ring one diagonal through it, again for the other, again for none.';
 
 
     var undoBtn = el('button', null, bar2); undoBtn.textContent = 'Undo';
@@ -374,7 +382,7 @@
 
     var lbBox = el('div', 'kn-win', wrap);
     lbBox.addEventListener('click', function (e) {
-      if (e.target === lbBox) lbBox.classList.remove('kn-show');
+      if (e.target === lbBox) closeBoard();
     });
     var lbCard = el('div', 'kn-wincard kn-lbcard', lbBox);
 
@@ -556,9 +564,9 @@
       sfx.win();
       winCard.innerHTML = '';
       var h = el('h2', null, winCard); h.textContent = 'Solved';
-      var p = el('p', null, winCard);
-      p.textContent = puzzle.k + ' ' + (puzzle.rules.bishop ? 'bishops' : 'knights') +
-        ', none attacking, in ' + fmtTime(elapsed) + '.';
+      // The count and the rule were both already true and both already on the
+      // screen. The time is the only thing that is news.
+      el('p', 'kn-wintime', winCard).textContent = fmtTime(elapsed);
 
       if (isDaily) {
         var m = recordSolve(mode, dailyKey, elapsed);
@@ -610,7 +618,7 @@
       var row = el('div', 'kn-namerow', form);
       var input = el('input', 'kn-nameinput', row);
       input.type = 'text';
-      input.maxLength = 20;
+      input.maxLength = 28;   // matches NAME_MAX in the worker
       input.placeholder = 'name';
       input.value = readStore().name || '';
       var go = el('button', 'kn-primary', row); go.textContent = 'Post';
@@ -678,6 +686,9 @@
     function showGate() {
       gated = true;
       board.classList.add('kn-veiled');
+      // The board is already blurred, so any overlay opened on top of it must
+      // not blur its backdrop as well; two blurs stack into a smear.
+      wrap.classList.add('kn-noblur');
       gateCard.innerHTML = '';
       el('p', 'kn-gateday', gateCard).textContent = dailyKey;
       el('h2', null, gateCard).textContent =
@@ -700,6 +711,7 @@
     function openGate() {
       gated = false;
       board.classList.remove('kn-veiled');
+      wrap.classList.remove('kn-noblur');
       gateBox.classList.remove('kn-show');
       // The clock runs from here, not from the first move: the time posted
       // should be the time the board was visible.
@@ -708,9 +720,17 @@
       startClock();
     }
 
+    // Every overlay in one place, so nothing is left showing by accident.
+    function closeOverlays() {
+      winBox.classList.remove('kn-show');
+      lbBox.classList.remove('kn-show');
+      gateBox.classList.remove('kn-show');
+    }
+
     function hideGate() {
       gated = false;
       board.classList.remove('kn-veiled');
+      wrap.classList.remove('kn-noblur');
       gateBox.classList.remove('kn-show');
     }
 
@@ -738,6 +758,11 @@
       });
     }
 
+    function closeBoard() {
+      lbBox.classList.remove('kn-show');
+      if (gated) gateBox.classList.add('kn-show');   // back to where you were
+    }
+
     function openBoard() {
       var key = dailyKey || utcDayKey();
       lbCard.innerHTML = '';
@@ -748,7 +773,11 @@
       el('p', 'kn-lbempty', body).textContent = 'Loading\u2026';
       var close = el('button', null, lbCard);
       close.textContent = 'Close';
-      close.addEventListener('click', function () { lbBox.classList.remove('kn-show'); });
+      close.addEventListener('click', closeBoard);
+      // Only one card at a time. The gate stays raised underneath -- the board
+      // is still veiled and still unplayable -- but its card steps aside so the
+      // two are not stacked on each other.
+      gateBox.classList.remove('kn-show');
       lbBox.classList.add('kn-show');
       close.focus();
 
@@ -799,19 +828,17 @@
         var hr = (i / puzzle.n) | 0, hc = i % puzzle.n;
         if (e.button === 2) { marked = {}; cycle4 = {}; }   // right-click clears
         else {
-          // Clicking one square walks it round four states: both diagonals,
-          // then each on its own, then neither. A picker would need a second
-          // control and a second decision before any click did anything; this
-          // needs neither, and the square you are looking at is the one that
-          // changes. Down runs north-west to south-east, where row minus
-          // column is constant; up runs south-west to north-east.
+          // Clicking one square walks it round three states: one diagonal,
+          // then the other, then neither. Both at once was a fourth state that
+          // lit up most of the quadrant and was never what anyone wanted.
+          // Down runs north-west to south-east, where row minus column is
+          // constant; up runs south-west to north-east.
           var kd = 'd' + (hr - hc), ku = 'u' + (hr + hc);
-          var step = (cycle4[i] || 0) % 4;
+          var step = (cycle4[i] || 0) % 3;
           cycle4[i] = step + 1;
           delete marked[kd]; delete marked[ku];
-          if (step === 0) { marked[kd] = 1; marked[ku] = 1; }
-          else if (step === 1) { marked[kd] = 1; }
-          else if (step === 2) { marked[ku] = 1; }
+          if (step === 0) { marked[kd] = 1; }
+          else if (step === 1) { marked[ku] = 1; }
         }
         paintAll();
         return;
@@ -951,11 +978,16 @@
       hintTimer = setTimeout(clearHintMarks, 6000);
     });
 
+    hiClearBtn.addEventListener('click', function () {
+      marked = {}; cycle4 = {};
+      paintAll();
+    });
+
     hiBtn.addEventListener('click', function () {
       highlighting = !highlighting;
       hiBtn.classList.toggle('kn-on', highlighting);
       hiBtn.title = highlighting
-        ? 'Click a square to ring its diagonals. Click again to narrow to one, then the other, then none.'
+        ? 'Click a square to ring one diagonal through it, again for the other, again for none.'
         : 'Ring the diagonals through a square';
     });
 
@@ -1031,6 +1063,7 @@
         marked = {}; cycle4 = {}; highlighting = false;
         hiBtn.classList.remove('kn-on');
         hiBtn.style.display = p.rules.bishop ? '' : 'none';
+      hiClearBtn.style.display = p.rules.bishop ? '' : 'none';
         clock.textContent = '0:00';
         winBox.classList.remove('kn-show');
 

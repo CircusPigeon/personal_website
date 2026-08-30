@@ -18,16 +18,37 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
-    <link rel="stylesheet" href="projects/knights/knights.css?v=96565">
+    <link rel="stylesheet" href="projects/knights/knights.css?v=98675">
 
     <style>
+      /* The page holds still. A puzzle played by dragging across a board is
+         miserable if the page slides under the finger, and on a phone the
+         browser will happily rubber-band or pull-to-refresh mid-drag. The
+         layout is sized to the viewport instead of scrolling inside it. */
       html, body {
-        margin: 0; min-height: 100%;
+        margin: 0; height: 100%; overflow: hidden;
+        overscroll-behavior: none;
         background: var(--kn-bg); color: var(--kn-ink);
       }
+      body { display: flex; flex-direction: column; }
       /* The board is the page, so it is centred with room to breathe rather
          than dropped into the site's usual column. */
-      #knights { max-width: 46rem; margin: 0 auto; padding: 56px 16px 48px; }
+      #knights {
+        /* border-box, or the padding is added to the 100% and the board is
+           pushed past the right edge -- which overflow:hidden then clips
+           silently rather than showing a scrollbar. */
+        box-sizing: border-box;
+        flex: 0 1 auto; min-height: 0; width: 100%;
+        max-width: 46rem; margin: 0 auto; padding: 44px 16px 8px;
+      }
+      /* A phone held sideways has very little height, so the board is capped
+         against it as well as against the width. */
+      @media (max-height: 560px) {
+        #knights { padding-top: 10px; }
+        .kn-boardwrap { width: min(100%, var(--kn-board-max), 52vh); }
+      }
+      /* Nothing on the board should be interpreted as a page gesture. */
+      .kn-board { touch-action: manipulation; }
 
       /* Pinned to the corner in the same place and the same words as the
          write-up's, because a player who came from the site should not have to
@@ -60,7 +81,8 @@
       }
 
       .kn-foot {
-        max-width: 46rem; margin: 0 auto; padding: 0 16px 56px;
+        flex: 0 0 auto;
+        max-width: 46rem; margin: 0 auto; padding: 0 16px 14px;
         font-family: Archivo, system-ui, sans-serif; font-size: .85rem;
         color: var(--kn-ink-soft); text-align: center;
       }
@@ -75,15 +97,15 @@
 
     <p class="kn-foot"><a href="/knights_writeup">Why this is hard</a></p>
 
-    <script src="projects/knights/knights.js?v=96565"></script>
-    <script src="projects/knights/knights-ui.js?v=96565"></script>
+    <script src="projects/knights/knights.js?v=98675"></script>
+    <script src="projects/knights/knights-ui.js?v=98675"></script>
     <script>
       KnightsUI.mount(document.getElementById('knights'), {
         n: 9,
         preset: 'packing',
         daily: true,
         leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
-        dailies: 'projects/knights/dailies.json?v=96565'
+        dailies: 'projects/knights/dailies.json?v=98675'
       });
     </script>
 </body>

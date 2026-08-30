@@ -13,7 +13,7 @@
  */
 
 :root {
-  --kn-bg: #e8ecea;
+  --kn-bg: #f2f5f8;
   --kn-panel: #f8fbf9;
   --kn-ink: #151d1a;
   --kn-ink-soft: #5c6b65;
@@ -46,7 +46,7 @@
 /* Unstamped default: follow the OS, unless the viewer explicitly chose light. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --kn-bg: #111618;
+    --kn-bg: #0d0f16;
     --kn-panel: #19211f;
     --kn-ink: #e3e9e6;
     --kn-ink-soft: #94a09b;
@@ -73,7 +73,7 @@
 
 /* An explicit dark choice wins over a light OS. */
 :root[data-theme="dark"] {
-  --kn-bg: #111618;
+  --kn-bg: #0d0f16;
   --kn-panel: #19211f;
   --kn-ink: #e3e9e6;
   --kn-ink-soft: #94a09b;
@@ -338,7 +338,10 @@
 .kn-lbmine { background: var(--kn-accent); color: var(--kn-accent-ink); }
 .kn-lbrank { color: var(--kn-ink-soft); font-variant-numeric: tabular-nums; }
 .kn-lbmine .kn-lbrank { color: var(--kn-accent-ink); }
-.kn-lbname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Names wrap rather than ellipsing: a leaderboard that shows "christopher..."
+   is worse than one with a two-line row, and the row grows to fit. */
+.kn-lbname { overflow-wrap: anywhere; min-width: 0; }
+.kn-lbrows li { align-items: start; }
 .kn-lbtime { font-variant-numeric: tabular-nums; }
 
 /* -------------------------------------------------------------- tabs ---- */
@@ -429,3 +432,15 @@
    picker stays on screen while the daily is selected. */
 .kn .kn-bar label[hidden] { display: none; }
 .kn-postedbox { margin-bottom: .4rem; }
+
+/* One blur at a time. The veiled board is already blurred, so an overlay laid
+   over it must not blur its own backdrop as well -- the two stack and the card
+   ends up floating in a smear. */
+.kn-boardwrap.kn-noblur .kn-win { backdrop-filter: none; }
+
+/* The finished card says the time, so the time is the thing to look at. */
+.kn-wintime {
+  font-family: var(--kn-display); font-size: 2.1rem; line-height: 1.1;
+  color: var(--kn-ink) !important; margin: 0 0 1rem !important;
+  font-variant-numeric: tabular-nums;
+}

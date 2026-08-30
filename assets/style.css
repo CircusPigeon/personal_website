@@ -948,8 +948,21 @@ video.pub-figure {
 
 .daily-block:hover .daily-cta { text-decoration: underline; }
 
+/* On a phone the block was wrapping into three stacked rows -- picture, text,
+   call to action -- and taking better than a quarter of the screen before the
+   introduction started. It stays one row instead, and since the whole block is
+   already a link the separate call to action becomes an arrow on the title. */
 @media (max-width: 560px) {
-    .daily-block { flex-wrap: wrap; gap: 0.9em; }
-    .daily-board { width: 48px; height: 48px; }
-    .daily-cta { width: 100%; text-align: right; }
+    .daily-block {
+        flex-wrap: nowrap;
+        gap: 0.8em;
+        padding: 0.7em 0.85em;
+        margin-bottom: 1.4em;
+    }
+    .daily-board { width: 52px; height: 52px; }
+    .daily-eyebrow { font-size: 0.66rem; }
+    .daily-title { font-size: 1.05rem; }
+    .daily-title::after { content: ' \2192'; color: var(--accent); }
+    .daily-state { font-size: 0.82rem; line-height: 1.35; }
+    .daily-cta { display: none; }
 }
