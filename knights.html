@@ -41,12 +41,13 @@
         flex: 0 1 auto; min-height: 0; width: 100%;
         max-width: 46rem; margin: 0 auto; padding: 44px 16px 8px;
       }
-      /* A phone held sideways has very little height, so the board is capped
-         against it as well as against the width. */
-      @media (max-height: 560px) {
-        #knights { padding-top: 10px; }
-        .kn-boardwrap { width: min(100%, var(--kn-board-max), 52vh); }
-      }
+      /* The board is capped by the room actually left under the controls, not
+         by a guessed fraction of the viewport. A fixed vh cap was wrong on any
+         window whose chrome did not happen to match the guess, and with the
+         page unable to scroll the overflow had nowhere to go. fitBoard() below
+         measures it; this is the fallback before that first runs. */
+      .kn-boardwrap { width: min(100%, 34rem, var(--kn-board-max, 34rem)); }
+      @media (max-height: 560px) { #knights { padding-top: 10px; } }
       /* Nothing on the board should be interpreted as a page gesture. */
       .kn-board { touch-action: manipulation; }
 
@@ -96,6 +97,37 @@
     <div id="knights"></div>
 
     <p class="kn-foot"><a href="/knights_writeup">Why this is hard</a></p>
+
+    <script>
+      // Size the board to the space that is actually left. The page does not
+      // scroll, so anything that does not fit is simply lost -- which is what
+      // happened on a short desktop window, where the fixed cap left the last
+      // rows under the fold. Measured rather than assumed, because the chrome
+      // above the board changes height when the controls wrap.
+      (function () {
+        var host, wrap, foot, last = 0;
+        function fit() {
+          host = host || document.getElementById('knights');
+          wrap = wrap || document.querySelector('.kn-boardwrap');
+          foot = foot || document.querySelector('.kn-foot');
+          if (!host || !wrap) return;
+          var top = wrap.getBoundingClientRect().top;
+          var below = (foot ? foot.offsetHeight : 0) + 16;
+          var avail = Math.max(200, Math.floor(window.innerHeight - top - below));
+          if (Math.abs(avail - last) < 2) return;      // no feedback loop
+          last = avail;
+          host.style.setProperty('--kn-board-max', avail + 'px');
+        }
+        window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', fit);
+        // The board is rebuilt on every new puzzle, and the controls can wrap
+        // to a second line, so re-measure when the layout changes rather than
+        // only at load.
+        var target = document.getElementById('knights');
+        if (window.ResizeObserver && target) new ResizeObserver(fit).observe(target);
+        [0, 60, 400, 1200].forEach(function (d) { setTimeout(fit, d); });
+      })();
+    </script>
 
     <script src="projects/knights/knights.js?v=98675"></script>
     <script src="projects/knights/knights-ui.js?v=98675"></script>
