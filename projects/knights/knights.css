@@ -591,3 +591,45 @@
   .kn-lbcard { width: min(24rem, 94vw); max-width: none; padding: 1.1rem 1rem; }
   .kn-lbrows li { grid-template-columns: 1.6rem 1fr auto; gap: .4rem; }
 }
+
+
+/* ------------------------------------------------------ hints, in order ---- */
+/* A hint is told a step at a time, so each mark arrives rather than appearing:
+   the supposition first, then what it forces, then the region it empties, then
+   the conclusion. The order is the argument. */
+@keyframes kn-hintin {
+  from { opacity: 0; transform: scale(.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.kn-cell.kn-hinttry::after,
+.kn-cell.kn-hintwhy::after,
+.kn-cell.kn-hintstep::after,
+.kn-cell.kn-hintcell::after { animation: kn-hintin .26s ease-out both; }
+
+/* The square the argument supposes a piece on. Grey rather than accent, and
+   open rather than filled, so it reads as the question and not the answer --
+   the same square turns accent at the end when it becomes the conclusion. */
+.kn-cell.kn-hinttry::after {
+  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 2;
+  box-shadow: inset 0 0 0 3px var(--kn-ink-soft);
+}
+
+/* The conclusion keeps its ring after the pulse has run. It used to fade back
+   to nothing, which was fine when the hint cleared itself after six seconds
+   and is not now that it waits to be dismissed. */
+.kn-cell.kn-hintcell::after {
+  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 3;
+  box-shadow: inset 0 0 0 4px var(--kn-accent);
+}
+
+/* While a hint is up the board does not take pieces, so it stops offering to:
+   the text goes to full ink to show it is the live thing on the screen. */
+.kn-hinting .kn-board { cursor: default; }
+.kn-hinting .kn-status { color: var(--kn-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kn-cell.kn-hinttry::after,
+  .kn-cell.kn-hintwhy::after,
+  .kn-cell.kn-hintstep::after,
+  .kn-cell.kn-hintcell::after { animation: none; }
+}
