@@ -718,8 +718,8 @@
 
       if (isDaily) {
         var m = recordSolve(mode, dailyKey, elapsed);
-        if (!standing && m.streak > 1) {
-          el('p', 'kn-streak', winCard).textContent = m.streak + ' days in a row.';
+        if (!standing && m.streak > 0) {
+          el('p', 'kn-streak', winCard).textContent = 'Streak: ' + m.streak;
         }
       }
 

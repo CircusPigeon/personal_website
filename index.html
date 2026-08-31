@@ -166,8 +166,11 @@
         if (bi) parts.push('Bishops ' + clock(bi.ms));
         var line = 'Solved today: ' + parts.join(', ') + '.';
         var run = Math.max(streak('packing'), streak('bishops'));
-        if (run > 1) line += ' ' + run + ' days in a row.';
-        else if (kn && !bi) line += ' Bishops unsolved.';
+        // The streak and the note about the other game are separate facts, so
+        // they are no longer alternatives: a first-day streak used to hide
+        // "Bishops unsolved" simply by existing.
+        if (run > 0) line += ' Streak: ' + run + '.';
+        if (kn && !bi) line += ' Bishops unsolved.';
         else if (bi && !kn) line += ' Knights unsolved.';
         host.textContent = line;
         block.classList.add('is-solved');
