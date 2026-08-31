@@ -99,16 +99,6 @@
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
 
-  function todaySeed() {
-    var d = new Date();
-    return 'daily-' + d.getFullYear() + '-' +
-      String(d.getMonth() + 1).padStart(2, '0') + '-' +
-      String(d.getDate()).padStart(2, '0');
-  }
-
-  // The key for the puzzle of the day. UTC, not local time: the leaderboard
-  // rolls over on the server's day, and a player in Sydney asking a New York
-  // server for "today" has to mean the same day or the score is refused.
   // 2026-08-30 is how the leaderboard is keyed, not how a date is read.
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
                 'August', 'September', 'October', 'November', 'December'];
@@ -119,11 +109,53 @@
     return Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1] + ' ' + p[0];
   }
 
-  function utcDayKey(date) {
+  // The key for the puzzle of the day: New York, not UTC. Keyed on UTC the
+  // board turned over at eight in the evening in summer and seven in winter,
+  // so the puzzle people called "today" changed while they were at dinner.
+  // The zone is named rather than written as an offset, which is what keeps
+  // midnight at midnight across the change from EST to EDT.
+  //
+  // The worker decides the day the same way, and the two have to agree
+  // exactly: they key one leaderboard between them, and a disagreement is a
+  // refused score. Keep this and todayKey() in worker/src/index.js identical.
+  var DAY_ZONE = 'America/New_York';
+
+  var dayFmt = null;
+  try {
+    dayFmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: DAY_ZONE, year: 'numeric', month: '2-digit', day: '2-digit'
+    });
+  } catch (e) { dayFmt = null; }
+
+  // Only reached where the runtime carries no zone data. It is the United
+  // States rule written out -- forward on the second Sunday in March, back on
+  // the first in November -- rather than a retreat to UTC, so a browser
+  // without Intl still agrees with the server instead of drifting four hours
+  // away from it and having its times refused.
+  function easternOffset(d) {
+    var y = d.getUTCFullYear();
+    var mar = new Date(Date.UTC(y, 2, 8));
+    var nov = new Date(Date.UTC(y, 10, 1));
+    var starts = Date.UTC(y, 2, 8 + (7 - mar.getUTCDay()) % 7, 7);
+    var ends = Date.UTC(y, 10, 1 + (7 - nov.getUTCDay()) % 7, 6);
+    return (d.getTime() >= starts && d.getTime() < ends) ? 4 : 5;
+  }
+
+  function dayKey(date) {
     var d = date || new Date();
-    return d.getUTCFullYear() + '-' +
-      String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
-      String(d.getUTCDate()).padStart(2, '0');
+    if (dayFmt) {
+      var y, m, day;
+      dayFmt.formatToParts(d).forEach(function (part) {
+        if (part.type === 'year') y = part.value;
+        else if (part.type === 'month') m = part.value;
+        else if (part.type === 'day') day = part.value;
+      });
+      if (y && m && day) return y + '-' + m + '-' + day;
+    }
+    var local = new Date(d.getTime() - easternOffset(d) * 3600000);
+    return local.getUTCFullYear() + '-' +
+      String(local.getUTCMonth() + 1).padStart(2, '0') + '-' +
+      String(local.getUTCDate()).padStart(2, '0');
   }
 
   // Solve records live in localStorage so the site's front page can show
@@ -159,11 +191,16 @@
     try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) { /* no store */ }
   }
 
+  // Calendar arithmetic on the label, deliberately not on an instant: the key
+  // is a date written down, and running it back through the zone would land a
+  // day early for every hour New York is behind UTC.
   function yesterdayOf(key) {
     var p = key.split('-').map(Number);
     var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
     d.setUTCDate(d.getUTCDate() - 1);
-    return utcDayKey(d);
+    return d.getUTCFullYear() + '-' +
+      String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getUTCDate()).padStart(2, '0');
   }
 
   // A streak counts consecutive days solved, so it advances only when the day
@@ -203,7 +240,7 @@
   // What the front page reads: today's record for one game.
   function todayRecord(mode, key) {
     var m = (readStore().modes || {})[mode];
-    return m && m.days ? m.days[key || utcDayKey()] : null;
+    return m && m.days ? m.days[key || dayKey()] : null;
   }
 
   // Colour the regions so that no two touching regions share a shade. Greedy
@@ -304,11 +341,7 @@
       closeOverlays();
       mode = id;
       paintTabs();
-    loadDailies();
-    startGenerator();
-    requestSpare('packing');
-    requestSpare('bishops');
-      if (isDaily) newGame(null, dailyKey || utcDayKey());
+      if (isDaily) newGame(null, dailyKey || dayKey());
       else newGame();
     }
 
@@ -439,6 +472,8 @@
     // is being played, so New puzzle never waits on the generator.
     var gen = null, spare = { packing: null, bishops: null }, genSeq = 0;
 
+    var inflight = {};
+
     function startGenerator() {
       if (gen || !opts.generator || typeof Worker !== 'function') return;
       try {
@@ -446,14 +481,20 @@
       } catch (e) { gen = null; return; }   // falls back to the shipped table
       gen.onmessage = function (e) {
         var d = e.data || {};
+        delete inflight[d.id];
         if (d.row) spare[d.row.preset] = d.row;
       };
-      gen.onerror = function () { gen = null; };
+      gen.onerror = function () { gen = null; inflight = {}; };
     }
 
+    // A board already held, or already being built, is reason not to ask
+    // again: a request costs about a second of the worker's time, and
+    // switching tabs used to queue a fresh one every time.
     function requestSpare(which) {
       if (!gen || spare[which]) return;
-      gen.postMessage({ id: ++genSeq, preset: which, n: opts.n });
+      for (var id in inflight) if (inflight[id] === which) return;
+      inflight[++genSeq] = which;
+      gen.postMessage({ id: genSeq, preset: which, n: opts.n });
     }
 
     function takeSpare(which) {
@@ -473,7 +514,7 @@
     // bishops building one costs four seconds of frozen tab.
     function pickFromTable() {
       if (!dailyTable) return null;
-      var today = utcDayKey(), pool = [], k, row;
+      var today = dayKey(), pool = [], k, row;
       for (k in dailyTable) {
         row = dailyTable[k];
         if (row.preset !== mode) continue;
@@ -849,7 +890,7 @@
     }
 
     function openBoard() {
-      var key = dailyKey || utcDayKey();
+      var key = dailyKey || dayKey();
       lbCard.innerHTML = '';
       el('h2', null, lbCard).textContent =
         (mode === 'bishops' ? 'Bishops' : 'Knights') + ' \u2014 today\u2019s times';
@@ -1080,7 +1121,7 @@
     soundBox.addEventListener('change', function () { sfx.enabled(soundBox.checked); });
 
     newBtn.addEventListener('click', function () { newGame(); });
-    dailyBtn.addEventListener('click', function () { newGame(null, utcDayKey()); });
+    dailyBtn.addEventListener('click', function () { newGame(null, dayKey()); });
     if (lbBtn) lbBtn.addEventListener('click', openBoard);
 
     /* -------------------------------------------------------- new game */
@@ -1154,7 +1195,7 @@
         marked = {}; cycle4 = {}; highlighting = false;
         hiBtn.classList.remove('kn-on');
         hiBtn.style.display = p.rules.bishop ? '' : 'none';
-      hiClearBtn.style.display = p.rules.bishop ? '' : 'none';
+        hiClearBtn.style.display = p.rules.bishop ? '' : 'none';
         clock.textContent = '0:00';
         winBox.classList.remove('kn-show');
 
@@ -1183,9 +1224,16 @@
       if (q.get('mode') === 'bishops' || q.get('mode') === 'packing') mode = q.get('mode');
     }
     paintTabs();
+    // The background generator starts here rather than on a tab switch. It
+    // used to sit inside setMode, which is only ever reached from a tab click,
+    // so nobody who stayed on the game they opened ever got a board built for
+    // them -- New puzzle quietly fell back to the shipped table instead.
+    startGenerator();
+    requestSpare('packing');
+    requestSpare('bishops');
     if (opts.daily || (opts.readQueryString && typeof window !== 'undefined' &&
         new URLSearchParams(window.location.search).get('daily') !== null)) {
-      newGame(null, utcDayKey());
+      newGame(null, dayKey());
     } else {
       newGame(initialSeed);
     }
@@ -1197,7 +1245,7 @@
   }
 
   return {
-    mount: mount, todaySeed: todaySeed, utcDayKey: utcDayKey,
+    mount: mount, dayKey: dayKey,
     todayRecord: todayRecord,
     // The site's front page reads these to show today's state without
     // loading the game.

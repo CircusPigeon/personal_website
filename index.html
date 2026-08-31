@@ -127,10 +127,23 @@
         try { store = JSON.parse(localStorage.getItem('knights.v1') || '{}') || {}; }
         catch (e) { return; }
 
-        var d = new Date();
-        var key = d.getUTCFullYear() + '-' +
-                  String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
-                  String(d.getUTCDate()).padStart(2, '0');
+        // The same day the game and the leaderboard use: New York, so this
+        // block stops saying "solved today" at the moment the board actually
+        // turns over rather than four hours early.
+        var key;
+        try {
+          var parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York',
+            year: 'numeric', month: '2-digit', day: '2-digit'
+          }).formatToParts(new Date());
+          var y, m, day;
+          parts.forEach(function (part) {
+            if (part.type === 'year') y = part.value;
+            else if (part.type === 'month') m = part.value;
+            else if (part.type === 'day') day = part.value;
+          });
+          key = y + '-' + m + '-' + day;
+        } catch (e) { return; }
 
         function clock(ms) {
           var s = Math.floor(ms / 1000);
