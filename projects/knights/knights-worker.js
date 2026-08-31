@@ -22,8 +22,9 @@ importScripts('knights.js');
 // for more look-ahead than this game wants.
 var LEVELS = ['easy', 'medium', 'hard'];
 
-// The deepest chain of forced moves a hint may ask a player to follow.
-var MAX_CHAIN = 3;
+// The deepest chain of forced moves a hint may ask a player to follow. The
+// number lives in the engine, per game, so a board built here and a board
+// built for the shipped table are held to the same standard.
 
 self.onmessage = function (e) {
   var msg = e.data || {};
@@ -33,7 +34,7 @@ self.onmessage = function (e) {
 
   // A few attempts: a level is a request rather than a promise, and a board
   // that will not walk cleanly is thrown away rather than sent.
-  for (var attempt = 0; attempt < 40; attempt++) {
+  for (var attempt = 0; attempt < 400; attempt++) {
     var want = LEVELS[Math.floor(Math.random() * LEVELS.length)];
     var p;
     try {
@@ -54,7 +55,9 @@ self.onmessage = function (e) {
     try {
       walk = Knights.hintSolvable(p, Knights.makeBoard(p.n, p.rules));
     } catch (err2) { walk = null; }
-    if (!walk || !walk.ok || walk.maxChain > MAX_CHAIN) continue;
+    if (!walk || !walk.ok) continue;
+    if (walk.maxChain > Knights.chainCap(preset)) continue;
+    if (walk.maxChain < Knights.chainFloor(preset)) continue;
 
     // Sent in the shape of a row of the daily table, so the page can rebuild
     // it through the same path it uses for the shipped boards.

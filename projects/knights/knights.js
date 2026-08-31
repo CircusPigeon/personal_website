@@ -99,13 +99,65 @@
   // Divisors of n*n giving the target region count, low and high. Bishops
   // pack far more sparsely than knights because a diagonal ray reaches the
   // whole board, so the two presets cannot share a window.
+  // How many distinct rows and columns the answer has to touch. Under the
+  // knights rule a dense packing is pushed onto a comb -- every other row,
+  // every other column -- because at that density almost nothing else fits,
+  // and the result is an answer a player can half-guess without solving.
+  // Lowering the count only moves the average; measured on nine by nine the
+  // spread at a FIXED count is wide, so the fix is to refuse the regular ones
+  // rather than to use fewer pieces. About a fifth of packings clear this,
+  // and the test is on the seeds, before any of the expensive work.
+  //
+  // Random-walking the packings of a given size was tried first and made it
+  // worse: the walk drifts towards the comb, because that is where most
+  // packings of that size are.
+  function spreadOK(seeds, n) {
+    if (n < 6) return true;
+    var rows = {}, cols = {}, i;
+    for (i = 0; i < seeds.length; i++) {
+      rows[(seeds[i] / n) | 0] = 1;
+      cols[seeds[i] % n] = 1;
+    }
+    var want = Math.min(n - 2, seeds.length);
+    return Object.keys(rows).length >= want && Object.keys(cols).length >= want;
+  }
+
+  // n*n divided by these gives the region count window. Knights sits lower
+  // than it did: at the old window the answers were dense enough to be read
+  // off the board without solving anything. Bishops is untouched -- its
+  // ceiling of 2n-1 regions already forces them to be few and large.
   var REGION_WINDOW = { packing: [6.4, 4.6], bishops: [8.1, 6.2] };
 
   // Default look-ahead ceilings, per preset. Knights barely needs any, so
   // it is left uncapped; bishops is capped to keep it deductive.
   var PROBE_CEILING = { bishops: 8 };
   // The deepest chain of forced moves a hint may ask a player to follow.
-  var MAX_CHAIN = 3;
+  // Per game, because a chain step means different things in each. A knights
+  // step is local -- a region with one square left, and everything that forced
+  // it within two squares of the answer -- so a longer argument still fits in
+  // one glance. A bishops step runs along diagonals that cross the whole
+  // board, and five of those is not something to ask of anyone.
+  var MAX_CHAIN = { packing: 5, bishops: 3, classic: 3, strict: 3 };
+  var MAX_CHAIN_DEFAULT = 3;
+
+  // And a floor, which is what actually makes knights harder. Measured over
+  // 327 boards, 95% of them needed no look-ahead at all: they came apart on
+  // the shallow rules and never asked the player to suppose anything. A board
+  // that needs a two-step argument somewhere is a different puzzle, and the
+  // ceiling of five leaves the room to insist on it.
+  //
+  // Bishops keeps a floor of zero. Its shallow rules are already the hard
+  // part there, and its chains run along diagonals crossing the whole board.
+  var MIN_CHAIN = { packing: 2 };
+
+  function chainCap(preset) {
+    var c = MAX_CHAIN[preset];
+    return c === undefined ? MAX_CHAIN_DEFAULT : c;
+  }
+
+  function chainFloor(preset) {
+    return MIN_CHAIN[preset] || 0;
+  }
 
   // Bishops needs a longer search than the others: only a minority of its
   // layouts come in under the look-ahead ceiling, so the generator has to
@@ -498,12 +550,25 @@
   // A random maximal set of mutually non-conflicting cells. Maximality
   // matters: a non-maximal packing leaves a hole in which some region's
   // knight can wander, which multiplies solutions.
-  function randomPacking(B, rng) {
+  // With no target this fills a shuffled order until nothing more fits, which
+  // is where the answers got their regularity: a knight rules out its eight
+  // neighbours and the eight knight squares, so at high density almost nothing
+  // but the comb -- every other row, every other column -- still fits, and a
+  // maximal packing is pushed onto it whatever the shuffle was. Measured on
+  // nine by nine, seventeen pieces put 77% of themselves on even rows and 94%
+  // of their nearest neighbours at one of two offsets.
+  //
+  // Stopping at a target size keeps the free early picks and drops the forced
+  // late ones. It is also the only way a smaller board is reachable at all:
+  // filtering maximal packings by size finds a thirteen about once in ninety
+  // seconds, because maximal packings are rarely that small.
+  function randomPacking(B, rng, target) {
     var order = [], i;
     for (i = 0; i < B.V; i++) order.push(i);
     rng.shuffle(order);
     var used = B.bs(), out = [];
     for (i = 0; i < order.length; i++) {
+      if (target && out.length >= target) break;
       var x = order[i];
       if (!B.has(used, x)) { out.push(x); B.or(used, B.block[x]); }
     }
@@ -781,7 +846,14 @@
 
     for (var attempt = 0; attempt < opt.attempts; attempt++) {
       if ((attempt & 15) === 0 && Date.now() > deadline) break;
-      var seeds = rules.rowcol ? randomPermutation(B, rng) : randomPacking(B, rng);
+      // Draw the size first and pack to it. This used to pack to maximality
+      // and throw the result away when the count missed the window, which
+      // both wasted most attempts and left only the densest -- most regular
+      // -- packings to choose from.
+      var want_k = rules.rowcol ? 0 : lo + rng.int(hi - lo + 1);
+      var seeds = rules.rowcol
+        ? randomPermutation(B, rng)
+        : randomPacking(B, rng, want_k);
       if (!seeds) continue;
       var k = seeds.length;
       if (k < lo || k > hi) continue;
@@ -795,6 +867,10 @@
         if (((((s / n) | 0) + (s % n)) % 2) === 0) dark++;
       }
       if (Math.min(dark, k - dark) < minMinority) continue;
+
+      // Cheap, and it comes before the region growing and the uniqueness
+      // repair, which are what the generator actually spends its time on.
+      if (opt.requireSpread !== false && !spreadOK(seeds, n)) continue;
 
       rng.shuffle(seeds);
       var regionOf = growRegions(B, seeds, rng, opt);
@@ -1249,18 +1325,35 @@
     var mix = opt.difficulties || DAILY_MIX;
     var rng = makeRNG('knights-daily:' + key);
     var want = mix[rng.int(mix.length)];
-    // Boards shallow enough to be explained are a minority for bishops, so the
-    // search has to be allowed to look a good deal harder than it once did.
-    var tries = opt.attempts || 60;
+    // Both games ask for a minority of what the generator builds, so the search
+    // has to be allowed to look a good deal harder than it once did. Bishops
+    // wants boards shallow enough to explain; knights wants boards deep enough
+    // to be worth playing, and only about one in twenty-seven clears its floor.
+    // The ceiling is generous because the average is what costs time, not the
+    // worst case: a typical key is answered in a few dozen attempts.
+    var preset = opt.preset || 'packing';
+    // Asking for a specific depth means hunting for something scarce, so the
+    // budget follows the request. Left alone, a few hundred attempts is
+    // plenty: one board in twenty-seven clears the floor.
+    var tries = opt.attempts ||
+      (opt.depth >= 5 ? 24000 : opt.depth === 4 ? 6000 : 900);
 
     for (var attempt = 0; attempt < tries; attempt++) {
       // A fresh salt per attempt, so a key whose first board fails the walk
       // still lands on a different one rather than looping on the same seed.
       var seed = attempt === 0 ? key : key + '/' + attempt;
+      // Where a chain floor applies, that IS the difficulty control, and
+      // asking for a label as well only makes each attempt expensive: the
+      // label is checked inside generate, so a board that would have cleared
+      // the floor gets thrown away for wearing the wrong name and the whole
+      // search budget is spent on the name. Measured on knights, asking for
+      // both costs 46 seconds a board against 6 for the floor alone -- and
+      // the labels were shown not to track difficulty anyway, which is why
+      // they no longer appear anywhere a player can see.
       var p = generate({
         n: opt.n || 9,
-        preset: opt.preset || 'packing',
-        difficulty: want,
+        preset: preset,
+        difficulty: chainFloor(preset) > 0 ? null : want,
         seed: seed,
         timeBudgetMs: opt.timeBudgetMs
       });
@@ -1270,8 +1363,15 @@
       // Solvable by hints is not enough on its own: the hints have to be
       // followable. A cap on the deepest chain any of them needs is what keeps
       // a board from being technically fair and practically opaque.
-      var cap = opt.maxChain === undefined ? MAX_CHAIN : opt.maxChain;
+      var cap = opt.maxChain === undefined ? chainCap(preset) : opt.maxChain;
       if (cap !== null && walk.maxChain > cap) continue;
+      var floor = opt.minChain === undefined ? chainFloor(preset) : opt.minChain;
+      if (walk.maxChain < floor) continue;
+      // A depth may be asked for explicitly, but nothing asks by default:
+      // the band is left to deliver its own mix, which runs about two thirds
+      // twos, a quarter threes, and the occasional four or five.
+      if (opt.depth !== undefined && opt.depth !== null &&
+          walk.maxChain !== opt.depth && attempt < tries - 1) continue;
       p.dailyKey = key;
       p.wanted = want;
       p.hintSteps = walk.steps;
@@ -1328,6 +1428,8 @@
     hintSolvable: hintSolvable,
     daily: daily,
     fromRow: fromRow,
+    chainCap: chainCap,
+    chainFloor: chainFloor,
     dayKey: dayKey,
     nextDeduction: nextDeduction,
     randomPacking: randomPacking,
