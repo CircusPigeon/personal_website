@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=56">
+    <link rel="stylesheet" href="assets/style.css?v=57">
     <script defer src="assets/script.js?v=56"></script>
 </head>
 <body>
@@ -161,18 +161,30 @@
         var kn = done('packing'), bi = done('bishops');
         if (!kn && !bi) return;
 
-        var parts = [];
-        if (kn) parts.push('Knights ' + clock(kn.ms));
-        if (bi) parts.push('Bishops ' + clock(bi.ms));
-        var line = 'Solved today: ' + parts.join(', ') + '.';
-        var run = Math.max(streak('packing'), streak('bishops'));
-        // The streak and the note about the other game are separate facts, so
-        // they are no longer alternatives: a first-day streak used to hide
-        // "Bishops unsolved" simply by existing.
-        if (run > 0) line += ' Streak: ' + run + '.';
-        if (kn && !bi) line += ' Bishops unsolved.';
-        else if (bi && !kn) line += ' Knights unsolved.';
-        host.textContent = line;
+        // A row per game rather than one run-on sentence. The two games keep
+        // separate streaks -- they always did in the store, but the line used
+        // to collapse them with a max, so a Knights streak of nine and a
+        // Bishops streak of one both read as nine.
+        function cell(parent, klass, text, todo) {
+          var el = document.createElement('span');
+          el.className = klass + (todo ? ' is-todo' : '');
+          el.textContent = text;
+          parent.appendChild(el);
+          return el;
+        }
+        function row(parent, name, rec, run) {
+          cell(parent, 'daily-run-name', name, !rec);
+          cell(parent, 'daily-run-time', rec ? clock(rec.ms) : 'not yet', !rec);
+          cell(parent, 'daily-run-streak',
+               rec && run > 0 ? 'streak ' + run : '', !rec);
+        }
+
+        host.textContent = '';
+        var grid = document.createElement('span');
+        grid.className = 'daily-runs';
+        row(grid, 'Knights', kn, streak('packing'));
+        row(grid, 'Bishops', bi, streak('bishops'));
+        host.appendChild(grid);
         block.classList.add('is-solved');
       })();
     </script>

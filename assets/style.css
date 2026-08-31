@@ -941,6 +941,45 @@ video.pub-figure {
    so it earns the accent. */
 .daily-block.is-solved .daily-state { color: var(--accent); }
 
+/* Two results side by side are a small table, not a sentence: name, time,
+   streak, one row per game. Columns are sized to their contents so the times
+   line up under each other however long the streaks get. */
+.daily-runs {
+    display: grid;
+    grid-template-columns: max-content max-content max-content;
+    gap: 0.1em 0.7em;
+    align-items: baseline;
+    margin-top: 0.1em;
+}
+
+.daily-run-name {
+    font-size: 0.72rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+
+.daily-run-time {
+    font-size: 0.95rem;
+    font-weight: 600;
+    /* so 1:07 and 11:42 sit in the same column width */
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+}
+
+.daily-run-streak {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+}
+
+/* A game still to play is stated, not hidden: the row stays so the block does
+   not change shape when the second game is finished. */
+.daily-run-time.is-todo {
+    font-weight: 400;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+}
+
 .daily-cta {
     flex: 0 0 auto;
     align-self: center;
@@ -968,4 +1007,9 @@ video.pub-figure {
     .daily-title::after { content: ' \2192'; color: var(--accent); }
     .daily-state { font-size: 0.82rem; line-height: 1.35; }
     .daily-cta { display: none; }
+    .daily-runs { gap: 0 0.55em; }
+    .daily-run-name { font-size: 0.64rem; }
+    .daily-run-time { font-size: 0.86rem; }
+    .daily-run-time.is-todo { font-size: 0.8rem; }
+    .daily-run-streak { font-size: 0.74rem; }
 }
