@@ -944,12 +944,25 @@ video.pub-figure {
 /* Two results are a small table, not a sentence: the game's name, then what
    happened to it, one row each. The name column is sized to its contents so
    both results start at the same place. */
+/* Both games on one line where there is room for it. They are two short
+   facts, and stacking them made the block taller than the sentence it
+   replaced. Wrapping is left on, so a narrow window drops the second game to
+   its own line rather than overflowing. */
 .daily-runs {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.12em 0.7em;
-    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15em 1.15em;
     margin-top: 0.1em;
+}
+
+/* Centred, not baseline-aligned. The tag is a padded box and its text is all
+   caps, so its letters sit high inside it; lining the baselines up left the
+   pill sitting about one and a half pixels low against the sentence. */
+.daily-run {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
 }
 
 /* The game's name is a tag rather than a heading: it labels the row without
@@ -1014,7 +1027,16 @@ video.pub-figure {
     .daily-title::after { content: ' \2192'; color: var(--accent); }
     .daily-state { font-size: 0.82rem; line-height: 1.35; }
     .daily-cta { display: none; }
-    .daily-runs { gap: 0.1em 0.5em; }
+    /* No room for both on a phone, so they stack -- and going back to a grid
+       keeps the two results starting at the same place, which a row of
+       inline pairs would not. */
+    .daily-runs {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.1em 0.5em;
+        align-items: center;
+    }
+    .daily-run { display: contents; }
     .daily-run-tag { font-size: 0.58rem; padding: 0.14em 0.5em; }
     .daily-run-said { font-size: 0.8rem; }
 }
