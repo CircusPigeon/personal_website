@@ -1197,9 +1197,11 @@
       setStatus(stage.text, !!stage.bad);
       paintStage(stage);
       // The last stage holds. The hint stays up until it is dismissed, so a
-      // slow reader is never raced by a timer.
+      // slow reader is never raced by a timer -- but the steps before it were
+      // still going by faster than a line can be read and matched to the
+      // square it is about, which is two jobs rather than one.
       hintTimer = hintAt < hintStages.length
-        ? setTimeout(playStage, stage.text.length > 60 ? 2300 : 1800)
+        ? setTimeout(playStage, stage.text.length > 60 ? 3000 : 2400)
         : null;
     }
 
