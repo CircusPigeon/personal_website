@@ -137,18 +137,49 @@
   // it within two squares of the answer -- so a longer argument still fits in
   // one glance. A bishops step runs along diagonals that cross the whole
   // board, and five of those is not something to ask of anyone.
-  var MAX_CHAIN = { packing: 5, bishops: 3, classic: 3, strict: 3 };
+  var MAX_CHAIN = { packing: 3, bishops: 3, classic: 3, strict: 3 };
   var MAX_CHAIN_DEFAULT = 3;
 
-  // And a floor, which is what actually makes knights harder. Measured over
-  // 327 boards, 95% of them needed no look-ahead at all: they came apart on
-  // the shallow rules and never asked the player to suppose anything. A board
-  // that needs a two-step argument somewhere is a different puzzle, and the
-  // ceiling of five leaves the room to insist on it.
+  // No floor. A floor of two was tried and was a mistake: it removed every
+  // board that comes apart without supposing anything, which is half of what
+  // makes the game playable, and it made the in-page generator twenty times
+  // slower because it threw away 96% of what it built.
   //
-  // Bishops keeps a floor of zero. Its shallow rules are already the hard
-  // part there, and its chains run along diagonals crossing the whole board.
-  var MIN_CHAIN = { packing: 2 };
+  // What was actually wrong with knights was not the absence of a floor but
+  // the SHAPE: 92% of its boards needed no look-ahead at all, against 51% for
+  // bishops, which is the mix that reads as a good one. So the depth is
+  // chosen per day instead, below.
+  var MIN_CHAIN = {};
+
+  // How often each depth should come up, cumulative.
+  //
+  // Not a copy of the bishops mix, though bishops was the starting point. A
+  // depth of zero means different things in the two games: bishops still has
+  // real work to do at zero, because its shallow rules reach across the whole
+  // board, while a knights board at zero falls over almost by itself. So the
+  // knights mix sits one step up -- half of it at depth one, and only a
+  // sixth at zero, where the old bank had ninety-two percent.
+  //
+  // The last two entries are deliberate rarities beyond the cap: a four and a
+  // couple of fives in a four-hundred-day bank, so roughly one deep day every
+  // few months. They are asked for by date, so they only ever arrive as the
+  // puzzle of the day; New puzzle is held to the cap and never builds one.
+  //
+  // Note that the draws are fixed by date rather than sampled afresh, so these
+  // thresholds do not behave like probabilities: the highest draw across the
+  // four hundred days is 0.9967, and a cut above that would mean the depth
+  // never appears at all rather than appearing rarely.
+  var DEPTH_MIX = {
+    packing: [[0, 0.15], [1, 0.65], [2, 0.85], [3, 0.99], [4, 0.995], [5, 1]]
+  };
+
+  function pickDepth(preset, rng) {
+    var mix = DEPTH_MIX[preset];
+    if (!mix) return null;
+    var u = rng();
+    for (var i = 0; i < mix.length; i++) if (u <= mix[i][1]) return mix[i][0];
+    return mix[mix.length - 1][0];
+  }
 
   function chainCap(preset) {
     var c = MAX_CHAIN[preset];
@@ -1332,11 +1363,13 @@
     // The ceiling is generous because the average is what costs time, not the
     // worst case: a typical key is answered in a few dozen attempts.
     var preset = opt.preset || 'packing';
-    // Asking for a specific depth means hunting for something scarce, so the
-    // budget follows the request. Left alone, a few hundred attempts is
-    // plenty: one board in twenty-seven clears the floor.
+    var depthWant = opt.depth === undefined ? pickDepth(preset, rng) : opt.depth;
+    // The budget follows the request, because the depths are not equally
+    // common: nine boards in ten need no look-ahead, while a five-step board
+    // is one in sixteen hundred.
     var tries = opt.attempts ||
-      (opt.depth >= 5 ? 24000 : opt.depth === 4 ? 6000 : 900);
+      (depthWant >= 5 ? 24000 : depthWant === 4 ? 6000 :
+       depthWant >= 2 ? 1200 : 300);
 
     for (var attempt = 0; attempt < tries; attempt++) {
       // A fresh salt per attempt, so a key whose first board fails the walk
@@ -1363,15 +1396,17 @@
       // Solvable by hints is not enough on its own: the hints have to be
       // followable. A cap on the deepest chain any of them needs is what keeps
       // a board from being technically fair and practically opaque.
+      // The day's own depth may reach past the cap -- that is what the rare
+      // deep days are -- so the cap yields to an explicit request.
       var cap = opt.maxChain === undefined ? chainCap(preset) : opt.maxChain;
+      if (depthWant !== null && depthWant > cap) cap = depthWant;
       if (cap !== null && walk.maxChain > cap) continue;
       var floor = opt.minChain === undefined ? chainFloor(preset) : opt.minChain;
       if (walk.maxChain < floor) continue;
-      // A depth may be asked for explicitly, but nothing asks by default:
-      // the band is left to deliver its own mix, which runs about two thirds
-      // twos, a quarter threes, and the occasional four or five.
-      if (opt.depth !== undefined && opt.depth !== null &&
-          walk.maxChain !== opt.depth && attempt < tries - 1) continue;
+      // Settle for whatever is in band rather than return nothing, but only
+      // once the budget is spent.
+      if (depthWant !== null && walk.maxChain !== depthWant &&
+          attempt < tries - 1) continue;
       p.dailyKey = key;
       p.wanted = want;
       p.hintSteps = walk.steps;
@@ -1430,6 +1465,7 @@
     fromRow: fromRow,
     chainCap: chainCap,
     chainFloor: chainFloor,
+    pickDepth: pickDepth,
     dayKey: dayKey,
     nextDeduction: nextDeduction,
     randomPacking: randomPacking,

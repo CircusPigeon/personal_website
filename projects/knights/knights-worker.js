@@ -32,9 +32,37 @@ self.onmessage = function (e) {
   var n = msg.n || 9;
   var id = msg.id;
 
-  // A few attempts: a level is a request rather than a promise, and a board
-  // that will not walk cleanly is thrown away rather than sent.
-  for (var attempt = 0; attempt < 400; attempt++) {
+  // Sent in the shape of a row of the daily table, so the page can rebuild it
+  // through the same path it uses for the shipped boards.
+  function send(p) {
+    self.postMessage({
+      id: id,
+      row: {
+        date: null,
+        n: p.n,
+        k: p.k,
+        preset: preset,
+        difficulty: p.difficulty,
+        regionOf: Array.prototype.slice.call(p.regionOf),
+        solution: Array.prototype.slice.call(p.solution)
+      }
+    });
+  }
+
+  // The board is aimed at a depth drawn from the same distribution the daily
+  // bank uses. Without this the generator returns the first thing it builds,
+  // and nine in ten of those need no look-ahead at all -- so every board made
+  // here would be one of the trivial ones, while the shipped bank was
+  // carefully mixed. A target costs about ten seconds of a background thread,
+  // which is less than anyone spends on the puzzle it replaces.
+  var want = Knights.pickDepth(preset, Math.random);
+  var cap = Knights.chainCap(preset);
+  var floor = Knights.chainFloor(preset);
+  if (want !== null && want > cap) want = cap;   // the rare deep days are the daily's
+
+  var fallback = null;
+
+  for (var attempt = 0; attempt < 900; attempt++) {
     var want = LEVELS[Math.floor(Math.random() * LEVELS.length)];
     var p;
     try {
@@ -56,24 +84,18 @@ self.onmessage = function (e) {
       walk = Knights.hintSolvable(p, Knights.makeBoard(p.n, p.rules));
     } catch (err2) { walk = null; }
     if (!walk || !walk.ok) continue;
-    if (walk.maxChain > Knights.chainCap(preset)) continue;
-    if (walk.maxChain < Knights.chainFloor(preset)) continue;
+    if (walk.maxChain > cap || walk.maxChain < floor) continue;
+    // Anything in band will do if the target proves elusive, so a New puzzle
+    // click is never left waiting on a board that will not turn up.
+    if (want !== null && walk.maxChain !== want) {
+      if (!fallback) fallback = { p: p, walk: walk };
+      continue;
+    }
 
-    // Sent in the shape of a row of the daily table, so the page can rebuild
-    // it through the same path it uses for the shipped boards.
-    self.postMessage({
-      id: id,
-      row: {
-        date: null,
-        n: p.n,
-        k: p.k,
-        preset: preset,
-        difficulty: p.difficulty,
-        regionOf: Array.prototype.slice.call(p.regionOf),
-        solution: Array.prototype.slice.call(p.solution)
-      }
-    });
+    send(p);
     return;
   }
+  // Nothing hit the target. Send the best thing seen rather than nothing.
+  if (fallback) { send(fallback.p); return; }
   self.postMessage({ id: id, row: null });
 };
