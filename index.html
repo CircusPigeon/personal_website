@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=57">
+    <link rel="stylesheet" href="assets/style.css?v=61">
     <script defer src="assets/script.js?v=56"></script>
 </head>
 <body>
@@ -173,10 +173,17 @@
           return el;
         }
         function row(parent, name, rec, run) {
-          cell(parent, 'daily-run-name', name, !rec);
-          cell(parent, 'daily-run-time', rec ? clock(rec.ms) : 'not yet', !rec);
-          cell(parent, 'daily-run-streak',
-               rec && run > 0 ? 'streak ' + run : '', !rec);
+          cell(parent, 'daily-run-tag', name, !rec);
+          var said = cell(parent, 'daily-run-said', '', !rec);
+          if (!rec) { said.textContent = 'Not solved yet'; return; }
+          // The time is the thing worth reading, so it is a piece of the
+          // sentence rather than the whole of it.
+          said.appendChild(document.createTextNode('Solved in '));
+          cell(said, 'daily-run-clock', clock(rec.ms));
+          if (run > 0) {
+            said.appendChild(document.createTextNode(', streak: '));
+            cell(said, 'daily-run-run', String(run));
+          }
         }
 
         host.textContent = '';

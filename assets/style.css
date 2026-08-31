@@ -941,44 +941,51 @@ video.pub-figure {
    so it earns the accent. */
 .daily-block.is-solved .daily-state { color: var(--accent); }
 
-/* Two results side by side are a small table, not a sentence: name, time,
-   streak, one row per game. Columns are sized to their contents so the times
-   line up under each other however long the streaks get. */
+/* Two results are a small table, not a sentence: the game's name, then what
+   happened to it, one row each. The name column is sized to its contents so
+   both results start at the same place. */
 .daily-runs {
     display: grid;
-    grid-template-columns: max-content max-content max-content;
-    gap: 0.1em 0.7em;
+    grid-template-columns: max-content 1fr;
+    gap: 0.12em 0.7em;
     align-items: baseline;
     margin-top: 0.1em;
 }
 
-.daily-run-name {
-    font-size: 0.72rem;
+/* The game's name is a tag rather than a heading: it labels the row without
+   competing with the eyebrow above, which is already small uppercase type. */
+.daily-run-tag {
+    justify-self: start;
+    font-size: 0.64rem;
+    font-weight: 600;
     letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: var(--ink-soft);
-}
-
-.daily-run-time {
-    font-size: 0.95rem;
-    font-weight: 600;
-    /* so 1:07 and 11:42 sit in the same column width */
-    font-variant-numeric: tabular-nums;
     color: var(--accent);
+    background: rgba(31, 102, 169, 0.09);   /* --accent at a tenth */
+    border-radius: 999px;
+    padding: 0.18em 0.6em;
+    line-height: 1.5;
 }
 
-.daily-run-streak {
-    font-size: 0.82rem;
+.daily-run-said {
+    font-size: 0.9rem;
+    font-weight: 400;
     color: var(--ink-soft);
+}
+
+/* Within the sentence the numbers carry the weight -- the words around them
+   are the same every day, the figures are not. */
+.daily-run-clock,
+.daily-run-run {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
 }
 
 /* A game still to play is stated, not hidden: the row stays so the block does
-   not change shape when the second game is finished. */
-.daily-run-time.is-todo {
-    font-weight: 400;
-    font-size: 0.88rem;
-    color: var(--ink-soft);
-}
+   not change shape when the second game is finished. It is not marked out with
+   a colour or a slant either -- the words already say it, and a second
+   treatment for the same fact was one too many. */
 
 .daily-cta {
     flex: 0 0 auto;
@@ -1007,9 +1014,7 @@ video.pub-figure {
     .daily-title::after { content: ' \2192'; color: var(--accent); }
     .daily-state { font-size: 0.82rem; line-height: 1.35; }
     .daily-cta { display: none; }
-    .daily-runs { gap: 0 0.55em; }
-    .daily-run-name { font-size: 0.64rem; }
-    .daily-run-time { font-size: 0.86rem; }
-    .daily-run-time.is-todo { font-size: 0.8rem; }
-    .daily-run-streak { font-size: 0.74rem; }
+    .daily-runs { gap: 0.1em 0.5em; }
+    .daily-run-tag { font-size: 0.58rem; padding: 0.14em 0.5em; }
+    .daily-run-said { font-size: 0.8rem; }
 }
