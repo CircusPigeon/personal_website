@@ -1415,6 +1415,140 @@
     return null;
   }
 
+
+  /* ------------------------------------------------------------------ *
+   * Sharing a board
+   *
+   * An id is the board itself, not a seed. A seed would be a quarter the
+   * length, but it only reproduces a puzzle by re-running the generator, and
+   * the generator changes -- three times in one day, while this was being
+   * written. A link that stops working when the generator improves is not a
+   * link. The regions are written down instead, so an id keeps meaning the
+   * same board for as long as the rules stay the same.
+   *
+   * What is written down is the region BOUNDARIES, not the region numbers:
+   * one bit per cell for "same region as the cell to my right" and one for
+   * "same region as the cell below me". The regions are the connected
+   * components of that, which is what makes the numbering irrelevant -- two
+   * boards that differ only in which region is called 0 give the same id.
+   *
+   * For nine by nine that is 72 + 72 bits, plus a byte of version and size:
+   * nineteen bytes, twenty-six characters of base64url.
+   *
+   * The solution is deliberately absent. Solving a board takes a couple of
+   * milliseconds, the generator does it thousands of times per puzzle, and
+   * carrying it would double the length of every link.
+   * ------------------------------------------------------------------ */
+
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+  function bytesToB64(bytes) {
+    var out = '', i;
+    for (i = 0; i < bytes.length; i += 3) {
+      var a = bytes[i], b = bytes[i + 1], c = bytes[i + 2];
+      var n = (a << 16) | ((b === undefined ? 0 : b) << 8) | (c === undefined ? 0 : c);
+      out += B64[(n >> 18) & 63] + B64[(n >> 12) & 63];
+      if (b !== undefined) out += B64[(n >> 6) & 63];
+      if (c !== undefined) out += B64[n & 63];
+    }
+    return out;
+  }
+
+  function b64ToBytes(str) {
+    var out = [], i, bits = 0, acc = 0;
+    for (i = 0; i < str.length; i++) {
+      var v = B64.indexOf(str.charAt(i));
+      if (v < 0) return null;                       // not our alphabet
+      acc = (acc << 6) | v; bits += 6;
+      if (bits >= 8) { bits -= 8; out.push((acc >> bits) & 255); }
+    }
+    return out;
+  }
+
+  var ID_VERSION = 1;
+
+  function boardId(puzzle) {
+    var n = puzzle.n, reg = puzzle.regionOf;
+    var bits = [], r, c;
+    for (r = 0; r < n; r++) {
+      for (c = 0; c + 1 < n; c++) bits.push(reg[r * n + c] === reg[r * n + c + 1] ? 1 : 0);
+    }
+    for (r = 0; r + 1 < n; r++) {
+      for (c = 0; c < n; c++) bits.push(reg[r * n + c] === reg[(r + 1) * n + c] ? 1 : 0);
+    }
+    var bytes = [(ID_VERSION << 4) | (n & 15)];
+    for (var i = 0; i < bits.length; i += 8) {
+      var byte = 0;
+      for (var j = 0; j < 8; j++) byte = (byte << 1) | (bits[i + j] || 0);
+      bytes.push(byte);
+    }
+    return bytesToB64(bytes);
+  }
+
+  // Returns { n, k, regionOf } or throws with a reason a person can read.
+  function fromBoardId(id) {
+    if (typeof id !== 'string' || !id.length) throw new Error('empty id');
+    var bytes = b64ToBytes(id);
+    if (!bytes || !bytes.length) throw new Error('that is not a puzzle id');
+    var head = bytes[0];
+    if ((head >> 4) !== ID_VERSION) throw new Error('unknown id version');
+    var n = head & 15;
+    if (n < 4 || n > 12) throw new Error('bad board size in id');
+
+    var need = 2 * n * (n - 1);
+    var want = 1 + Math.ceil(need / 8);
+    if (bytes.length < want) throw new Error('id is too short');
+
+    var bits = [], i, j;
+    for (i = 1; i < bytes.length; i++) {
+      for (j = 7; j >= 0; j--) bits.push((bytes[i] >> j) & 1);
+    }
+
+    // union-find over the cells, joining the pairs the bits say are joined
+    var parent = [];
+    for (i = 0; i < n * n; i++) parent.push(i);
+    function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+    function join(a, b) { a = find(a); b = find(b); if (a !== b) parent[a] = b; }
+
+    var at = 0, r, c;
+    for (r = 0; r < n; r++) {
+      for (c = 0; c + 1 < n; c++) { if (bits[at++]) join(r * n + c, r * n + c + 1); }
+    }
+    for (r = 0; r + 1 < n; r++) {
+      for (c = 0; c < n; c++) { if (bits[at++]) join(r * n + c, (r + 1) * n + c); }
+    }
+
+    // number the regions by where they first appear, so the id round-trips
+    var label = {}, regionOf = new Int32Array(n * n), k = 0;
+    for (i = 0; i < n * n; i++) {
+      var root = find(i);
+      if (label[root] === undefined) label[root] = k++;
+      regionOf[i] = label[root];
+    }
+    if (k < 2) throw new Error('that id is one region, not a puzzle');
+    return { n: n, k: k, regionOf: regionOf };
+  }
+
+  // A board from an id, with its answer worked out and checked. The count is
+  // free -- the solve has to happen anyway to know where the pieces go -- so
+  // an id with no answer, or more than one, is caught here rather than
+  // becoming a puzzle whose hints contradict the player.
+  function puzzleFromId(id, preset) {
+    var got = fromBoardId(id);
+    var rules = PRESETS[preset] || PRESETS.packing;
+    var B = makeBoard(got.n, rules);
+    var regions = regionsFrom(got.regionOf, got.k);
+    var res = solve(B, regions, 2);
+    if (res.overflow) throw new Error('that board is too tangled to solve');
+    if (res.count === 0) throw new Error('that board has no solution');
+    if (res.count > 1) throw new Error('that board has more than one solution');
+    return {
+      n: got.n, k: got.k, rules: rules, preset: preset,
+      regionOf: got.regionOf, solution: res.solutions[0],
+      difficulty: null, requested: null, dailyKey: null, fromId: id
+    };
+  }
+
   // Rebuild a puzzle from a row of the shipped answer table.
   //
   // Generating the puzzle of the day on the client costs about 150ms for
@@ -1463,6 +1597,9 @@
     hintSolvable: hintSolvable,
     daily: daily,
     fromRow: fromRow,
+    boardId: boardId,
+    fromBoardId: fromBoardId,
+    puzzleFromId: puzzleFromId,
     chainCap: chainCap,
     chainFloor: chainFloor,
     pickDepth: pickDepth,

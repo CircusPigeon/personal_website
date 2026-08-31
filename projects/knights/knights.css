@@ -633,3 +633,88 @@
   .kn-cell.kn-hintstep::after,
   .kn-cell.kn-hintcell::after { animation: none; }
 }
+
+
+/* ------------------------------------------------------- share a board ---- */
+/* On the finish card, under the time. Quiet: it is an offer, not the thing
+   you came for, and the card already has a primary action. */
+.kn-sharebtn {
+  display: block; margin: .7rem auto 0;
+  font-size: .82rem; padding: .32rem .7rem;
+  color: var(--kn-ink-soft);
+}
+.kn-sharebtn:hover { color: var(--kn-ink); }
+
+/* Shown only where the clipboard is unavailable, so the link can still be
+   taken by hand. */
+.kn-sharefield {
+  display: block; width: 100%; margin: .7rem 0 0;
+  font-family: var(--kn-mono); font-size: .72rem;
+  padding: .35rem .5rem; text-align: center;
+  color: var(--kn-ink-soft); background: var(--kn-bg);
+  border: 1px solid var(--kn-line); border-radius: 6px;
+}
+
+
+/* ------------------------------------------------ hints, by what they mean --- */
+/* One colour per role, used on the board and on the word that names it, so a
+   hint can be read off the squares rather than matched to them by position.
+   Red rules out, green places, amber supposes, blue follows, violet is the
+   region that runs out. */
+.kn {
+  --kn-h-bad:   #c0392b;
+  --kn-h-place: #1e7a4d;
+  --kn-h-try:   #b26a00;
+  --kn-h-step:  #2f6fb0;
+  --kn-h-why:   #6b4ea8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kn {
+    --kn-h-bad:   #ef7466;
+    --kn-h-place: #54b596;
+    --kn-h-try:   #e0a34a;
+    --kn-h-step:  #6fa8dc;
+    --kn-h-why:   #a892e0;
+  }
+}
+[data-theme="dark"] .kn {
+  --kn-h-bad:   #ef7466;
+  --kn-h-place: #54b596;
+  --kn-h-try:   #e0a34a;
+  --kn-h-step:  #6fa8dc;
+  --kn-h-why:   #a892e0;
+}
+
+.kn-cell.kn-hintcell::after  { box-shadow: inset 0 0 0 4px var(--kn-h-bad); }
+.kn-cell.kn-hintplace::after {
+  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 3;
+  box-shadow: inset 0 0 0 4px var(--kn-h-place);
+  animation: kn-hintin .26s ease-out both;
+}
+.kn-cell.kn-hinttry::after   { box-shadow: inset 0 0 0 3px var(--kn-h-try); }
+.kn-cell.kn-hintstep::after  { border-color: var(--kn-h-step); }
+.kn-cell.kn-hintwhy::after   { box-shadow: inset 0 0 0 3px var(--kn-h-why); }
+
+/* The pulse follows the conclusion's colour rather than the accent. */
+@keyframes kn-pulse-bad {
+  0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
+  50%      { box-shadow: inset 0 0 0 6px var(--kn-h-bad); }
+}
+.kn-cell.kn-hintcell { animation: kn-pulse-bad 1.1s ease-in-out 3; }
+.kn-cell.kn-hintplace { animation: kn-pulse-place 1.1s ease-in-out 3; }
+@keyframes kn-pulse-place {
+  0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
+  50%      { box-shadow: inset 0 0 0 6px var(--kn-h-place); }
+}
+
+/* The words that name a mark, tinted to it. */
+.kn-word { font-weight: 600; }
+.kn-word-bad   { color: var(--kn-h-bad); }
+.kn-word-place { color: var(--kn-h-place); }
+.kn-word-try   { color: var(--kn-h-try); }
+.kn-word-step  { color: var(--kn-h-step); }
+.kn-word-why   { color: var(--kn-h-why); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kn-cell.kn-hintcell, .kn-cell.kn-hintplace { animation: none; }
+}

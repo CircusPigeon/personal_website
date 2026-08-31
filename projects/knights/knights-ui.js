@@ -390,8 +390,6 @@
       newBtn.classList.toggle('kn-on', !isDaily);
     }
 
-    el('span', 'kn-spacer', bar);
-
     // Up on the first row, hard right. That leaves the second row to the
     // controls you actually press, which then fit on one line instead of
     // wrapping onto a third.
@@ -556,9 +554,31 @@
       return dailyPending;
     }
 
+    // A string, or a list of pieces where a piece may be [text, kind]. The
+    // kinds are the same names the board marks use, so a word and the squares
+    // it is about are the same colour and the sentence can be read off the
+    // board rather than matched to it by position.
     function setStatus(msg, isErr) {
-      status.textContent = msg || '';
+      status.textContent = '';
       status.classList.toggle('kn-err', !!isErr);
+      if (!msg) return;
+      if (typeof msg === 'string') { status.textContent = msg; return; }
+      msg.forEach(function (part) {
+        if (typeof part === 'string') {
+          status.appendChild(document.createTextNode(part));
+        } else {
+          var sp = el('span', 'kn-word kn-word-' + part[1], status);
+          sp.textContent = part[0];
+        }
+      });
+    }
+
+    // The plain text of a stage, for measuring how long to leave it up.
+    function stageLength(text) {
+      if (typeof text === 'string') return text.length;
+      return text.reduce(function (a, p) {
+        return a + (typeof p === 'string' ? p.length : p[0].length);
+      }, 0);
     }
 
     // The interval only writes elapsed every 250ms, so stopping has to take a
@@ -689,6 +709,15 @@
         if (!warned) { sfx.wrong(); warned = true; }
       } else warned = false;
 
+      // Done what it asked? Then it has nothing left to say.
+      if (hintWaiting && hintWaiting.cells.every(function (c) {
+        return hintWaiting.want === EMPTY
+          ? (cellState[c] !== MARK && cellState[c] !== KNIGHT)
+          : cellState[c] === hintWaiting.want;
+      })) {
+        endHint();
+      }
+
       if (report.complete && !solved) win();
       undoBtn.disabled = history.length === 0;
     }
@@ -722,6 +751,7 @@
           el('p', 'kn-streak', winCard).textContent = 'Streak: ' + m.streak;
         }
       }
+      shareRow(winCard);
 
       // The name is asked for here rather than behind a button: the moment
       // someone finishes is the one moment they care what their time was. It
@@ -747,6 +777,40 @@
         .then(function (r) { return r.json(); })
         .then(function (d) { rankRows(box, (d && d.rows) || [], readStore().name); })
         .catch(function () { /* the note above still says what happened */ });
+    }
+
+    // The link carries the board rather than the seed that made it, so it goes
+    // on meaning the same puzzle however the generator changes afterwards. It
+    // lives on the finish card rather than the menu: this is the moment there
+    // is something worth sending, and the menu had no room left on a phone.
+    function shareUrl() {
+      return location.origin + '/' +
+        (mode === 'bishops' ? 'bishops_' : 'knights_') + Knights.boardId(puzzle);
+    }
+
+    function shareRow(parent) {
+      if (!puzzle) return;
+      var b = el('button', 'kn-sharebtn', parent);
+      b.textContent = 'Copy a link to this puzzle';
+      b.addEventListener('click', function () {
+        var url = shareUrl();
+        function done(msg) {
+          b.textContent = msg;
+          setTimeout(function () { b.textContent = 'Copy a link to this puzzle'; }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { done('Link copied'); },
+                                                  function () { showIt(); });
+        } else { showIt(); }
+        // No clipboard -- an insecure origin, or an older browser. Putting the
+        // link on the card beats failing quietly: it can still be copied by
+        // hand, and selecting it is one gesture.
+        function showIt() {
+          b.remove();
+          var f = el('input', 'kn-sharefield', parent);
+          f.readOnly = true; f.value = url; f.select();
+        }
+      });
     }
 
     function winButtons(focusIt) {
@@ -959,7 +1023,10 @@
     }
 
     function cycle(i) {
-      clearHintMarks();
+      // A hint waiting for its move keeps its marks while the move is made.
+      // Otherwise the squares it is pointing at vanish under the first click,
+      // which is the click it asked for.
+      if (!hintWaiting) clearHintMarks();
       var v = cellState[i];
       var next = (v === KNIGHT) ? EMPTY : (v === MARK) ? KNIGHT : MARK;
       // An auto-mark behaves like an empty cell: clicking it starts the cycle.
@@ -974,7 +1041,17 @@
       // A hint holds the board while it is up. Dismissing it is one action and
       // placing is another, so the loop of hint, place, hint, place cannot be
       // walked without deciding to walk it each time.
-      if (hinting) { e.preventDefault(); endHint(); return; }
+      // While the argument is still being made the board is held, and a
+      // press jumps to the conclusion rather than throwing it away -- losing
+      // the hint because you reached for the square it was about is not a
+      // reasonable thing to do to someone. Once it has finished, the board is
+      // open and the press falls through to place a piece.
+      if (hinting && !hintWaiting) {
+        e.preventDefault();
+        if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+        while (hintAt < hintStages.length) playStage();
+        return;
+      }
       var t = e.target.closest('.kn-cell');
       if (!t || solved || gated) return;
       e.preventDefault();
@@ -1070,7 +1147,7 @@
       if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
       for (var q = 0; q < cellEls.length; q++) {
         cellEls[q].classList.remove('kn-hintcell', 'kn-hintwhy', 'kn-hintstep',
-                                    'kn-hinttry');
+                                    'kn-hinttry', 'kn-hintplace');
       }
     }
 
@@ -1082,6 +1159,9 @@
     // arrives a step at a time, one short line each, so the argument can be
     // followed rather than decoded.
     var hintStages = null, hintAt = 0, hinting = false;
+    // What the hint is asking for, so it can tell when the asking is done:
+    // { cells: [...], want: MARK | KNIGHT }.
+    var hintAsk = null, hintWaiting = null;
 
     var stillMotion = typeof matchMedia === 'function' &&
       matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1091,6 +1171,13 @@
     }
 
     // The stages, in the order the reasoning runs.
+    //
+    // Each mark has a meaning and a colour to match it, and the words that
+    // name a mark are tinted the same: red for a square being ruled out,
+    // green for one a piece is going on, amber for the square the argument
+    // supposes, blue for what that supposition forces, violet for the region
+    // that runs out. The sentence can then be read off the board instead of
+    // matched to it by position.
     function hintStagesFor(h, piece, lines) {
       var many = (h.cells || []).length > 1;
       var these = many ? 'these squares' : 'this square';
@@ -1100,12 +1187,13 @@
         return [{ text: 'That is everything, and all of it is right.' }];
       }
       if (h.type === 'remove') {
-        return [{ text: 'The ringed ' + piece + ' is not in the right place. Take it off.',
+        return [{ text: ['The ringed ' + piece + ' is not in the right place. ',
+                         ['Take it off', 'bad'], '.'],
                   bad: true, marks: [mark(h.cells, 'kn-hintcell')] }];
       }
       if (h.type === 'uncross') {
-        return [{ text: 'The ringed square is crossed off, but a ' + piece +
-                        ' does belong there. Clear that cross.',
+        return [{ text: ['The ringed square is ', ['crossed off', 'bad'],
+                         ', but a ' + piece + ' does belong there. Clear it.'],
                   bad: true, marks: [mark(h.cells, 'kn-hintcell')] }];
       }
       if (h.type === 'stuck') {
@@ -1113,8 +1201,9 @@
                         'the board is wrong.', bad: true }];
       }
       if (h.type === 'forced') {
-        return [{ text: 'This region has only one square left, so its ' + piece +
-                        ' goes there.', marks: [mark(h.cells, 'kn-hintcell')] }];
+        return [{ text: ['This region has only one square left, so its ' +
+                         piece + ' ', ['goes there', 'place'], '.'],
+                  marks: [mark(h.cells, 'kn-hintplace')] }];
       }
       if (h.type !== 'eliminate') {
         return [{ text: 'Nothing follows from the board as it stands.' }];
@@ -1122,24 +1211,25 @@
 
       if (h.reason === 'squeeze') {
         return [
-          { text: 'These squares are all this region has left.',
+          { text: [['These squares', 'why'], ' are all one region has left.'],
             marks: [mark(h.because, 'kn-hintwhy')] },
-          { text: 'Every one of them attacks ' + these + '.',
+          { text: ['Every one of them attacks ', [these, 'try'], '.'],
             marks: [mark(h.cells, 'kn-hinttry')] },
-          { text: 'So a ' + piece + ' there would leave the region nowhere to go. ' +
-                  'Cross ' + them + ' off.',
+          { text: ['So a ' + piece + ' there would leave that region nowhere ' +
+                   'to go. ', ['Cross ' + them + ' off', 'bad'], '.'],
             marks: [mark(h.cells, 'kn-hintcell')] }
         ];
       }
 
       if (h.reason === 'count') {
         return [
-          { text: h.count + ' regions between them can only reach ' + h.count +
-                  ' ' + lines + '.',
+          { text: [String(h.count) + ' regions between them can only reach ' +
+                   h.count + ' ' + lines + '.'],
             marks: [mark(h.because, 'kn-hintwhy')] },
-          { text: 'The outlined squares are all those regions have left, so ' +
-                  'those ' + lines + ' are already claimed.' },
-          { text: 'Which means ' + these + ' can be crossed off.',
+          { text: [['The outlined squares', 'why'], ' are all those regions ' +
+                   'have left, so those ' + lines + ' are already claimed.'] },
+          { text: ['Which means ', [these, 'bad'], ' can be ',
+                   ['crossed off', 'bad'], '.'],
             marks: [mark(h.cells, 'kn-hintcell')] }
         ];
       }
@@ -1154,39 +1244,44 @@
       // tail arrives together. Every square is still marked either way.
       var chain = h.forced || [];
       var WALK = 3;
-      var out = [{ text: 'Suppose a ' + piece + ' went here.',
+      var out = [{ text: [['Suppose', 'try'], ' a ' + piece + ' went here.'],
                    marks: [mark(h.cells, 'kn-hinttry')] }];
       chain.slice(0, WALK).forEach(function (c, i) {
         out.push({
           text: i === 0
-            ? 'Then some region has one square left, and a ' + piece +
-              ' is forced here.'
-            : 'That forces another here.',
+            ? ['Then some region has one square left, and a ' + piece + ' is ',
+               ['forced here', 'step'], '.']
+            : ['That ', ['forces another', 'step'], ' there.'],
           marks: [mark([c], 'kn-hintstep')]
         });
       });
       if (chain.length > WALK) {
         out.push({
-          text: 'It keeps going the same way, and all of these are forced.',
+          text: ['It keeps going the same way, and all of these are ',
+                 ['forced', 'step'], '.'],
           marks: [mark(chain.slice(WALK), 'kn-hintstep')]
         });
       }
       out.push({
         text: h.complete
-          ? 'Now the outlined region has nothing left.'
-          : 'Follow it through and the outlined region ends up with nothing left.',
+          ? ['Now ', ['the outlined region', 'why'], ' has nothing left.']
+          : ['Follow it through and ', ['the outlined region', 'why'],
+             ' ends up with nothing left.'],
         marks: [mark(h.because, 'kn-hintwhy')]
       });
-      out.push({ text: 'So no ' + piece + ' can go there. Cross ' + them + ' off.',
+      out.push({ text: ['So no ' + piece + ' can go there. ',
+                        ['Cross ' + them + ' off', 'bad'], '.'],
                  marks: [mark(h.cells, 'kn-hintcell')] });
       return out;
     }
 
+    var MARK_CLASSES = ['kn-hinttry', 'kn-hintstep', 'kn-hintwhy',
+                        'kn-hintcell', 'kn-hintplace'];
+
     function paintStage(stage) {
       (stage.marks || []).forEach(function (m) {
         m.cells.forEach(function (c) {
-          cellEls[c].classList.remove('kn-hinttry', 'kn-hintstep',
-                                      'kn-hintwhy', 'kn-hintcell');
+          MARK_CLASSES.forEach(function (k) { cellEls[c].classList.remove(k); });
           cellEls[c].classList.add(m.klass);
         });
       });
@@ -1201,13 +1296,22 @@
       // still going by faster than a line can be read and matched to the
       // square it is about, which is two jobs rather than one.
       hintTimer = hintAt < hintStages.length
-        ? setTimeout(playStage, stage.text.length > 60 ? 3000 : 2400)
+        ? setTimeout(playStage, stageLength(stage.text) > 60 ? 3000 : 2400)
         : null;
+      // On the last stage the board opens again and the hint waits: it is
+      // asking for a move, and it should still be on the screen while that
+      // move is made rather than needing to be remembered.
+      if (!hintTimer) {
+        hintWaiting = hintAsk;
+        container.classList.remove('kn-hinting');
+      }
     }
 
     function endHint() {
       if (!hinting) return;
       hinting = false;
+      hintAsk = null;
+      hintWaiting = null;
       hintStages = null;
       clearHintMarks();
       setStatus('');
@@ -1243,6 +1347,19 @@
         }];
       }
 
+      // What the hint wants done, so it knows when it has been done. A
+      // crossing-off is finished when every square it named carries a cross;
+      // a forced piece when the piece is there.
+      hintAsk = null;
+      if (h.cells && h.cells.length) {
+        if (h.type === 'eliminate') hintAsk = { cells: h.cells.slice(), want: MARK };
+        else if (h.type === 'forced') hintAsk = { cells: h.cells.slice(), want: KNIGHT };
+        else if (h.type === 'remove' || h.type === 'uncross') {
+          hintAsk = { cells: h.cells.slice(), want: EMPTY };
+        }
+      }
+      hintWaiting = null;
+
       hinting = true;
       hintAt = 0;
       hintBtn.textContent = 'Got it';
@@ -1270,6 +1387,7 @@
 
     newBtn.addEventListener('click', function () { newGame(); });
     dailyBtn.addEventListener('click', function () { newGame(null, dayKey()); });
+
     if (lbBtn) lbBtn.addEventListener('click', openBoard);
 
     /* -------------------------------------------------------- new game */
@@ -1308,6 +1426,7 @@
       function build() {
         var n = opts.n;
         var preset = mode;
+        var label = null;
 
         var t0 = Date.now();
         var p;
@@ -1340,32 +1459,69 @@
                            : 'Could not build a puzzle with those settings. Try again.', true);
           return;
         }
-        puzzle = p;
-        engineBoard = Knights.makeBoard(p.n, p.rules);
-        cellState = new Uint8Array(p.n * p.n);
-        history = []; solved = false; elapsed = 0;
-        marked = {}; cycle4 = {}; highlighting = false;
-        hiBtn.classList.remove('kn-on');
-        hiBtn.style.display = p.rules.bishop ? '' : 'none';
-        hiClearBtn.style.display = p.rules.bishop ? '' : 'none';
-        clock.textContent = '0:00';
-        winBox.classList.remove('kn-show');
-
-        // No difficulty label. It measures how much look-ahead the solver
-        // needed, which is not the same as how hard a board feels, and an
-        // unreliable number on the board only invites it to be trusted.
-        sub.textContent = (isDaily ? 'Daily · ' : '') +
-          p.k + ' ' + (p.rules.bishop ? 'bishops' : 'knights');
-        if (isDaily) {
-          var done = todayRecord(mode, dailyKey);
-          if (done) sub.title = 'You solved this one in ' + fmtTime(done.ms) + '.';
-        }
-        if (isDaily) showGate(); else hideGate();
-        paintChoice();
-        buildBoard();
-        describeRules();
-
+        startFrom(p, label);
       }
+    }
+
+    // A line to show once the board is up. newGame clears the status on its
+    // way in -- rightly, since a message about the last board should not
+    // outlive it -- so a message about why THIS board is here has to wait for
+    // the build rather than be written before it and wiped.
+    var pendingNote = null;
+
+    // Everything that puts a built board on the screen. Pulled out of newGame
+    // so a board arriving from a shared link takes exactly the same path as
+    // one the generator just made -- there is no second way to start a game.
+    function startFrom(p, label) {
+      puzzle = p;
+      engineBoard = Knights.makeBoard(p.n, p.rules);
+      cellState = new Uint8Array(p.n * p.n);
+      history = []; solved = false; elapsed = 0;
+      marked = {}; cycle4 = {}; highlighting = false;
+      hiBtn.classList.remove('kn-on');
+      hiBtn.style.display = p.rules.bishop ? '' : 'none';
+      hiClearBtn.style.display = p.rules.bishop ? '' : 'none';
+      clock.textContent = '0:00';
+      winBox.classList.remove('kn-show');
+
+      // No difficulty label. It measures how much look-ahead the solver
+      // needed, which is not the same as how hard a board feels, and an
+      // unreliable number on the board only invites it to be trusted.
+      sub.textContent = (label ? label + ' · ' : (isDaily ? 'Daily · ' : '')) +
+        p.k + ' ' + (p.rules.bishop ? 'bishops' : 'knights');
+      sub.title = '';
+      if (isDaily) {
+        var done = todayRecord(mode, dailyKey);
+        if (done) sub.title = 'You solved this one in ' + fmtTime(done.ms) + '.';
+      }
+      if (isDaily) showGate(); else hideGate();
+      paintChoice();
+      buildBoard();
+      describeRules();
+      if (pendingNote) {
+        setStatus(pendingNote.text, pendingNote.bad);
+        pendingNote = null;
+      }
+    }
+
+    // A board rebuilt from a shared link. Casual by construction: no start
+    // gate, no daily record, nothing posted -- the leaderboard is keyed by
+    // date and a board someone sent you has no date.
+    function fromLink(id, wantMode) {
+      var p;
+      try {
+        p = Knights.puzzleFromId(id, wantMode === 'bishops' ? 'bishops' : 'packing');
+      } catch (e) {
+        pendingNote = { text: e.message +
+          '. Here is today’s puzzle instead.', bad: true };
+        return false;
+      }
+      endHint();
+      closeOverlays();
+      if (wantMode !== mode) { mode = wantMode; paintTabs(); }
+      isDaily = false; dailyKey = null; submitted = false;
+      startFrom(p, 'Shared');
+      return true;
     }
 
     /* ---------------------------------------------------------- launch */
@@ -1383,7 +1539,23 @@
     startGenerator();
     requestSpare('packing');
     requestSpare('bishops');
-    if (opts.daily || (opts.readQueryString && typeof window !== 'undefined' &&
+    // A shared board is addressed by path -- /knights_<id> -- which on a
+    // static host arrives here through the 404 page. The pattern is strict so
+    // that a genuine mistyped path still reads as one.
+    var linked = null;
+    if (opts.routeFromPath && typeof window !== 'undefined') {
+      var seg = /^\/(knights|bishops)_([A-Za-z0-9_-]{8,})\/?$/.exec(
+        window.location.pathname);
+      if (seg) linked = { id: seg[2], mode: seg[1] === 'bishops' ? 'bishops' : 'packing' };
+    }
+    if (linked) {
+      paintTabs();
+      if (!fromLink(linked.id, linked.mode)) newGame(null, dayKey());
+    } else if (opts.notFound) {
+      pendingNote = { text: 'There is no page at that address. ' +
+                            'Here is today’s puzzle instead.', bad: true };
+      newGame(null, dayKey());
+    } else if (opts.daily || (opts.readQueryString && typeof window !== 'undefined' &&
         new URLSearchParams(window.location.search).get('daily') !== null)) {
       newGame(null, dayKey());
     } else {
