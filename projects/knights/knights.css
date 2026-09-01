@@ -257,15 +257,32 @@
   /* Above everything the cells draw. Highlight rings and hint outlines are
      positioned with a z-index of their own, so without one here the overlay
      lands underneath them and the finished board shows through the card. */
-  position: absolute; inset: 0; z-index: 5; display: none;
+  position: absolute; inset: 0; z-index: 6; display: none;
   align-items: center; justify-content: center;
   background: #0a12106b; backdrop-filter: blur(2px); border-radius: 4px;
 }
 .kn-win.kn-show { display: flex; }
+
+/* The finish card is centred on the window rather than on the board. A posted
+   card is as tall as the day's leaderboard, and a card centred inside the
+   board hangs off the screen whenever the board is not itself centred -- the
+   last button ends up unreachable. The gate is deliberately left alone: it
+   covers the board on purpose, and pinning it to the window would cover the
+   tabs and controls with it, leaving nothing but Start pressable. */
+.kn-win:not(.kn-gate) { position: fixed; }
 .kn-wincard {
   background: var(--kn-panel); padding: 1.4rem 1.8rem; border-radius: var(--kn-radius);
   box-shadow: var(--kn-shadow); text-align: center; max-width: 20rem;
+  /* A posted card carries the day's leaderboard, and that list has no fixed
+     length. Without a ceiling the card grows past the board it is centred in
+     and runs off the top and bottom of the window, which was a phone-only
+     rule until a full board proved it was not a phone-only problem. */
+  max-height: 78vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
+.kn-wincard::-webkit-scrollbar { display: none; }
 .kn-wincard h2 {
   margin: 0 0 .3rem; font-family: var(--kn-display); font-weight: 500;
   font-size: 1.6rem; color: var(--kn-good);
@@ -750,14 +767,7 @@ p.kn-wintime {
      stops the day's puzzle being read before the clock starts -- and a gate
      pinned to the whole viewport covers the tabs and the controls with it,
      so nothing but Start can be pressed. It stays over the board. */
-  .kn-win:not(.kn-gate) { position: fixed; }
-  .kn-wincard {
-    max-height: 82vh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
-  .kn-wincard::-webkit-scrollbar { display: none; }
+
   .kn-sharebtn { font-size: .78rem; margin-top: .75rem; }
   p.kn-wintime { font-size: 2.4rem; }
 }

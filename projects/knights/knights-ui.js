@@ -774,7 +774,7 @@
       // is asked once: a second solve of the same day shows the board instead,
       // because the time is already in and cannot be replaced.
       if (isDaily && opts.leaderboard && hasPosted(mode, dailyKey)) {
-        showAlreadyPosted();
+        showAlreadyPosted(standing ? standing.ms : elapsed);
       } else if (isDaily && opts.leaderboard && !submitted) {
         askName(standing ? standing.ms : elapsed);
       } else {
@@ -791,13 +791,40 @@
     // The board itself says it: the player's own row is marked in the list,
     // and there is no name field to fill in. A line explaining the rule on top
     // of that was telling someone something they can already see.
-    function showAlreadyPosted() {
+    function showAlreadyPosted(postMs) {
       var box = el('div', 'kn-postedbox', winCard);
-      winButtons();
-      fetch(lbUrl('/board?mode=' + mode + '&date=' + encodeURIComponent(dailyKey)))
+      var forMode = mode, forDay = dailyKey;
+      // The buttons go on once it is known whether this card is showing a
+      // board or asking for a name, so they stay at the bottom of either.
+      fetch(lbUrl('/board?mode=' + forMode + '&date=' + encodeURIComponent(forDay)))
         .then(function (r) { return r.json(); })
-        .then(function (d) { rankRows(box, (d && d.rows) || [], readStore().name); })
-        .catch(function () { /* the note above still says what happened */ });
+        .then(function (d) {
+          var rows = (d && d.rows) || [];
+          var me = readStore().name || '';
+          // The flag saying a time is already up is this page's own note, and
+          // a note can be wrong. The board is the record: if it does not have
+          // the player on it, nothing was ever posted, and refusing to ask is
+          // how a time goes missing with no way to send it. Ask instead --
+          // the worker still decides, and answers 409 if it really is in.
+          var mine = me && rows.some(function (r) {
+            return String(r.name).toLowerCase() === me.toLowerCase();
+          });
+          if (!mine) {
+            box.remove();
+            askName(postMs);
+            keepShareLast();
+            return;
+          }
+          rankRows(box, rows, me);
+          winButtons();
+          keepShareLast();
+        })
+        .catch(function () {
+          // No answer from the leaderboard is not evidence either way, so the
+          // card behaves as it always did and simply offers the next board.
+          winButtons();
+          keepShareLast();
+        });
     }
 
     // The link carries the board rather than the seed that made it, so it goes
@@ -812,9 +839,18 @@
         (mode === 'bishops' ? 'bishops/' : 'knights/') + Knights.boardId(puzzle);
     }
 
+    // Anything the card grows later -- the leaderboard, the buttons -- is
+    // appended after this, which used to leave the share button stranded in
+    // the middle of the card. Whatever is added last calls keepShareLast().
+    var shareBtn = null;
+    function keepShareLast() {
+      if (shareBtn && shareBtn.parentNode) shareBtn.parentNode.appendChild(shareBtn);
+    }
+
     function shareRow(parent) {
       if (!puzzle) return;
       var b = el('button', 'kn-sharebtn', parent);
+      shareBtn = b;
       b.textContent = 'Copy a link to this puzzle';
       b.addEventListener('click', function () {
         var url = shareUrl();
@@ -866,6 +902,7 @@
         if (msg) el('p', 'kn-namenote', winCard).textContent = msg;
         if (rows) rankRows(winCard, rows, readStore().name);
         winButtons();
+        keepShareLast();
       }
 
       skip.addEventListener('click', function () { finish(''); });
@@ -875,11 +912,17 @@
         if (!name) { note.textContent = 'A name is needed to post a time.'; input.focus(); return; }
         var st = readStore(); st.name = name; writeStore(st);
         go.disabled = true; note.textContent = 'Posting\u2026';
+        // Which game this time belongs to is decided now, not when the reply
+        // lands. "mode" is the tab that is open, and a tab can be switched
+        // while the request is in the air -- which used to mark the OTHER
+        // game as posted, so it never asked for a name again and its board
+        // stayed empty.
+        var forMode = mode, forDay = dailyKey;
         fetch(lbUrl('/score'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            date: dailyKey, mode: mode, ms: postMs, name: name,
+            date: forDay, mode: forMode, ms: postMs, name: name,
             solution: Array.prototype.slice.call(puzzle.solution)
           })
         })
@@ -889,13 +932,13 @@
             // report: the day is simply done, and the board still comes back
             // with it, so record it and show where they stand.
             if (d && d.posted) {
-              markPosted(mode, dailyKey);
+              markPosted(forMode, forDay);
               submitted = true;
               finish('', (d && d.rows) || []);
               return;
             }
             if (d && d.error) { go.disabled = false; note.textContent = d.error; return; }
-            markPosted(mode, dailyKey);
+            markPosted(forMode, forDay);
             submitted = true;
             finish(d && d.rank ? 'Posted \u00b7 ' + ordinal(d.rank) + ' today.' : 'Posted.',
                    (d && d.rows) || []);
