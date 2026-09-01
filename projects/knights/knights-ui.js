@@ -928,13 +928,37 @@
         })
           .then(function (r) { return r.json(); })
           .then(function (d) {
-            // A refusal because a time is already up is not a failure to
-            // report: the day is simply done, and the board still comes back
-            // with it, so record it and show where they stand.
+            // The worker keeps one time per name per day, so a refusal here
+            // means the name is spoken for. Whether it was spoken for by this
+            // player is not something a leaderboard nobody signs in to can
+            // know -- but the time can tell: a day's time is written once and
+            // posted unchanged, so a row under this name carrying exactly
+            // this time is this player returning, and a row carrying any
+            // other time is somebody else who liked the same name. They want
+            // opposite things -- one wants the board, the other wants another
+            // go at the box -- and answering both with the board was how a
+            // taken name looked like a day already finished.
             if (d && d.posted) {
-              markPosted(forMode, forDay);
-              submitted = true;
-              finish('', (d && d.rows) || []);
+              var board = (d && d.rows) || [];
+              var taken = null;
+              for (var i = 0; i < board.length; i++) {
+                if (String(board[i].name).toLowerCase() === name.toLowerCase()) {
+                  taken = board[i];
+                  break;
+                }
+              }
+              if (taken && taken.ms === postMs) {
+                markPosted(forMode, forDay);
+                submitted = true;
+                finish('', board);
+                return;
+              }
+              go.disabled = false;
+              note.textContent = taken
+                ? 'That name already has ' + fmtTime(taken.ms) + ' today. Try another.'
+                : 'That name is taken today. Try another.';
+              input.focus();
+              input.select();
               return;
             }
             if (d && d.error) { go.disabled = false; note.textContent = d.error; return; }

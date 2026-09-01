@@ -170,9 +170,27 @@
           var mm = (store.modes || {})[mode];
           return mm && mm.days ? mm.days[key] : null;
         }
+        // The day before a key, by the calendar the key is written in. No
+        // timezone enters here: the key is already the New York day, and one
+        // day before it is arithmetic on the date it names.
+        function dayBefore(k) {
+          var q = k.split('-').map(Number);
+          var t = new Date(Date.UTC(q[0], q[1] - 1, q[2]));
+          t.setUTCDate(t.getUTCDate() - 1);
+          return t.getUTCFullYear() + '-' +
+            String(t.getUTCMonth() + 1).padStart(2, '0') + '-' +
+            String(t.getUTCDate()).padStart(2, '0');
+        }
+
+        // A streak ends when a day is missed, not when today is merely not
+        // done yet. Counting only a streak that ends today meant every run
+        // read as nothing each midnight and jumped back the moment the board
+        // was solved, which is the one hour a streak most wants to be seen.
         function streak(mode) {
           var mm = (store.modes || {})[mode];
-          return mm && mm.streakDay === key ? mm.streak : 0;
+          if (!mm || !mm.streak) return 0;
+          if (mm.streakDay === key || mm.streakDay === dayBefore(key)) return mm.streak;
+          return 0;
         }
 
         // Each game reports itself. The two keep separate streaks -- they
@@ -194,8 +212,9 @@
           } else {
             time.textContent = 'Unsolved';
             time.classList.add('is-todo');
-            // Zero, not blank. A game you have not played today has a streak of
-            // nothing, and saying so keeps the two rows reading identically.
+            // Zero, not blank: the two rows read identically either way, and
+            // a run still going from yesterday says so rather than waiting to
+            // be re-earned.
             line.textContent = 'streak: ' + run;
           }
         });
