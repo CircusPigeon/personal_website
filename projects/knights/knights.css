@@ -744,8 +744,13 @@ p.kn-wintime {
   /* Centred in the screen rather than in the board. The overlay is absolute
      inside the board wrapper, which is right on a wide window and wrong on a
      phone: the board sits low there, so a tall card centred inside it hung off
-     the bottom of the screen with the last button unreachable. */
-  .kn-win { position: fixed; }
+     the bottom of the screen with the last button unreachable.
+     
+     Not the gate, though. The gate covers the board on purpose -- it is what
+     stops the day's puzzle being read before the clock starts -- and a gate
+     pinned to the whole viewport covers the tabs and the controls with it,
+     so nothing but Start can be pressed. It stays over the board. */
+  .kn-win:not(.kn-gate) { position: fixed; }
   .kn-wincard {
     max-height: 82vh;
     overflow-y: auto;

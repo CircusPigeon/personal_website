@@ -1000,17 +1000,144 @@ video.pub-figure {
     line-height: 1.5;
 }
 
-/* Play sits beside the title rather than under the description. On the
-   description's line it was competing for the width and wrapping the sentence
-   in two; the title is short and leaves it room. */
-.daily-head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.9em;
-}
+/* Play is the last thing in the row, past the two boards and hard against the
+   right edge -- the place a call to action goes, and out of the way of the
+   title and the results both. */
 
 .daily-cta {
     flex: 0 0 auto;
+    align-self: center;
+    margin-left: 0.3em;
+    font-weight: 500;
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.daily-block:hover .daily-cta { text-decoration: underline; }
+
+/* The single board is the phone's, and only the phone's: on a wider screen
+   each game carries one of its own. */
+.daily-solo { display: none; }
+
+/* On a phone the block is an explicit grid rather than a wrapping row: board
+   and name on the first line, the two results across both columns on the
+   second. Left to flex-wrap the board kept jumping to a line of its own and
+   the results picked up an indent from nothing. */
+
+/* The description stays a description. What changes when a board is done is
+   the pair of results on the right, which say it better than recolouring a
+   sentence did. */
+
+/* The game's name is a tag rather than a heading: it labels its board without
+   competing with the eyebrow above, which is already small uppercase type. */
+.daily-run-tag {
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(31, 102, 169, 0.09);   /* --accent at a tenth */
+    border-radius: 999px;
+    padding: 0.14em 0.55em;
+    align-self: flex-start;
+    line-height: 1.5;
+}
+
+/* Play is the last thing in the row, past the two boards and hard against the
+   right edge -- the place a call to action goes, and out of the way of the
+   title and the results both. */
+
+.daily-cta {
+    flex: 0 0 auto;
+    align-self: center;
+    margin-left: 0.3em;
+    font-weight: 500;
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.daily-block:hover .daily-cta { text-decoration: underline; }
+
+/* The single board is the phone's, and only the phone's: on a wider screen
+   each game carries one of its own. */
+.daily-solo { display: none; }
+
+/* On a phone: one board beside the name, then the two results across the full
+   width underneath. Two boards down here is too much in 375 pixels, and
+   indenting the results past a single one left them in a column narrower than
+   the text above them for no reason -- there is nothing to their left. */
+
+/* The description stays a description. What changes when a board is done is
+   the pair of results on the right, which say it better than recolouring a
+   sentence did. */
+
+/* The game's name is a tag rather than a heading: it labels its board without
+   competing with the eyebrow above, which is already small uppercase type. */
+.daily-run-tag {
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(31, 102, 169, 0.09);   /* --accent at a tenth */
+    border-radius: 999px;
+    padding: 0.14em 0.55em;
+    align-self: flex-start;
+    line-height: 1.5;
+}
+
+/* Play is the last thing in the row, past the two boards and hard against the
+   right edge -- the place a call to action goes, and out of the way of the
+   title and the results both. */
+
+.daily-cta {
+    flex: 0 0 auto;
+    align-self: center;
+    margin-left: 0.3em;
+    font-weight: 500;
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.daily-block:hover .daily-cta { text-decoration: underline; }
+
+/* The single board is the phone's, and only the phone's: on a wider screen
+   each game carries one of its own. */
+.daily-solo { display: none; }
+
+/* On a phone the block stacks. Squeezing a title and two results beside a
+   thumbnail gave a text column six characters wide at 320px, and a 62px board
+   next to four lines of text read as a stray icon. So: what it is on top,
+   then the two games side by side underneath, each with its own board -- the
+   same shape as the wide layout, turned ninety degrees. */
+
+/* The description stays a description. What changes when a board is done is
+   the pair of results on the right, which say it better than recolouring a
+   sentence did. */
+
+/* The game's name is a tag rather than a heading: it labels its board without
+   competing with the eyebrow above, which is already small uppercase type. */
+.daily-run-tag {
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(31, 102, 169, 0.09);   /* --accent at a tenth */
+    border-radius: 999px;
+    padding: 0.14em 0.55em;
+    align-self: flex-start;
+    line-height: 1.5;
+}
+
+/* Play is the last thing in the row, past the two boards and hard against the
+   right edge -- the place a call to action goes, and out of the way of the
+   title and the results both. */
+
+.daily-cta {
+    flex: 0 0 auto;
+    align-self: center;
+    margin-left: 0.3em;
     font-weight: 500;
     color: var(--accent);
     white-space: nowrap;
@@ -1026,70 +1153,66 @@ video.pub-figure {
    which is what it was before each game got its own. Two boards and a column
    of text do not fit in 375 pixels: tried it, and the text column came out
    six characters wide. */
+
+/* ------------------------------------------------------- on a phone ---- */
+/* One block, written once. There were four copies of this at one point, each
+   from a rework that replaced the first it found and left the rest, and the
+   later ones quietly won -- which is why edits to the rules above had no
+   effect on the page.
+   
+   The layout: the board and the name on one line, the two results across the
+   full width beneath. The results are one grid of three columns with the
+   pairs flattened into it, so there is no inner box to introduce an offset of
+   its own. */
 @media (max-width: 560px) {
     .daily-block {
-        flex-wrap: wrap;
-        align-items: flex-start;
-        gap: 0 0.8em;
-        padding: 0.7em 0.85em;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0 0.75em;
+        padding: 0.75em 0.9em;
         margin-bottom: 1.4em;
     }
-    /* Bigger than it was. The text beside it runs to four lines once both
-       games report, and a 52px square next to that read as a stray icon
-       rather than as the picture of the game. */
-    .daily-solo { display: block; width: 62px; height: 62px; }
-    /* Shrink the text rather than let it wrap the board onto a line of its
-       own: wrapping is there for the results row underneath, not for the
-       picture. */
-    .daily-text { flex: 1 1 0; min-width: 0; }
-    .daily-eyebrow { font-size: 0.66rem; }
-    /* At 1.05rem the title needed 186px in a 186px column, so it wrapped on
-       a rounding boundary and put the arrow on a line of its own. */
-    .daily-title { font-size: 0.98rem; }
-    /* A non-breaking space, so the arrow cannot be left on a line of its
-       own when the title wraps -- which it does at 320px. */
-    .daily-title::after { content: ' →'; color: var(--accent); }
-    .daily-state { font-size: 0.82rem; line-height: 1.35; }
+    .daily-solo { display: block; width: 58px; height: 58px; }
+    .daily-text { min-width: 0; }
+    .daily-eyebrow { font-size: 0.64rem; }
+    /* One line at 320, where 1.05rem was a pixel or two over and wrapped. */
+    .daily-title { font-size: 1rem; }
+    /* A non-breaking space so the arrow can never be left on a line of its
+       own, written as the characters themselves -- as CSS escapes they have
+       been mangled into control bytes twice. */
+    .daily-title::after { content: " →"; color: var(--accent); }
+    .daily-state { font-size: 0.8rem; line-height: 1.35; }
+    /* The whole block is a link and the title carries the arrow, so a separate
+       call to action is one thing too many here. */
     .daily-cta { display: none; }
-    /* The row exists to seat Play beside the sentence; with Play gone it has
-       nothing to do, so it stops being a row. */
-    .daily-head { display: block; }
-    .daily-games { display: none; grid-template-columns: none; }
-    .daily-game-text { min-width: 0; }
 
-    /* The per-game boards belong to the wide layout; here the two results are
-       a pair of lines under the title, as they were. */
-    .daily-games .daily-board { display: none; }
-    /* On to a line of its own under the text, indented past the board so the
-       two results line up with the title rather than with the picture. */
-    .daily-games {
+    /* A row per game, read as a small table: name, result, and the streak
+       carried out to the right edge so the two numbers stack into a column of
+       their own rather than trailing off wherever the result happens to end.
+       The pairs are flattened into the one grid so there is no inner box to
+       introduce an offset. */
+    .daily-block .daily-games {
         display: none;
-        /* Padding, not margin: with flex-basis at 100% a left margin is added
-           to a full-width box and the page scrolls sideways. */
-        box-sizing: border-box;
-        flex: 1 0 100%;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0;
-        margin: 0.15em 0 0;
-        padding-left: calc(62px + 0.8em);
-    }
-    .daily-game-text {
-        flex-direction: row;
+        grid-column: 1 / -1;
+        grid-template-columns: max-content max-content 1fr;
         align-items: baseline;
-        gap: 0.45em;
+        gap: 0.34em 0.7em;
+        margin-top: 0.55em;
+        padding-top: 0.55em;
+        border-top: 1px solid var(--rule);
     }
-    .daily-run-time { font-size: 0.92rem; }
-    .daily-run-time.is-todo { font-size: 0.8rem; }
-    .daily-run-streak { font-size: 0.78rem; }
-    /* The two results are a pair of facts, not a list: tight together, and
-       clear of the title above them. */
-    .daily-game { padding: 0.05em 0; }
-    .daily-games { margin-top: 0.3em; }
+    .daily-block .daily-game,
+    .daily-block .daily-game-text { display: contents; }
+    .daily-block .daily-run-streak { justify-self: end; }
+    .daily-block .daily-games .daily-board { display: none; }
+    .daily-run-tag { font-size: 0.6rem; padding: 0.14em 0.55em; }
+    .daily-run-time { font-size: 1rem; }
+    .daily-run-time.is-todo { font-size: 0.84rem; }
+    .daily-run-streak { font-size: 0.74rem; }
 
     /* Until something is solved the description is the more useful thing to
-       show; after that the results are, and they take its place rather than
-       being stacked below it. */
+       show; after that the results are, and they take its place. */
     .daily-block.is-solved .daily-state { display: none; }
-    .daily-block.is-solved .daily-games { display: flex; }
+    .daily-block.is-solved .daily-games { display: grid; }
 }

@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=78">
+    <link rel="stylesheet" href="assets/style.css?v=86">
     <script defer src="assets/script.js?v=56"></script>
 </head>
 <body>
@@ -44,10 +44,7 @@
             <img src="assets/images/projects/knights.svg" alt="" class="daily-board daily-solo" aria-hidden="true">
             <span class="daily-text">
                 <span class="daily-eyebrow">Puzzles of the day</span>
-                <span class="daily-head">
-                    <span class="daily-title">Knights and Bishops</span>
-                    <span class="daily-cta">Play &rarr;</span>
-                </span>
+                <span class="daily-title">Knights and Bishops</span>
                 <span class="daily-state">Two games I invented, each with a new puzzle every day.</span>
             </span>
             <span class="daily-games" id="daily-games">
@@ -68,6 +65,7 @@
                     </span>
                 </span>
             </span>
+            <span class="daily-cta">Play &rarr;</span>
         </a>
 
         <div class="about-container">
@@ -196,9 +194,9 @@
           } else {
             time.textContent = 'Unsolved';
             time.classList.add('is-todo');
-            // Blank rather than removed, so an unsolved game is the same height
-            // as a solved one and the block does not shift when the first lands.
-            line.textContent = '';
+            // Zero, not blank. A game you have not played today has a streak of
+            // nothing, and saying so keeps the two rows reading identically.
+            line.textContent = 'streak: ' + run;
           }
         });
         if (any) block.classList.add('is-solved');
