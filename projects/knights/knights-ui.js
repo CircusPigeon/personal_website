@@ -343,6 +343,23 @@
       closeOverlays();
       mode = id;
       paintTabs();
+      // The two games have addresses of their own, so switching tab moves to
+      // the other one. Replaced rather than pushed: a tab is not a page you
+      // want to walk back through, and a shared board's address stops meaning
+      // anything the moment a different board is on the screen.
+      // window.history, spelled out: this module has a "history" of its own --
+      // the undo stack -- and it shadows the browser's. An array is an object,
+      // so the guard passed and replaceState was quietly undefined, which is
+      // exactly the sort of bug that looks like a caching problem for an hour.
+      if (opts.trackPath !== false && typeof window !== 'undefined' &&
+          window.history && window.history.replaceState) {
+        var path = mode === 'bishops' ? '/bishops' : '/knights';
+        if (window.location.pathname !== path) {
+          try {
+            window.history.replaceState(null, '', path + window.location.search);
+          } catch (e) { /* a file:// page cannot, and does not need to */ }
+        }
+      }
       if (isDaily) newGame(null, dailyKey || dayKey());
       else newGame();
     }
@@ -742,7 +759,8 @@
       el('p', 'kn-wintime', winCard).textContent =
         fmtTime(standing ? standing.ms : elapsed);
       if (standing) {
-        el('p', 'kn-namenote', winCard).textContent = 'Replays don’t count.';
+        el('p', 'kn-namenote kn-replaynote', winCard).textContent =
+          'Replays don’t count.';
       }
 
       if (isDaily) {
@@ -1054,7 +1072,6 @@
       // open and the press falls through to place a piece.
       if (hinting && !hintWaiting) {
         e.preventDefault();
-        if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
         while (hintAt < hintStages.length) playStage();
         return;
       }
@@ -1294,7 +1311,14 @@
     }
 
     function playStage() {
-      var stage = hintStages[hintAt++];
+      // Cancel the pending step on the way in, not on the way out. Pressing the
+      // board fast-forwards the argument by calling this in a loop, and each
+      // call schedules the next one; without this the loop leaves a timer
+      // behind per stage, and they fire afterwards on a walkthrough that has
+      // already ended.
+      if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+      var stage = hintStages && hintStages[hintAt++];
+      if (!stage) return;
       setStatus(stage.text, !!stage.bad);
       paintStage(stage);
       // The last stage holds. The hint stays up until it is dismissed, so a

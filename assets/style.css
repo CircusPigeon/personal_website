@@ -1200,7 +1200,7 @@ video.pub-figure {
         grid-column: 1 / -1;
         grid-template-columns: none;
         justify-content: space-between;
-        align-items: baseline;
+        align-items: center;
         /* Wrapping is allowed, but only between the two games -- never inside
            one. At 320px the pair does not fit on a line, and the choice is
            either two clean rows or a row with "streak:" on one line and its
@@ -1212,9 +1212,13 @@ video.pub-figure {
         border-top: 1px solid var(--rule);
     }
     .daily-block.is-solved .daily-games { display: flex; }
+    /* Centred, not baseline-aligned. The three parts are set at three sizes
+       and the label is a padded pill, so lining up their baselines left the
+       pill riding high and the streak sitting low -- about two pixels of drift
+       across the row. Centring the boxes closes it. */
     .daily-block .daily-game {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         gap: 0.34em;
         white-space: nowrap;
     }
