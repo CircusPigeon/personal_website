@@ -18,7 +18,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="projects/knights/knights.css?v=45523">
+    <!-- Asset paths are absolute from the site root on purpose. A shared board
+         lives at /knights/<id>, one directory deep as far as the browser is
+         concerned, and a relative path there would look for the engine under
+         /knights/projects/ and find nothing. -->
+    <link rel="stylesheet" href="/projects/knights/knights.css?v=45750">
 
     <style>
       /* The page holds still. A puzzle played by dragging across a board is
@@ -165,16 +169,16 @@
       })();
     </script>
 
-    <script src="projects/knights/knights.js?v=45523"></script>
-    <script src="projects/knights/knights-ui.js?v=45523"></script>
+    <script src="/projects/knights/knights.js?v=45750"></script>
+    <script src="/projects/knights/knights-ui.js?v=45750"></script>
     <script>
       KnightsUI.mount(document.getElementById('knights'), {
         n: 9,
         preset: 'packing',
         daily: true,
         leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
-        dailies: 'projects/knights/dailies.json?v=45523',
-        generator: 'projects/knights/knights-worker.js?v=45523'
+        dailies: '/projects/knights/dailies.json?v=45750',
+        generator: '/projects/knights/knights-worker.js?v=45750'
       });
     </script>
 </body>

@@ -901,12 +901,50 @@ video.pub-figure {
 
 .daily-board {
     /* Big enough to read as a board. At 62px it was a favicon sitting in a
-       row of its own whitespace; at 76 the regions and the pieces are
+       row of its own whitespace; at 74 the regions and the pieces are
        legible and the block looks like it is showing you something. */
-    width: 76px;
-    height: 76px;
+    width: 74px;
+    height: 74px;
     flex: 0 0 auto;
     border-radius: 6px;
+}
+
+/* One board per game, each with its own result beside it. The block used to
+   be text on the left and a single decorative board, with a stretch of
+   nothing in between; the pair of results fills that and says "two games"
+   without needing to. */
+.daily-games {
+    display: flex;
+    align-items: center;
+    gap: 1.15em;
+    flex: 0 0 auto;
+}
+
+.daily-game {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+}
+
+.daily-game-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.daily-run-time {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.daily-run-time.is-todo { font-size: 1.1rem; color: var(--ink-soft); font-weight: 400; }
+
+.daily-run-streak {
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
 }
 
 .daily-text {
@@ -937,38 +975,13 @@ video.pub-figure {
     line-height: 1.45;
 }
 
-/* Once today's board is done the line is a result rather than a description,
-   so it earns the accent. */
-.daily-block.is-solved .daily-state { color: var(--accent); }
+/* The description stays a description. What changes when a board is done is
+   the pair of results on the right, which say it better than recolouring a
+   sentence did. */
 
-/* Two results are a small table, not a sentence: the game's name, then what
-   happened to it, one row each. The name column is sized to its contents so
-   both results start at the same place. */
-/* Both games on one line where there is room for it. They are two short
-   facts, and stacking them made the block taller than the sentence it
-   replaced. Wrapping is left on, so a narrow window drops the second game to
-   its own line rather than overflowing. */
-.daily-runs {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.15em 1.15em;
-    margin-top: 0.1em;
-}
-
-/* Centred, not baseline-aligned. The tag is a padded box and its text is all
-   caps, so its letters sit high inside it; lining the baselines up left the
-   pill sitting about one and a half pixels low against the sentence. */
-.daily-run {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45em;
-}
-
-/* The game's name is a tag rather than a heading: it labels the row without
+/* The game's name is a tag rather than a heading: it labels its board without
    competing with the eyebrow above, which is already small uppercase type. */
 .daily-run-tag {
-    justify-self: start;
     font-size: 0.64rem;
     font-weight: 600;
     letter-spacing: 0.07em;
@@ -976,33 +989,14 @@ video.pub-figure {
     color: var(--accent);
     background: rgba(31, 102, 169, 0.09);   /* --accent at a tenth */
     border-radius: 999px;
-    padding: 0.18em 0.6em;
+    padding: 0.14em 0.55em;
+    align-self: flex-start;
     line-height: 1.5;
 }
 
-.daily-run-said {
-    font-size: 0.9rem;
-    font-weight: 400;
-    color: var(--ink-soft);
-}
-
-/* Within the sentence the numbers carry the weight -- the words around them
-   are the same every day, the figures are not. */
-.daily-run-clock,
-.daily-run-run {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-}
-
-/* A game still to play is stated, not hidden: the row stays so the block does
-   not change shape when the second game is finished. It is not marked out with
-   a colour or a slant either -- the words already say it, and a second
-   treatment for the same fact was one too many. */
-
 .daily-cta {
-    flex: 0 0 auto;
-    align-self: center;
+    align-self: flex-start;
+    margin-top: 0.35em;
     font-weight: 500;
     color: var(--accent);
     white-space: nowrap;
@@ -1010,33 +1004,62 @@ video.pub-figure {
 
 .daily-block:hover .daily-cta { text-decoration: underline; }
 
-/* On a phone the block was wrapping into three stacked rows -- picture, text,
-   call to action -- and taking better than a quarter of the screen before the
-   introduction started. It stays one row instead, and since the whole block is
-   already a link the separate call to action becomes an arrow on the title. */
+/* The board beside the text is the phone layout, and only the phone's: on a
+   wider screen each game carries a board of its own. */
+.daily-solo { display: none; }
+
+/* On a phone the block goes back to one row -- a board, then the text --
+   which is what it was before each game got its own. Two boards and a column
+   of text do not fit in 375 pixels: tried it, and the text column came out
+   six characters wide. */
 @media (max-width: 560px) {
     .daily-block {
-        flex-wrap: nowrap;
-        gap: 0.8em;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0 0.8em;
         padding: 0.7em 0.85em;
         margin-bottom: 1.4em;
     }
-    .daily-board { width: 52px; height: 52px; }
+    .daily-solo { display: block; width: 52px; height: 52px; }
+    /* Shrink the text rather than let it wrap the board onto a line of its
+       own: wrapping is there for the results row underneath, not for the
+       picture. */
+    .daily-text { flex: 1 1 0; min-width: 0; }
     .daily-eyebrow { font-size: 0.66rem; }
     .daily-title { font-size: 1.05rem; }
-    .daily-title::after { content: ' \2192'; color: var(--accent); }
+    .daily-title::after { content: ' →'; color: var(--accent); }
     .daily-state { font-size: 0.82rem; line-height: 1.35; }
     .daily-cta { display: none; }
-    /* No room for both on a phone, so they stack -- and going back to a grid
-       keeps the two results starting at the same place, which a row of
-       inline pairs would not. */
-    .daily-runs {
-        display: grid;
-        grid-template-columns: max-content 1fr;
-        gap: 0.1em 0.5em;
-        align-items: center;
+
+    /* The per-game boards belong to the wide layout; here the two results are
+       a pair of lines under the title, as they were. */
+    .daily-games .daily-board { display: none; }
+    /* On to a line of its own under the text, indented past the board so the
+       two results line up with the title rather than with the picture. */
+    .daily-games {
+        display: none;
+        /* Padding, not margin: with flex-basis at 100% a left margin is added
+           to a full-width box and the page scrolls sideways. */
+        box-sizing: border-box;
+        flex: 1 0 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        margin: 0.15em 0 0;
+        padding-left: calc(52px + 0.8em);
     }
-    .daily-run { display: contents; }
-    .daily-run-tag { font-size: 0.58rem; padding: 0.14em 0.5em; }
-    .daily-run-said { font-size: 0.8rem; }
+    .daily-game-text {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 0.45em;
+    }
+    .daily-run-time { font-size: 0.92rem; }
+    .daily-run-time.is-todo { font-size: 0.88rem; }
+    .daily-run-streak { font-size: 0.78rem; }
+
+    /* Until something is solved the description is the more useful thing to
+       show; after that the results are, and they take its place rather than
+       being stacked below it. */
+    .daily-block.is-solved .daily-state { display: none; }
+    .daily-block.is-solved .daily-games { display: flex; }
 }

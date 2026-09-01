@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=63">
+    <link rel="stylesheet" href="assets/style.css?v=72">
     <script defer src="assets/script.js?v=56"></script>
 </head>
 <body>
@@ -41,13 +41,31 @@
     </header>
     <main>
         <a class="daily-block" href="/knights">
-            <img src="assets/images/projects/knights.svg" alt="" class="daily-board" aria-hidden="true">
+            <img src="assets/images/projects/knights.svg" alt="" class="daily-board daily-solo" aria-hidden="true">
             <span class="daily-text">
                 <span class="daily-eyebrow">Puzzles of the day</span>
                 <span class="daily-title">Knights and Bishops</span>
-                <span class="daily-state" id="daily-state">Two games I invented, each with a new puzzle and leaderboard daily.</span>
+                <span class="daily-state">Two games I invented, each with a new puzzle every day.</span>
+                <span class="daily-cta">Play &rarr;</span>
             </span>
-            <span class="daily-cta">Play &rarr;</span>
+            <span class="daily-games" id="daily-games">
+                <span class="daily-game">
+                    <img src="assets/images/projects/knights.svg" alt="" class="daily-board" aria-hidden="true">
+                    <span class="daily-game-text">
+                        <span class="daily-run-tag">Knights</span>
+                        <span class="daily-run-time" data-mode="packing">&mdash;</span>
+                        <span class="daily-run-streak" data-mode="packing"></span>
+                    </span>
+                </span>
+                <span class="daily-game">
+                    <img src="assets/images/projects/bishops.svg" alt="" class="daily-board" aria-hidden="true">
+                    <span class="daily-game-text">
+                        <span class="daily-run-tag">Bishops</span>
+                        <span class="daily-run-time" data-mode="bishops">&mdash;</span>
+                        <span class="daily-run-streak" data-mode="bishops"></span>
+                    </span>
+                </span>
+            </span>
         </a>
 
         <div class="about-container">
@@ -120,9 +138,8 @@
       // block site data throws here rather than returning empty, and the block
       // should simply keep its default line when that happens.
       (function () {
-        var host = document.getElementById('daily-state');
         var block = document.querySelector('.daily-block');
-        if (!host || !block) return;
+        if (!block) return;
         var store;
         try { store = JSON.parse(localStorage.getItem('knights.v1') || '{}') || {}; }
         catch (e) { return; }
@@ -146,58 +163,40 @@
         } catch (e) { return; }
 
         function clock(ms) {
-          var s = Math.floor(ms / 1000);
-          return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+          var s2 = Math.floor(ms / 1000);
+          return Math.floor(s2 / 60) + ':' + String(s2 % 60).padStart(2, '0');
         }
         function done(mode) {
-          var m = (store.modes || {})[mode];
-          return m && m.days ? m.days[key] : null;
+          var mm = (store.modes || {})[mode];
+          return mm && mm.days ? mm.days[key] : null;
         }
         function streak(mode) {
-          var m = (store.modes || {})[mode];
-          return m && m.streakDay === key ? m.streak : 0;
+          var mm = (store.modes || {})[mode];
+          return mm && mm.streakDay === key ? mm.streak : 0;
         }
 
-        var kn = done('packing'), bi = done('bishops');
-        if (!kn && !bi) return;
-
-        // A row per game rather than one run-on sentence. The two games keep
-        // separate streaks -- they always did in the store, but the line used
-        // to collapse them with a max, so a Knights streak of nine and a
-        // Bishops streak of one both read as nine.
-        function cell(parent, klass, text, todo) {
-          var el = document.createElement('span');
-          el.className = klass + (todo ? ' is-todo' : '');
-          el.textContent = text;
-          parent.appendChild(el);
-          return el;
-        }
-        function row(host, name, rec, run) {
-          // Each game is wrapped so the label and its result cannot be split
-          // across a line break when the two sit side by side.
-          var parent = document.createElement('span');
-          parent.className = 'daily-run';
-          host.appendChild(parent);
-          cell(parent, 'daily-run-tag', name, !rec);
-          var said = cell(parent, 'daily-run-said', '', !rec);
-          if (!rec) { said.textContent = 'Not solved yet'; return; }
-          // The time is the thing worth reading, so it is a piece of the
-          // sentence rather than the whole of it.
-          said.appendChild(document.createTextNode('Solved in '));
-          cell(said, 'daily-run-clock', clock(rec.ms));
-          if (run > 0) {
-            said.appendChild(document.createTextNode(', streak: '));
-            cell(said, 'daily-run-run', String(run));
+        // Each game reports itself. The two keep separate streaks -- they
+        // always did in the store -- so they are shown separately rather than
+        // collapsed into one number that belongs to neither.
+        var any = false;
+        ['packing', 'bishops'].forEach(function (mode) {
+          var rec = done(mode), run = streak(mode);
+          var time = block.querySelector('.daily-run-time[data-mode="' + mode + '"]');
+          var line = block.querySelector('.daily-run-streak[data-mode="' + mode + '"]');
+          if (!time || !line) return;
+          if (rec) {
+            any = true;
+            time.textContent = clock(rec.ms);
+            line.textContent = run > 0 ? 'streak ' + run : 'no streak';
+          } else {
+            time.textContent = 'Unsolved';
+            time.classList.add('is-todo');
+            // Blank rather than removed, so an unsolved game is the same height
+            // as a solved one and the block does not shift when the first lands.
+            line.textContent = '';
           }
-        }
-
-        host.textContent = '';
-        var grid = document.createElement('span');
-        grid.className = 'daily-runs';
-        row(grid, 'Knights', kn, streak('packing'));
-        row(grid, 'Bishops', bi, streak('bishops'));
-        host.appendChild(grid);
-        block.classList.add('is-solved');
+        });
+        if (any) block.classList.add('is-solved');
       })();
     </script>
 </body>

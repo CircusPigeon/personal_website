@@ -784,8 +784,11 @@
     // lives on the finish card rather than the menu: this is the moment there
     // is something worth sending, and the menu had no room left on a phone.
     function shareUrl() {
+      // A slash, not an underscore: an id is base64url and contains
+      // underscores of its own, so an underscore separator put the character
+      // in two jobs at once and the id could not be read off the link by eye.
       return location.origin + '/' +
-        (mode === 'bishops' ? 'bishops_' : 'knights_') + Knights.boardId(puzzle);
+        (mode === 'bishops' ? 'bishops/' : 'knights/') + Knights.boardId(puzzle);
     }
 
     function shareRow(parent) {
@@ -1544,7 +1547,7 @@
     // that a genuine mistyped path still reads as one.
     var linked = null;
     if (opts.routeFromPath && typeof window !== 'undefined') {
-      var seg = /^\/(knights|bishops)_([A-Za-z0-9_-]{8,})\/?$/.exec(
+      var seg = /^\/(knights|bishops)\/([A-Za-z0-9_-]{8,})\/?$/.exec(
         window.location.pathname);
       if (seg) linked = { id: seg[2], mode: seg[1] === 'bishops' ? 'bishops' : 'packing' };
     }
