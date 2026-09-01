@@ -751,8 +751,6 @@
           el('p', 'kn-streak', winCard).textContent = 'Streak: ' + m.streak;
         }
       }
-      shareRow(winCard);
-
       // The name is asked for here rather than behind a button: the moment
       // someone finishes is the one moment they care what their time was. It
       // is asked once: a second solve of the same day shows the board instead,
@@ -764,14 +762,19 @@
       } else {
         winButtons();
       }
+      // Last on the card. Posting a time and starting the next board are what
+      // someone came here to do; sending the puzzle on is an afterthought, and
+      // sits where afterthoughts go.
+      shareRow(winCard);
       winBox.classList.add('kn-show');
       setStatus('');
     }
 
+    // The board itself says it: the player's own row is marked in the list,
+    // and there is no name field to fill in. A line explaining the rule on top
+    // of that was telling someone something they can already see.
     function showAlreadyPosted() {
       var box = el('div', 'kn-postedbox', winCard);
-      el('p', 'kn-namenote', box).textContent =
-        'Your time for today is already up. One a day.';
       winButtons();
       fetch(lbUrl('/board?mode=' + mode + '&date=' + encodeURIComponent(dailyKey)))
         .then(function (r) { return r.json(); })
@@ -870,7 +873,7 @@
             if (d && d.posted) {
               markPosted(mode, dailyKey);
               submitted = true;
-              finish('Your time for today is already up. One a day.', (d && d.rows) || []);
+              finish('', (d && d.rows) || []);
               return;
             }
             if (d && d.error) { go.disabled = false; note.textContent = d.error; return; }

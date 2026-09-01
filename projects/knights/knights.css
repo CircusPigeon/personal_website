@@ -489,9 +489,14 @@
 }
 
 /* The finished card says the time, so the time is the thing to look at. */
-.kn-wintime {
-  font-family: var(--kn-display); font-size: 2.1rem; line-height: 1.1;
-  color: var(--kn-ink) !important; margin: 0 0 1rem !important;
+/* Written as p.kn-wintime, not .kn-wintime: the card's own "p" rule is a
+   class plus a type and outranks a bare class, so every size set here was
+   silently losing to it and the time rendered at 0.9rem whatever this said.
+   The !important on the other two properties is the same fight, won the
+   blunt way. */
+p.kn-wintime {
+  font-family: var(--kn-display); font-size: 2.7rem; line-height: 1.05;
+  color: var(--kn-ink) !important; margin: .1rem 0 1rem !important;
   font-variant-numeric: tabular-nums;
 }
 
@@ -588,8 +593,16 @@
 
   /* The card was 86vw, which left a finger's width of blurred board down each
      side and squeezed the longer names. */
-  .kn-lbcard { width: min(24rem, 94vw); max-width: none; padding: 1.1rem 1rem; }
-  .kn-lbrows li { grid-template-columns: 1.6rem 1fr auto; gap: .4rem; }
+  /* Nearly the whole screen. Names run to 28 characters and a time sits
+     beside them, so anything narrower wraps the list into two lines a row and
+     the board behind it was never the thing being looked at anyway. */
+  .kn-lbcard {
+    box-sizing: border-box;
+    width: 96vw;
+    max-width: none;
+    padding: 1rem 0.8rem;
+  }
+  .kn-lbrows li { grid-template-columns: 1.5rem 1fr auto; gap: .35rem; }
 }
 
 
@@ -639,9 +652,12 @@
 /* On the finish card, under the time. Quiet: it is an offer, not the thing
    you came for, and the card already has a primary action. */
 .kn-sharebtn {
-  display: block; margin: .7rem auto 0;
+  display: block; margin: .9rem auto 0;
   font-size: .82rem; padding: .32rem .7rem;
   color: var(--kn-ink-soft);
+  max-width: 100%;
+  /* The card is narrow on a phone and this is the longest label on it. */
+  white-space: normal;
 }
 .kn-sharebtn:hover { color: var(--kn-ink); }
 
@@ -717,4 +733,26 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kn-cell.kn-hintcell, .kn-cell.kn-hintplace { animation: none; }
+}
+
+
+/* The finish card on a small screen. It can hold a heading, a time, a streak,
+   a name field, two buttons and the share line at once, which is more than
+   fits above the fold on a short phone -- so it scrolls inside itself rather
+   than running off the bottom. */
+@media (max-width: 560px) {
+  /* Centred in the screen rather than in the board. The overlay is absolute
+     inside the board wrapper, which is right on a wide window and wrong on a
+     phone: the board sits low there, so a tall card centred inside it hung off
+     the bottom of the screen with the last button unreachable. */
+  .kn-win { position: fixed; }
+  .kn-wincard {
+    max-height: 82vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .kn-wincard::-webkit-scrollbar { display: none; }
+  .kn-sharebtn { font-size: .78rem; margin-top: .75rem; }
+  p.kn-wintime { font-size: 2.4rem; }
 }

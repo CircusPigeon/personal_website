@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=72">
+    <link rel="stylesheet" href="assets/style.css?v=78">
     <script defer src="assets/script.js?v=56"></script>
 </head>
 <body>
@@ -44,9 +44,11 @@
             <img src="assets/images/projects/knights.svg" alt="" class="daily-board daily-solo" aria-hidden="true">
             <span class="daily-text">
                 <span class="daily-eyebrow">Puzzles of the day</span>
-                <span class="daily-title">Knights and Bishops</span>
+                <span class="daily-head">
+                    <span class="daily-title">Knights and Bishops</span>
+                    <span class="daily-cta">Play &rarr;</span>
+                </span>
                 <span class="daily-state">Two games I invented, each with a new puzzle every day.</span>
-                <span class="daily-cta">Play &rarr;</span>
             </span>
             <span class="daily-games" id="daily-games">
                 <span class="daily-game">
@@ -187,7 +189,10 @@
           if (rec) {
             any = true;
             time.textContent = clock(rec.ms);
-            line.textContent = run > 0 ? 'streak ' + run : 'no streak';
+            // Zero is a number like any other here: "streak: 0" keeps the two
+            // rows reading the same way, where "no streak" made one of them a
+            // sentence and the other a stat.
+            line.textContent = 'streak: ' + run;
           } else {
             time.textContent = 'Unsolved';
             time.classList.add('is-todo');

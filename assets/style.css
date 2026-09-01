@@ -913,8 +913,12 @@ video.pub-figure {
    be text on the left and a single decorative board, with a stretch of
    nothing in between; the pair of results fills that and says "two games"
    without needing to. */
+/* A grid of two equal columns, so both games occupy the same width and the
+   second board starts exactly as far from the first as its label does. Sized
+   to content, the pair with the longer streak was pushing its neighbour in. */
 .daily-games {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
     gap: 1.15em;
     flex: 0 0 auto;
@@ -939,7 +943,9 @@ video.pub-figure {
     font-variant-numeric: tabular-nums;
 }
 
-.daily-run-time.is-todo { font-size: 1.1rem; color: var(--ink-soft); font-weight: 400; }
+/* "Unsolved" is a word where the others are a time, so it does not want the
+   size the times are set at -- it was reading as loud as a result. */
+.daily-run-time.is-todo { font-size: 0.92rem; color: var(--ink-soft); font-weight: 400; }
 
 .daily-run-streak {
     font-size: 0.76rem;
@@ -994,9 +1000,17 @@ video.pub-figure {
     line-height: 1.5;
 }
 
+/* Play sits beside the title rather than under the description. On the
+   description's line it was competing for the width and wrapping the sentence
+   in two; the title is short and leaves it room. */
+.daily-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9em;
+}
+
 .daily-cta {
-    align-self: flex-start;
-    margin-top: 0.35em;
+    flex: 0 0 auto;
     font-weight: 500;
     color: var(--accent);
     white-space: nowrap;
@@ -1020,16 +1034,28 @@ video.pub-figure {
         padding: 0.7em 0.85em;
         margin-bottom: 1.4em;
     }
-    .daily-solo { display: block; width: 52px; height: 52px; }
+    /* Bigger than it was. The text beside it runs to four lines once both
+       games report, and a 52px square next to that read as a stray icon
+       rather than as the picture of the game. */
+    .daily-solo { display: block; width: 62px; height: 62px; }
     /* Shrink the text rather than let it wrap the board onto a line of its
        own: wrapping is there for the results row underneath, not for the
        picture. */
     .daily-text { flex: 1 1 0; min-width: 0; }
     .daily-eyebrow { font-size: 0.66rem; }
-    .daily-title { font-size: 1.05rem; }
-    .daily-title::after { content: ' →'; color: var(--accent); }
+    /* At 1.05rem the title needed 186px in a 186px column, so it wrapped on
+       a rounding boundary and put the arrow on a line of its own. */
+    .daily-title { font-size: 0.98rem; }
+    /* A non-breaking space, so the arrow cannot be left on a line of its
+       own when the title wraps -- which it does at 320px. */
+    .daily-title::after { content: ' →'; color: var(--accent); }
     .daily-state { font-size: 0.82rem; line-height: 1.35; }
     .daily-cta { display: none; }
+    /* The row exists to seat Play beside the sentence; with Play gone it has
+       nothing to do, so it stops being a row. */
+    .daily-head { display: block; }
+    .daily-games { display: none; grid-template-columns: none; }
+    .daily-game-text { min-width: 0; }
 
     /* The per-game boards belong to the wide layout; here the two results are
        a pair of lines under the title, as they were. */
@@ -1046,7 +1072,7 @@ video.pub-figure {
         align-items: flex-start;
         gap: 0;
         margin: 0.15em 0 0;
-        padding-left: calc(52px + 0.8em);
+        padding-left: calc(62px + 0.8em);
     }
     .daily-game-text {
         flex-direction: row;
@@ -1054,8 +1080,12 @@ video.pub-figure {
         gap: 0.45em;
     }
     .daily-run-time { font-size: 0.92rem; }
-    .daily-run-time.is-todo { font-size: 0.88rem; }
+    .daily-run-time.is-todo { font-size: 0.8rem; }
     .daily-run-streak { font-size: 0.78rem; }
+    /* The two results are a pair of facts, not a list: tight together, and
+       clear of the title above them. */
+    .daily-game { padding: 0.05em 0; }
+    .daily-games { margin-top: 0.3em; }
 
     /* Until something is solved the description is the more useful thing to
        show; after that the results are, and they take its place rather than
