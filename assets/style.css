@@ -975,6 +975,10 @@ video.pub-figure {
     line-height: 1.2;
 }
 
+/* The break is placed rather than left to the width: the sentence reads
+   better split after "puzzle" than wherever the column happens to run out. */
+.daily-break { display: inline; }
+
 .daily-state {
     font-size: 0.9rem;
     color: var(--ink-soft);
@@ -1187,32 +1191,51 @@ video.pub-figure {
        call to action is one thing too many here. */
     .daily-cta { display: none; }
 
-    /* A row per game, read as a small table: name, result, and the streak
-       carried out to the right edge so the two numbers stack into a column of
-       their own rather than trailing off wherever the result happens to end.
-       The pairs are flattened into the one grid so there is no inner box to
-       introduce an offset. */
+    /* Both games on one line, one pushed to each end. Stacked they left a
+       band of empty card down the middle of the row; side by side in columns
+       they left it between the columns. Pushed apart there is nothing left
+       over -- the width is the gap. */
     .daily-block .daily-games {
         display: none;
         grid-column: 1 / -1;
-        grid-template-columns: max-content max-content 1fr;
+        grid-template-columns: none;
+        justify-content: space-between;
         align-items: baseline;
-        gap: 0.34em 0.7em;
-        margin-top: 0.55em;
-        padding-top: 0.55em;
+        /* Wrapping is allowed, but only between the two games -- never inside
+           one. At 320px the pair does not fit on a line, and the choice is
+           either two clean rows or a row with "streak:" on one line and its
+           number on the next. */
+        flex-wrap: wrap;
+        gap: 0.3em 0.5em;
+        margin-top: 0.5em;
+        padding-top: 0.5em;
         border-top: 1px solid var(--rule);
     }
-    .daily-block .daily-game,
+    .daily-block.is-solved .daily-games { display: flex; }
+    .daily-block .daily-game {
+        display: flex;
+        align-items: baseline;
+        gap: 0.34em;
+        white-space: nowrap;
+    }
     .daily-block .daily-game-text { display: contents; }
-    .daily-block .daily-run-streak { justify-self: end; }
+    /* The break belongs to the wide layout; here the sentence wraps to the
+       column it is given. */
+    .daily-break { display: none; }
     .daily-block .daily-games .daily-board { display: none; }
-    .daily-run-tag { font-size: 0.6rem; padding: 0.14em 0.55em; }
-    .daily-run-time { font-size: 1rem; }
-    .daily-run-time.is-todo { font-size: 0.84rem; }
-    .daily-run-streak { font-size: 0.74rem; }
+    .daily-run-tag { font-size: 0.55rem; padding: 0.12em 0.45em; }
+    .daily-run-time { font-size: 0.88rem; }
+    .daily-run-time.is-todo { font-size: 0.78rem; }
+    .daily-run-streak { font-size: 0.68rem; }
+}
 
-    /* Until something is solved the description is the more useful thing to
-       show; after that the results are, and they take its place. */
-    .daily-block.is-solved .daily-state { display: none; }
-    .daily-block.is-solved .daily-games { display: grid; }
+/* Under about 360 the pair is a few pixels too wide for one line, so the type
+   comes down rather than the row breaking. */
+@media (max-width: 379px) {
+    .daily-run-tag { font-size: 0.5rem; padding: 0.1em 0.38em; letter-spacing: 0.05em; }
+    .daily-run-time { font-size: 0.82rem; }
+    .daily-run-time.is-todo { font-size: 0.74rem; }
+    .daily-run-streak { font-size: 0.64rem; }
+    .daily-block .daily-game { gap: 0.28em; }
+    .daily-block .daily-games { gap: 0.3em 0.35em; }
 }
