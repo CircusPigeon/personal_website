@@ -501,7 +501,6 @@
    choice rather than as two buttons, because only one of them is ever true and
    the bar should say which. kn-on is the shared selected state. */
 .kn .kn-choice { font-weight: 500; }
-.kn .kn-choice + .kn-choice { margin-left: -1px; }
 
 .kn-postedbox { margin-bottom: .4rem; }
 
@@ -684,6 +683,22 @@ p.kn-wintime {
 }
 
 
+
+/* A 320 pixel screen -- an older SE, and the narrowest anyone still uses. The
+   two bars want about twenty and thirty pixels more than they have there, so
+   both wrapped: five rows of controls above a board on the screen with the
+   least room for them. Type and padding come down a step to buy it back.
+   Nothing above 360 is touched, where the bars already fit on one line. */
+@media (max-width: 359px) {
+  .kn-bar { gap: .22rem; }
+  .kn select, .kn button:not(.kn-cell):not(.kn-tab) {
+    font-size: .74rem; padding: .26rem .26rem;
+  }
+  .kn-bar label { font-size: .72rem; gap: .28rem; }
+  .kn .kn-bar input[type="checkbox"] { width: .88rem; height: .88rem; }
+  .kn-clock { font-size: .88rem; }
+}
+
 /* ------------------------------------------------------------ guessing ---- */
 /* A guess should not be mistakable for the real board, so the colour drains
    out of the squares. The filter is on the board alone, never on an ancestor:
@@ -764,9 +779,10 @@ p.kn-wintime {
   --kn-h-why:   #a892e0;
 }
 
-/* Reset sits at the far right of the first row, after the checkboxes. The
-   margin separates it from Sound's label without implying it belongs to it. */
-.kn-reset { margin-left: .6rem; }
+/* Reset needs no margin of its own. It sits at the far right of the first
+   row and its border already sets it apart from the two checkbox labels
+   beside it, so the row's own gap is the right distance -- an extra nine
+   pixels there was the only seam on the bar that did not match the rest. */
 
 /* Pushes everything after it to the right without being a flex item of its
    own -- see the note in knights-ui.js where the spacer used to be. */
