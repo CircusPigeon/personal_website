@@ -234,23 +234,11 @@
               inset 0 0 0 3px var(--kn-hi-edge);
 }
 
-.kn-cell.kn-hintwhy::after {
-  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 2;
-  box-shadow: inset 0 0 0 3px var(--kn-accent);
-}
-/* The moves a hypothetical placement forces, on the way to the contradiction.
-   Dashed so they read as steps rather than as the conclusion. */
-.kn-cell.kn-hintstep::after {
-  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 2;
-  border: 2px dashed var(--kn-accent);
-}
-.kn-cell.kn-hintcell { animation: kn-pulse 1.1s ease-in-out 3; }
-@keyframes kn-pulse {
-  0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
-  50%      { box-shadow: inset 0 0 0 6px var(--kn-accent); }
-}
+/* Hint marks are defined in one place, further down. They used to be written
+   here as well, and again in a third block, each generation half-overriding
+   the last -- which is how one of them ended up drawn as a border while the
+   rest were inset shadows, and how the pulse came to sit on the cell. */
 @media (prefers-reduced-motion: reduce) {
-  .kn-cell.kn-hintcell { animation: none; box-shadow: inset 0 0 0 5px var(--kn-accent); }
   .kn-cell { transition: none; }
 }
 
@@ -649,27 +637,6 @@ p.kn-wintime {
   from { opacity: 0; transform: scale(.8); }
   to   { opacity: 1; transform: scale(1); }
 }
-.kn-cell.kn-hinttry::after,
-.kn-cell.kn-hintwhy::after,
-.kn-cell.kn-hintstep::after,
-.kn-cell.kn-hintcell::after { animation: kn-hintin .26s ease-out both; }
-
-/* The square the argument supposes a piece on. Grey rather than accent, and
-   open rather than filled, so it reads as the question and not the answer --
-   the same square turns accent at the end when it becomes the conclusion. */
-.kn-cell.kn-hinttry::after {
-  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 2;
-  box-shadow: inset 0 0 0 3px var(--kn-ink-soft);
-}
-
-/* The conclusion keeps its ring after the pulse has run. It used to fade back
-   to nothing, which was fine when the hint cleared itself after six seconds
-   and is not now that it waits to be dismissed. */
-.kn-cell.kn-hintcell::after {
-  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 3;
-  box-shadow: inset 0 0 0 4px var(--kn-accent);
-}
-
 /* While a hint is up the board does not take pieces, so it stops offering to:
    the text goes to full ink to show it is the live thing on the screen. */
 .kn-hinting .kn-board { cursor: default; }
@@ -788,31 +755,73 @@ p.kn-wintime {
    own -- see the note in knights-ui.js where the spacer used to be. */
 .kn-pushright { margin-left: auto; }
 
-/* --- how loud a hint mark is -------------------------------------------
-   Each ring carries a dark line outside it. The board has twelve region
-   colours and the hint palette has five, so a ring could land on a region
-   close enough in hue to swallow it; the outer line is what makes the
-   colour hold wherever it falls. The conclusions -- the square to cross and
-   the square to fill -- are thicker than the working, and carry a wash as
-   well, because they are the two you are meant to act on. */
+/* --- hint marks, all of them, in one place -----------------------------
+   Every mark is the same shape: a ring drawn on ::after, inset by the width
+   of a region outline so it sits inside the boundary rather than over it.
+   Same geometry, same offset, same box -- what changes is the colour, the
+   weight and the line style. They were previously spread over three blocks
+   that half-overrode each other, which is how one of them came to be drawn
+   as a border two pixels thinner than the rest.
+
+   Colour says whose square it is. The working marks -- the supposition, what
+   it forces, the region that runs out -- take a darker shade of the region
+   they are drawn on, so a ring never fights the colour underneath it and the
+   board keeps reading as regions. The conclusions keep a colour of their own,
+   because they are the two squares you are asked to act on and they must mean
+   the same thing wherever they land: red to cross off, green to fill.
+
+   The roles are told apart by line rather than by hue: the region that runs
+   out is solid, the chain it forces is dashed, the square merely supposed is
+   dotted. */
+.kn-cell.kn-hintcell::after,
+.kn-cell.kn-hintplace::after,
+.kn-cell.kn-hinttry::after,
+.kn-cell.kn-hintstep::after,
+.kn-cell.kn-hintwhy::after {
+  content: ""; position: absolute; inset: 2px; pointer-events: none;
+  border-style: solid;
+  animation: kn-hintin .26s ease-out both;
+}
+
+/* The working marks: the square the argument supposes, the chain that
+   supposition forces, and the region it empties. Each keeps a colour of its
+   own -- amber supposes, blue follows, violet runs out -- because a colour
+   that means the same thing on every square is what lets the sentence under
+   the board be tinted to match it and read off rather than matched up by
+   position.
+
+   Each carries a dark line outside the ring. The board has twelve region
+   colours and these have three, so a ring can land on a region close enough
+   in hue to swallow it; the outer line is what makes the colour hold
+   wherever it falls. The chain stays dashed, as it always was: it is the
+   working, not the conclusion. */
+.kn-cell.kn-hinttry::after,
+.kn-cell.kn-hintstep::after,
+.kn-cell.kn-hintwhy::after {
+  z-index: 2;
+  box-shadow: 0 0 0 1px #00000073;
+}
+.kn-cell.kn-hintwhy::after  { border-width: 5px; border-color: var(--kn-h-why); }
+.kn-cell.kn-hinttry::after  { border-width: 5px; border-color: var(--kn-h-try); }
+.kn-cell.kn-hintstep::after {
+  border-width: 4px; border-style: dashed; border-color: var(--kn-h-step);
+}
+
+/* The two conclusions. Thicker, above the working, washed so the square reads
+   as well as its edge, and carrying a dark line outside the ring so the
+   colour holds against whichever of the twelve regions it lands on. */
+.kn-cell.kn-hintcell::after,
+.kn-cell.kn-hintplace::after {
+  z-index: 3; border-width: 6px;
+  box-shadow: 0 0 0 1px #00000073;
+}
 .kn-cell.kn-hintcell::after {
-  box-shadow: inset 0 0 0 1px #00000073, inset 0 0 0 6px var(--kn-h-bad);
+  border-color: var(--kn-h-bad);
   background: color-mix(in srgb, var(--kn-h-bad) 20%, transparent);
 }
 .kn-cell.kn-hintplace::after {
-  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 3;
-  box-shadow: inset 0 0 0 1px #00000073, inset 0 0 0 6px var(--kn-h-place);
+  border-color: var(--kn-h-place);
   background: color-mix(in srgb, var(--kn-h-place) 20%, transparent);
-  animation: kn-hintin .26s ease-out both;
-}
-.kn-cell.kn-hinttry::after {
-  box-shadow: inset 0 0 0 1px #00000073, inset 0 0 0 5px var(--kn-h-try);
-}
-.kn-cell.kn-hintstep::after {
-  border-width: 3px; border-color: var(--kn-h-step);
-}
-.kn-cell.kn-hintwhy::after {
-  box-shadow: inset 0 0 0 1px #00000073, inset 0 0 0 5px var(--kn-h-why);
 }
 
 /* Set on every square the current hint does not mark -- see dimRest() in
@@ -828,16 +837,27 @@ p.kn-wintime {
   background: var(--kn-veil);
 }
 
-/* The pulse follows the conclusion's colour rather than the accent. */
+/* The pulse belongs to the ring, not to the square. It used to animate
+   box-shadow on the cell -- and the cell draws its region boundaries with an
+   inline box-shadow, which an animation on the same property replaces
+   outright. So for the three seconds a conclusion pulsed, its square lost its
+   region edges and then snapped back. Here it glows outward from the ring
+   instead and the boundaries are never touched. */
 @keyframes kn-pulse-bad {
-  0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
-  50%      { box-shadow: inset 0 0 0 6px var(--kn-h-bad); }
+  0%, 100% { box-shadow: 0 0 0 1px #00000073; }
+  50%      { box-shadow: 0 0 0 1px #00000073,
+                         0 0 0 5px color-mix(in srgb, var(--kn-h-bad) 45%, transparent); }
 }
-.kn-cell.kn-hintcell { animation: kn-pulse-bad 1.1s ease-in-out 3; }
-.kn-cell.kn-hintplace { animation: kn-pulse-place 1.1s ease-in-out 3; }
 @keyframes kn-pulse-place {
-  0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
-  50%      { box-shadow: inset 0 0 0 6px var(--kn-h-place); }
+  0%, 100% { box-shadow: 0 0 0 1px #00000073; }
+  50%      { box-shadow: 0 0 0 1px #00000073,
+                         0 0 0 5px color-mix(in srgb, var(--kn-h-place) 45%, transparent); }
+}
+.kn-cell.kn-hintcell::after {
+  animation: kn-hintin .26s ease-out both, kn-pulse-bad 1.1s ease-in-out 3;
+}
+.kn-cell.kn-hintplace::after {
+  animation: kn-hintin .26s ease-out both, kn-pulse-place 1.1s ease-in-out 3;
 }
 
 /* The words that name a mark, tinted to it. */
@@ -849,7 +869,7 @@ p.kn-wintime {
 .kn-word-why   { color: var(--kn-h-why); }
 
 @media (prefers-reduced-motion: reduce) {
-  .kn-cell.kn-hintcell, .kn-cell.kn-hintplace { animation: none; }
+  .kn-cell.kn-hintcell::after, .kn-cell.kn-hintplace::after { animation: none; }
 }
 
 
