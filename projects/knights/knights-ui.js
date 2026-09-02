@@ -398,7 +398,11 @@
     var bar2 = el('div', 'kn-bar', controls);
 
     var dailyBtn = el('button', 'kn-choice', bar);
-    dailyBtn.textContent = "Today\u2019s puzzle";
+    // "Today" on a phone, "Today's puzzle" everywhere else. It is the
+    // widest control on the row and the row is the tight one; beside a
+    // button reading "New puzzle" the short form loses nothing.
+    dailyBtn.appendChild(document.createTextNode('Today'));
+    el('span', 'kn-widelabel', dailyBtn).textContent = '’s puzzle';
     var newBtn = el('button', 'kn-choice', bar);
     newBtn.textContent = 'New puzzle';
 
@@ -407,11 +411,11 @@
       newBtn.classList.toggle('kn-on', !isDaily);
     }
 
-    // Up on the first row, hard right. That leaves the second row to the
-    // controls you actually press, which then fit on one line instead of
-    // wrapping onto a third.
-    el('span', 'kn-spacer', bar);
-    var autoLab = el('label', null, bar);
+    // Up on the first row, hard right, pushed there by a margin rather than
+    // by a spacer element. A spacer is a flex item, and a flex item costs a
+    // gap even at zero width: with five controls on this row that one gap
+    // was the 2.5 pixels that sent Sound onto a line of its own.
+    var autoLab = el('label', 'kn-pushright', bar);
     var autoBox = el('input', null, autoLab);
     autoBox.type = 'checkbox'; autoBox.checked = true;
     autoLab.appendChild(document.createTextNode('Auto X'));
@@ -422,6 +426,14 @@
     soundBox.type = 'checkbox'; soundBox.checked = true;
     soundLab.appendChild(document.createTextNode('Sound'));
     soundLab.insertBefore(soundBox, soundLab.firstChild);
+
+    // Hard right, past the two checkboxes. Beside the board choices it read
+    // as a third choice -- Today and New puzzle are a segmented pair and it
+    // joined them -- and a gap wide enough to say otherwise was a gap. Out
+    // here nothing suggests it belongs to anything, which is right for the
+    // one control that throws the board away.
+    var clearBtn = el('button', 'kn-reset', bar);
+    clearBtn.textContent = 'Reset';
 
     // Diagonals are the thing worth marking in bishops and nothing else needs
     // it, so the control only appears in that mode.
@@ -438,11 +450,23 @@
     hiBtn.title = 'Click a square to ring one diagonal through it, again for the other, again for none.';
 
 
+    // Somewhere to try a line without committing to it. The board takes the
+    // pieces, crosses off after them as usual, and says nothing about whether
+    // the line works -- finding the contradiction is the puzzle, and a mode
+    // that announced it would do the deduction for you.
+    //
+    // A plain toggle, and it sits with Highlight and Clear because it belongs
+    // to them: all three are ways of thinking on the board rather than acts
+    // on it. Pressing it again puts the board back. There is no button for
+    // keeping a guess -- solving the puzzle inside one keeps it, and that is
+    // the only time keeping it means anything.
+    var guessBtn = el('button', null, bar2);
+    guessBtn.textContent = 'Guess';
+    guessBtn.title = 'Try a line without committing to it';
+
     var undoBtn = el('button', null, bar2); undoBtn.textContent = 'Undo';
     var hintBtn = el('button', null, bar2); hintBtn.textContent = 'Hint';
-    // Last, because it throws the board away: the one control you want to be
-    // sure you meant to press should not sit between two you press constantly.
-    var clearBtn = el('button', null, bar2); clearBtn.textContent = 'Reset';
+
     el('span', 'kn-spacer', bar2);
     var clock = el('span', 'kn-clock', bar2); clock.textContent = '0:00';
 
@@ -488,6 +512,9 @@
     var puzzle = null, engineBoard = null, cellState = null, cellEls = [];
     var history = [], startedAt = 0, elapsed = 0, ticking = null, solved = false;
     var warned = false;      // so the clash tone fires once, not on every repaint
+    // A guess is the board as it stood when the guess began. Everything since
+    // is provisional, and either replaces it or is dropped for it.
+    var guessing = false, guessSnap = null;
     // Highlights live as a set of diagonals, not of cells, so that removing one
     // cannot punch holes in another that happens to cross it.
     var highlighting = false, marked = {}, cycle4 = {};
@@ -722,6 +749,16 @@
       report.badCells.forEach(function (c) { badSet[c] = 1; });
       for (i = 0; i < cellState.length; i++) paintCell(i, badSet);
 
+      // What this guess put down, as against what was already there. Only the
+      // deliberate marks: the automatic crosses come and go on their own and
+      // tagging those would light up most of the board.
+      for (i = 0; i < cellState.length; i++) {
+        cellEls[i].classList.toggle('kn-guessed',
+          guessing && !!guessSnap &&
+          (cellState[i] === KNIGHT || cellState[i] === MARK) &&
+          cellState[i] !== guessSnap.cells[i]);
+      }
+
       if (report.conflicts.length || report.doubledRegions.length) {
         if (!warned) { sfx.wrong(); warned = true; }
       } else warned = false;
@@ -740,6 +777,9 @@
     }
 
     function win() {
+      // Solving it counts however you got there. The guess stops being a
+      // guess -- there is nothing left to discard it back to.
+      closeGuess(true);
       solved = true;
       stopClock();
       sfx.win();
@@ -890,7 +930,7 @@
       var row = el('div', 'kn-namerow', form);
       var input = el('input', 'kn-nameinput', row);
       input.type = 'text';
-      input.maxLength = 28;   // matches NAME_MAX in the worker
+      input.maxLength = 32;   // matches NAME_MAX in the worker
       input.placeholder = 'name';
       input.value = readStore().name || '';
       var go = el('button', 'kn-primary', row); go.textContent = 'Post';
@@ -1237,7 +1277,7 @@
       if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
       for (var q = 0; q < cellEls.length; q++) {
         cellEls[q].classList.remove('kn-hintcell', 'kn-hintwhy', 'kn-hintstep',
-                                    'kn-hinttry', 'kn-hintplace');
+                                    'kn-hinttry', 'kn-hintplace', 'kn-dim');
       }
     }
 
@@ -1252,6 +1292,11 @@
     // What the hint is asking for, so it can tell when the asking is done:
     // { cells: [...], want: MARK | KNIGHT }.
     var hintAsk = null, hintWaiting = null;
+    // Your diagonals, set aside for the duration of a hint. They are notes
+    // you made and the hint is a different argument drawn in the same place,
+    // so they come off while it talks and go back when it is done -- losing
+    // them for asking a question would make the question expensive.
+    var stashedMarks = null, stashedCycle = null, stashedHi = false;
 
     var stillMotion = typeof matchMedia === 'function' &&
       matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1375,6 +1420,25 @@
           cellEls[c].classList.add(m.klass);
         });
       });
+      dimRest();
+    }
+
+    // Everything the hint is not talking about steps back while it talks. A
+    // ring is only as visible as what surrounds it, and the surroundings here
+    // are a dozen saturated regions all competing with the argument. Done a
+    // cell at a time, like every other mark on the board, rather than with a
+    // selector that has to out-specify whatever the cell already carries.
+    function dimRest() {
+      for (var i = 0; i < cellEls.length; i++) {
+        cellEls[i].classList.toggle('kn-dim', !isLit(cellEls[i]));
+      }
+    }
+
+    function isLit(cell) {
+      for (var k = 0; k < MARK_CLASSES.length; k++) {
+        if (cell.classList.contains(MARK_CLASSES[k])) return true;
+      }
+      return false;
     }
 
     function playStage() {
@@ -1415,11 +1479,81 @@
       hintBtn.textContent = 'Hint';
       hintBtn.classList.remove('kn-on');
       container.classList.remove('kn-hinting');
+      // Whatever you had ringed before you asked, back where it was. This runs
+      // for both ways out: pressing "Got it", and making the move the hint was
+      // waiting for.
+      if (stashedMarks) {
+        marked = stashedMarks; cycle4 = stashedCycle;
+        stashedMarks = null; stashedCycle = null;
+        setHighlighting(stashedHi);
+        paintAll();
+      }
     }
+
+    /* ------------------------------------------------------ guessing */
+    // Entering takes a copy of the board. Leaving either keeps what has been
+    // done since or puts the copy back. Nothing in between is announced: the
+    // crosses appear as they always do, and whether they have emptied a
+    // region is for the player to notice -- that noticing is the deduction.
+    function startGuess() {
+      if (guessing || solved || gated || !puzzle) return;
+      endHint();
+      guessSnap = { cells: cellState.slice(), history: history.slice() };
+      guessing = true;
+      container.classList.add('kn-guessing');
+      guessBtn.classList.add('kn-on');
+      guessBtn.title = 'Put the board back as it was';
+      // A hint reasons about the real board and this one is hypothetical, so
+      // it is unavailable for the duration. Not only because the advice would
+      // be premised on a guess: the ladder's deepest rule finds contradictions
+      // for a living, and letting it run here would hand over the very thing
+      // the mode exists to make you find.
+      hintBtn.disabled = true;
+      hintBtn.title = 'Not while a guess is open';
+      setStatus('Press Guess again to go back.');
+      paintAll();
+    }
+
+    // Everything except the repaint, so it can be called from inside one.
+    function closeGuess(keep) {
+      if (!guessing) return;
+      if (!keep && guessSnap) {
+        cellState = guessSnap.cells;
+        history = guessSnap.history;
+      }
+      guessing = false; guessSnap = null;
+      container.classList.remove('kn-guessing');
+      guessBtn.classList.remove('kn-on');
+      guessBtn.title = 'Try a line without committing to it';
+      hintBtn.disabled = false;
+      hintBtn.title = '';
+      for (var i = 0; i < cellEls.length; i++) cellEls[i].classList.remove('kn-guessed');
+    }
+
+    function endGuess(keep) {
+      if (!guessing) return;
+      closeGuess(keep);
+      setStatus('');
+      paintAll();
+    }
+
+    // Off the way it went on, and the board goes back with it.
+    guessBtn.addEventListener('click', function () {
+      if (guessing) endGuess(false); else startGuess();
+    });
 
     hintBtn.addEventListener('click', function () {
       if (gated) return;
       if (hinting) { endHint(); return; }
+      // Your rings come off before the hint draws its own -- two sets of marks
+      // on one board read as a single confused argument, and leaving
+      // highlight mode on meant the first square you pressed afterwards drew
+      // another diagonal instead of taking the advice you just asked for.
+      // Set aside, not thrown away: endHint puts them back.
+      stashedMarks = marked; stashedCycle = cycle4; stashedHi = highlighting;
+      marked = {}; cycle4 = {};
+      setHighlighting(false);
+      paintAll();
       clearHintMarks();
       var pieces = [], crossed = [], i;
       for (i = 0; i < cellState.length; i++) {
@@ -1471,13 +1605,15 @@
       paintAll();
     });
 
-    hiBtn.addEventListener('click', function () {
-      highlighting = !highlighting;
-      hiBtn.classList.toggle('kn-on', highlighting);
-      hiBtn.title = highlighting
+    function setHighlighting(on) {
+      highlighting = on;
+      hiBtn.classList.toggle('kn-on', on);
+      hiBtn.title = on
         ? 'Click a square to ring one diagonal through it, again for the other, again for none.'
         : 'Ring the diagonals through a square';
-    });
+    }
+
+    hiBtn.addEventListener('click', function () { setHighlighting(!highlighting); });
 
     autoBox.addEventListener('change', paintAll);
     soundBox.addEventListener('change', function () { sfx.enabled(soundBox.checked); });
@@ -1574,8 +1710,10 @@
       engineBoard = Knights.makeBoard(p.n, p.rules);
       cellState = new Uint8Array(p.n * p.n);
       history = []; solved = false; elapsed = 0;
-      marked = {}; cycle4 = {}; highlighting = false;
-      hiBtn.classList.remove('kn-on');
+      closeGuess(true);   // nothing to put back: the board is being replaced
+      marked = {}; cycle4 = {};
+      stashedMarks = null; stashedCycle = null; stashedHi = false;
+      setHighlighting(false);
       hiBtn.style.display = p.rules.bishop ? '' : 'none';
       hiClearBtn.style.display = p.rules.bishop ? '' : 'none';
       clock.textContent = '0:00';

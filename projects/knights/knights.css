@@ -199,7 +199,9 @@
   min-width: 0; min-height: 0; overflow: hidden;
   padding: 0; margin: 0; border: 0; border-radius: 0;
   background: var(--kn-r0); color: var(--kn-piece); cursor: pointer;
-  transition: background-color .12s ease;
+  /* Opacity is here rather than in a later rule so the reduced-motion block
+     below, which sets transition: none, still comes after it and wins. */
+  transition: background-color .12s ease, opacity .2s ease;
 }
 .kn-cell:focus-visible { outline: 3px solid var(--kn-accent); outline-offset: -3px; z-index: 3; }
 .kn-cell svg { width: 76%; height: 76%; display: block; pointer-events: none; }
@@ -272,7 +274,12 @@
 .kn-win:not(.kn-gate) { position: fixed; }
 .kn-wincard {
   background: var(--kn-panel); padding: 1.4rem 1.8rem; border-radius: var(--kn-radius);
-  box-shadow: var(--kn-shadow); text-align: center; max-width: 20rem;
+  box-shadow: var(--kn-shadow); text-align: center;
+  /* A width, not a ceiling. The card used to size to its contents, so posting
+     a time shrank it by sixty pixels the instant the name box gave way to the
+     leaderboard -- the card changed shape at the exact moment attention moved
+     to it. One width holds for every state it passes through. */
+  width: min(25rem, 90vw);
   /* A posted card carries the day's leaderboard, and that list has no fixed
      length. Without a ceiling the card grows past the board it is centred in
      and runs off the top and bottom of the window, which was a phone-only
@@ -347,7 +354,10 @@
 }
 .kn-skip:hover { color: var(--kn-ink); }
 
-.kn-lbcard { max-width: 22rem; width: min(22rem, 86vw); }
+/* Wider than the finish card, because this is the view you opened to read the
+   board rather than one that happens to carry it. It was narrower on a desktop
+   than on a phone, where the list gets nearly the whole screen. */
+.kn-lbcard { max-width: none; width: min(27rem, 88vw); }
 .kn-lbdate {
   margin: 0 0 .8rem !important; font-family: var(--kn-mono, monospace);
   font-size: .8rem; letter-spacing: .04em;
@@ -594,14 +604,23 @@ p.kn-wintime {
   .kn button.kn-lbbig { font-size: .8rem; padding: .38rem .6rem; gap: .35rem; }
   .kn button.kn-lbbig svg { width: .95rem; height: .95rem; }
   .kn-controls { padding: .1rem .5rem; border-radius: 8px; }
-  .kn-bar { gap: .35rem; padding: .38rem 0; }
+  /* Tight enough that the first row holds five controls. With Reset moved up
+     beside the two board choices the row wanted 367 pixels of a 358 pixel
+     bar, and Sound dropped to a line of its own -- one checkbox alone under
+     four buttons, on the screen with the least room to spare. Only the
+     horizontal padding gives: the vertical stays, so the buttons are no
+     harder to hit than they were. */
+  .kn-bar { gap: .3rem; padding: .38rem 0; }
+  /* The tail of "Today's puzzle". Dropped on a phone so the first row holds
+     all five controls on one line -- see the note where it is built. */
+  .kn-widelabel { display: none; }
   .kn-bar label { font-size: .78rem; gap: .35rem; }
   .kn .kn-bar input[type="checkbox"] { width: .95rem; height: .95rem; }
   /* Not the tabs. This ties with .kn button.kn-tab on specificity and comes
      later in the file, so without the exclusion it silently shrank the two
      names to .8rem -- which is why they read as a label rather than a title. */
   .kn select, .kn button:not(.kn-cell):not(.kn-tab) {
-    font-size: .8rem; padding: .26rem .45rem;
+    font-size: .8rem; padding: .26rem .36rem;
   }
   .kn button.kn-lbbig { font-size: .86rem; padding: .42rem .7rem; }
   .kn-clock { font-size: .95rem; }
@@ -665,6 +684,28 @@ p.kn-wintime {
 }
 
 
+/* ------------------------------------------------------------ guessing ---- */
+/* A guess should not be mistakable for the real board, so the colour drains
+   out of the squares. The filter is on the board alone, never on an ancestor:
+   a filtered ancestor becomes the containing block for anything positioned
+   fixed inside it, which would drag the finish card out of the middle of the
+   window. */
+.kn-guessing .kn-board {
+  filter: saturate(.5) contrast(.95);
+}
+
+/* The squares this guess put down, as against the ones that were already
+   there. In the accent, so they hold against squares the filter has drained,
+   and dashed, because they are provisional. */
+.kn-cell.kn-guessed::after {
+  content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 2;
+  border: 2px dashed var(--kn-accent);
+}
+
+/* The one line that says the board is not to be believed yet. */
+.kn-guessing .kn-status { color: var(--kn-accent); }
+
+
 /* ------------------------------------------------------- share a board ---- */
 /* On the finish card, under the time. Quiet: it is an offer, not the thing
    you came for, and the card already has a primary action. */
@@ -695,6 +736,9 @@ p.kn-wintime {
    Red rules out, green places, amber supposes, blue follows, violet is the
    region that runs out. */
 .kn {
+  /* Light ground wants a pale veil, dark ground a dark one: the point is to
+     pull a square towards the page, not to tint it. */
+  --kn-veil: #f4f4f0a8;
   --kn-h-bad:   #c0392b;
   --kn-h-place: #1e7a4d;
   --kn-h-try:   #b26a00;
@@ -703,6 +747,7 @@ p.kn-wintime {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .kn {
+    --kn-veil: #0b1014a0;
     --kn-h-bad:   #ef7466;
     --kn-h-place: #54b596;
     --kn-h-try:   #e0a34a;
@@ -711,6 +756,7 @@ p.kn-wintime {
   }
 }
 [data-theme="dark"] .kn {
+  --kn-veil: #0b1014a0;
   --kn-h-bad:   #ef7466;
   --kn-h-place: #54b596;
   --kn-h-try:   #e0a34a;
@@ -718,15 +764,53 @@ p.kn-wintime {
   --kn-h-why:   #a892e0;
 }
 
-.kn-cell.kn-hintcell::after  { box-shadow: inset 0 0 0 4px var(--kn-h-bad); }
+/* Reset sits at the far right of the first row, after the checkboxes. The
+   margin separates it from Sound's label without implying it belongs to it. */
+.kn-reset { margin-left: .6rem; }
+
+/* Pushes everything after it to the right without being a flex item of its
+   own -- see the note in knights-ui.js where the spacer used to be. */
+.kn-pushright { margin-left: auto; }
+
+/* --- how loud a hint mark is -------------------------------------------
+   Each ring carries a dark line outside it. The board has twelve region
+   colours and the hint palette has five, so a ring could land on a region
+   close enough in hue to swallow it; the outer line is what makes the
+   colour hold wherever it falls. The conclusions -- the square to cross and
+   the square to fill -- are thicker than the working, and carry a wash as
+   well, because they are the two you are meant to act on. */
+.kn-cell.kn-hintcell::after {
+  box-shadow: inset 0 0 0 1px #00000073, inset 0 0 0 6px var(--kn-h-bad);
+  background: color-mix(in srgb, var(--kn-h-bad) 20%, transparent);
+}
 .kn-cell.kn-hintplace::after {
   content: ""; position: absolute; inset: 2px; pointer-events: none; z-index: 3;
-  box-shadow: inset 0 0 0 4px var(--kn-h-place);
+  box-shadow: inset 0 0 0 1px #00000073, inset 0 0 0 6px var(--kn-h-place);
+  background: color-mix(in srgb, var(--kn-h-place) 20%, transparent);
   animation: kn-hintin .26s ease-out both;
 }
-.kn-cell.kn-hinttry::after   { box-shadow: inset 0 0 0 3px var(--kn-h-try); }
-.kn-cell.kn-hintstep::after  { border-color: var(--kn-h-step); }
-.kn-cell.kn-hintwhy::after   { box-shadow: inset 0 0 0 3px var(--kn-h-why); }
+.kn-cell.kn-hinttry::after {
+  box-shadow: inset 0 0 0 1px #00000073, inset 0 0 0 5px var(--kn-h-try);
+}
+.kn-cell.kn-hintstep::after {
+  border-width: 3px; border-color: var(--kn-h-step);
+}
+.kn-cell.kn-hintwhy::after {
+  box-shadow: inset 0 0 0 1px #00000073, inset 0 0 0 5px var(--kn-h-why);
+}
+
+/* Set on every square the current hint does not mark -- see dimRest() in
+   knights-ui.js. A ring is only as visible as what surrounds it, and the
+   surroundings are a dozen saturated regions. */
+/* A veil drawn over the square rather than opacity on it. Opacity refused to
+   take on these buttons -- the rule matched, the class was on the element,
+   and the computed value stayed 1 -- and every other mark on this board is
+   painted as an overlay anyway. ::before is free while a hint is up, because
+   asking for a hint clears the highlight rings that otherwise use it. */
+.kn-cell.kn-dim::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: var(--kn-veil);
+}
 
 /* The pulse follows the conclusion's colour rather than the accent. */
 @keyframes kn-pulse-bad {
@@ -768,6 +852,10 @@ p.kn-wintime {
      pinned to the whole viewport covers the tabs and the controls with it,
      so nothing but Start can be pressed. It stays over the board. */
 
+  /* Less side padding on a phone, so the leaderboard inside the card gets the
+     width instead. It is the narrowest place the list is drawn, and the name
+     column is what runs out first. */
+  .kn-wincard { padding: 1.2rem 1.1rem; }
   .kn-sharebtn { font-size: .78rem; margin-top: .75rem; }
   p.kn-wintime { font-size: 2.4rem; }
 }
