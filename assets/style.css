@@ -1211,7 +1211,11 @@ video.pub-figure {
         padding-top: 0.5em;
         border-top: 1px solid var(--rule);
     }
-    .daily-block.is-solved .daily-games { display: flex; }
+    /* Shown once the player has a record of their own -- a time today, or a
+       run still going from yesterday. Keyed on having played rather than on
+       having solved today, so a live streak is not hidden for the hours
+       before the day's board is done. */
+    .daily-block.is-played .daily-games { display: flex; }
     /* Centred, not baseline-aligned. The three parts are set at three sizes
        and the label is a padded pill, so lining up their baselines left the
        pill riding high and the streak sitting low -- about two pixels of drift

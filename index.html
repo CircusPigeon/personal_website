@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=90">
+    <link rel="stylesheet" href="assets/style.css?v=91">
     <script defer src="assets/script.js?v=56"></script>
 </head>
 <body>
@@ -196,14 +196,20 @@
         // Each game reports itself. The two keep separate streaks -- they
         // always did in the store -- so they are shown separately rather than
         // collapsed into one number that belongs to neither.
-        var any = false;
+        // Whether this block has anything of the player's to show. Mobile
+        // hides the two rows until it does, so a first visit reads as a
+        // pitch rather than as two empty scores -- but a run still going
+        // counts as something to show, and gating on today's solve alone
+        // hid a live streak for the whole morning it was still alive.
+        var played = false;
         ['packing', 'bishops'].forEach(function (mode) {
           var rec = done(mode), run = streak(mode);
+          var mm = (store.modes || {})[mode];
+          if (rec || run > 0 || (mm && mm.days && Object.keys(mm.days).length)) played = true;
           var time = block.querySelector('.daily-run-time[data-mode="' + mode + '"]');
           var line = block.querySelector('.daily-run-streak[data-mode="' + mode + '"]');
           if (!time || !line) return;
           if (rec) {
-            any = true;
             time.textContent = clock(rec.ms);
             // Zero is a number like any other here: "streak: 0" keeps the two
             // rows reading the same way, where "no streak" made one of them a
@@ -218,7 +224,7 @@
             line.textContent = 'streak: ' + run;
           }
         });
-        if (any) block.classList.add('is-solved');
+        if (played) block.classList.add('is-played');
       })();
     </script>
 </body>
