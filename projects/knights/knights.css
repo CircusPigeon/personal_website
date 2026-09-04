@@ -335,12 +335,6 @@
 }
 .kn-nameinput:focus-visible { outline: 2px solid var(--kn-accent); outline-offset: 1px; }
 .kn-namenote { margin: .5rem 0 0 !important; font-size: .82rem; min-height: 1.1rem; }
-.kn-skip {
-  display: block; margin: .5rem auto 0; background: none; border: none;
-  color: var(--kn-ink-soft); font-size: .82rem; text-decoration: underline;
-  cursor: pointer; padding: .2rem;
-}
-.kn-skip:hover { color: var(--kn-ink); }
 
 /* Wider than the finish card, because this is the view you opened to read the
    board rather than one that happens to carry it. It was narrower on a desktop

@@ -787,6 +787,7 @@
       stopClock();
       sfx.win();
       winCard.innerHTML = '';
+      winBtnEls = null;
 
       // A daily already finished keeps the time it was finished in. Replaying
       // the board is fine -- there is no reason to bar it -- but the time that
@@ -834,6 +835,11 @@
         showAlreadyPosted(standing ? standing.ms : elapsed);
       } else if (isDaily && opts.leaderboard && !submitted) {
         askName(standing ? standing.ms : elapsed);
+        // New puzzle and Close sit under the name box rather than appearing
+        // only once it is dealt with. Not posting is now simply closing the
+        // card: there is no separate control for declining, which used to sit
+        // directly beneath Post and catch people who had just pressed it.
+        winButtons('none');
       } else {
         winButtons();
       }
@@ -842,6 +848,8 @@
       // sits where afterthoughts go.
       shareRow(winCard);
       winBox.classList.add('kn-show');
+      // Now that it is on the screen, and not before.
+      focusNameField(winCard.querySelector('.kn-nameinput'));
       setStatus('');
     }
 
@@ -869,6 +877,7 @@
           if (!mine) {
             box.remove();
             askName(postMs);
+            winButtons('none');
             keepShareLast();
             return;
           }
@@ -942,7 +951,16 @@
       });
     }
 
+    var winBtnEls = null;
     function winButtons(focusIt) {
+      // Called more than once now: the buttons go on with the card, and
+      // anything added afterwards -- a leaderboard, a note -- calls this again
+      // to put them back at the bottom. Creating a second pair would leave two
+      // "New puzzle" buttons on one card.
+      if (winBtnEls && winBtnEls[0].parentNode === winCard) {
+        winBtnEls.forEach(function (b) { winCard.appendChild(b); });
+        return;
+      }
       var again = el('button', 'kn-primary', winCard); again.textContent = 'New puzzle';
       again.addEventListener('click', function () {
         winBox.classList.remove('kn-show'); newGame();
@@ -950,7 +968,11 @@
       var close = el('button', null, winCard); close.textContent = 'Close';
       close.style.marginLeft = '.4rem';
       close.addEventListener('click', function () { winBox.classList.remove('kn-show'); });
-      (focusIt === false ? close : again).focus();
+      winBtnEls = [again, close];
+      // 'none' while the name box has the focus: the field is what someone is
+      // about to type in, and a button stealing it would be worse than the
+      // button being unfocused.
+      if (focusIt !== 'none') (focusIt === false ? close : again).focus();
     }
 
     function askName(postMs) {
@@ -964,7 +986,6 @@
       input.value = readStore().name || '';
       var go = el('button', 'kn-primary', row); go.textContent = 'Post';
       var note = el('p', 'kn-namenote', form);
-      var skip = el('button', 'kn-skip', form); skip.textContent = 'Not this time';
 
       function finish(msg, rows) {
         form.remove();
@@ -973,8 +994,6 @@
         winButtons();
         keepShareLast();
       }
-
-      skip.addEventListener('click', function () { finish(''); });
 
       go.addEventListener('click', function () {
         var name = input.value.trim();
@@ -1045,6 +1064,19 @@
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { e.preventDefault(); go.click(); }
       });
+      // Does nothing on the usual path: the card is still display:none here,
+      // and focus() inside a hidden subtree is silently dropped -- which is
+      // why this had never once worked. win() focuses it again once the card
+      // is shown. It does work on the other path in, where the card is
+      // already up and this form is replacing a stale leaderboard.
+      focusNameField(input);
+    }
+
+    function focusNameField(input) {
+      // Not on a phone. The field is worth having the cursor in on a desktop,
+      // where it saves a click; on a phone it summons the keyboard over the
+      // card someone has just this second been shown.
+      if (!input || window.innerWidth <= 560) return;
       input.focus();
       input.select();
     }
