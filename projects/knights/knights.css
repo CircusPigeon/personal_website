@@ -900,6 +900,14 @@ p.kn-wintime {
 /* The replay note belongs to the time above it, not to the buttons below, so
    it sits up against the time rather than floating in the gap the card's
    default spacing leaves. */
+/* The answer to a link that came with a time on it. Sits with the time it is
+   comparing against, not down among the buttons. */
+.kn-beat {
+  margin-top: -0.7rem !important;
+  margin-bottom: 0.2rem !important;
+  color: var(--kn-accent) !important;
+}
+
 .kn-replaynote {
   margin-top: -0.7rem !important;
   margin-bottom: 0.2rem !important;

@@ -515,6 +515,9 @@
     // A guess is the board as it stood when the guess began. Everything since
     // is provisional, and either replaces it or is dropped for it.
     var guessing = false, guessSnap = null;
+    // The time this board was solved in, for the link; and the time somebody
+    // else solved it in, if this board arrived as a challenge.
+    var shareMs = 0, challengeMs = 0;
     // Highlights live as a set of diagonals, not of cells, so that removing one
     // cannot punch holes in another that happens to cross it.
     var highlighting = false, marked = {}, cycle4 = {};
@@ -796,11 +799,25 @@
       h.textContent = standing ? 'Solved again' : 'Solved';
       // The count and the rule were both already true and both already on the
       // screen. The time is the only thing that is news.
-      el('p', 'kn-wintime', winCard).textContent =
-        fmtTime(standing ? standing.ms : elapsed);
+      var shown = standing ? standing.ms : elapsed;
+      el('p', 'kn-wintime', winCard).textContent = fmtTime(shown);
+      // What a link from this card will carry: the time on the card, not the
+      // time of the run, so the two never disagree.
+      shareMs = shown;
       if (standing) {
         el('p', 'kn-namenote kn-replaynote', winCard).textContent =
           'Replays don’t count.';
+      }
+      // This board came with a time on it. Say how it went.
+      // This board came with a time on it, and the card says how it went in
+      // words. Your own time is already the headline above; what this line
+      // adds is the verdict and the number that was to be beaten.
+      if (challengeMs > 0) {
+        var beat = fmtTime(challengeMs);
+        el('p', 'kn-namenote kn-beat', winCard).textContent =
+          shown < challengeMs ? 'You beat ' + beat
+            : shown > challengeMs ? 'You were slower than ' + beat
+            : 'You tied ' + beat;
       }
 
       if (isDaily) {
@@ -875,8 +892,20 @@
       // A slash, not an underscore: an id is base64url and contains
       // underscores of its own, so an underscore separator put the character
       // in two jobs at once and the id could not be read off the link by eye.
-      return location.origin + '/' +
+      var url = location.origin + '/' +
         (mode === 'bishops' ? 'bishops/' : 'knights/') + Knights.boardId(puzzle);
+      // A time to beat, if there is one to send. Whole seconds: it is what the
+      // clock shows, and it keeps the link short enough to read. Sharing an
+      // unsolved board sends the board alone, which is the honest thing -- you
+      // have nothing to challenge anyone with yet.
+      // Floored, not rounded, because that is how fmtTime turns milliseconds
+      // into a clock: rounding sent 0:03 as four seconds, so the card said one
+      // number and the person who opened the link was shown another. Tested
+      // after flooring too, so a solve under a second sends the board alone
+      // rather than a challenge to beat nothing.
+      var sec = Math.floor(shareMs / 1000);
+      if (solved && sec > 0) url += '?t=' + sec;
+      return url;
     }
 
     // Anything the card grows later -- the leaderboard, the buttons -- is
@@ -1710,6 +1739,7 @@
       engineBoard = Knights.makeBoard(p.n, p.rules);
       cellState = new Uint8Array(p.n * p.n);
       history = []; solved = false; elapsed = 0;
+      shareMs = 0; challengeMs = 0;
       closeGuess(true);   // nothing to put back: the board is being replaced
       marked = {}; cycle4 = {};
       stashedMarks = null; stashedCycle = null; stashedHi = false;
@@ -1742,7 +1772,7 @@
     // A board rebuilt from a shared link. Casual by construction: no start
     // gate, no daily record, nothing posted -- the leaderboard is keyed by
     // date and a board someone sent you has no date.
-    function fromLink(id, wantMode) {
+    function fromLink(id, wantMode, beatMs) {
       var p;
       try {
         p = Knights.puzzleFromId(id, wantMode === 'bishops' ? 'bishops' : 'packing');
@@ -1756,6 +1786,11 @@
       if (wantMode !== mode) { mode = wantMode; paintTabs(); }
       isDaily = false; dailyKey = null; submitted = false;
       startFrom(p, 'Shared');
+      // After startFrom, which clears it along with the rest of the board.
+      if (beatMs > 0) {
+        challengeMs = beatMs;
+        setStatus('The time to beat: ' + fmtTime(beatMs));
+      }
       return true;
     }
 
@@ -1781,11 +1816,20 @@
     if (opts.routeFromPath && typeof window !== 'undefined') {
       var seg = /^\/(knights|bishops)\/([A-Za-z0-9_-]{8,})\/?$/.exec(
         window.location.pathname);
-      if (seg) linked = { id: seg[2], mode: seg[1] === 'bishops' ? 'bishops' : 'packing' };
+      if (seg) {
+        // ?t= is a time to beat, in whole seconds, put there by the share
+        // button of whoever solved it. Anything that is not a believable
+        // number of seconds is ignored rather than argued with: the board is
+        // the point of the link and it should still open.
+        var t = parseInt(new URLSearchParams(window.location.search).get('t'), 10);
+        var beat = (isFinite(t) && t > 0 && t < 24 * 3600) ? t * 1000 : 0;
+        linked = { id: seg[2], mode: seg[1] === 'bishops' ? 'bishops' : 'packing',
+                   beat: beat };
+      }
     }
     if (linked) {
       paintTabs();
-      if (!fromLink(linked.id, linked.mode)) newGame(null, dayKey());
+      if (!fromLink(linked.id, linked.mode, linked.beat)) newGame(null, dayKey());
     } else if (opts.notFound) {
       pendingNote = { text: 'There is no page at that address. ' +
                             'Here is today’s puzzle instead.', bad: true };
