@@ -645,12 +645,8 @@ function refreshHud() {
     setStatus("the beam left by the wrong face", S.C.beam_dead);
   } else if (selected === null) {
     const n = level.mirrors.length;
-    let hint = tap ? "-- tap one, then the angle arrows"
-                   : "-- click one, then A/D to cycle";
-    if (n > 18) {
-      hint = tap ? "-- most are decoys; slice isolates a layer"
-                 : "-- most are decoys; X/Y/Z isolates a layer";
-    }
+    const hint = tap ? "-- tap one, then the angle arrows"
+                     : "-- click one, then A/D to cycle";
     setStatus(`${count(n, "mirror")} ${hint}`, null);
   } else {
     setStatus(tap ? "the angle arrows turn it     FIRE to shoot"

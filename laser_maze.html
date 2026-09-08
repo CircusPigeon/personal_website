@@ -193,8 +193,17 @@
          below it and share a line, one against each edge. */
       @media (max-width: 620px) {
         #lm-level { font-size: 1.05rem; }
-        #lm-hud { top: 92px; left: 16px; max-width: 46%; }
-        #lm-hud-right { top: 92px; right: 16px; max-width: 46%; }
+        /* Corner-anchored on desktop, but on a phone the row nearly spans the
+           width, so it sat 51px from one edge and 20px from the other. Centre
+           it instead. The container goes full width to do that, so it must
+           stop swallowing drags -- only the buttons take pointer events. */
+        #lm-buttons { left: 0; right: 0; justify-content: center; gap: 10px;
+                      pointer-events: none; }
+        #lm-buttons > .lm-btn { pointer-events: auto; }
+        /* The readouts began at 92px while the row ends at 94, so they
+           overlapped it. Clear it properly. */
+        #lm-hud { top: 106px; left: 16px; max-width: 46%; }
+        #lm-hud-right { top: 106px; right: 16px; max-width: 46%; }
         #lm-fire { padding: 10px 20px; min-width: 110px; }
         .lm-group-label { display: none; }
       }
@@ -205,8 +214,15 @@
       @media (hover: none) {
         .lm-key-only { display: none; }
         .lm-touch-only { display: block; }
-        #lm-controls { gap: 8px; }
-        .lm-btn { padding: 10px 14px; font-size: 0.86rem; }
+        /* Targets grow for thumbs, so the spacing has to grow with them --
+           it used to shrink here, which is what made the bar feel packed. */
+        #lm-controls { gap: 12px; }
+        .lm-group { gap: 9px; padding: 7px 11px; }
+        /* The arrows were given a 44px floor but the lettered buttons were
+           not, so X/Y/Z/all came out 37px tall -- the smallest thing on the
+           bar, and next to the largest. Height only: a width floor here pushes
+           the slice row past the edge on a 360px screen. */
+        .lm-btn { padding: 10px 14px; font-size: 0.86rem; min-height: 44px; }
         #lm-fire { padding: 14px 28px; font-size: 1rem; }
         /* square rather than 1:1/0.86, so height is not the limiting side */
         .lm-tile { height: var(--lm-tile); }
@@ -219,8 +235,17 @@
                           box-shadow: inset 0 0 0 1px rgba(125,211,252,0.22); }
         .lm-group-angle .lm-arrow:not(:disabled) { color: #cfeaff; }
       }
+      /* Narrowest phones: pull the spacing back just enough that the slice
+         cluster, six targets wide, still clears the screen on its own line,
+         and give the wrapped rows room to breathe vertically. */
       @media (hover: none) and (max-width: 560px) {
         :root { --lm-tile: 42px; --lm-gap: 6px; }
+        #lm-bottom { gap: 12px; }
+        #lm-controls { gap: 10px; }
+        /* At 320px the six-wide slice cluster reaches both screen edges.
+           Let it wrap inside itself rather than shrink a target below 44px --
+           at 375 and up there is slack and it stays on one line. */
+        .lm-group { gap: 8px; padding: 6px 10px; flex-wrap: wrap; justify-content: center; }
       }
     </style>
 </head>
