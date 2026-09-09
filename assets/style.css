@@ -631,6 +631,20 @@ footer {
     color: #555;
 }
 
+/* A plain link inside a meta line (e.g. a term that points at its own page)
+   reads as body text, with the underline on hover as the only affordance.
+   Deliberately placed above .pub-links a so the bracketed [Slides]/[arXiv]
+   links -- which live inside .pub-meta too and share this specificity --
+   keep their accent colour. */
+.pub-meta a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.pub-meta a:hover {
+    text-decoration: underline;
+}
+
 /* One-line plain-language summary, sitting under the byline. */
 .pub-summary {
     margin: 0.35em 0;
