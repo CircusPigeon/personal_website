@@ -156,21 +156,28 @@
   // Not a copy of the bishops mix, though bishops was the starting point. A
   // depth of zero means different things in the two games: bishops still has
   // real work to do at zero, because its shallow rules reach across the whole
-  // board, while a knights board at zero falls over almost by itself. So the
-  // knights mix sits one step up -- half of it at depth one, and only a
-  // sixth at zero, where the old bank had ninety-two percent.
+  // board, while a knights board at zero falls over almost by itself.
   //
-  // The last two entries are deliberate rarities beyond the cap: a four and a
-  // couple of fives in a four-hundred-day bank, so roughly one deep day every
-  // few months. They are asked for by date, so they only ever arrive as the
-  // puzzle of the day; New puzzle is held to the cap and never builds one.
+  // The first version of this mix put half the days at depth one and a sixth
+  // at zero, and played easy -- most days never asked for a supposition at
+  // all. This one moves the middle up a step: depth two is now the most common
+  // day, depth three comes up about one day in four, and zero and one are
+  // still a third of the calendar between them. What it deliberately does not
+  // do is empty the shallow end: a floor of two was tried once and removed
+  // every board that comes apart without supposing anything, and the result
+  // read as a wall rather than as a harder puzzle.
+  //
+  // The last two entries are deliberate rarities beyond the cap: about one day
+  // in a hundred each at four and at five, so a deep day every month or two.
+  // They are asked for by date, so they only ever arrive as the puzzle of the
+  // day; New puzzle is held to the cap and never builds one.
   //
   // Note that the draws are fixed by date rather than sampled afresh, so these
   // thresholds do not behave like probabilities: the highest draw across the
   // four hundred days is 0.9967, and a cut above that would mean the depth
   // never appears at all rather than appearing rarely.
   var DEPTH_MIX = {
-    packing: [[0, 0.15], [1, 0.65], [2, 0.85], [3, 0.99], [4, 0.995], [5, 1]]
+    packing: [[0, 0.05], [1, 0.35], [2, 0.70], [3, 0.98], [4, 0.99], [5, 1]]
   };
 
   function pickDepth(preset, rng) {

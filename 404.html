@@ -16,14 +16,14 @@
          is right on the page and useless here: the crawlers that build link
          previews do not render SVG, so this is a PNG of the same board at the
          1200 by 630 those cards are laid out for. -->
-    <meta property="og:image" content="https://ethan-mader.com/assets/images/projects/knights-card.png?v=24438">
+    <meta property="og:image" content="https://ethan-mader.com/assets/images/projects/knights-card.png?v=41717">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="A solved board: one piece in each coloured region, none of them attacking">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Knights and Bishops | Ethan Mader">
     <meta name="twitter:description" content="Two daily logic puzzles. Place one piece in every region of the grid so that no two of them attack each other -- as knights, or as bishops.">
-    <meta name="twitter:image" content="https://ethan-mader.com/assets/images/projects/knights-card.png?v=24438">
+    <meta name="twitter:image" content="https://ethan-mader.com/assets/images/projects/knights-card.png?v=41717">
 
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
          lives at /knights/<id>, one directory deep as far as the browser is
          concerned, and a relative path there would look for the engine under
          /knights/projects/ and find nothing. -->
-    <link rel="stylesheet" href="/projects/knights/knights.css?v=24438">
+    <link rel="stylesheet" href="/projects/knights/knights.css?v=41717">
 
     <style>
       /* The page holds still. A puzzle played by dragging across a board is
@@ -180,16 +180,16 @@
       })();
     </script>
 
-    <script src="/projects/knights/knights.js?v=24438"></script>
-    <script src="/projects/knights/knights-ui.js?v=24438"></script>
+    <script src="/projects/knights/knights.js?v=41717"></script>
+    <script src="/projects/knights/knights-ui.js?v=41717"></script>
     <script>
       KnightsUI.mount(document.getElementById('knights'), {
         n: 9,
         preset: 'packing',
         routeFromPath: true, notFound: true,
         leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
-        dailies: '/projects/knights/dailies.json?v=24438',
-        generator: '/projects/knights/knights-worker.js?v=24438'
+        dailies: '/projects/knights/dailies.json?v=41717',
+        generator: '/projects/knights/knights-worker.js?v=41717'
       });
     </script>
 </body>

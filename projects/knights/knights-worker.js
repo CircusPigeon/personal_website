@@ -63,13 +63,26 @@ self.onmessage = function (e) {
   var fallback = null;
 
   for (var attempt = 0; attempt < 900; attempt++) {
-    var want = LEVELS[Math.floor(Math.random() * LEVELS.length)];
+    // Its own name. This used to be "var want" as well, and var is scoped to
+    // the function, not the loop -- so the first pass through here overwrote
+    // the depth target drawn above with a label like 'medium'. The check
+    // further down then compared a number to a string, never matched, and
+    // every request ran all nine hundred attempts before handing back the
+    // first board it had seen, which nine times in ten needs no look-ahead at
+    // all. New puzzle has been ignoring the depth mix entirely.
+    var level = LEVELS[Math.floor(Math.random() * LEVELS.length)];
     var p;
     try {
       p = Knights.generate({
         n: n,
         preset: preset,
-        difficulty: want,
+        // No label when there is a depth to aim at: the depth IS the
+        // difficulty control then, the same rule daily() follows. generate
+        // only returns early for a board in the requested band and otherwise
+        // holds out until its deadline, so asking for a label on top of a
+        // depth made most attempts cost the full seven hundred milliseconds.
+        // Bishops has no depth mix and keeps its labels.
+        difficulty: want === null ? level : null,
         seed: 'fly/' + preset + '/' + Date.now() + '/' + attempt + '/' + Math.random(),
         timeBudgetMs: msg.budgetMs || (preset === 'bishops' ? 900 : 700)
       });
@@ -88,7 +101,15 @@ self.onmessage = function (e) {
     // Anything in band will do if the target proves elusive, so a New puzzle
     // click is never left waiting on a board that will not turn up.
     if (want !== null && walk.maxChain !== want) {
-      if (!fallback) fallback = { p: p, walk: walk };
+      // The nearest miss, not the first one. The first board in band is
+      // nearly always one that needs no look-ahead at all, so a request for
+      // a three that ran out of attempts came back as a zero -- the easiest
+      // board there is, handed out exactly when a hard one was asked for.
+      // Keeping whichever depth came closest turns a missed three into a two.
+      if (!fallback || Math.abs(walk.maxChain - want) <
+                       Math.abs(fallback.walk.maxChain - want)) {
+        fallback = { p: p, walk: walk };
+      }
       continue;
     }
 
