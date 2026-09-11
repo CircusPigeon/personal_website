@@ -692,6 +692,25 @@ footer {
     font-style: italic;
 }
 
+/* CS 381 PSO page: the same title-over-links entries, but here the links
+   open their line instead of trailing a venue, so the first one drops its
+   lead-in gap and sits flush under the title. */
+.pso-weeks .pub-links:first-child {
+    margin-left: 0;
+}
+
+/* Two-line weeks don't need the extra air the Research list gets on
+   phones; keep the desktop gap between them. */
+@media (max-width: 600px) {
+    .publication-list.pso-weeks > li {
+        margin-bottom: 1.15em;
+    }
+
+    .publication-list.pso-weeks > li:last-child {
+        margin-bottom: 0;
+    }
+}
+
 /* Entries that pair their text with a slide thumbnail. The whole thumbnail
    links to the same PDF as the [Slides] bracket.
 
