@@ -345,6 +345,17 @@
   font-size: .8rem; letter-spacing: .04em;
 }
 .kn-lbbody { min-height: 3rem; }
+
+/* The name box at the top of the leaderboard, for a daily solved here whose
+   time is not on the board yet. Ruled off from the list, which is still what
+   the card is for; the box is only the way onto it. */
+.kn-lbpost { margin-bottom: .7rem; padding-bottom: .6rem; border-bottom: 1px solid var(--kn-line); }
+.kn-lbpost .kn-namebox { margin-bottom: 0; }
+
+/* The way back to posting after the finish card was closed. A small action
+   inside the status line rather than a primary button: it is a reminder of
+   something undone, not the next thing to do. */
+.kn-status .kn-postlater { margin-left: .45rem; font-size: .82rem; padding: .16rem .55rem; }
 .kn-lbempty { margin: .6rem 0 1rem !important; }
 .kn-lbrows {
   list-style: none; margin: 0 0 1rem; padding: 0; text-align: left;

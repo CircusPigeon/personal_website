@@ -967,7 +967,10 @@
       });
       var close = el('button', null, winCard); close.textContent = 'Close';
       close.style.marginLeft = '.4rem';
-      close.addEventListener('click', function () { winBox.classList.remove('kn-show'); });
+      close.addEventListener('click', function () {
+        winBox.classList.remove('kn-show');
+        refreshPostPrompt();
+      });
       winBtnEls = [again, close];
       // 'none' while the name box has the focus: the field is what someone is
       // about to type in, and a button stealing it would be worse than the
@@ -975,9 +978,25 @@
       if (focusIt !== 'none') (focusIt === false ? close : again).focus();
     }
 
-    function askName(postMs) {
-      var form = el('div', 'kn-namebox', winCard);
-      el('label', 'kn-namelab', form).textContent = 'Post your time as';
+    // The form for posting a time. Its usual home is the finish card, but a
+    // daily solved earlier can have its time posted from the leaderboard card
+    // too, and "where" says where the form goes, which game and day the time
+    // belongs to, where the answer comes from, and what to do once it is in.
+    function askName(postMs, where) {
+      where = where || {};
+      var host = where.host || winCard;
+      // Which game and day this is for is settled when the form is made, not
+      // when the reply lands: "mode" is the tab that is open, and a tab
+      // switched while a request was in the air used to mark the OTHER game
+      // as posted, so it never asked for a name again.
+      var forMode = where.forMode || mode, forDay = where.forDay || dailyKey;
+      // The finish card is showing the board it is about, so its answer is the
+      // board on screen. Anywhere else the screen may hold another puzzle
+      // entirely, so the caller says where the answer comes from.
+      var shown = puzzle ? Array.prototype.slice.call(puzzle.solution) : null;
+      var answer = where.answer || function () { return shown; };
+      var form = el('div', 'kn-namebox', host);
+      el('label', 'kn-namelab', form).textContent = where.label || 'Post your time as';
       var row = el('div', 'kn-namerow', form);
       var input = el('input', 'kn-nameinput', row);
       input.type = 'text';
@@ -989,6 +1008,8 @@
 
       function finish(msg, rows) {
         form.remove();
+        if (where.done) { where.done(msg, rows); return; }
+        submitted = true;
         if (msg) el('p', 'kn-namenote', winCard).textContent = msg;
         if (rows) rankRows(winCard, rows, readStore().name);
         winButtons();
@@ -1000,18 +1021,18 @@
         if (!name) { note.textContent = 'A name is needed to post a time.'; input.focus(); return; }
         var st = readStore(); st.name = name; writeStore(st);
         go.disabled = true; note.textContent = 'Posting\u2026';
-        // Which game this time belongs to is decided now, not when the reply
-        // lands. "mode" is the tab that is open, and a tab can be switched
-        // while the request is in the air -- which used to mark the OTHER
-        // game as posted, so it never asked for a name again and its board
-        // stayed empty.
-        var forMode = mode, forDay = dailyKey;
+        var solution = answer();
+        if (!solution) {
+          go.disabled = false;
+          note.textContent = 'Today’s board could not be found to check against.';
+          return;
+        }
         fetch(lbUrl('/score'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             date: forDay, mode: forMode, ms: postMs, name: name,
-            solution: Array.prototype.slice.call(puzzle.solution)
+            solution: solution
           })
         })
           .then(function (r) { return r.json(); })
@@ -1037,7 +1058,6 @@
               }
               if (taken && taken.ms === postMs) {
                 markPosted(forMode, forDay);
-                submitted = true;
                 finish('', board);
                 return;
               }
@@ -1051,7 +1071,6 @@
             }
             if (d && d.error) { go.disabled = false; note.textContent = d.error; return; }
             markPosted(forMode, forDay);
-            submitted = true;
             finish(d && d.rank ? 'Posted \u00b7 ' + ordinal(d.rank) + ' today.' : 'Posted.',
                    (d && d.rows) || []);
           })
@@ -1119,6 +1138,9 @@
       elapsed = 0;
       clock.textContent = '0:00';
       startClock();
+      // Being solved again: a time waiting to be posted is not what this
+      // board is about any more.
+      refreshPostPrompt();
     }
 
     // Every overlay in one place, so nothing is left showing by accident.
@@ -1166,6 +1188,80 @@
       }
     }
 
+    // A daily solved here whose time is not on the board -- most often because
+    // the finish card was closed before a name was typed. Solving it again used
+    // to be the only way back to the name box. The leaderboard is where a time
+    // goes, so the box is offered here, above the list -- but only while that
+    // daily is the board on screen and at rest, the same rule the reminder
+    // under the board follows. The board is the record of what is posted, as
+    // elsewhere: a name already on it means there is nothing to offer.
+    function offerPost(body, rows, key) {
+      if (!atRestOnDaily() || key !== dailyKey) return;
+      var forMode = mode;
+      var rec = todayRecord(forMode, key);
+      if (!rec) return;
+      var me = readStore().name || '';
+      if (me && rows.some(function (r) {
+        return String(r.name).toLowerCase() === me.toLowerCase();
+      })) return;
+      askName(rec.ms, {
+        host: el('div', 'kn-lbpost', body),
+        forMode: forMode,
+        forDay: key,
+        label: 'Post your ' + fmtTime(rec.ms) + ' as',
+        answer: function () { return dailySolution(key, forMode); },
+        done: function (msg, posted) {
+          body.innerHTML = '';
+          if (msg) el('p', 'kn-namenote', body).textContent = msg;
+          rankRows(body, posted || [], readStore().name);
+          setStatus('');
+        }
+      });
+    }
+
+    // The answer to a day's board, for posting its time after the finish card
+    // has gone. From the shipped table, which is what the worker checks
+    // against; failing that the board on screen, which is that daily; and
+    // rebuilt from the date as a last resort, for a day past the table's end.
+    function dailySolution(key, forMode) {
+      var row = dailyTable && dailyTable[key + ':' + forMode];
+      if (row) return row.solution.slice();
+      if (isDaily && dailyKey === key && mode === forMode && puzzle) {
+        return Array.prototype.slice.call(puzzle.solution);
+      }
+      var p = Knights.daily(key, { preset: forMode });
+      return p ? Array.prototype.slice.call(p.solution) : null;
+    }
+
+    // Whether today's puzzle is the board on screen and at rest: solved, or
+    // behind its start card. That is the only time a time waiting to be posted
+    // is offered. On another board it would be about a puzzle the player is
+    // not looking at, and on this one being solved again it is noise.
+    function atRestOnDaily() {
+      return isDaily && !!dailyKey && (solved || gated);
+    }
+
+    // The reminder under the board that a daily's time is not posted yet, with
+    // a way straight to where it can be. Called whenever that could have
+    // changed -- the card closed, a board loaded, the gate opened, a hint
+    // finished with the line -- and it shows or clears itself to match.
+    function refreshPostPrompt() {
+      var holding = !!status.querySelector('.kn-postlater');
+      var rec = (lbBtn && atRestOnDaily()) ? todayRecord(mode, dailyKey) : null;
+      if (!rec || hasPosted(mode, dailyKey)) {
+        if (holding) setStatus('');
+        return;
+      }
+      // Only into an empty line. Anything else there -- a hint, a note about
+      // how this board came to be on screen -- is about the board in front of
+      // the player and outranks a reminder.
+      if (!holding && status.textContent !== '') return;
+      setStatus('Your ' + fmtTime(rec.ms) + ' isn’t posted yet.');
+      var b = el('button', 'kn-postlater', status);
+      b.textContent = 'Post it';
+      b.addEventListener('click', openBoard);
+    }
+
     function closeBoard() {
       lbBox.classList.remove('kn-show');
       if (gated) gateBox.classList.add('kn-show');   // back to where you were
@@ -1192,8 +1288,10 @@
       fetch(lbUrl('/board?mode=' + mode + '&date=' + encodeURIComponent(key)))
         .then(function (r) { return r.json(); })
         .then(function (d) {
+          var rows = (d && d.rows) || [];
           body.innerHTML = '';
-          rankRows(body, (d && d.rows) || [], readStore().name);
+          offerPost(body, rows, key);
+          rankRows(body, rows, readStore().name);
         })
         .catch(function () {
           body.innerHTML = '';
@@ -1329,6 +1427,7 @@
       history = []; solved = false;
       winBox.classList.remove('kn-show');
       paintAll();
+      refreshPostPrompt();   // back in play, so solving it again
     });
 
     // Wipe whatever the last hint drew before drawing the next one. Letting two
@@ -1549,6 +1648,10 @@
         setHighlighting(stashedHi);
         paintAll();
       }
+      // The hint had the status line; hand it back to a time still waiting to
+      // be posted, if there is one. Before this, asking for a hint on a solved
+      // daily wiped the reminder for good.
+      refreshPostPrompt();
     }
 
     /* ------------------------------------------------------ guessing */
@@ -1799,6 +1902,7 @@
         setStatus(pendingNote.text, pendingNote.bad);
         pendingNote = null;
       }
+      refreshPostPrompt();
     }
 
     // A board rebuilt from a shared link. Casual by construction: no start
