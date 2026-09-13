@@ -969,7 +969,7 @@
       close.style.marginLeft = '.4rem';
       close.addEventListener('click', function () {
         winBox.classList.remove('kn-show');
-        refreshPostPrompt();
+        showPostPrompt();
       });
       winBtnEls = [again, close];
       // 'none' while the name box has the focus: the field is what someone is
@@ -1140,7 +1140,7 @@
       startClock();
       // Being solved again: a time waiting to be posted is not what this
       // board is about any more.
-      refreshPostPrompt();
+      hidePostPrompt();
     }
 
     // Every overlay in one place, so nothing is left showing by accident.
@@ -1241,17 +1241,23 @@
       return isDaily && !!dailyKey && (solved || gated);
     }
 
+    // Whether a card is up over the board: the finish card, the leaderboard, or
+    // the start card.
+    function panelUp() {
+      return winBox.classList.contains('kn-show') || lbBox.classList.contains('kn-show') ||
+             gateBox.classList.contains('kn-show');
+    }
+
     // The reminder under the board that a daily's time is not posted yet, with
-    // a way straight to where it can be. Called whenever that could have
-    // changed -- the card closed, a board loaded, the gate opened, a hint
-    // finished with the line -- and it shows or clears itself to match.
-    function refreshPostPrompt() {
+    // a way straight to where it can be. It comes up only when a card has just
+    // been put away -- the finish card or the leaderboard closed without
+    // posting -- and the board is what is in front of the player. Never behind
+    // a card: a card that can take the time is already the place to post it,
+    // and one that cannot is not the moment to mention it.
+    function showPostPrompt() {
       var holding = !!status.querySelector('.kn-postlater');
-      var rec = (lbBtn && atRestOnDaily()) ? todayRecord(mode, dailyKey) : null;
-      if (!rec || hasPosted(mode, dailyKey)) {
-        if (holding) setStatus('');
-        return;
-      }
+      var rec = (lbBtn && atRestOnDaily() && !panelUp()) ? todayRecord(mode, dailyKey) : null;
+      if (!rec || hasPosted(mode, dailyKey)) { hidePostPrompt(); return; }
       // Only into an empty line. Anything else there -- a hint, a note about
       // how this board came to be on screen -- is about the board in front of
       // the player and outranks a reminder.
@@ -1262,9 +1268,16 @@
       b.addEventListener('click', openBoard);
     }
 
+    // Take the reminder down, and only the reminder: whatever else is on the
+    // status line belongs to someone else.
+    function hidePostPrompt() {
+      if (status.querySelector('.kn-postlater')) setStatus('');
+    }
+
     function closeBoard() {
       lbBox.classList.remove('kn-show');
       if (gated) gateBox.classList.add('kn-show');   // back to where you were
+      showPostPrompt();   // closed without posting: the reminder, if it applies
     }
 
     function openBoard() {
@@ -1283,6 +1296,7 @@
       // two are not stacked on each other.
       gateBox.classList.remove('kn-show');
       lbBox.classList.add('kn-show');
+      hidePostPrompt();
       close.focus();
 
       fetch(lbUrl('/board?mode=' + mode + '&date=' + encodeURIComponent(key)))
@@ -1427,7 +1441,7 @@
       history = []; solved = false;
       winBox.classList.remove('kn-show');
       paintAll();
-      refreshPostPrompt();   // back in play, so solving it again
+      hidePostPrompt();   // back in play, so solving it again
     });
 
     // Wipe whatever the last hint drew before drawing the next one. Letting two
@@ -1651,7 +1665,7 @@
       // The hint had the status line; hand it back to a time still waiting to
       // be posted, if there is one. Before this, asking for a hint on a solved
       // daily wiped the reminder for good.
-      refreshPostPrompt();
+      showPostPrompt();
     }
 
     /* ------------------------------------------------------ guessing */
@@ -1902,7 +1916,7 @@
         setStatus(pendingNote.text, pendingNote.bad);
         pendingNote = null;
       }
-      refreshPostPrompt();
+      hidePostPrompt();
     }
 
     // A board rebuilt from a shared link. Casual by construction: no start
