@@ -1270,9 +1270,12 @@ video.pub-figure {
     .daily-run-streak { font-size: 0.68rem; }
 }
 
-/* Under about 360 the pair is a few pixels too wide for one line, so the type
-   comes down rather than the row breaking. */
-@media (max-width: 379px) {
+/* On most phones -- 393 on an iPhone 16, 412 on a Pixel -- two double-digit
+   streaks beside "Unsolved" left the pair a few pixels too wide for one line,
+   so the type comes down rather than the row breaking. Past 420 the larger
+   sizes fit even three-digit streaks; under about 365 the pair still breaks,
+   between the two games. */
+@media (max-width: 419px) {
     .daily-run-tag { font-size: 0.5rem; padding: 0.1em 0.38em; letter-spacing: 0.05em; }
     .daily-run-time { font-size: 0.82rem; }
     .daily-run-time.is-todo { font-size: 0.74rem; }
