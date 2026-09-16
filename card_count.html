@@ -1214,7 +1214,7 @@
           function next() {
             var pool = hard() ? CARDS : NORMAL;
             cards = pool[Math.floor(Math.random() * pool.length)];
-            el("decks-img").src = "assets/images/discard-tray/tray_" + pad(cards) + ".jpg";
+            el("decks-img").src = "projects/blackjack/discard-tray/tray_" + pad(cards) + ".jpg";
             answered = false;
             el("decks-input").value = "";
             el("decks-result").textContent = ""; el("decks-result").className = "cc-result";

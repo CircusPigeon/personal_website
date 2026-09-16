@@ -1,0 +1,14 @@
+#!/bin/sh
+# Keep every ?v= cache-buster in step with the file it names, and stage the
+# pages that change. The work is in sync_versions.py beside this file.
+# Turn it on once per clone:   git config core.hooksPath .githooks
+root=$(git rev-parse --show-toplevel) || exit 1
+# python3 first for macOS and Linux; on Windows that name can be the Store's
+# stub, which fails the version probe and falls through to python.
+for py in python3 python; do
+    if "$py" -c "import sys; sys.exit(sys.version_info < (3, 7))" >/dev/null 2>&1; then
+        exec "$py" "$root/.githooks/sync_versions.py" --hook
+    fi
+done
+echo "pre-commit: no Python 3.7+ found, so ?v= versions were not synced" >&2
+exit 0

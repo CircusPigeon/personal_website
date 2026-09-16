@@ -13,7 +13,7 @@
     <meta property="og:title" content="Blackjack Lab | Ethan Mader">
     <meta property="og:description" content="A from-scratch blackjack engine and advantage-play research lab.">
     <meta property="og:url" content="https://ethan-mader.com/blackjack">
-    <meta property="og:image" content="https://ethan-mader.com/assets/images/blackjack/ceiling.png">
+    <meta property="og:image" content="https://ethan-mader.com/projects/blackjack/figures/ceiling.png">
 
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -223,12 +223,12 @@
                 <p class="bj-q">A counter bets more when the deck is rich. Could smarter per-card weights beat the crude Hi-Lo count?</p>
                 <p>The Hi-Lo count tags every card with a clean +1, 0, or &minus;1. The best weights &mdash; each card's true <em>effect of removal</em> on your edge &mdash; are real numbers, not integers. So does using the optimal weights (ORACLE) actually win more money than Hi-Lo (COUNT)?</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/oracle_vs_count.png" alt="Edge by true count for Hi-Lo vs the EoR-optimal count; the two curves overlap.">
+                    <img src="projects/blackjack/figures/oracle_vs_count.png" alt="Edge by true count for Hi-Lo vs the EoR-optimal count; the two curves overlap.">
                     <figcaption>Flat-bet edge in each true-count bin (each point is the floor of the count). The two lines sit on top of each other; their betting correlations are 0.96 (Hi-Lo) and 1.00 (the EoR-optimal count). Averaged over 300 trials of 40,000 hands.</figcaption>
                 </figure>
                 <p>They sort hands by edge essentially identically. To see <em>why</em>, here are the actual weights, all on the same scale:</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/linear_counts.png" alt="Per-card tag values for Hi-Lo, Griffin's textbook weights, and the engine-derived optimal weights.">
+                    <img src="projects/blackjack/figures/linear_counts.png" alt="Per-card tag values for Hi-Lo, Griffin's textbook weights, and the engine-derived optimal weights.">
                     <figcaption>Hi-Lo's flat staircase is a coarse rounding of the smooth optimal weights: both Griffin's classic textbook values and the ones I derived for this exact game (H17, no surrender).</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> Hi-Lo already sits at the linear betting ceiling. The generalized weights buy nothing, which is why Hi-Lo has remained the standard for 60 years.</div>
@@ -242,7 +242,7 @@
                 <p class="bj-q">If betting is already optimal, where's the unrealized edge? In how you <em>play</em> the hands.</p>
                 <p>Basic strategy only knows your total and the dealer's upcard. A perfect player would use the exact remaining composition to make every hit/stand/double/surrender decision. The gap between the two is the playing ceiling, and it grows as the shoe is dealt out and the composition evolves.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/ceiling.png" alt="Composition-perfect play vs Hi-Lo deviations, edge over basic strategy by penetration.">
+                    <img src="projects/blackjack/figures/ceiling.png" alt="Composition-perfect play vs Hi-Lo deviations, edge over basic strategy by penetration.">
                     <figcaption>Composition-perfect play gains up to ~0.52%/hand deep in the shoe; the full Illustrious-18 index plays a real counter actually makes (blue) capture under 0.08%/hand even deep in the shoe, barely a seventh of it. 30,000 exactly solved states per point.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> there's substantial playing edge available, but it requires knowing the exact remaining cards, which no human can. Hi-Lo is at the <em>betting</em> ceiling yet nowhere near the <em>playing</em> ceiling. That unreachable gap is the real story of the game.</div>
@@ -251,7 +251,7 @@
                 <h3>What if you combine the two ceilings?</h3>
                 <p>ORACLE is the best possible betting and CEILING is the best possible playing. An ideal player would do both at once: bet the optimal spread and play every hand composition-perfectly. How much is that worth, and where? It turns on how many decks are in play.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/edge_crossover.png" alt="Edge over flat-bet basic by deck count for betting only, playing only, and both combined.">
+                    <img src="projects/blackjack/figures/edge_crossover.png" alt="Edge over flat-bet basic by deck count for betting only, playing only, and both combined.">
                     <figcaption>Edge over flat-bet basic by deck count (1&ndash;12 spread, 75% penetration). The combined player (green) bets like ORACLE and plays like CEILING, and beats either piece alone at every deck count. Its playing gain is bigger than the flat playing ceiling (purple) because it bets biggest in the skewed shoes where perfect play helps most. Single deck reaches +3.2%/hand; betting is the larger share in every game, climbing toward 80% of the edge in multi-deck shoes. Betting points average 18 trials of 100,000 hands each.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> betting carries most of the edge in every game, but perfect play adds a real slice that grows as the decks shrink. The combined ceiling peaks in single deck, which is one more reason casinos almost never deal it.</div>
@@ -265,12 +265,12 @@
                 <p class="bj-q">Counters memorize the Illustrious 18. How much do those deviations actually earn, and do the decades-old thresholds still fit today's rules?</p>
                 <p>An index play is a count-triggered exception to basic strategy: stand on 16 vs 10 once the true count reaches 0, take insurance at +3, and so on. To measure what the whole set is worth, three counters with identical Hi-Lo bet spreads sat at the same table on the same shoes: COUNT0 plays no deviations, COUNT plays the textbook Illustrious 18, and COUNTX plays thresholds re-derived from this engine for the exact ruleset. Here is what each one earns over the house:</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/deviation_value.png" alt="Absolute edge over the house for a no-deviation, textbook-deviation, and engine-deviation counter at 1 and 6 decks.">
+                    <img src="projects/blackjack/figures/deviation_value.png" alt="Absolute edge over the house for a no-deviation, textbook-deviation, and engine-deviation counter at 1 and 6 decks.">
                     <figcaption>Edge over the house with the same 1&ndash;12 spread, playing no deviations (COUNT0), the textbook Illustrious 18 (COUNT), or the engine-derived indices (COUNTX). The deviations clearly lift the edge, by about +1%/hand in single deck and ~+0.4% in a 6-deck shoe. COUNTX then edges out COUNT by an amount that sits well inside the error bars: re-deriving the thresholds is correct, just not worth much. 180 trials of 40,000 hands per deck count.</figcaption>
                 </figure>
                 <p>The textbook numbers were computed decades ago, mostly for games where the dealer stood on soft 17. So every index is re-derived from the engine: for each play, compute the exact EV of both actions across thousands of sampled shoe compositions, regress the EV gap on the true count, and read off the count where it crosses zero. Where the rules agree, the engine lands on the classic values almost exactly, which is a nice validation of both. Where the rules differ, the corrections are real: in an H17 game you should double 10 vs A a full count earlier than the book says, and keep standing on 12 vs 6 much deeper into negative counts.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/engine_indices.png" alt="Each index play's threshold, textbook versus engine-derived, for a 6-deck H17 game.">
+                    <img src="projects/blackjack/figures/engine_indices.png" alt="Each index play's threshold, textbook versus engine-derived, for a 6-deck H17 game.">
                     <figcaption>Each play's threshold: textbook (gray) vs derived from this engine (blue), 6-deck H17 game. The famous values are confirmed (16 vs 10 at 0, 15 vs 10 at +4, insurance at +3); the disagreements (10 vs A, 12 vs 6, 11 vs A) come from the dealer hitting soft 17.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> the deviations themselves are worth real money, but sharpening their thresholds is not. At an index the two actions are nearly tied in EV, so being a count off costs almost nothing. That insensitivity is why the same 18 numbers have survived for fifty years of rule changes.</div>
@@ -341,7 +341,7 @@
                 </ul>
                 <p>The heavier systems are designed to raise playing efficiency, and they succeed, but they give up some betting correlation to do it. The two goals pull in opposite directions:</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/level23_bc_pe.png" alt="Betting correlation versus playing efficiency for Hi-Lo, Hi-Opt II, Zen, Omega II, and the EoR-optimal count.">
+                    <img src="projects/blackjack/figures/level23_bc_pe.png" alt="Betting correlation versus playing efficiency for Hi-Lo, Hi-Opt II, Zen, Omega II, and the EoR-optimal count.">
                     <figcaption>Every system scored on both axes (playing efficiency measured at single deck). Hi-Opt II and Omega II reach ~0.78 playing efficiency but slip to ~0.92 betting correlation; Hi-Lo keeps strong betting correlation (0.96) with the weakest playing efficiency (0.63); Zen splits the difference. The EoR-optimal count (ORACLE) has perfect betting correlation by construction yet only middling playing efficiency, which shows no single linear count can top both axes at once. Playing efficiency is measured over 60,000 sampled decision states.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> the heavier counts are not strictly better. They make a different trade, and their extra playing efficiency only pays off in single- and double-deck games where composition swings are large. In a 6-deck shoe, betting correlation is nearly the whole story, so Hi-Lo's simplicity wins and a level-2 count's added memory load buys very little.</div>
@@ -355,7 +355,7 @@
                 <p class="bj-q">A real casino shuffle isn't truly random. Can you exploit what it leaves behind?</p>
                 <p>Counting throws away the <em>order</em> of the cards. A shuffle tracker doesn't: it learns the dealer's exact shuffle (riffles, strips, a cut) as a position-transition matrix, then predicts where clumps of high cards will land in the next shoe and bets up right before they're dealt.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/shuffle_tracking.png" alt="Tracking edge over basic strategy across shuffle conditions.">
+                    <img src="projects/blackjack/figures/shuffle_tracking.png" alt="Tracking edge over basic strategy across shuffle conditions.">
                     <figcaption>Tracking edge by shuffle quality. Zero against a truly random shoe; positive against a weak casino shuffle, and larger the sloppier it is. The final cut is the casino's main defense.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> a 2&ndash;3 riffle hand shuffle is genuinely trackable (worth +1&ndash;2%/hand here), but a single cut at the end, which is cheap for the casino, sharply reduces it. This is an idealized, full-knowledge tracker, so it's an upper bound on what tracking can extract.</div>
@@ -379,17 +379,17 @@
                 <p class="bj-q">The counter's edge is fragile. Which rules and conditions erase it?</p>
                 <p>Start with what makes counting work at all: the true count has to actually <em>move</em>. You only profit by betting big when the deck is rich, so what matters is how often, and how far, the count wanders away from zero.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/tc_distribution.png" alt="Distribution of the true count at bet time for 1, 2, 6, and 8 decks.">
+                    <img src="projects/blackjack/figures/tc_distribution.png" alt="Distribution of the true count at bet time for 1, 2, 6, and 8 decks.">
                     <figcaption>The true count at bet time, by number of decks. One deck swings hard and reaches the profitable zone (past +1) often; an 8-deck shoe mostly hugs zero. Fewer decks and deeper penetration are what give the count room to move. (A continuous shuffle machine would be a single spike at zero, off the chart.) Averaged over 10 sessions of 80,000 hands per deck count.</figcaption>
                 </figure>
                 <p>That movement is also the first thing a casino takes away. The counter's main edge is penetration: the deeper the dealer deals before reshuffling, the more the count can swing and the bigger the edge:</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/penetration_sweep.png" alt="Counter edge rising with deck penetration.">
+                    <img src="projects/blackjack/figures/penetration_sweep.png" alt="Counter edge rising with deck penetration.">
                     <figcaption>Counter edge climbs steadily with penetration (300 trials per point): slightly negative at a shallow 50%, ~0.3% at the common 75%, ~0.9% at 90%.</figcaption>
                 </figure>
                 <p>Now the countermeasures a casino actually uses:</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/kills_counting.png" alt="COUNT edge under 6:5 payouts, a continuous shuffle machine, and shallow penetration.">
+                    <img src="projects/blackjack/figures/kills_counting.png" alt="COUNT edge under 6:5 payouts, a continuous shuffle machine, and shallow penetration.">
                     <figcaption>Each common countermeasure drags a winning count back to a loss. 6:5 payouts alone are more than enough. 90 trials of 40,000 hands per condition.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> a counter's edge is small and easily destroyed by switching to 6:5 payouts (&minus;1.3%), running a continuous shuffler (no count ever builds), or just cutting shallow.</div>
@@ -403,12 +403,12 @@
                 <p class="bj-q">A positive edge still goes broke if you bet too big. How big is too big?</p>
                 <p>Bet a fraction of the growth-optimal (Kelly) amount. More aggressive means faster growth, but increases the risk of ruin.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/bankroll_risk.png" alt="Risk of ruin and median growth versus Kelly fraction.">
+                    <img src="projects/blackjack/figures/bankroll_risk.png" alt="Risk of ruin and median growth versus Kelly fraction.">
                     <figcaption>Risk of going broke (red) climbs with bet size while growth (green) peaks below full Kelly and then collapses. Full Kelly is a near coin-flip on losing half your roll. 8,000 simulated trips per point.</figcaption>
                 </figure>
                 <p>The same story pictured a different way: 120 simulated bankrolls each on a log scale:</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/bankroll_paths.png" alt="Simulated bankroll trajectories at half Kelly versus full Kelly.">
+                    <img src="projects/blackjack/figures/bankroll_paths.png" alt="Simulated bankroll trajectories at half Kelly versus full Kelly.">
                     <figcaption>Half Kelly: most paths grow, ~13% bust (red). Full Kelly: wild swings and ~42% bust. 120 sample paths drawn per panel; bust rates come from 8,000 simulated trips.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> the optimal bet size is well below the growth-maximizing one. Half-Kelly keeps almost all of the growth for a fraction of the ruin risk.</div>
@@ -416,7 +416,7 @@
                 <h3>How long until the edge actually shows?</h3>
                 <p>Surviving the variance is only half the battle &mdash; even a well-funded bankroll waits a long time for the edge to surface. The number that captures this is <strong>N<sub>0</sub></strong>: the count of hands at which your expected profit equals one standard deviation of your results &mdash; the point where you're first reliably (about 84%) ahead. Below it, a genuinely winning player routinely sits at a loss. It's the sample size of advantage play: expected profit grows linearly with hands while the noise grows only with the square root, so the edge always wins eventually, just slowly. And because N<sub>0</sub> scales as variance &divide; edge<sup>2</sup>, the single biggest lever on how slowly is the game you sit at.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/n0_by_decks.png" alt="N0 on a log scale and win rate per 100 hands versus number of decks.">
+                    <img src="projects/blackjack/figures/n0_by_decks.png" alt="N0 on a log scale and win rate per 100 hands versus number of decks.">
                     <figcaption>Fewer decks mean richer, more frequent high counts, so the edge (green) climbs from ~0.8% in a 6-deck shoe to ~3% at single deck &mdash; and N<sub>0</sub> (bars, log scale) collapses from ~59,000 hands to ~4,000. Same Hi-Lo play, 1&ndash;16 spread, and 75% penetration throughout; only the deck count changes. Thin games take more hands even to <em>measure</em>, so the run length scales with deck count (0.3&ndash;1.5M hands).</figcaption>
                 </figure>
                 <p>That range is why serious players are obsessive about <em>game selection</em>. A 6-deck shoe with a full spread is a real grind &mdash; roughly <b>59,000 hands</b>, on the order of <b>600 hours</b> at a brisk pace, before the edge reliably outruns the variance. Move to the double-deck game an advantage player actually hunts for and it drops to about <b>9,000 hands</b> (~90 hours); a single deck, ~4,000. Deeper penetration and back-counting (wonging) pull it down further still. So the discouraging six-deck figure isn't &ldquo;how slow counting is&rdquo; &mdash; it's how slow the <em>worst common game</em> is, and choosing a better table is the cheapest fix there is.</p>
@@ -431,16 +431,16 @@
                 <p class="bj-q">A counter is beaten not by the odds but by getting barred. How hard can you push?</p>
                 <p>Here is why the pit is the binding constraint. A counter's profit doesn't come evenly off the table; it comes almost entirely from the rare hands where the count is high and the big bets go out:</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/profit_by_count.png" alt="Net win per 1,000 hands and frequency of hands by true count bin.">
+                    <img src="projects/blackjack/figures/profit_by_count.png" alt="Net win per 1,000 hands and frequency of hands by true count bin.">
                     <figcaption>Net win contributed by each true-count bin, per 1,000 hands dealt, for a Hi-Lo counter with a 1&ndash;12 spread (6 decks). The bins below +1 collectively <em>lose</em> money (you play them at the minimum bet); the few hands at +3 and above, under 8% of all hands (blue line), win enough to carry the entire result. 360 trials of 40,000 hands.</figcaption>
                 </figure>
                 <p>So the money lives in a handful of big bets, and a big bet that reliably appears exactly when the count is high is precisely what the casino looks for. It watches how steeply your bets track the count: spread harder and you earn more per hand, but you're spotted and backed off sooner. The quantity that matters is total profit <em>before</em> you're barred.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/heat_curve.png" alt="Total profit before back-off and hands survived versus bet aggressiveness.">
+                    <img src="projects/blackjack/figures/heat_curve.png" alt="Total profit before back-off and hands survived versus bet aggressiveness.">
                     <figcaption>Bet too gently and you earn little; too steeply (gray line: hands before back-off) and you're barred fast. Profit peaks at an intermediate ramp. Each point averages 8,000 resampled sessions.</figcaption>
                 </figure>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/heat_spread_tradeoff.png" alt="Profit per session versus ramp, for different bet-spread caps.">
+                    <img src="projects/blackjack/figures/heat_spread_tradeoff.png" alt="Profit per session versus ramp, for different bet-spread caps.">
                     <figcaption>How that optimum shifts with your spread cap: a tight 1&ndash;6 spread lets you ramp freely; a wide 1&ndash;20 keeps paying to ramp harder.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> there's a balancing act to ramp as hard as you can while staying under the radar. It's a game between the player's profits and the pit's attention.</div>
@@ -454,7 +454,7 @@
                 <p class="bj-q">A common fallacy: a bad player at the table burns the good cards. True?</p>
                 <p>It may feel true, but over many hands, their decisions just remove random cards, which cancels out. The same logic dispatches the related myth that the player at third base (last to act) "steals the dealer's bust card" by hitting when they shouldn't: that card is as likely to have helped the dealer as hurt them, so across many rounds it washes out. A card a stranger draws is a card you simply got to <em>see</em> &mdash; and since you count it, it carries exactly the same information whoever it lands in front of.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/dummy_players.png" alt="Counter edge and hands per hour versus number of other players.">
+                    <img src="projects/blackjack/figures/dummy_players.png" alt="Counter edge and hands per hour versus number of other players.">
                     <figcaption>Edge per hand (blue) is flat no matter how many others sit down; the only thing that falls is hands dealt per hour (red). 150 trials of 24,000 hands per condition.</figcaption>
                 </figure>
                 <h3>The counter-intuitive part: other players <em>help</em> a back-counter</h3>
@@ -471,12 +471,12 @@
                 <p class="bj-q">Every tab so far isolated one idea. What does a real advantage player do, and how does it actually go?</p>
                 <p>One more refinement before the full picture. A counter doesn't have to play every hand. <em>Wonging</em> (named after Stanford Wong) means watching the count from behind the table and only sitting down to play when it turns positive, skipping the negative shoes entirely.</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/wonging.png" alt="Profit per 100 rounds and fraction of hands played versus the wong-out threshold.">
+                    <img src="projects/blackjack/figures/wonging.png" alt="Profit per 100 rounds and fraction of hands played versus the wong-out threshold.">
                     <figcaption>Profit per 100 rounds at the table versus how aggressively you sit out (green bars, 95% CI), with the fraction of hands you still play (blue line). Sitting out the worst counts roughly doubles the profit per hand played; skipping too much leaves money on the table. Other players are seated, so the shoe keeps moving while you wait. 60 trials of 40,000 hands.</figcaption>
                 </figure>
                 <p>Now stack the whole toolkit into one player and turn the casino back on. A single Hi-Lo counter, with the full Illustrious 18 and wonging out below true count &minus;1, bets a 1&ndash;12 spread sized as half-Kelly of a finite 300-unit bankroll, at a 6-deck table with a realistic hand shuffle, two other players, and a pit watching the bet-to-count slope and barring counters. Each line below is one simulated career, colored by how it ends:</p>
                 <figure class="bj-fig">
-                    <img src="assets/images/blackjack/practical_player.png" alt="Monte-Carlo bankroll careers of the full practical player, colored by fate.">
+                    <img src="projects/blackjack/figures/practical_player.png" alt="Monte-Carlo bankroll careers of the full practical player, colored by fate.">
                     <figcaption>300 simulated careers of up to 3,000 rounds, each starting from a 300-unit bankroll and betting a modest 1&ndash;8 spread. About 61% are still grinding a profit when the session ends, 21% get barred by the pit (leaving, on average, 29 units ahead), and 17% go broke first. Both the median and the average career finish at 324 units, a +24 (8%) profit: the edge is real and shows through. But a sixth of careers still bust, and the pit bars a fifth, so it stays a hard, swingy way to earn.</figcaption>
                 </figure>
                 <div class="bj-take"><strong>Takeaway:</strong> the edge is real, but thin and fragile. Variance can bust you before the edge pays off, and if you bet big enough to matter, the pit eventually notices. This is why card counting is famous and yet almost nobody actually does it for a living.</div>
