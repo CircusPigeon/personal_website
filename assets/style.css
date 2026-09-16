@@ -976,9 +976,10 @@ video.pub-figure {
     font-variant-numeric: tabular-nums;
 }
 
-/* "Unsolved" is a word where the others are a time, so it does not want the
-   size the times are set at -- it was reading as loud as a result. */
-.daily-run-time.is-todo { font-size: 0.92rem; color: var(--ink-soft); font-weight: 400; }
+/* "X:XX" holds the place the time will go and is set like one -- the same
+   size and weight -- but muted, so a day not yet solved does not read as a
+   result. */
+.daily-run-time.is-todo { color: var(--ink-soft); }
 
 .daily-run-streak {
     font-size: 0.76rem;
@@ -1239,10 +1240,17 @@ video.pub-figure {
            either two clean rows or a row with "streak:" on one line and its
            number on the next. */
         flex-wrap: wrap;
-        gap: 0.3em 0.5em;
-        margin-top: 0.5em;
-        padding-top: 0.5em;
+        gap: 0.3em 0.4em;
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
         border-top: 1px solid var(--rule);
+        /* The row's one size. The label, the time, the streak and the gaps
+           are all set in proportion to it below, so the three parts read as
+           a set at any width. It follows the screen: the most that two
+           solved times with double-digit streaks can take and still leave
+           the row a couple of percent to spare -- 16px on the widest phones,
+           about 15 on an iPhone 16, 12 at 320. */
+        font-size: clamp(12px, 4.7vw - 3.3px, 16px);
     }
     /* Shown once the player has a record of their own -- a time today, or a
        run still going from yesterday. Keyed on having played rather than on
@@ -1256,7 +1264,7 @@ video.pub-figure {
     .daily-block .daily-game {
         display: flex;
         align-items: center;
-        gap: 0.34em;
+        gap: 0.3em;
         white-space: nowrap;
     }
     .daily-block .daily-game-text { display: contents; }
@@ -1264,22 +1272,13 @@ video.pub-figure {
        column it is given. */
     .daily-break { display: none; }
     .daily-block .daily-games .daily-board { display: none; }
-    .daily-run-tag { font-size: 0.55rem; padding: 0.12em 0.45em; }
-    .daily-run-time { font-size: 0.88rem; }
-    .daily-run-time.is-todo { font-size: 0.78rem; }
-    .daily-run-streak { font-size: 0.68rem; }
-}
-
-/* On most phones -- 393 on an iPhone 16, 412 on a Pixel -- two double-digit
-   streaks beside "Unsolved" left the pair a few pixels too wide for one line,
-   so the type comes down rather than the row breaking. Past 420 the larger
-   sizes fit even three-digit streaks; under about 365 the pair still breaks,
-   between the two games. */
-@media (max-width: 419px) {
-    .daily-run-tag { font-size: 0.5rem; padding: 0.1em 0.38em; letter-spacing: 0.05em; }
-    .daily-run-time { font-size: 0.82rem; }
-    .daily-run-time.is-todo { font-size: 0.74rem; }
-    .daily-run-streak { font-size: 0.64rem; }
-    .daily-block .daily-game { gap: 0.28em; }
-    .daily-block .daily-games { gap: 0.3em 0.35em; }
+    /* The label's capitals come out the height of the streak's lowercase.
+       It is centred on the row as well: the wide layout hangs it from the
+       top of its column with flex-start, which here left it riding a few
+       pixels above the time. */
+    .daily-run-tag { font-size: 0.6em; padding: 0.14em 0.4em; letter-spacing: 0.05em; align-self: center; }
+    /* The streak sits beside the time on one line here, not under it as a
+       caption, so it is set close to the time's size. */
+    .daily-run-time { font-size: 1em; }
+    .daily-run-streak { font-size: 0.85em; }
 }
