@@ -1005,7 +1005,7 @@ video.pub-figure {
     font-variant-numeric: tabular-nums;
 }
 
-/* "X:XX" holds the place the time will go and is set like one -- the same
+/* "x:xx" holds the place the time will go and is set like one -- the same
    size and weight -- but muted, so a day not yet solved does not read as a
    result. */
 .daily-run-time.is-todo { color: var(--ink-soft); }
