@@ -692,6 +692,14 @@ p.kn-wintime {
 /* The one line that says the board is not to be believed yet. */
 .kn-guessing .kn-status { color: var(--kn-accent); }
 
+/* ------------------------------------------------------------ building ---- */
+/* New puzzle with no board ready: the old board stays in place, faded and out
+   of reach, for the second or two until the new one lands. */
+.kn-building .kn-board {
+  opacity: .45;
+  pointer-events: none;
+}
+
 
 /* ------------------------------------------------------- share a board ---- */
 /* On the finish card, under the time. Quiet: it is an offer, not the thing

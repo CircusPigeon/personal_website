@@ -293,7 +293,7 @@
       // seconds for bishops and freezes the tab while it runs.
       dailies: null,
       // URL of the generator worker. With one, New puzzle serves a board built
-      // in the background; without one it falls back to the shipped table.
+      // in the background; without one it builds the board on the page.
       generator: null
     }, options || {});
 
@@ -526,64 +526,153 @@
     var dailyTable = null, dailyPending = null;
 
     /* ------------------------------------------------------- fresh boards */
-    // One spare board per game, built in the background while the current one
-    // is being played, so New puzzle never waits on the generator.
-    var gen = null, spare = { packing: null, bishops: null }, genSeq = 0;
+    // Boards built in the background while the current one is being played, so
+    // New puzzle usually has one ready. They are kept in localStorage too, so
+    // the boards built on one visit are ready at the start of the next.
+    //
+    // There is no fallback to the shipped table any more. It was reached far
+    // more often than meant -- the knights worker took minutes a board -- and
+    // it drew at random from four hundred days, so boards came round again
+    // within a couple of dozen puzzles, and some of them were days still to
+    // come. A short wait for a fresh board is the better trade.
+    var SPARES = 2;
+    var SPARE_STORE = 'knights.spares.v1';
+    // A bishops board costs ten seconds and more of one core to find, a knights
+    // board a few. Boards are independent of each other, so bishops gets
+    // several workers, and a player who skips through them waits a third as
+    // long. Two cores are left to the page and everything else on the machine.
+    var cores = (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 2;
+    var POOL = { packing: 1, bishops: Math.max(1, Math.min(3, cores - 2)) };
+    var pools = { packing: [], bishops: [] }, poolBroken = { packing: false, bishops: false };
+    var genSeq = 0;
+    // A New puzzle click with nothing ready: which game, and what to do with
+    // the board when it lands. Anything that starts another board clears it.
+    var waiting = null;
 
-    var inflight = {};
-
-    function startGenerator() {
-      if (gen || !opts.generator || typeof Worker !== 'function') return;
+    var memSpares = { packing: [], bishops: [] };
+    var spareStoreOK = (function () {
       try {
-        gen = new Worker(opts.generator);
-      } catch (e) { gen = null; return; }   // falls back to the shipped table
-      gen.onmessage = function (e) {
+        localStorage.setItem(SPARE_STORE + '.probe', '1');
+        localStorage.removeItem(SPARE_STORE + '.probe');
+        return true;
+      } catch (e) { return false; }
+    })();
+
+    // Read fresh each time rather than cached: another tab may have taken a
+    // board, and a board taken twice is the repeat this is all here to stop.
+    function readSpares(which) {
+      if (!spareStoreOK) return memSpares[which].slice();
+      try {
+        var all = JSON.parse(localStorage.getItem(SPARE_STORE) || '{}') || {};
+        return Array.isArray(all[which]) ? all[which] : [];
+      } catch (e) { return []; }
+    }
+
+    function writeSpares(which, list) {
+      if (!spareStoreOK) { memSpares[which] = list.slice(); return; }
+      try {
+        var all = JSON.parse(localStorage.getItem(SPARE_STORE) || '{}') || {};
+        all[which] = list;
+        localStorage.setItem(SPARE_STORE, JSON.stringify(all));
+      } catch (e) { memSpares[which] = list.slice(); }
+    }
+
+    // Anything read back from storage is checked for shape before it is
+    // trusted with a board.
+    function spareOK(row, which) {
+      return !!row && row.preset === which && row.n === opts.n &&
+        Array.isArray(row.regionOf) && row.regionOf.length === row.n * row.n &&
+        Array.isArray(row.solution) && row.solution.length === row.k;
+    }
+
+    // A worker with nothing to do for this game, started if there is room for
+    // another, or null.
+    function idleWorker(which) {
+      var list = pools[which], i;
+      for (i = 0; i < list.length; i++) if (!list[i].busy) return list[i];
+      if (list.length >= POOL[which] || poolBroken[which]) return null;
+      if (!opts.generator || typeof Worker !== 'function') return null;
+      var slot = { worker: null, busy: false };
+      try { slot.worker = new Worker(opts.generator); } catch (e) {
+        poolBroken[which] = true;
+        return null;
+      }
+      slot.worker.onmessage = function (e) {
         var d = e.data || {};
-        delete inflight[d.id];
-        if (d.row) spare[d.row.preset] = d.row;
+        slot.busy = false;
+        if (d.row) {
+          if (waiting && waiting.mode === which) {
+            var done = waiting.done;
+            waiting = null;
+            done(d.row);
+          } else {
+            var kept = readSpares(which);
+            kept.push(d.row);
+            writeSpares(which, kept.slice(-(SPARES + 1)));
+          }
+        }
+        fillSpares(which);
       };
-      gen.onerror = function () { gen = null; inflight = {}; };
+      slot.worker.onerror = function () {
+        try { slot.worker.terminate(); } catch (err) { /* already gone */ }
+        var at = pools[which].indexOf(slot);
+        if (at >= 0) pools[which].splice(at, 1);
+        // A worker that fails once will fail again; do not keep starting them.
+        poolBroken[which] = true;
+        var still = pools[which].some(function (x) { return x.busy; });
+        if (waiting && waiting.mode === which && !still) {
+          var done = waiting.done;
+          waiting = null;
+          done(null);   // whoever was waiting builds on this thread instead
+        }
+      };
+      list.push(slot);
+      return slot;
     }
 
-    // A board already held, or already being built, is reason not to ask
-    // again: a request costs about a second of the worker's time, and
-    // switching tabs used to queue a fresh one every time.
-    function requestSpare(which) {
-      if (!gen || spare[which]) return;
-      for (var id in inflight) if (inflight[id] === which) return;
-      inflight[++genSeq] = which;
-      gen.postMessage({ id: genSeq, preset: which, n: opts.n });
+    // Keep the game's ready boards topped up, plus one more on the go while
+    // someone is waiting.
+    function fillSpares(which) {
+      var busy = pools[which].filter(function (x) { return x.busy; }).length;
+      var want = SPARES - readSpares(which).length +
+                 (waiting && waiting.mode === which ? 1 : 0);
+      while (busy < want) {
+        var slot = idleWorker(which);
+        if (!slot) break;
+        slot.busy = true;
+        busy++;
+        slot.worker.postMessage({ type: 'build', id: ++genSeq, preset: which, n: opts.n });
+      }
     }
 
-    function takeSpare(which) {
-      var row = spare[which];
-      spare[which] = null;
-      requestSpare(which);        // start the next one straight away
-      return row;
+    // A board for New puzzle, handed to done: one already built if there is
+    // one, otherwise the first of the ones being built, hurried along.
+    // done(null) means no worker could be had and the board is made here.
+    function takeSpare(which, done) {
+      var kept = readSpares(which);
+      while (kept.length) {
+        var row = kept.shift();
+        writeSpares(which, kept);
+        if (spareOK(row, which)) {
+          done(row);
+          fillSpares(which);
+          return;
+        }
+      }
+      waiting = { mode: which, done: done };
+      fillSpares(which);
+      var busy = pools[which].filter(function (x) { return x.busy; });
+      if (!busy.length) {
+        waiting = null;
+        done(null);
+        return;
+      }
+      busy.forEach(function (x) { x.worker.postMessage({ type: 'hurry' }); });
     }
 
     // Fetched once and kept. A failure is not fatal: the generator still
     // produces the identical board, only slowly, so the game degrades to what
     // it did before rather than breaking.
-    // A board for the level asked for, taken from the shipped table rather
-    // than generated. The table already holds four hundred boards per game
-    // across the difficulties, every one of them checked solvable by hints
-    // alone, so there is nothing to gain by building another one -- and for
-    // bishops building one costs four seconds of frozen tab.
-    function pickFromTable() {
-      if (!dailyTable) return null;
-      var today = dayKey(), pool = [], k, row;
-      for (k in dailyTable) {
-        row = dailyTable[k];
-        if (row.preset !== mode) continue;
-        // not today's board: that one is theirs to play as the daily
-        if (row.date === today) continue;
-
-        pool.push(row);
-      }
-      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
-    }
-
     function loadDailies() {
       if (dailyPending) return dailyPending;
       if (!opts.dailies || typeof fetch !== 'function') {
@@ -1816,6 +1905,10 @@
     }
 
     function newGame(forcedSeed, dayKey) {
+      // A board still on its way for an earlier click is not wanted now. It
+      // is kept for the next New puzzle rather than thrown away.
+      waiting = null;
+      container.classList.remove('kn-building');
       // A hint belongs to the board it was about. Left running across a new
       // one it would hold a board it no longer describes, with the button
       // still offering to dismiss something that is not on the screen.
@@ -1853,16 +1946,44 @@
 
         } else {
           isDaily = false; dailyKey = null; submitted = false;
-          // A named seed has to be honoured, and a level the table cannot
-          // supply (bishops has no brutal boards) still needs the generator.
-          // A board built in the background if one is ready, otherwise one
-          // from the shipped table so the click is still answered at once.
-          var pick = forcedSeed ? null : (takeSpare(mode) || pickFromTable());
-          if (pick) {
-            p = Knights.fromRow(pick);
-            p.dailyKey = null;
+          // A named seed has to be honoured, so it is built here.
+          if (forcedSeed) {
+            p = Knights.generate({ n: n, preset: preset, seed: forcedSeed });
           } else {
-            p = Knights.generate({ n: n, preset: preset, seed: forcedSeed || null });
+            // A board from the background if one is ready. If not, the board
+            // on screen is set aside while the ones being built are hurried:
+            // a second or two for knights, and for bishops about a second when
+            // its workers are already under way, ten or so from a standing
+            // start.
+            var answered = false;
+            takeSpare(preset, function (row) {
+              answered = true;
+              container.classList.remove('kn-building');
+              if (row) {
+                var q = Knights.fromRow(row);
+                q.dailyKey = null;
+                setStatus('');
+                startFrom(q, label);
+                return;
+              }
+              // No worker to be had: build it here, and freeze for it.
+              var made = Knights.generate({ n: n, preset: preset });
+              if (!made) {
+                setStatus('Could not build a puzzle with those settings. Try again.', true);
+                return;
+              }
+              setStatus('');
+              startFrom(made, label);
+            });
+            if (!answered) {
+              // Cards come down so nothing on them can be pressed meanwhile --
+              // the start card's Start would begin a daily about to be
+              // replaced. A daily's blur stays: faded is not hidden.
+              closeOverlays();
+              container.classList.add('kn-building');
+              setStatus('Building a new board…');
+            }
+            return;
           }
         }
         if (!p) {
@@ -1956,9 +2077,8 @@
     // used to sit inside setMode, which is only ever reached from a tab click,
     // so nobody who stayed on the game they opened ever got a board built for
     // them -- New puzzle quietly fell back to the shipped table instead.
-    startGenerator();
-    requestSpare('packing');
-    requestSpare('bishops');
+    fillSpares('packing');
+    fillSpares('bishops');
     // A shared board is addressed by path -- /knights_<id> -- which on a
     // static host arrives here through the 404 page. The pattern is strict so
     // that a genuine mistyped path still reads as one.

@@ -19,9 +19,18 @@
   'use strict';
 
   /* ------------------------------------------------------------------ *
-   * Seeded RNG (xmur3 + mulberry32). The same seed gives the same puzzle
-   * on every machine, which is what makes shareable links and a daily
-   * puzzle possible.
+   * Seeded RNG (xmur3 + sfc32). The same seed gives the same puzzle on
+   * every machine, which is what makes a seeded board reproducible.
+   *
+   * This was mulberry32, whose whole state is one 32-bit counter stepping
+   * round a single loop of 2^32 values: every seed was only a starting point
+   * on that one loop. A board takes a few hundred thousand draws to find, so
+   * two seeds that started within that distance read the same numbers, fell
+   * into step, and built the same board -- pool/packing/0/82 and
+   * pool/packing/2/41 finished on the identical state. Only about fifteen
+   * thousand knights boards could come out at all, a few hundred of them
+   * with any look-ahead, and New puzzle and the daily table kept repeating.
+   * sfc32 carries 128 bits of state, so seeds no longer share a road.
    * ------------------------------------------------------------------ */
   function xmur3(str) {
     var h = 1779033703 ^ str.length;
@@ -37,13 +46,19 @@
   }
 
   function makeRNG(seed) {
-    var a = xmur3(String(seed))();
+    var h = xmur3(String(seed));
+    var a = h(), b = h(), c = h(), d = h();
     function rng() {
-      a |= 0; a = (a + 0x6D2B79F5) | 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      var t = (((a + b) | 0) + d) | 0;
+      d = (d + 1) | 0;
+      a = b ^ (b >>> 9);
+      b = (c + (c << 3)) | 0;
+      c = (c << 21) | (c >>> 11);
+      c = (c + t) | 0;
+      return (t >>> 0) / 4294967296;
     }
+    // The first few outputs still carry the pattern of the seed; stir first.
+    for (var i = 0; i < 15; i++) rng();
     rng.int = function (n) { return Math.floor(rng() * n); };
     rng.shuffle = function (arr) {
       for (var i = arr.length - 1; i > 0; i--) {
@@ -954,14 +969,18 @@
       // board, so without a cap almost every layout demands long contradiction
       // chains, which reads as guesswork however sound it is.
       //
-      // The cap is pushed down into the solver rather than applied after it.
-      // Checking afterwards means every rejected layout is first solved the
-      // whole way, and the layouts being rejected are exactly the ones that
-      // take forty rounds of look-ahead to finish, so almost all the work goes
-      // into puzzles that get thrown away.
+      // Checking the cap afterwards means every rejected layout is first
+      // solved the whole way, and the layouts being rejected are exactly the
+      // ones that take forty rounds of look-ahead to finish, so almost all the
+      // work goes into puzzles that get thrown away: for bishops, two thirds
+      // of the generator's time. A caller that has no use for a board past the
+      // cap says stopAtCeiling, and the solver gives up there instead. It is
+      // not the default because the gentlest board over the cap is the
+      // fallback, and finding which one that is means solving them all.
       var probeCeiling = opt.maxProbes;
       if (probeCeiling === null || probeCeiling === undefined) probeCeiling = PROBE_CEILING[opt.preset];
       var logicOpts = { probe: true, band: opt.preset };
+      if (opt.stopAtCeiling && probeCeiling !== undefined) logicOpts.probeCap = probeCeiling + 1;
       var logic = logicSolve(B, regions, logicOpts);
       if (!opt.allowGuessing && !logic.solved) continue;
 
