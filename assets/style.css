@@ -175,6 +175,35 @@ footer {
     color: #fff;
     width: 100%;
     margin-top: auto;
+    position: relative;
+}
+
+/* 20 squared, faint in the footer's corner, where it passes for a mark in
+   the grid. It is a link to /400, the 20x20 times-table drill, for whoever
+   hovers it and wonders. The padding is a touch target, not a look. */
+.footer-doodle {
+    position: absolute;
+    right: 0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0.4rem 0.5rem;
+    font-family: var(--font-serif);
+    font-size: 0.85rem;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.22);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-doodle:hover,
+.footer-doodle:focus-visible {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.footer-doodle:focus-visible {
+    outline: 1px solid rgba(255, 255, 255, 0.5);
+    outline-offset: 2px;
+    border-radius: 2px;
 }
 
 .projects-grid {
