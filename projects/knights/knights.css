@@ -850,6 +850,12 @@ p.kn-wintime {
   background: var(--kn-veil);
 }
 
+/* While a hint waits for its move, only the squares it asked for answer a
+   press, so only they look pressable. The others include the ones it lit to
+   give the reason: those are the argument, not the move. */
+.kn-asking .kn-cell { cursor: default; }
+.kn-asking .kn-cell.kn-ask { cursor: pointer; }
+
 /* The pulse belongs to the ring, not to the square. It used to animate
    box-shadow on the cell -- and the cell draws its region boundaries with an
    inline box-shadow, which an animation on the same property replaces

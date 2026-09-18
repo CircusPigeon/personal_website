@@ -1449,6 +1449,13 @@
       e.preventDefault();
       var i = Number(t.dataset.i);
 
+      // A hint waiting for its move is the only thing the board is for until
+      // the move is made. The squares it named answer; the rest, which are the
+      // ones it dimmed, do nothing. A stray press used to cross off a square
+      // the argument was not about, and the hint stayed up asking for
+      // something else, which reads as the board ignoring you.
+      if (hintWaiting && hintWaiting.cells.indexOf(i) < 0) return;
+
       if (highlighting) {
         var hr = (i / puzzle.n) | 0, hc = i % puzzle.n;
         if (e.button === 2) { marked = {}; cycle4 = {}; }   // right-click clears
@@ -1486,7 +1493,9 @@
     // started on, so pointerover never fires for the cells a finger slides
     // across and the whole gesture would be dead on a phone.
     board.addEventListener('pointermove', function (e) {
-      if (!dragging || dragValue === null || solved) return;
+      // Dragging paints across squares, which is the one gesture that could
+      // still reach past a waiting hint from a square it does answer.
+      if (!dragging || dragValue === null || solved || hintWaiting) return;
       var t = document.elementFromPoint(e.clientX, e.clientY);
       t = t && t.closest ? t.closest('.kn-cell') : null;
       if (!t || !board.contains(t)) return;
@@ -1505,7 +1514,15 @@
       else if (e.key === 'ArrowDown' && r < n - 1) to = i + n;
       else if (e.key === 'ArrowLeft' && c > 0) to = i - 1;
       else if (e.key === 'ArrowRight' && c < n - 1) to = i + 1;
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(i); cellEls[i].focus(); return; }
+      else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        // The same rule the pointer follows: a waiting hint holds the board.
+        // Arrows still move, so the squares can be read either way.
+        if (hintWaiting && hintWaiting.cells.indexOf(i) < 0) return;
+        cycle(i);
+        cellEls[i].focus();
+        return;
+      }
       if (to !== null) { e.preventDefault(); cellEls[to].focus(); }
     });
 
@@ -1538,9 +1555,10 @@
     // than two clear ones.
     function clearHintMarks() {
       if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+      container.classList.remove('kn-asking');
       for (var q = 0; q < cellEls.length; q++) {
         cellEls[q].classList.remove('kn-hintcell', 'kn-hintwhy', 'kn-hintstep',
-                                    'kn-hinttry', 'kn-hintplace', 'kn-dim');
+                                    'kn-hinttry', 'kn-hintplace', 'kn-dim', 'kn-ask');
       }
     }
 
@@ -1728,6 +1746,13 @@
       if (!hintTimer) {
         hintWaiting = hintAsk;
         container.classList.remove('kn-hinting');
+        // The squares that answer a press, marked so they are the only ones
+        // that look like they do. The rest of what the hint lit is the reason,
+        // not the move.
+        if (hintWaiting) {
+          container.classList.add('kn-asking');
+          hintWaiting.cells.forEach(function (c) { cellEls[c].classList.add('kn-ask'); });
+        }
       }
     }
 
