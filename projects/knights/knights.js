@@ -200,9 +200,26 @@
   // drew, measured the true way. Those draws were made with the generator's
   // earlier RNG (mulberry32), so a table rebuilt from scratch now would put
   // the same mix on different dates.
+  //
+  // Bishops got a mix of its own in September 2026. Until then it had none:
+  // days were built to a label and New puzzle took the first board under the
+  // cap, so about half of both needed no supposition at all. A bishops board
+  // at zero is still real work -- the diagonals reach across the whole board
+  // -- so zero keeps the largest single share, but under two fifths of the
+  // days. Four is the rare deep day, drawn twice in the table's year.
   var DEPTH_MIX = {
-    packing: [[0, 0.05], [1, 0.35], [2, 0.70], [3, 0.98], [4, 0.99], [5, 1]]
+    packing: [[0, 0.05], [1, 0.35], [2, 0.70], [3, 0.98], [4, 0.99], [5, 1]],
+    bishops: [[0, 0.30], [1, 0.50], [2, 0.75], [3, 0.995], [4, 1]]
   };
+
+  // The depth a date asks for. Knights draws from the stream daily() has
+  // always used; bishops from one of its own, so a deep day in one game says
+  // nothing about the other.
+  function dayDepth(key, preset) {
+    var rng = makeRNG('knights-daily:' + key + (preset === 'packing' ? '' : '/' + preset));
+    rng();                              // the difficulty label is drawn first
+    return pickDepth(preset, rng);
+  }
 
   function pickDepth(preset, rng) {
     var mix = DEPTH_MIX[preset];
@@ -1258,7 +1275,11 @@
     var level = [{ possible: start.possible, filled: start.filled, pieces: [] }];
     var seen = {}, k = puzzle.k;
     for (var depth = 0; depth <= limit; depth++) {
-      var next = [];
+      // The whole level is checked for a collapse before any of it is
+      // expanded. Expanding as it went, the search could fill its state
+      // budget with the next level and give up before reaching a collapse
+      // sitting later in this one.
+      var singlesOf = [];
       for (var s = 0; s < level.length; s++) {
         var st = level[s], singles = [];
         for (var g = 0; g < k; g++) {
@@ -1268,7 +1289,12 @@
           if (cnt === 0) return { pieces: st.pieces, dead: g };
           if (cnt === 1) singles.push(B.first(d));
         }
-        if (depth === limit) continue;
+        singlesOf.push(singles);
+      }
+      if (depth === limit) break;
+      var next = [];
+      for (s = 0; s < level.length; s++) {
+        st = level[s]; singles = singlesOf[s];
         for (var q = 0; q < singles.length; q++) {
           var y = singles[q];
           var pieces = st.pieces.concat([y]);
@@ -1296,7 +1322,13 @@
   // this runs, every cross on the board is known to be correct, so reasoning
   // from them cannot go wrong. It also matters for progress, since most
   // deductions only become visible once the earlier ones are recorded.
-  function nextDeduction(puzzle, placed, board, crossed) {
+  // opts.chainLimit, when given, is the longest argument the caller has any
+  // use for. The shortest-collapse search never looks past it, so a position
+  // whose shortest argument is longer comes back with some argument longer
+  // than the limit rather than the exact one -- which is all a caller that
+  // will reject it needs to know. Anything within the limit is still exact.
+  function nextDeduction(puzzle, placed, board, crossed, opts) {
+    var chainLimit = opts && opts.chainLimit !== undefined ? opts.chainLimit : Infinity;
     var B = board || makeBoard(puzzle.n, puzzle.rules);
     var rsets = regionSets(B, puzzle);
     var fams = lineFamilies(B, puzzle.n);
@@ -1420,8 +1452,9 @@
         if (singlesOnly) {
           steps = pruneCollapse(B, puzzle, rsets, possible, x, chain, dead);
           var bound = best ? Math.min(steps.pieces.length, best.len) : steps.pieces.length;
-          if (bound > 0) {
-            var shorter = shortestCollapse(B, puzzle, rsets, start, bound - 1, COLLAPSE_STATES);
+          var reach = Math.min(bound - 1, chainLimit);
+          if (reach >= 0) {
+            var shorter = shortestCollapse(B, puzzle, rsets, start, reach, COLLAPSE_STATES);
             if (shorter) steps = shorter;
           }
         }
@@ -1452,16 +1485,26 @@
   // step, and report whether it reaches the finish. This is the operational
   // form of "no guessing needed": if the ladder can talk a player all the way
   // through, nobody can get stuck.
-  function hintSolvable(puzzle, board) {
+  // opts.maxChain stops the walk at the first hint that needs more forced
+  // moves than that. A board that deep is going to be rejected, and walking
+  // the rest of it was where the slowest bishops boards spent two to six
+  // seconds -- after which they were thrown away.
+  function hintSolvable(puzzle, board, opts) {
     var B = board || makeBoard(puzzle.n, puzzle.rules);
     var placed = [], crossed = [], steps = 0, maxChain = 0;
+    var limit = opts && opts.maxChain !== undefined ? opts.maxChain : undefined;
+    var ask = limit === undefined ? undefined : { chainLimit: limit };
     var guard = 12 * puzzle.n * puzzle.n;
     while (placed.length < puzzle.k && steps < guard) {
-      var h = hint(puzzle, placed, B, crossed);
+      var h = hint(puzzle, placed, B, crossed, ask);
       steps++;
       if (h.type === 'forced') {
         placed.push(h.square);
       } else if (h.type === 'eliminate') {
+        if (limit !== undefined && h.forced && h.forced.length > limit) {
+          return { ok: false, why: 'too deep', steps: steps, placed: placed.length,
+                   maxChain: h.forced.length };
+        }
         // How far ahead the hardest step asks the player to see. A board whose
         // easiest available argument runs to eleven forced moves is solvable
         // without guessing and still no fun to be handed.
@@ -1512,7 +1555,7 @@
     // The ceiling is generous because the average is what costs time, not the
     // worst case: a typical key is answered in a few dozen attempts.
     var preset = opt.preset || 'packing';
-    var depthWant = opt.depth === undefined ? pickDepth(preset, rng) : opt.depth;
+    var depthWant = opt.depth === undefined ? dayDepth(key, preset) : opt.depth;
     // The budget follows the request, because the depths are not equally
     // common: nine boards in ten need no look-ahead, while a five-step board
     // is one in sixteen hundred.
@@ -1535,9 +1578,15 @@
       var p = generate({
         n: opt.n || 9,
         preset: preset,
-        difficulty: chainFloor(preset) > 0 ? null : want,
+        // Where a depth is wanted, the depth is the control. This used to
+        // test for a chain floor, which stopped meaning "a depth is wanted"
+        // once the floor was removed, and every day asked for a label too.
+        difficulty: depthWant !== null ? null : want,
         seed: seed,
-        timeBudgetMs: opt.timeBudgetMs
+        timeBudgetMs: opt.timeBudgetMs,
+        // A board inside the cap is only found quickly with the look-ahead
+        // ceiling enforced as it is solved; a deep day needs it off.
+        stopAtCeiling: depthWant !== null && depthWant <= chainCap(preset)
       });
       if (!p) continue;
       var walk = hintSolvable(p, makeBoard(p.n, p.rules));
@@ -1723,7 +1772,7 @@
   //   2. a square crossed off that actually holds a piece
   //   3. a region with only one square left
   //   4. a square that can be crossed off, with the reason
-  function hint(puzzle, placed, board, crossed) {
+  function hint(puzzle, placed, board, crossed, opts) {
     var wrong = placed.filter(function (c) { return puzzle.solution.indexOf(c) < 0; });
     if (wrong.length) return { type: 'remove', cells: wrong };
 
@@ -1731,7 +1780,7 @@
     if (badCross.length) return { type: 'uncross', cells: badCross };
 
     if (placed.length === puzzle.k) return { type: 'done', cells: [] };
-    return nextDeduction(puzzle, placed, board, crossed);
+    return nextDeduction(puzzle, placed, board, crossed, opts);
   }
 
   return {
@@ -1752,6 +1801,7 @@
     chainCap: chainCap,
     chainFloor: chainFloor,
     pickDepth: pickDepth,
+    dayDepth: dayDepth,
     dayKey: dayKey,
     nextDeduction: nextDeduction,
     randomPacking: randomPacking,
