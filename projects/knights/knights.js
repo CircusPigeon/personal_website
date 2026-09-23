@@ -189,8 +189,17 @@
   //
   // Note that the draws are fixed by date rather than sampled afresh, so these
   // thresholds do not behave like probabilities: the highest draw across the
-  // four hundred days is 0.9967, and a cut above that would mean the depth
-  // never appears at all rather than appearing rarely.
+  // four hundred days of the table is 0.9924, and a cut above that would mean
+  // the depth never appears at all rather than appearing rarely.
+  //
+  // Depth is the length of the shortest collapse a hint can show -- only the
+  // forced moves the empty region actually rests on. Until September 2026 it
+  // counted every forced move settle() happened to make, which ran about a
+  // step long: most "depth three" knights days were really one or two. The
+  // shipped table was then rebuilt so each unplayed day has the depth its date
+  // drew, measured the true way. Those draws were made with the generator's
+  // earlier RNG (mulberry32), so a table rebuilt from scratch now would put
+  // the same mix on different dates.
   var DEPTH_MIX = {
     packing: [[0, 0.05], [1, 0.35], [2, 0.70], [3, 0.98], [4, 0.99], [5, 1]]
   };
@@ -1193,6 +1202,93 @@
     }
   }
 
+  // A supposition's collapse, cut down to the moves it actually rests on.
+  //
+  // settle() places every forced piece it comes across, region by region, until
+  // some region runs dry -- so its log holds moves in regions that have nothing
+  // to do with the one that empties. Narrated, those read as steps in the
+  // argument when they are not; counted, they made every board look deeper
+  // than it is. This walks back from the empty region instead: each of its
+  // squares was killed by some piece, each forced piece was forced because the
+  // rest of its region was killed, and only pieces reached that way are kept.
+  //
+  // A killed square is credited to the earliest piece that covers it, the
+  // supposition first. Earlier pieces need less behind them, and crediting a
+  // square to anything before the piece that actually killed it keeps the
+  // order sound: every kept move is still forced by the kept moves before it.
+  function pruneCollapse(B, puzzle, rsets, before, x, chain, dead) {
+    var pieces = [x].concat(chain), need = {}, work = [], i;
+    function credit(cells, upto) {
+      for (var a = 0; a < cells.length; a++) {
+        for (var p = 0; p < upto; p++) {
+          if (B.has(B.block[pieces[p]], cells[a])) {
+            if (!need[p]) { need[p] = 1; work.push(p); }
+            break;
+          }
+        }
+      }
+    }
+    function open(g, except) {
+      var d = Int32Array.from(rsets[g]); B.and(d, before);
+      return B.list(d).filter(function (c) { return c !== except; });
+    }
+    need[0] = 1;
+    credit(open(dead, -1), pieces.length);
+    while (work.length) {
+      var j = work.pop();
+      if (j > 0) credit(open(puzzle.regionOf[pieces[j]], pieces[j]), j);
+    }
+    var kept = [];
+    for (i = 1; i < pieces.length; i++) if (need[i]) kept.push(pieces[i]);
+    return { pieces: kept, dead: dead };
+  }
+
+  // How many positions the shortest-collapse search may hold at one depth
+  // before it settles for the pruned chain instead.
+  var COLLAPSE_STATES = 4000;
+
+  // The fewest forced moves that take a supposition to an empty region, by a
+  // breadth-first search over which forced pieces have been placed. A forced
+  // piece stays forced whatever else is placed, so the order within a set does
+  // not matter and sets are searched rather than sequences. Returns null if
+  // nothing collapses within `limit` moves, and undefined if the search grew
+  // past `maxStates` and gave up -- the caller has the pruned chain to fall
+  // back on either way.
+  function shortestCollapse(B, puzzle, rsets, start, limit, maxStates) {
+    var level = [{ possible: start.possible, filled: start.filled, pieces: [] }];
+    var seen = {}, k = puzzle.k;
+    for (var depth = 0; depth <= limit; depth++) {
+      var next = [];
+      for (var s = 0; s < level.length; s++) {
+        var st = level[s], singles = [];
+        for (var g = 0; g < k; g++) {
+          if (st.filled[g]) continue;
+          var d = Int32Array.from(rsets[g]); B.and(d, st.possible);
+          var cnt = B.count(d);
+          if (cnt === 0) return { pieces: st.pieces, dead: g };
+          if (cnt === 1) singles.push(B.first(d));
+        }
+        if (depth === limit) continue;
+        for (var q = 0; q < singles.length; q++) {
+          var y = singles[q];
+          var pieces = st.pieces.concat([y]);
+          var key = pieces.slice().sort(function (a, b) { return a - b; }).join();
+          if (seen[key]) continue;
+          seen[key] = 1;
+          var np = Int32Array.from(st.possible);
+          B.andNot(np, B.block[y]);
+          var nf = Uint8Array.from(st.filled);
+          nf[puzzle.regionOf[y]] = 1;
+          next.push({ possible: np, filled: nf, pieces: pieces });
+          if (next.length > maxStates) return undefined;
+        }
+      }
+      level = next;
+      if (!level.length) return null;
+    }
+    return null;
+  }
+
   // The next thing a player could work out from where they are now.
   //
   // Both the pieces and the player crosses are taken as premises. That is only
@@ -1292,10 +1388,18 @@
     // The first contradiction found is not the one to hand over. Every step of
     // the chain is a move the player has to see before the point lands, and a
     // chain of eleven is not a hint, it is a proof. So the candidates are all
-    // tried and the shortest argument wins -- stopping early once one is found
-    // short enough that looking further could not help much.
-    var EASY_CHAIN = 2;
-
+    // tried and the shortest argument wins. The length compared is the true
+    // one -- only the moves the collapse rests on, and the fewest of those --
+    // because this same length is what a board's depth is measured by. It
+    // used to be every forced move settle() happened to make on the way, which
+    // both padded the hint and overstated how far ahead a board asks you to
+    // see. One move is the least any supposition can need (none would have
+    // been caught by the squeeze), so finding one ends the search.
+    //
+    // Nothing is declared with var down here. This code sits after the
+    // return above, and a var is hoisted without its value: the EASY_CHAIN
+    // that once stood here was undefined on every call, so the early stop it
+    // was meant to give never happened. The limit lives with the search.
     function probeOnce(singlesOnly) {
       var best = null;
       for (var i2 = 0; i2 < cands.length; i2++) {
@@ -1303,22 +1407,41 @@
         var trial = { possible: Int32Array.from(possible), filled: Uint8Array.from(filled) };
         B.andNot(trial.possible, B.block[x]);
         trial.filled[puzzle.regionOf[x]] = 1;
+        var start = singlesOnly
+          ? { possible: Int32Array.from(trial.possible), filled: Uint8Array.from(trial.filled) }
+          : null;
         // Any contradiction here is necessarily indirect: had a piece at x
         // emptied a region outright, the squeeze above would have caught it.
         // So the chain in between is not a detail, it is the argument.
         var chain = [];
         var dead = settle(B, puzzle, trial, rsets, fams, chain, singlesOnly);
-        if (dead >= 0 && (!best || chain.length < best.len)) {
-          var dd = Int32Array.from(rsets[dead]); B.and(dd, possible);
+        if (dead < 0) continue;
+        var steps = { pieces: [], dead: dead };
+        if (singlesOnly) {
+          steps = pruneCollapse(B, puzzle, rsets, possible, x, chain, dead);
+          var bound = best ? Math.min(steps.pieces.length, best.len) : steps.pieces.length;
+          if (bound > 0) {
+            var shorter = shortestCollapse(B, puzzle, rsets, start, bound - 1, COLLAPSE_STATES);
+            if (shorter) steps = shorter;
+          }
+        }
+        // The second pass lists no moves -- its collapse leans on squeezes the
+        // chain cannot show -- so it keeps comparing what settle() made.
+        var len = singlesOnly ? steps.pieces.length : chain.length;
+        if (!best || len < best.len) {
+          var dd = Int32Array.from(rsets[steps.dead]); B.and(dd, possible);
           best = {
-            len: chain.length,
+            len: len,
             hint: {
               type: 'eliminate', cells: [x], reason: 'contradiction',
-              region: dead, because: B.list(dd),
-              forced: singlesOnly ? chain.slice() : [], complete: singlesOnly
+              region: steps.dead, because: B.list(dd),
+              forced: singlesOnly ? steps.pieces.slice() : [], complete: singlesOnly
             }
           };
-          if (best.len <= EASY_CHAIN) break;
+          // The second pass has always searched every candidate, since the
+          // early stop never worked; it still does, so its hints are the ones
+          // they have always been.
+          if (singlesOnly && best.len <= 1) break;
         }
       }
       return best ? best.hint : null;
