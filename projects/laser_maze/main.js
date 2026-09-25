@@ -47,7 +47,6 @@ const playUI = $("lm-play-ui");
 const elBlocks = $("lm-blocks");
 const elTitleStatus = $("lm-title-status");
 const elLevel = $("lm-level");
-const elStatus = $("lm-status");
 const elRight = $("lm-right");
 const elMirror = $("lm-mirror");
 const btnFire = $("lm-fire");
@@ -251,7 +250,7 @@ window.addEventListener("resize", resize);
 
 // --- state -------------------------------------------------------------------
 
-const catalogue = [];        // { file, level, blockKey, blockLabel, place, total }
+const catalogue = [];        // { file, level, blockKey, blockTitle, label, place }
 let level = null;
 let levelEntry = null;
 let orient = {};
@@ -628,30 +627,8 @@ function finish() {
 
 function refreshHud() {
   btnFire.textContent = { edit: "FIRE", firing: "FIRING...", done: "FIRE AGAIN" }[phase];
-  elLevel.textContent = `${levelEntry.blockLabel} ${levelEntry.place} / ${levelEntry.total}`;
-
-  const tap = onTouch();
-  if (phase === DONE && solved) {
-    setStatus(tap ? "solved -- the arrows above pick the next one"
-                  : "solved -- N for the next level", S.C.start);
-  } else if (phase === DONE && missingOrbs.length
-             && result.outcome === "exit"
-             && E.key(result.end) === E.key(level.exit)) {
-    setStatus(`reached the exit, but missed ${count(missingOrbs.length, "orb")}`,
-              S.C.beam_dead);
-  } else if (phase === DONE && result.outcome === "block") {
-    setStatus("the beam hit a block", S.C.beam_dead);
-  } else if (phase === DONE) {
-    setStatus("the beam left by the wrong face", S.C.beam_dead);
-  } else if (selected === null) {
-    const n = level.mirrors.length;
-    const hint = tap ? "-- tap one, then the angle arrows"
-                     : "-- click one, then A/D to cycle";
-    setStatus(`${count(n, "mirror")} ${hint}`, null);
-  } else {
-    setStatus(tap ? "the angle arrows turn it     FIRE to shoot"
-                  : "A/D or arrows cycle the angle     SPACE to fire", null);
-  }
+  // Named the way Rush Hour names its puzzles: the block, then the place.
+  elLevel.textContent = levelEntry.label;
 
   // The frame colour says what the angle is, so no readout is needed here.
   elMirror.textContent = ghostParts.length ? "dim beam = your last shot" : "";
@@ -673,19 +650,6 @@ function refreshHud() {
 }
 
 const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
-
-// A phone has no A/D or SPACE, so the HUD names the on-screen controls instead.
-// Matched by CSS on the static help lines; this is for the ones built in JS.
-const COARSE = window.matchMedia("(hover: none)");
-const onTouch = () => COARSE.matches;
-if (COARSE.addEventListener) {
-  COARSE.addEventListener("change", () => { if (screenMode === PLAY) refreshHud(); });
-}
-
-function setStatus(text, colour) {
-  elStatus.textContent = text;
-  elStatus.style.color = colour === null ? "" : "#" + colour.toString(16).padStart(6, "0");
-}
 
 function syncControlBar() {
   for (const btn of document.querySelectorAll("[data-angle]")) {
@@ -731,9 +695,8 @@ async function loadCatalogue() {
         level: entry.level,
         blockKey: block.key,
         blockTitle: block.title,
-        blockLabel: block.label,
+        label: `${block.label_prefix}-${String(i + 1).padStart(2, "0")}`,
         place: i + 1,
-        total: good.length,
       });
     });
   }
