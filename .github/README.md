@@ -14,7 +14,7 @@ front matter, so Jekyll copies them through unchanged. `CNAME` sets the domain.
 
 | Project folder | Pages | Notes |
 | --- | --- | --- |
-| `projects/blackjack/` | `blackjack.html` (Blackjack Lab), `card_count.html` (Blackjack Trainer) | `figures/` holds the Lab's charts. `discard-tray/` holds the Trainer's tray photos, which its code loads by name (`tray_000.jpg` to `tray_312.jpg`), so keep those names. `400.html`, the times-table drill the Trainer links to, is self-contained. |
+| `projects/blackjack/` | `blackjack.html` (Blackjack Lab), `card_count.html` (Blackjack Trainer) | `figures/` holds the Lab's charts. The two heaviest, `bankroll_paths` and `practical_player`, are WebP re-encodes (quality 90) of the PNGs the Blackjack_Sim repo writes, so convert a regenerated copy before replacing them. `discard-tray/` holds the Trainer's tray photos, which its code loads by name (`tray_000.jpg` to `tray_312.jpg`), so keep those names. `400.html`, the times-table drill the Trainer links to, is self-contained. |
 | `projects/kalah/` | `kalah.html` | Build output: `assets/index-*.js` has a hashed name from the build. `index.html` in the folder only redirects to `/kalah.html`. |
 | `projects/knights/` | `knights.html`, `bishops.html`, `404.html` | Generated; see below. `knights_writeup.html` is written by hand and self-contained. |
 | `projects/laser_maze/` | `laser_maze.html` | `laser_maze_writeup.html` is self-contained. |
