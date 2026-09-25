@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Every public page, by the short address it is shared under. Add a new
+     page here when you add it to the site. /400 is left out on purpose: that
+     page asks search engines not to index it. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ethan-mader.com/</loc></url>
+  <url><loc>https://ethan-mader.com/research</loc></url>
+  <url><loc>https://ethan-mader.com/projects</loc></url>
+  <url><loc>https://ethan-mader.com/resume</loc></url>
+  <url><loc>https://ethan-mader.com/cs381</loc></url>
+  <url><loc>https://ethan-mader.com/blackjack</loc></url>
+  <url><loc>https://ethan-mader.com/card_count</loc></url>
+  <url><loc>https://ethan-mader.com/knights</loc></url>
+  <url><loc>https://ethan-mader.com/bishops</loc></url>
+  <url><loc>https://ethan-mader.com/knights_writeup</loc></url>
+  <url><loc>https://ethan-mader.com/laser_maze</loc></url>
+  <url><loc>https://ethan-mader.com/laser_maze_writeup</loc></url>
+  <url><loc>https://ethan-mader.com/rush_hour</loc></url>
+  <url><loc>https://ethan-mader.com/kalah</loc></url>
+</urlset>

@@ -23,12 +23,24 @@ front matter, so Jekyll copies them through unchanged. `CNAME` sets the domain.
 `index.html`, `research.html`, `projects.html`, `resume.html` and `cs381.html`
 are the site's own pages.
 
+Three site-level files also sit at the root: `robots.txt` points crawlers at
+`sitemap.xml`, which lists every public page by its short URL (add a new page
+there when you add it to the site), and `apple-touch-icon.png` is the "EM"
+icon a phone uses when any page is added to its home screen.
+
+Every page carries the one-line Cloudflare Web Analytics snippet (cookie-free
+visit counts) at the end of its `<head>`; give a new page the same line. The
+generated pages get it from their publishers: `publish_game.py` and
+`publish_writeup.py` in the Knights repo, and `publish_writeup.py` in the
+Laser Maze repo.
+
 ## Generated pages
 
 `knights.html`, `bishops.html`, `404.html` and everything in
 `projects/knights/` are written by `publish_game.py` in the private
 `knights_and_bishops` repo. Change the game there and republish; edits made
-here get overwritten.
+here get overwritten. That includes `manifest.webmanifest` and the app icons,
+which let the game be added to a phone's home screen as its own app.
 
 `404.html` is the game itself. GitHub Pages serves `404.html` for any address
 that is not a file, which is how a shared board at `/knights/<id>` or

@@ -25,7 +25,14 @@
     <meta name="twitter:description" content="Two daily logic puzzles. Place one piece in every region of the grid so that no two of them attack each other -- as knights, or as bishops.">
     <meta name="twitter:image" content="https://ethan-mader.com/assets/images/projects/bishops-card.png?v=39991">
 
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+    <!-- Add to Home Screen: the manifest makes it open full screen as its own
+         app on Android, and iOS takes its icon and name from the two below. -->
+    <link rel="manifest" href="/projects/knights/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/projects/knights/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Knights">
+    <meta name="theme-color" content="#f2f5f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d0f16" media="(prefers-color-scheme: dark)">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
@@ -117,6 +124,7 @@
 
 
     </style>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
     <a class="corner-link corner-left" href="/projects">&larr; back to site</a>
