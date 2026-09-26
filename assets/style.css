@@ -446,6 +446,34 @@ footer {
     flex-shrink: 0;
 }
 
+/* Seven links fit on one line only from about 830px up. Below that, the row
+   is capped at the width of four, so it always breaks four over three --
+   left to wrap on its own, it stranded Chess.com alone on a third line on
+   most phones and on an iPad. 25em sits between four links' width and
+   five's at every size set below. */
+@media (max-width: 829px) {
+    .inline-links {
+        max-width: 25em;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* A phone's row is narrower than four links at full size, so the type, the
+   icons and the gaps come down a step -- and one more on the narrowest
+   phones, which keeps four over three down to 314px. */
+@media (max-width: 600px) {
+    .inline-links { font-size: 0.9em; column-gap: 0.75em; }
+    .inline-links a { gap: 0.35em; }
+    .inline-links svg { width: 16px; height: 16px; }
+}
+
+@media (max-width: 359px) {
+    .inline-links { font-size: 0.8em; column-gap: 0.55em; }
+    .inline-links a { gap: 0.3em; }
+    .inline-links svg { width: 15px; height: 15px; }
+}
+
 .inline-email {
     margin: 0.9em 0 0;
     font-size: 0.97em;
