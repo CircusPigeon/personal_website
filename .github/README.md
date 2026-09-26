@@ -28,11 +28,12 @@ Three site-level files also sit at the root: `robots.txt` points crawlers at
 there when you add it to the site), and `apple-touch-icon.png` is the "EM"
 icon a phone uses when any page is added to its home screen.
 
-Every page carries the one-line Cloudflare Web Analytics snippet (cookie-free
-visit counts) at the end of its `<head>`; give a new page the same line. The
-generated pages get it from their publishers: `publish_game.py` and
-`publish_writeup.py` in the Knights repo, and `publish_writeup.py` in the
-Laser Maze repo.
+Every page carries two one-line snippets at the end of its `<head>`, both
+cookie-free: Cloudflare Web Analytics (visit counts by country), and a beacon
+to the site-visits Worker (by state and city; its code is in the private
+`site_visits` repo). Give a new page the same two lines. The generated pages
+get them from their publishers: `publish_game.py` and `publish_writeup.py` in
+the Knights repo, and `publish_writeup.py` in the Laser Maze repo.
 
 ## Generated pages
 
