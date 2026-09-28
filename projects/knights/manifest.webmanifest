@@ -1,6 +1,6 @@
 {
   "id": "/knights",
-  "name": "Knights and Bishops",
+  "name": "Knights",
   "short_name": "Knights",
   "description": "Two daily logic puzzles. Place one piece in every region of the grid so that no two of them attack each other -- as knights, or as bishops.",
   "start_url": "/knights",

@@ -1,0 +1,29 @@
+{
+  "id": "/bishops",
+  "name": "Bishops",
+  "short_name": "Bishops",
+  "description": "Two daily logic puzzles. Place one piece in every region of the grid so that no two of them attack each other -- as knights, or as bishops.",
+  "start_url": "/bishops",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f5f8",
+  "theme_color": "#f2f5f8",
+  "icons": [
+    {
+      "src": "/projects/knights/bishops-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/projects/knights/bishops-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/projects/knights/bishops-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
