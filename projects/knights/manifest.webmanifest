@@ -1,9 +1,9 @@
 {
-  "id": "/knights",
+  "id": "/knights?app",
   "name": "Knights",
   "short_name": "Knights",
   "description": "Two daily logic puzzles. Place one piece in every region of the grid so that no two of them attack each other -- as knights, or as bishops.",
-  "start_url": "/knights",
+  "start_url": "/knights?app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f2f5f8",
