@@ -8,8 +8,8 @@
 // Seen questions are remembered per browser so repeats only come once a
 // topic is exhausted.
 
-import { toBase } from "./format.js?v=48398147";
-import { error, kind } from "./scale.js?v=48398147";
+import { toBase, localize } from "./format.js?v=cac85e89";
+import { error, kind } from "./scale.js?v=cac85e89";
 
 export const CATEGORIES = [
   { id: "Mental Math", icon: "calc" },
@@ -162,7 +162,7 @@ const GENERIC_WORDS = new Set(("the of in a an to from per and on at by for with
   "about gdp person living cities towns using internet aged under over life expectancy running").split(" "));
 
 function words(label) {
-  return new Set(label.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g, " ").split(/\s+/)
+  return new Set(localize(label).toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g, " ").split(/\s+/)
     .filter((w) => w.length > 2 && !GENERIC_WORDS.has(w)).map((w) => w.replace(/s$/, "")));
 }
 

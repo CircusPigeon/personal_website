@@ -570,6 +570,9 @@ svg { display: block; }
   color: var(--ink-2);
 }
 .sl-zbtn:hover { border-color: var(--ink-3); color: var(--ink); }
+.sl-zbtn:disabled { opacity: 0.35; cursor: default; }
+.sl-zbtn:disabled:hover { border-color: var(--line); color: var(--ink-2); }
+.sl-thumb.off { opacity: 0.45; }
 .sl-zbtn:active { transform: scale(0.92); }
 
 /* ------------------------------------------------------------ higher / lower */
@@ -846,8 +849,12 @@ code { font-size: 0.9em; background: var(--card-2); padding: 1px 5px; border-rad
   .pick { min-height: 0; }
   .choice { font-size: 1.1rem; padding: 16px 10px; }
   .btn.big { width: 100%; }
-  .range-entry { gap: 6px; }
-  .range-entry .field input { font-size: 1.05rem; }
+  /* Side by side, each box's unit ("golf balls") left too little room for the
+     number, so on phones the two boxes stack and each gets the full width. */
+  .range-entry { flex-direction: column; align-items: stretch; gap: 2px; }
+  .range-entry .field { flex: none; }
+  .range-entry .field input { font-size: 1.15rem; }
+  .range-entry .to { text-align: center; font-size: 0.8rem; line-height: 1.2; }
   .play-head { margin-top: 2px; }
   .dots { gap: 4px; }
   .dot { width: 9px; height: 9px; }

@@ -39,6 +39,11 @@ export const UNITS = {
 
 export const settings = { imperial: false };
 
+// Hand-written text can carry both unit systems: "{{100 km/h ~~ 62 mph}}".
+export function localize(text) {
+  return String(text ?? "").replace(/\{\{(.*?) ~~ (.*?)\}\}/g, (_, metric, imperial) => (settings.imperial ? imperial : metric));
+}
+
 export function unitInfo(code) {
   return UNITS[code] || { dim: "count", base: 1, metric: code, noun: true };
 }

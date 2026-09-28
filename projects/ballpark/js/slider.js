@@ -5,8 +5,8 @@
 // current selection, grows to fit typed values, and on reveal it widens to
 // show the true answer and drops a pin on it.
 
-import { T, Tinv, tickCandidates, snap, clampWindow, boundsFor, kind } from "./scale.js?v=48398147";
-import { shortValue, formatValue } from "./format.js?v=48398147";
+import { T, Tinv, tickCandidates, snap, clampWindow, kind } from "./scale.js?v=cac85e89";
+import { shortValue, formatValue } from "./format.js?v=cac85e89";
 
 const el = (tag, cls, parent) => {
   const e = document.createElement(tag);
@@ -20,6 +20,9 @@ export class Slider {
     this.code = opts.code;
     this.range = !!opts.range;
     this.win = { ...opts.window };
+    // The widest the slider zooms out to: the unit's standard range, grown
+    // only if the player types a value beyond it.
+    this.full = { lo: this.win.lo, hi: this.win.hi };
     this.onInput = opts.onInput || (() => {});
     this.onTick = opts.onTick || (() => {});
     this.locked = false;
@@ -92,7 +95,9 @@ export class Slider {
     const pad = 0.08 * (this.win.hi - this.win.lo);
     if (x < this.win.lo + pad / 2 || x > this.win.hi - pad / 2) {
       const lo = Math.min(this.win.lo, x - pad), hi = Math.max(this.win.hi, x + pad);
-      this.animateTo(clampWindow({ ...this.win, lo, hi }, this.code), animate);
+      const target = clampWindow({ ...this.win, lo, hi }, this.code);
+      this.full = { lo: Math.min(this.full.lo, target.lo), hi: Math.max(this.full.hi, target.hi) };
+      this.animateTo(target, animate);
     } else {
       this.render();
     }
@@ -119,11 +124,19 @@ export class Slider {
       i = onThumb >= 0 ? onThumb : Math.abs(x - this.x[0]) <= Math.abs(x - this.x[1]) ? 0 : 1;
     }
     this.drag = i;
+    this.pointerX = e.clientX;
     this.thumbs[i].focus({ preventScroll: true });
     this.root.classList.add("dragging");
     this.moveTo(i, x);
-    const move = (ev) => this.moveTo(this.drag, this.posToX(ev.clientX));
+    this.edgeScroll();
+    const move = (ev) => {
+      this.pointerX = ev.clientX;
+      this.moveTo(this.drag, this.posToX(ev.clientX));
+      this.edgeScroll();
+    };
     const up = () => {
+      cancelAnimationFrame(this.edgeRaf);
+      this.edgeRaf = null;
       this.root.classList.remove("dragging");
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
@@ -133,6 +146,29 @@ export class Slider {
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
+  }
+
+  // While a thumb is held in the outer few percent of a zoomed-in track, the
+  // view scrolls that way (faster the closer to the end), so values just off
+  // screen can be reached without zooming out.
+  edgeScroll() {
+    if (this.edgeRaf) return;
+    const step = () => {
+      this.edgeRaf = null;
+      if (this.drag == null || this.locked) return;
+      const r = this.wrap.getBoundingClientRect();
+      const f = (this.pointerX - r.left) / r.width;
+      const w = this.win.hi - this.win.lo;
+      const speed = (depth) => w * 0.006 * (1 + Math.min(3, depth * 60));
+      let shift = 0;
+      if (f > 0.96 && this.win.hi < this.full.hi) shift = Math.min(speed(f - 0.96), this.full.hi - this.win.hi);
+      else if (f < 0.04 && this.win.lo > this.full.lo) shift = -Math.min(speed(0.04 - f), this.win.lo - this.full.lo);
+      if (!shift) return;
+      this.win = { ...this.win, lo: this.win.lo + shift, hi: this.win.hi + shift };
+      this.moveTo(this.drag, this.posToX(this.pointerX));
+      this.edgeRaf = requestAnimationFrame(step);
+    };
+    this.edgeRaf = requestAnimationFrame(step);
   }
 
   moveTo(i, x) {
@@ -187,23 +223,43 @@ export class Slider {
     this.onTick(this.xToPct(this.x[i]) / 100);
   }
 
+  // How far in a zoom may go: a single thumb down to a sliver of the scale;
+  // a range only until both of its ends fill most of the track.
+  minWidth() {
+    if (!this.range) return 0.02;
+    return Math.max(0.02, (Math.max(...this.x) - Math.min(...this.x)) / 0.8);
+  }
+
   zoom(factor, around) {
     if (this.locked) return;
     const w = this.win.hi - this.win.lo;
-    const nw = Math.min(boundsFor(this.code).maxWidth, Math.max(0.02, w * factor));
-    if (nw === w) return;
-    let c = around;
-    if (c === undefined) c = this.range ? (this.x[0] + this.x[1]) / 2 : this.x[0];
-    const f = (c - this.win.lo) / w;
+    const fullW = this.full.hi - this.full.lo;
+    const nw = Math.min(fullW, Math.max(this.minWidth(), w * factor));
+    if (Math.abs(nw - w) < w * 0.02) return;
+    const a = Math.min(...this.x), b = Math.max(...this.x);
+    let c = around, f;
+    if (c === undefined && this.range) { c = (a + b) / 2; f = 0.5; }
+    if (c === undefined) c = this.x[0];
+    if (f === undefined) f = (c - this.win.lo) / w;
     let lo = c - f * nw, hi = lo + nw;
-    // Zooming in must keep the thumbs on the track.
-    if (factor < 1) {
-      const a = Math.min(...this.x), b = Math.max(...this.x);
-      if (b - a > nw * 0.9) return;
-      if (a < lo) { hi += a - lo - nw * 0.05; lo = a - nw * 0.05; }
-      if (b > hi) { lo += b - hi + nw * 0.05; hi = b + nw * 0.05; }
+    // Keep the thumbs on the track, then keep the view inside the full scale.
+    const m = nw * 0.05;
+    if (nw > b - a + 2 * m) {
+      if (a < lo + m) { lo = a - m; hi = lo + nw; }
+      if (b > hi - m) { hi = b + m; lo = hi - nw; }
     }
-    this.animateTo(clampWindow({ ...this.win, lo, hi }, this.code), true);
+    if (lo < this.full.lo) { lo = this.full.lo; hi = lo + nw; }
+    if (hi > this.full.hi) { hi = this.full.hi; lo = hi - nw; }
+    this.animateTo({ lo, hi }, true);
+  }
+
+  updateZoomButtons() {
+    const w = this.win.hi - this.win.lo;
+    const canIn = !this.locked && w > this.minWidth() * 1.02;
+    const canOut = !this.locked && w < (this.full.hi - this.full.lo) * 0.98;
+    this.zoomIn.disabled = !canIn;
+    this.zoomOut.disabled = !canOut;
+    this.zoomIn.title = canIn || !this.range || this.locked ? "Zoom in" : "Bring the ends closer to zoom in further";
   }
 
   animateTo(target, animate = true) {
@@ -255,9 +311,11 @@ export class Slider {
 
   render() {
     const w = this.wrap.clientWidth || 600;
-    const pct = this.x.map((x) => this.xToPct(x));
+    const raw = this.x.map((x) => this.xToPct(x));
+    const pct = raw.map((p) => Math.min(100, Math.max(0, p)));
     this.thumbs.forEach((t, i) => {
       t.style.left = pct[i] + "%";
+      t.classList.toggle("off", raw[i] < -0.5 || raw[i] > 100.5);
       const v = this.values[i];
       t.firstChild.textContent = shortValue(v, this.code);
       t.setAttribute("aria-valuetext", formatValue(v, this.code));
@@ -284,6 +342,7 @@ export class Slider {
       }
     }
     this.renderTicks(w);
+    this.updateZoomButtons();
   }
 
   renderTicks(widthPx) {
@@ -319,8 +378,9 @@ export class Slider {
         if (!best) break;
         labels.push(best);
       }
-      // Evenly stepped decades read best alone once there are enough of them.
-      if (raw.evenDecades && labels.length >= 4) break;
+      // Evenly stepped decades (or round steps, when zoomed far in) read best
+      // alone once there are enough of them.
+      if ((raw.evenDecades || raw.linear) && labels.length >= 4) break;
     }
     const minorGap = (9 / widthPx) * 100;
     const minors = [];

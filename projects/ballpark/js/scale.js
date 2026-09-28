@@ -11,7 +11,7 @@
 //     and logarithmic for extreme heat (the Sun's core is 15 million °C).
 // Sliders are linear in T, so the same maths drives drawing and scoring.
 
-import { toDisplay, fromDisplay, sig, unitInfo } from "./format.js?v=48398147";
+import { toDisplay, fromDisplay, sig, unitInfo } from "./format.js?v=cac85e89";
 
 export const NOW = 2026;
 const YEAR_REF = NOW + 10;
@@ -58,15 +58,15 @@ export function error(g, a, code) {
   return weight(code) * Math.abs(T(g, code) - T(a, code));
 }
 
-// 0-100.  Within 3% is a bullseye; 25% off scores ~94, 2x off ~65, 3x ~44,
-// 10x ~16, 100x ~5.  The long tail keeps a right-ish order of magnitude worth
-// something on questions whose answers run to billions; only guesses more
-// than 1,000x off score nothing.
+// 0-100.  Within 3% is a bullseye; 25% off scores ~92, 2x off ~68, 3x ~52,
+// 10x ~26, 100x ~11, 1,000x ~6.  A flat, long tail: getting the order of
+// magnitude roughly right is always worth something, and only guesses more
+// than 10,000x off score nothing.
 export function guessScore(g, a, code) {
   const e = error(g, a, code);
   if (e < 0.013) return 100;
-  if (e > 3) return 0;
-  return Math.round(100 / (1 + Math.pow(e / 0.42, 1.9)));
+  if (e > 4) return 0;
+  return Math.round(100 / (1 + Math.pow(e / 0.5, 1.5)));
 }
 
 export function inRange(lo, hi, a, code) {
@@ -250,5 +250,6 @@ export function tickCandidates(lo, hi, code) {
     if (b - a > 300) return;
     for (let i = a; i <= b; i++) out.push({ v: fromDisplay(i * st, code), pri });
   });
+  out.linear = true;
   return out;
 }

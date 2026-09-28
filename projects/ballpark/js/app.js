@@ -1,17 +1,17 @@
 // Ballpark: screens and game modes.
 
-import { Bank, AiSource, CATEGORIES, store } from "./bank.js?v=48398147";
-import { Slider } from "./slider.js?v=48398147";
-import { sfx, unlock, isMuted, setMuted } from "./sound.js?v=48398147";
+import { Bank, AiSource, CATEGORIES, store } from "./bank.js?v=cac85e89";
+import { Slider } from "./slider.js?v=cac85e89";
+import { sfx, unlock, isMuted, setMuted } from "./sound.js?v=cac85e89";
 import {
-  settings, formatValue, unitLabel, unitInfo, toDisplay, fromDisplay, parseInput,
+  settings, localize, formatValue, unitLabel, unitInfo, toDisplay, fromDisplay, parseInput,
   describeError, friendlyNumber, plainNumber, formatYear, toBase,
-} from "./format.js?v=48398147";
+} from "./format.js?v=cac85e89";
 import {
   T, Tinv, kind, standardWindow, guessScore, rangeScore, rangePoints, inRange,
   threshold,
-} from "./scale.js?v=48398147";
-import { AI_ENDPOINT } from "./config.js?v=48398147";
+} from "./scale.js?v=cac85e89";
+import { AI_ENDPOINT } from "./config.js?v=cac85e89";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const screen = $("#screen");
@@ -82,7 +82,7 @@ async function boot() {
   try {
     // Relative to this script, not the page, so the game also works when the
     // page lives elsewhere (the website serves it from /ballpark).
-    const res = await fetch(new URL("../data/bank.json?v=48398147", import.meta.url));
+    const res = await fetch(new URL("../data/bank.json?v=cac85e89", import.meta.url));
     bank = new Bank(await res.json());
   } catch (e) {
     screen.innerHTML = '<div class="loading">Could not load the question bank. If you opened this file directly, serve the folder over http instead (for example <code>python -m http.server</code>).</div>';
@@ -123,6 +123,7 @@ function wireTopbar() {
     paintUnits();
     sfx.toggle(settings.imperial);
     if (view && view.refreshUnits) view.refreshUnits();
+    refreshText();
   });
   paintUnits();
   document.addEventListener("pointerdown", unlock, { once: true });
@@ -316,8 +317,8 @@ function renderPlay(q, partner) {
       ${headerHTML()}
       <article class="qcard" id="qcard">
         <div class="qmeta">${m === "compare" ? (q.c === partner.c ? `<span class="cat-pill">${q.c}</span>` : "") : catPill(q)}</div>
-        <h2 class="qtext">${esc(qText)}</h2>
-        ${q.h && m !== "compare" ? `<p class="qhint">${esc(q.h)}</p>` : ""}
+        <h2 class="qtext">${m === "compare" ? esc(qText) : tx(qText)}</h2>
+        ${q.h && m !== "compare" ? `<p class="qhint">${tx(q.h)}</p>` : ""}
         <div class="area" id="area"></div>
         <div class="reveal" id="reveal" hidden></div>
       </article>
@@ -336,6 +337,16 @@ function renderPlay(q, partner) {
   else if (m === "hilo") view = hiloView(q, area);
   else view = compareView(q, partner, area);
   $("#qcard").classList.add("enter");
+}
+
+// Question text in the current units ({{metric ~~ imperial}} in the bank),
+// marked so a units switch can redraw it in place.
+function tx(raw) {
+  return `<span class="lx" data-raw="${esc(raw)}">${esc(localize(raw))}</span>`;
+}
+
+function refreshText() {
+  document.querySelectorAll(".lx").forEach((el) => { el.textContent = localize(el.dataset.raw); });
 }
 
 function esc(s) {
@@ -571,11 +582,11 @@ function hiloView(q, area) {
 function compareDetail(w, l, isYear) {
   if (isYear) {
     const gap = Math.abs(Math.round(w.a) - Math.round(l.a));
-    return `${esc(w.l)} first, by ${gap} year${gap === 1 ? "" : "s"}.`;
+    return `${tx(w.l)} first, by ${gap} year${gap === 1 ? "" : "s"}.`;
   }
   const r = toBase(w.a, w.u) / toBase(l.a, l.u);
   const by = r >= 1.995 ? `${plainNumber(r, 2)} times as big` : `${Math.round((r - 1) * 100)}% bigger`;
-  return `${esc(w.l)} is ${by}.`;
+  return `${tx(w.l)} is ${by}.`;
 }
 
 // ---------------------------------------------------------- compare
@@ -587,8 +598,8 @@ function compareView(a, b, area) {
   const aWins = isYear ? a.a < b.a : va > vb;
   const card = (q, side) => `
     <button class="pick" data-side="${side}">
-      <span class="pick-label">${esc(q.l)}</span>
-      ${q.h ? `<span class="pick-hint">${esc(q.h)}</span>` : ""}
+      <span class="pick-label">${tx(q.l)}</span>
+      ${q.h ? `<span class="pick-hint">${tx(q.h)}</span>` : ""}
       <span class="pick-val" data-val></span>
     </button>`;
   area.innerHTML = `<div class="pick-row">${card(a, "a")}<span class="vs">vs</span>${card(b, "b")}</div>`;
@@ -673,10 +684,10 @@ function showReveal(q, r) {
   const box = $("#reveal");
   const notes = r.notes || [q];
   const sameSource = notes.length > 1 && notes.every((x) => x.s === notes[0].s);
-  const noteHTML = notes.map((x) => (x.n ? `<p class="note">${notes.length > 1 ? `<b>${esc(x.l)}.</b> ` : ""}${esc(x.n)}</p>` : "")).join("")
+  const noteHTML = notes.map((x) => (x.n ? `<p class="note">${notes.length > 1 ? `<b>${tx(x.l)}.</b> ` : ""}${tx(x.n)}</p>` : "")).join("")
     + (sameSource
       ? `<p class="source">Source: ${esc(notes[0].s)}</p>`
-      : notes.map((x) => `<p class="source">${notes.length > 1 ? esc(x.l) + ": " : ""}Source: ${esc(x.s)}${x.ai ? " (written by AI, not fact-checked)" : ""}</p>`).join(""));
+      : notes.map((x) => `<p class="source">${notes.length > 1 ? tx(x.l) + ": " : ""}Source: ${esc(x.s)}${x.ai ? " (written by AI, not fact-checked)" : ""}</p>`).join(""));
   // Guesses and ranges lead with the answer and the points; the right/wrong
   // modes lead with the verdict.
   const head = r.streak
@@ -785,18 +796,18 @@ function recapRow(h) {
   } else if (h.partner) {
     const p = h.partner;
     const picked = h.choice === "a" ? q : p;
-    yours = `You picked ${picked.l}`;
-    return `<li class="${h.right ? "t-great" : "t-bad"}"><span class="r-q">${esc(q.l)} <i>vs</i> ${esc(p.l)}</span>
+    yours = `You picked ${localize(picked.l)}`;
+    return `<li class="${h.right ? "t-great" : "t-bad"}"><span class="r-q">${tx(q.l)} <i>vs</i> ${tx(p.l)}</span>
       <span class="r-a">${esc(formatValue(q.a, q.u))} vs ${esc(formatValue(p.a, p.u))}</span><span class="r-you">${esc(yours)}</span>
       <span class="r-s">${h.right ? "✓" : "✗"}</span></li>`;
   } else {
     const isYear = kind(q.u) === "year";
     yours = `You said ${h.choice === "hi" ? (isYear ? "after" : "more than") : isYear ? "before" : "less than"} ${formatValue(h.line, q.u)}`;
-    return `<li class="${h.right ? "t-great" : "t-bad"}"><span class="r-q">${esc(q.q)}</span>
+    return `<li class="${h.right ? "t-great" : "t-bad"}"><span class="r-q">${tx(q.q)}</span>
       <span class="r-a">${esc(formatValue(q.a, q.u))}</span><span class="r-you">${esc(yours)}</span>
       <span class="r-s">${h.right ? "✓" : "✗"}</span></li>`;
   }
-  return `<li class="${tierClass(score)}"><span class="r-q">${esc(q.q)}</span>
+  return `<li class="${tierClass(score)}"><span class="r-q">${tx(q.q)}</span>
     <span class="r-a">${esc(formatValue(q.a, q.u))}</span><span class="r-you">You: ${esc(yours)}</span>
     <span class="r-s">${score}</span></li>`;
 }
