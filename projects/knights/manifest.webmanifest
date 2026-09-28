@@ -10,17 +10,17 @@
   "theme_color": "#f2f5f8",
   "icons": [
     {
-      "src": "/projects/knights/icon-192.png?v=ca3a5deb",
+      "src": "/projects/knights/icon-192.png?v=5fb763d9",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/projects/knights/icon-512.png?v=7c3b79fc",
+      "src": "/projects/knights/icon-512.png?v=492dfd0a",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "/projects/knights/icon-maskable-512.png?v=7c3b79fc",
+      "src": "/projects/knights/icon-maskable-512.png?v=492dfd0a",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
