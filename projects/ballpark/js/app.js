@@ -1,17 +1,17 @@
 // Ballpark: screens and game modes.
 
-import { Bank, AiSource, CATEGORIES, store } from "./bank.js?v=cac85e89";
-import { Slider } from "./slider.js?v=cac85e89";
-import { sfx, unlock, isMuted, setMuted } from "./sound.js?v=cac85e89";
+import { Bank, AiSource, CATEGORIES, store } from "./bank.js?v=cc7ebd47";
+import { Slider } from "./slider.js?v=cc7ebd47";
+import { sfx, unlock, isMuted, setMuted } from "./sound.js?v=cc7ebd47";
 import {
   settings, localize, formatValue, unitLabel, unitInfo, toDisplay, fromDisplay, parseInput,
   describeError, friendlyNumber, plainNumber, formatYear, toBase,
-} from "./format.js?v=cac85e89";
+} from "./format.js?v=cc7ebd47";
 import {
   T, Tinv, kind, standardWindow, guessScore, rangeScore, rangePoints, inRange,
   threshold,
-} from "./scale.js?v=cac85e89";
-import { AI_ENDPOINT } from "./config.js?v=cac85e89";
+} from "./scale.js?v=cc7ebd47";
+import { AI_ENDPOINT } from "./config.js?v=cc7ebd47";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const screen = $("#screen");
@@ -82,7 +82,7 @@ async function boot() {
   try {
     // Relative to this script, not the page, so the game also works when the
     // page lives elsewhere (the website serves it from /ballpark).
-    const res = await fetch(new URL("../data/bank.json?v=cac85e89", import.meta.url));
+    const res = await fetch(new URL("../data/bank.json?v=cc7ebd47", import.meta.url));
     bank = new Bank(await res.json());
   } catch (e) {
     screen.innerHTML = '<div class="loading">Could not load the question bank. If you opened this file directly, serve the folder over http instead (for example <code>python -m http.server</code>).</div>';

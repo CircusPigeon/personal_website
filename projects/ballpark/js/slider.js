@@ -5,8 +5,8 @@
 // current selection, grows to fit typed values, and on reveal it widens to
 // show the true answer and drops a pin on it.
 
-import { T, Tinv, tickCandidates, snap, clampWindow, kind } from "./scale.js?v=cac85e89";
-import { shortValue, formatValue } from "./format.js?v=cac85e89";
+import { T, Tinv, tickCandidates, snap, clampWindow, kind } from "./scale.js?v=cc7ebd47";
+import { shortValue, formatValue } from "./format.js?v=cc7ebd47";
 
 const el = (tag, cls, parent) => {
   const e = document.createElement(tag);
@@ -230,6 +230,10 @@ export class Slider {
     return Math.max(0.02, (Math.max(...this.x) - Math.min(...this.x)) / 0.8);
   }
 
+  // The +/- buttons scale the view about its centre, so both ends move by the
+  // same amount; if zooming in would push a thumb off the track, the view
+  // centres on the guess instead (after which zooming is even about it).
+  // The wheel zooms about the cursor.
   zoom(factor, around) {
     if (this.locked) return;
     const w = this.win.hi - this.win.lo;
@@ -237,17 +241,19 @@ export class Slider {
     const nw = Math.min(fullW, Math.max(this.minWidth(), w * factor));
     if (Math.abs(nw - w) < w * 0.02) return;
     const a = Math.min(...this.x), b = Math.max(...this.x);
-    let c = around, f;
-    if (c === undefined && this.range) { c = (a + b) / 2; f = 0.5; }
-    if (c === undefined) c = this.x[0];
-    if (f === undefined) f = (c - this.win.lo) / w;
-    let lo = c - f * nw, hi = lo + nw;
-    // Keep the thumbs on the track, then keep the view inside the full scale.
-    const m = nw * 0.05;
-    if (nw > b - a + 2 * m) {
-      if (a < lo + m) { lo = a - m; hi = lo + nw; }
-      if (b > hi - m) { hi = b + m; lo = hi - nw; }
+    const c = around ?? (this.win.lo + this.win.hi) / 2;
+    let lo = c - ((c - this.win.lo) / w) * nw, hi = lo + nw;
+    const m = nw * (around === undefined && !this.range ? 0.1 : 0.05);
+    if (a < lo + m || b > hi - m) {
+      if (around === undefined) {
+        lo = (a + b) / 2 - nw / 2;
+        hi = lo + nw;
+      } else if (nw > b - a + 2 * m) {
+        if (a < lo + m) { lo = a - m; hi = lo + nw; }
+        if (b > hi - m) { hi = b + m; lo = hi - nw; }
+      }
     }
+    // Stay inside the full scale (an end already there stays put).
     if (lo < this.full.lo) { lo = this.full.lo; hi = lo + nw; }
     if (hi > this.full.hi) { hi = this.full.hi; lo = hi - nw; }
     this.animateTo({ lo, hi }, true);
