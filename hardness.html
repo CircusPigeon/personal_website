@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardness - Ethan Mader</title>
+    <meta name="description" content="An interactive 3D map of NP-complete problems and the reductions between them, starting from SAT. Every problem has a formal definition and every reduction a sketch and a source.">
+    <meta name="theme-color" content="#0d0f16">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Hardness | Ethan Mader">
+    <meta property="og:description" content="A 3D map of NP-complete problems and the reductions between them, starting from SAT.">
+    <meta property="og:url" content="https://ethan-mader.com/hardness">
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='9' r='6' fill='%23f2b544'/%3E%3Ccircle cx='7' cy='24' r='4' fill='%235fa8ff'/%3E%3Ccircle cx='25' cy='24' r='4' fill='%23ff7f6e'/%3E%3Cpath d='M16 9 7 24M16 9l9 15' stroke='%23cfd6f2' stroke-width='1.6'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Roboto:ital,wght@0,400;0,500;1,400&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <link rel="stylesheet" href="/projects/hardness/css/style.css?v=ebc3d893">
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
+    <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
+</head>
+<body>
+    <div id="stage"></div>
+
+    <header id="top">
+        <a id="back" href="/projects">&larr; back to site</a>
+        <h1>Hardness</h1>
+        <p id="tagline">How NP-hardness spreads out from SAT. <span id="counts"></span></p>
+    </header>
+
+    <div id="controls">
+        <div id="search-wrap">
+            <input id="search" type="search" placeholder="Find a problem" autocomplete="off" spellcheck="false" aria-label="Find a problem">
+            <ul id="search-results" role="listbox" hidden></ul>
+        </div>
+        <div class="row">
+            <div class="seg" role="group" aria-label="Implied edges">
+                <span class="seg-label">Implied</span>
+                <button data-implied="off" class="on">Off</button>
+                <button data-implied="sel">Selected</button>
+                <button data-implied="all">All</button>
+            </div>
+            <button id="btn-labels" class="toggle on" aria-pressed="true">Labels</button>
+            <button id="btn-about" class="toggle">About</button>
+        </div>
+    </div>
+
+    <div id="legend">
+        <button id="legend-toggle" aria-expanded="true">Legend</button>
+        <div id="legend-body">
+            <ul id="legend-cats"></ul>
+            <ul id="legend-edges">
+                <li><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" class="lg-primary"/></svg>canonical reduction</li>
+                <li><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" class="lg-direct"/></svg>other published reduction</li>
+                <li><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" class="lg-implied"/></svg>implied by a path</li>
+            </ul>
+            <p class="legend-note">An arrow A &rarr; B means A reduces to B, so B is at least as hard as A.</p>
+            <p class="legend-note keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to fly, <kbd>Q</kbd>/<kbd>E</kbd> down and up, <kbd>Shift</kbd> faster, <kbd>Esc</kbd> back to the start. Drag to turn, scroll to zoom.</p>
+        </div>
+    </div>
+
+    <aside id="panel" hidden aria-live="polite">
+        <button id="panel-close" aria-label="Close">&times;</button>
+        <div id="panel-body"></div>
+    </aside>
+
+    <div id="tooltip" hidden></div>
+
+    <div id="about" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <div class="about-card">
+            <button id="about-close" aria-label="Close">&times;</button>
+            <h2 id="about-title">About this map</h2>
+            <p>Each sphere is an NP-complete problem (decision version). An arrow <b>A &rarr; B</b> is a polynomial-time reduction <span class="nowrap">A &le;<sub>p</sub> B</span>: it translates every instance of A into an instance of B with the same answer, so if B had a fast algorithm, so would A. Hardness therefore flows along the arrows, starting from SAT, which is NP-complete by the Cook&ndash;Levin theorem.</p>
+            <p>Every problem here is also in NP, so each one reduces back to SAT as well; those arrows are left out. Click a problem for its formal definition and the reductions that prove it hard. Click an arrow for the construction.</p>
+            <h3>Moving around</h3>
+            <p>Drag to turn, right-drag (or two fingers) to pan, scroll or pinch to zoom. On a keyboard, W, A, S and D fly forward, left, back and right, Q and E move down and up, and Shift speeds this up. <kbd>/</kbd> jumps to search; <kbd>Esc</kbd> clears the selection, and pressed again returns to the starting view.</p>
+            <h3>Layout</h3>
+            <p>Each problem has one <em>canonical</em> reduction (bright arrows): Karp's original one where it exists, otherwise the standard one from Garey &amp; Johnson or the original paper. The height of a problem is the length of its canonical chain from SAT. Thinner arrows are other published reductions. Dashed lines, shown on request, are <em>implied</em> reductions: pairs connected only through a longer path, which compose because polynomial-time maps compose.</p>
+            <h3>How it was checked</h3>
+            <p id="about-checks"></p>
+            <p>Karp's 1972 paper was read in full from a scan. Three of its printed constructions contain typos, which are noted on the edges concerned: the Chromatic Number reduction (wrong number of colors, and one &isin; that should be &notin;), the Max Cut threshold (&frac14;&Sigma;c<sub>i</sub><sup>2</sup> for &frac14;(&Sigma;c<sub>i</sub>)<sup>2</sup>), and the missing penalty bound in Job Sequencing. One is wrong outright: the Exact Cover &rarr; Steiner Tree construction, where zero-weight edges let the tree use a set without paying for it. Wherever the printed version can be run, the checker confirms that it fails and that the corrected one holds; the map uses Garey &amp; Johnson's version of the Steiner Tree reduction instead.</p>
+            <p>Garey &amp; Johnson codes (GT1, SP5, &hellip;) refer to the appendix of <i>Computers and Intractability</i> (1979), which is still the closest thing to a zoo of NP-complete <em>problems</em>; the <a href="https://complexityzoo.net/Complexity_Zoo:N#np" target="_blank" rel="noopener">Complexity Zoo</a> catalogs complexity classes instead.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script src="/projects/hardness/js/data.js?v=533f2f9b"></script>
+    <script src="/projects/hardness/js/checks.js?v=a05945d5"></script>
+    <script type="importmap">
+      { "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      } }
+    </script>
+    <script type="module" src="/projects/hardness/js/app.js?v=18e073b8"></script>
+</body>
+</html>
