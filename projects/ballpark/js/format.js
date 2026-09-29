@@ -64,7 +64,7 @@ export function fromDisplay(v, code) {
 export function unitLabel(code, v) {
   const u = unitInfo(code);
   if (code === "year" || code === "pct" || code === "USD" || code === "") return "";
-  const lab = settings.imperial && u.imp ? u.imp.u : u.metric;
+  const lab = settings.imperial && u.imp ? u.imp.u : localize(u.metric);
   if (v !== undefined && Math.abs(v) === 1) return singular(lab);
   return lab;
 }

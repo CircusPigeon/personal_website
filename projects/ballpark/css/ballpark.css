@@ -695,6 +695,8 @@ svg { display: block; }
 .detail { margin: 6px 0 0; color: var(--ink-2); }
 .detail b { color: var(--ink); font-family: var(--display); }
 .note b { font-family: var(--display); }
+/* A note written for only one unit system is hidden in the other. */
+.note:has(> .lx:last-child:empty) { display: none; }
 .note {
   margin: 14px 0 0;
   padding: 12px 14px;

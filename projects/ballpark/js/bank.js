@@ -8,8 +8,8 @@
 // Seen questions are remembered per browser so repeats only come once a
 // topic is exhausted.
 
-import { toBase, localize } from "./format.js?v=cc7ebd47";
-import { error, kind } from "./scale.js?v=cc7ebd47";
+import { toBase, localize } from "./format.js?v=038c41bf";
+import { error, kind } from "./scale.js?v=038c41bf";
 
 export const CATEGORIES = [
   { id: "Mental Math", icon: "calc" },
