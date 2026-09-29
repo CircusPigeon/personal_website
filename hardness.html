@@ -12,12 +12,15 @@
     <meta property="og:description" content="A 3D map of NP-complete problems and the reductions between them, starting from SAT.">
     <meta property="og:url" content="https://ethan-mader.com/hardness">
 
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='9' r='6' fill='%23f2b544'/%3E%3Ccircle cx='7' cy='24' r='4' fill='%235fa8ff'/%3E%3Ccircle cx='25' cy='24' r='4' fill='%23ff7f6e'/%3E%3Cpath d='M16 9 7 24M16 9l9 15' stroke='%23cfd6f2' stroke-width='1.6'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.45 32 32'%3E%3Cdefs%3E%3ClinearGradient id='l' gradientUnits='userSpaceOnUse' x1='16' y1='9' x2='7.5' y2='23.5'%3E%3Cstop offset='.25' stop-color='%23f2b544'/%3E%3Cstop offset='.85' stop-color='%235fa8ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' gradientUnits='userSpaceOnUse' x1='16' y1='9' x2='24.5' y2='23.5'%3E%3Cstop offset='.25' stop-color='%23f2b544'/%3E%3Cstop offset='.85' stop-color='%23ff7f6e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 9 7.5 23.5' stroke='url(%23l)' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16 9 24.5 23.5' stroke='url(%23r)' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='7.5' cy='23.5' r='4.2' fill='%235fa8ff'/%3E%3Ccircle cx='24.5' cy='23.5' r='4.2' fill='%23ff7f6e'/%3E%3Ccircle cx='16' cy='9' r='5.6' fill='%23f2b544'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Roboto:ital,wght@0,400;0,500;1,400&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <link rel="stylesheet" href="/projects/hardness/css/style.css?v=ebc3d893">
+    <link rel="stylesheet" href="/projects/hardness/css/style.css?v=0dbbd4bc">
+    <link rel="manifest" href="/projects/hardness/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/projects/hardness/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Hardness">
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
@@ -26,7 +29,20 @@
 
     <header id="top">
         <a id="back" href="/projects">&larr; back to site</a>
-        <h1>Hardness</h1>
+        <h1><button id="home-btn" class="brand" type="button" aria-label="Hardness: back to the starting view">
+            <svg class="logo" viewBox="0 -0.45 32 32" aria-hidden="true">
+                <defs>
+                    <linearGradient id="logo-l" gradientUnits="userSpaceOnUse" x1="16" y1="9" x2="7.5" y2="23.5"><stop offset=".25" stop-color="#f2b544"/><stop offset=".85" stop-color="#5fa8ff"/></linearGradient>
+                    <linearGradient id="logo-r" gradientUnits="userSpaceOnUse" x1="16" y1="9" x2="24.5" y2="23.5"><stop offset=".25" stop-color="#f2b544"/><stop offset=".85" stop-color="#ff7f6e"/></linearGradient>
+                </defs>
+                <path d="M16 9 7.5 23.5" stroke="url(#logo-l)"/>
+                <path d="M16 9 24.5 23.5" stroke="url(#logo-r)"/>
+                <circle class="kid" cx="7.5" cy="23.5" r="4.2" fill="#5fa8ff"/>
+                <circle class="kid" cx="24.5" cy="23.5" r="4.2" fill="#ff7f6e"/>
+                <circle class="root" cx="16" cy="9" r="5.6" fill="#f2b544"/>
+            </svg>
+            <span>Hardness</span>
+        </button></h1>
         <p id="tagline">How NP-hardness spreads out from SAT. <span id="counts"></span></p>
     </header>
 
@@ -95,6 +111,6 @@
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       } }
     </script>
-    <script type="module" src="/projects/hardness/js/app.js?v=18e073b8"></script>
+    <script type="module" src="/projects/hardness/js/app.js?v=d3980616"></script>
 </body>
 </html>

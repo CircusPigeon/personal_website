@@ -820,15 +820,23 @@ window.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') {
     if (!about.hidden) about.hidden = true;
     else if (sel) select(null);
-    else {                                     // nothing selected: glide back to the starting view
-      const home = homeView();
-      tween = { t: 0, dur: 0.9, fromTarget: controls.target.clone(), toTarget: home.target,
-                fromPos: camera.position.clone(), toPos: home.pos };
-    }
+    else goHome();                             // nothing selected: glide back to the starting view
   } else if (ev.key === '/' && document.activeElement !== search) {
     ev.preventDefault();
     search.focus();
   }
+});
+
+function goHome() {
+  const home = homeView();
+  controls.autoRotate = false;
+  tween = { t: 0, dur: 0.9, fromTarget: controls.target.clone(), toTarget: home.target,
+            fromPos: camera.position.clone(), toPos: home.pos };
+}
+// The logo and title work like Ballpark's: back to the start, selection cleared.
+document.getElementById('home-btn').addEventListener('click', () => {
+  if (sel) select(null);
+  goHome();
 });
 
 // WASD flight: W/S along the view, A/D sideways, Q/E down and up, Shift for

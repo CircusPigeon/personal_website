@@ -79,6 +79,21 @@ body.no-labels .label:not(.sel):not(.hot):not(.root) { opacity: 0 !important; po
   letter-spacing: .01em;
   margin: 10px 0 2px;
 }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.logo { width: 34px; height: 34px; overflow: visible; }
+.logo path { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.logo .root { transition: filter .3s; }
+.brand:hover .logo .root { filter: drop-shadow(0 0 3px rgba(242, 181, 68, .9)); }
 #tagline { margin: 0; color: var(--muted); font-size: 0.92rem; }
 
 /* -------------------------------------------------------------- controls */
@@ -420,6 +435,8 @@ details.red[open] > summary::before { transform: rotate(90deg); }
   body { font-size: 14px; }
   #top { top: 10px; left: 16px; max-width: 60vw; }
   #top h1 { font-size: 1.5rem; margin-top: 6px; }
+  .logo { width: 26px; height: 26px; }
+  .brand { gap: 8px; }
   #tagline { display: none; }
   #controls { top: 10px; right: 16px; }
   #controls .row { margin-top: 14px; gap: 6px; }

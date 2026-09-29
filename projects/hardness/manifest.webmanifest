@@ -1,0 +1,29 @@
+{
+  "id": "/hardness",
+  "name": "Hardness",
+  "short_name": "Hardness",
+  "description": "A 3D map of NP-complete problems and the reductions between them, starting from SAT.",
+  "start_url": "/hardness",
+  "scope": "/hardness",
+  "display": "standalone",
+  "background_color": "#0d0f16",
+  "theme_color": "#0d0f16",
+  "icons": [
+    {
+      "src": "/projects/hardness/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/projects/hardness/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/projects/hardness/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
