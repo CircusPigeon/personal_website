@@ -7,7 +7,10 @@
     <title>Blackjack Trainer - Ethan Mader</title>
     <meta name="description" content="Practice the skills of advantage play in the browser: card counting, basic strategy and the Illustrious 18, Kelly bet sizing, and back-counting (wonging).">
 
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/projects/blackjack/trainer/favicon.svg?v=897a74bc">
+    <link rel="apple-touch-icon" href="/projects/blackjack/trainer/apple-touch-icon.png?v=dc1f80a6">
+    <link rel="manifest" href="/projects/blackjack/trainer/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Blackjack">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Roboto:wght@400;500;700&display=swap">
@@ -41,6 +44,7 @@
         font-family: 'Source Serif 4', Georgia, serif; font-weight: 700;
         font-size: 2.1rem; text-align: center; margin: 0.4rem 0 0.2rem; color: #f2f5fb;
       }
+      .cc-logo { width: 1.25em; height: 1.25em; vertical-align: -0.24em; margin-right: 0.3em; }
       .cc-sub { text-align: center; color: var(--muted); margin: 0 0 1.2rem; font-size: 0.95rem; }
 
       /* settings */
@@ -242,7 +246,7 @@
     <a class="cc-back" href="/blackjack">&larr; blackjack lab</a>
 
     <div class="cc-wrap">
-        <h1>Blackjack Trainer</h1>
+        <h1><svg class="cc-logo" viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(-.9 .5)"><g transform="rotate(13 20 15)"><rect x="13" y="4.5" width="14" height="20" rx="2.2" fill="#1f2d5a" stroke="#11193a" stroke-width=".6"/><rect x="14.8" y="6.3" width="10.4" height="16.4" rx="1.2" fill="none" stroke="#9fb0d8" stroke-opacity=".6" stroke-width=".7"/></g><g transform="rotate(-9 12 17)"><rect x="5" y="7" width="14" height="20" rx="2.2" fill="#f7f7f2" stroke="#0e1018" stroke-width=".9"/><path d="M0 -6.2C1.2 -4.2 5.8 -1.6 5.8 1.6C5.8 4 3 5.2 .9 3.6C1.1 5.2 1.8 6.3 2.8 6.9H-2.8C-1.8 6.3 -1.1 5.2 -.9 3.6C-3 5.2 -5.8 4 -5.8 1.6C-5.8 -1.6 -1.2 -4.2 0 -6.2Z" fill="#111" transform="translate(12 17) scale(.95)"/></g><circle cx="24.3" cy="8.6" r="6.3" fill="#58d68d" stroke="#0e1018" stroke-width="1.3"/><path d="M-4 0H0M-2 -2V2M2.6 -3V3M1.1 -1.8L2.6 -3" fill="none" stroke="#0e1018" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" transform="translate(24.5 8.6) scale(.92)"/></g></svg>Blackjack Trainer</h1>
 
         <div class="cc-tabs" role="tablist" aria-label="Trainers">
             <button class="cc-tab" role="tab" data-panel="count" aria-selected="true">Counting</button>

@@ -1,0 +1,29 @@
+{
+  "id": "/400",
+  "name": "400",
+  "short_name": "400",
+  "description": "Flash card drills for the 20x20 times table, multiplication and division.",
+  "start_url": "/400",
+  "scope": "/400",
+  "display": "standalone",
+  "background_color": "#090B1E",
+  "theme_color": "#090B1E",
+  "icons": [
+    {
+      "src": "/projects/400/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/projects/400/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/projects/400/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

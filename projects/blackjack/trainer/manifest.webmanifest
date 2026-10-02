@@ -1,0 +1,29 @@
+{
+  "id": "/card_count",
+  "name": "Blackjack Trainer",
+  "short_name": "Blackjack",
+  "description": "Practice card counting, basic strategy and the Illustrious 18, Kelly bet sizing, and wonging.",
+  "start_url": "/card_count",
+  "scope": "/card_count",
+  "display": "standalone",
+  "background_color": "#0e1018",
+  "theme_color": "#0e1018",
+  "icons": [
+    {
+      "src": "/projects/blackjack/trainer/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/projects/blackjack/trainer/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/projects/blackjack/trainer/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
