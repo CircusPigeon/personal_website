@@ -275,7 +275,7 @@
 
   <div class="claim">
     <span class="lab">Lemma 5 &middot; Dead cells</span>
-    No placement without conflicts uses a dead cell. So adding dead cells to a region, for instance to keep it connected, does not change which placements are possible.
+    No placement without conflicts uses a dead cell. So adding dead cells to a region, for instance to keep it connected, does not change which placements have no conflicts.
   </div>
   <details class="proof">
     <summary>Proof</summary>
@@ -306,12 +306,12 @@
 
   <div class="claim">
     <span class="lab">Lemma 7 &middot; Open points</span>
-    Put a one-cell region on every lattice point except the open ones. Suppose the side of the board is one more than a multiple of 3, any two open points are at distance at least 6, and every open point is at least 6 from the edge of the board. Then the cells that are not dead are exactly the cells of the crosses at the open points.
+    Put a one-cell region on every lattice point except the open ones. Suppose the side of the board is one more than a multiple of 3, any two open points are at distance at least 6, and every open point is at least 6 from the edge of the board. Then, apart from the one-cell regions themselves, the cells that are not dead are exactly the cells of the crosses at the open points.
   </div>
   <details class="proof">
     <summary>Proof</summary>
     <div class="proof-body">
-      <p>An open point conflicts with no lattice point, by Lemma 6(a), so it is not dead. A cell next to a lattice point <em>P</em> conflicts with no other lattice point, by Lemma 6(c), so it is dead exactly when <em>P</em> is not open. That covers the crosses. Every other cell outside the lattice conflicts with three lattice points at distance 3 from each other, and since open points are at least 6 apart, at most one of the three is open.</p>
+      <p>A lattice point conflicts with no other lattice point, by Lemma 6(a), so an open point is not dead. A cell next to a lattice point <em>P</em> conflicts with no other lattice point, by Lemma 6(c), so it is dead exactly when <em>P</em> is not open. That covers the crosses. Every other cell outside the lattice conflicts with three lattice points at distance 3 from each other, and since open points are at least 6 apart, at most one of the three is open.</p>
       <p>The conditions on the board make sure the lattice points this needs are on the board. Because the last row and column are multiples of 3, a cell next to a lattice point always has that lattice point on the board, and a cell that conflicts with three lattice points always has one of them diagonally next to it on the board. If that one is open, the cell is within one step of an open point and so at least 5 from the edge, and then all three of its lattice points are on the board, with at most one of them open.</p>
     </div>
   </details>
@@ -378,8 +378,8 @@
 <section class="col">
   <h2>Laying out the board</h2>
   <p>Start from the incidence graph of the formula and split each variable vertex into two vertices joined by an edge, its two ends: one carries the occurrences of <em>x</em> and the other those of &not;<em>x</em>. This keeps the graph planar. A variable has at most three edges, at most two of each sign, and of three edges around a vertex any two are next to each other in the circular order. So the edges of one sign can be pulled off together, without crossing anything. The new graph has maximum degree 3.</p>
-  <p>Every planar graph of maximum degree 4 can be drawn in the grid, with vertices at grid points and edges as paths along grid lines that meet only at common endpoints, in area polynomial in the size of the graph, and such a drawing can be found in polynomial time [Valiant]. Take such a drawing and enlarge it by a factor of 30. Each vertex becomes a block of 30 by 30 cells, and each edge becomes a path along a row or column whose index is not a multiple of 3, at least 30 cells from every other edge&rsquo;s path except where two edges meet.</p>
-  <p>Inside the block of an end, put its open point at the middle of the block and arrange the paths that arrive there as in the figure of an end: the variable&rsquo;s path leaves the column downward and turns along the row two below the open point, and the clause paths come down the two columns beside it. That fixes one circular order of the three paths. Reflecting the picture left to right gives the other order, and since <em>C</em> does not change when the board is turned a quarter turn, the paths can arrive from any side of the block. Inside the block of a clause, the paths of its edges simply meet, so a clause region is a tree.</p>
+  <p>Every planar graph of maximum degree 4 can be drawn in the grid, with vertices at grid points and edges as paths along grid lines that meet only at common endpoints, in area polynomial in the size of the graph, and such a drawing can be found in polynomial time [Valiant]. Take such a drawing, enlarge it by a factor of 30, and shift it one row down and one column to the right, so that every grid line becomes a row or column whose index is one more than a multiple of 3 and so contains no lattice point. Each vertex becomes a block of 30 by 30 cells, and each edge becomes a path along one of those rows or columns, at least 30 cells from every other edge&rsquo;s path except where two edges meet.</p>
+  <p>Inside the block of an end, put its open point at a lattice point near the middle of the block and arrange the paths that arrive there as in the figure of an end: the variable&rsquo;s path leaves the column downward and turns along the row two below the open point, and the clause paths come down the two columns beside it. That fixes one circular order of the three paths. Reflecting the picture left to right gives the other order, and since <em>C</em> does not change when the board is turned a quarter turn, the paths can arrive from any side of the block. Inside the block of a clause, the paths of its edges simply meet, so a clause region is a tree.</p>
   <p>Now make the regions. Every lattice point that is not an open point becomes a one-cell region. Each variable region is the two columns at its ends with the path between them, and each clause region is its reading cells with the paths of its edges. Every remaining cell is dead, by Lemma 7, and is added to a region next to it (Lemma 5). This is possible because the cells that are not one-cell regions form a connected set, so every group of remaining cells touches some region.</p>
 
   <div class="claim">
@@ -562,7 +562,7 @@
 <section class="col">
   <h2>The filler</h2>
   <p>The regions have to cover the whole board. All the cells not used by a variable, a clause or a one-cell region go into one more region, the <strong>filler</strong>. It needs to be connected, and it needs a cell where its piece can always go.</p>
-  <p>Call the cells of a gadget (a variable with its two bars, a clause region, or a one-cell region) and the up-diagonals they lie on its <strong>group</strong>. A variable&rsquo;s group is three up-diagonals, 2<em>U</em> to 2<em>U</em>&nbsp;+&nbsp;2; a clause&rsquo;s group is 2<em>T</em>&nbsp;&minus;&nbsp;2 to 2<em>T</em>, and it includes the two one-cell regions that rule out the clause&rsquo;s staircase; each one-cell region that rules out a bar&rsquo;s middle cell has a group of one up-diagonal.</p>
+  <p>A <strong>gadget</strong> is a variable with its two bars, a clause region, or a one-cell region, and its <strong>group</strong> is the set of up-diagonals its cells lie on. A variable&rsquo;s group is three up-diagonals, 2<em>U</em> to 2<em>U</em>&nbsp;+&nbsp;2; a clause&rsquo;s group is 2<em>T</em>&nbsp;&minus;&nbsp;2 to 2<em>T</em>, and it includes the two one-cell regions that rule out the clause&rsquo;s staircase; each one-cell region that rules out a bar&rsquo;s middle cell has a group of one up-diagonal.</p>
 
   <div class="claim">
     <span class="lab">Lemma 19 &middot; The filler is connected</span>
@@ -579,7 +579,7 @@
 
 <section class="col">
   <h2>The construction</h2>
-  <p>Take a formula with <em>V</em> variables and <em>C</em> clauses, every clause with at most three literals and every literal occurring at most twice. Choose the following, all on a board of side <em>n</em>&nbsp;=&nbsp;<em>O</em>(<em>V</em>&nbsp;+&nbsp;<em>C</em>):</p>
+  <p>Take a formula in which every clause has at most three literals and every literal occurs at most twice, and let <em>N</em> be its number of variables plus its number of clauses. Choose the following, all on a board of side <em>n</em>&nbsp;=&nbsp;<em>O</em>(<em>N</em>):</p>
   <ul>
     <li>For each variable, numbers <em>U</em>, <em>V</em>, <em>W</em> with |<em>V</em>&nbsp;&minus;&nbsp;<em>W</em>|&nbsp;&ge;&nbsp;3, the two bars <em>B</em>(<em>U</em>,&nbsp;<em>V</em>) and <em>B</em>(<em>U</em>,&nbsp;<em>W</em>), and a light one-cell region on each of the down-diagonals 2<em>V</em>&nbsp;&minus;&nbsp;1 and 2<em>W</em>&nbsp;&minus;&nbsp;1 to rule out the two middle cells.</li>
     <li>For each clause, a number <em>T</em>, its region as in Lemma 18, and two one-cell regions, a dark one on up-diagonal 2<em>T</em> and a light one on 2<em>T</em>&nbsp;&minus;&nbsp;1, each at least two down-diagonals away from every cell of the clause region and from each other.</li>
@@ -587,7 +587,7 @@
     <li>The down-diagonals 2<em>V</em>&nbsp;&minus;&nbsp;2, 2<em>V</em>&nbsp;&minus;&nbsp;1, 2<em>V</em>, 2<em>W</em>&nbsp;&minus;&nbsp;2, 2<em>W</em>&nbsp;&minus;&nbsp;1, 2<em>W</em> of different variables are all different. Different occurrences of literals are read on different down-diagonals. The one-cell regions of the clauses are on down-diagonals that nothing else uses.</li>
     <li>Every gadget cell is at least two cells from the edge of the board.</li>
   </ul>
-  <p>A cell with up-diagonal <em>u</em> and down-diagonal <em>d</em> is on the board when |<em>d</em>|&nbsp;&le;&nbsp;<em>u</em>&nbsp;&le;&nbsp;2<em>n</em>&nbsp;&minus;&nbsp;2&nbsp;&minus;&nbsp;|<em>d</em>|. The choices above use <em>O</em>(<em>V</em>&nbsp;+&nbsp;<em>C</em>) up-diagonals and <em>O</em>(<em>V</em>&nbsp;+&nbsp;<em>C</em>) down-diagonals, so they fit with all up-diagonals near <em>n</em> and all down-diagonals near 0 once <em>n</em> is a large enough multiple of <em>V</em>&nbsp;+&nbsp;<em>C</em>. Finally every remaining cell goes into the filler, which is connected by Lemma 19.</p>
+  <p>A cell with up-diagonal <em>u</em> and down-diagonal <em>d</em> is on the board when |<em>d</em>|&nbsp;&le;&nbsp;<em>u</em>&nbsp;&le;&nbsp;2<em>n</em>&nbsp;&minus;&nbsp;2&nbsp;&minus;&nbsp;|<em>d</em>|. The choices above use <em>O</em>(<em>N</em>) up-diagonals and <em>O</em>(<em>N</em>) down-diagonals, so they fit with all up-diagonals near <em>n</em> and all down-diagonals near 0 once <em>n</em> is a large enough multiple of <em>N</em>. Finally every remaining cell goes into the filler, which is connected by Lemma 19.</p>
 
   <div class="claim">
     <span class="lab">Theorem 2 &middot; Bishops</span>
