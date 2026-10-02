@@ -175,7 +175,7 @@
 
 <header class="col">
   <h1>Knights, Bishops, and Satisfiability</h1>
-  <p class="deck">Both puzzles on this site ask for one piece in every region of a grid, with no two pieces attacking each other. This page proves that both are NP-complete. The two proofs look quite different, because the two rules are. A knight only reaches cells near it, so in the Knights proof information has to be carried by long regions. A bishop reaches the whole length of its diagonals, so in the Bishops proof information travels along diagonals, and the difficulty is that there are not many of them.</p>
+  <p class="deck">Knights and Bishops each ask for one piece in every region of a partitioned grid, with no two pieces attacking each other. Both are NP-complete. The two proofs look quite different, because the two rules are. A knight only reaches cells near it, so in the Knights proof information has to be carried by long regions. A bishop reaches the whole length of its diagonals, so in the Bishops proof information travels along diagonals, and the difficulty is that there are not many of them.</p>
 </header>
 
 <section class="division first">
@@ -405,7 +405,6 @@
       <p>Conversely, take a placement without conflicts. By Lemma 9 each variable&rsquo;s piece is at one of its ends, which gives a value to every variable. By Lemma 10 each clause&rsquo;s piece is on a reading cell for some literal, and the variable of that literal does not have its piece at that end, so the literal is true. Every clause has a true literal, so the formula is satisfied.</p>
     </div>
   </details>
-  <p>As a check, the construction was built by computer for several small formulas, both satisfiable and not, and the game&rsquo;s own solver confirmed that each board has a placement exactly when its formula is satisfiable, and also when each possible assignment of the variables is forced in turn.</p>
 </section>
 
 <section class="division">
@@ -601,19 +600,12 @@
       <p>Conversely, take a placement without conflicts. By Lemma 17 each variable&rsquo;s bars give it a value. By Lemma 18 each clause&rsquo;s piece is on a literal cell, on a down-diagonal that shows one of its literals. No other piece is on that diagonal, in particular no piece of the literal&rsquo;s variable, so by Lemma 17 the literal is true. Every clause has a true literal, so the formula is satisfied.</p>
     </div>
   </details>
-  <p>This construction was also built by computer for the same small formulas as the Knights one, and checked the same way with the game&rsquo;s solver.</p>
 </section>
 
 <section class="col">
   <h2>Comparing the two proofs</h2>
   <p>In Knights a piece only affects cells within two steps of it. A bit cannot be passed between small regions over any distance, so each variable is one long region, and the work in the proof is making sure that region has only a few cells where its piece can go: the lattice of one-cell regions rules out everything except small crosses at chosen points.</p>
   <p>In Bishops a piece affects its entire diagonals, so a variable&rsquo;s value can be read anywhere along a diagonal at no cost. The limit is instead the number of regions, at most 2<em>n</em>&nbsp;&minus;&nbsp;1. Joining far-apart cells into one region without giving it many usable cells is done with staircases, which two pieces rule out completely.</p>
-</section>
-
-<section class="col">
-  <h2>The puzzles in the game</h2>
-  <p>None of this says anything about the boards in the game. The reductions use very long regions and many one-cell regions, while the game&rsquo;s boards are 9 by 9 with regions of a few cells each. Whether the problem stays NP-complete when every region has at most some fixed number of cells is a different question, which these proofs do not answer.</p>
-  <p>The regions are what make the problem hard. Without them, placing as many pieces as possible on a given set of squares is easy for ordinary chess knights: a knight always moves to the other colour, so the conflict graph is bipartite and the answer comes from a maximum matching. For ordinary chess bishops, each colour turns into a problem about non-attacking rooks, which is also a matching problem. The game&rsquo;s extra rule against touching changes both of these, and the above says nothing about those versions.</p>
 </section>
 
 <section class="col">
