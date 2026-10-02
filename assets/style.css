@@ -181,12 +181,28 @@ footer {
 /* 20 squared, faint in the footer's corner, where it passes for a mark in
    the grid. It is a link to /400, the 20x20 times-table drill, for whoever
    hovers it and wonders. The padding is a touch target, not a look. */
-.footer-doodle {
+.footer-doodles {
     position: absolute;
     right: 0.6rem;
     top: 50%;
     transform: translateY(-50%);
-    padding: 0.4rem 0.5rem;
+    display: flex;
+    align-items: center;
+}
+
+/* Beside it, just as faint: the Ballpark and Hardness logos, drawn in the
+   same white so they read as more marks in the grid. Neither page is linked
+   anywhere else. */
+.footer-doodle svg {
+    display: block;
+    width: 0.95rem;
+    height: 0.95rem;
+}
+
+.footer-doodle {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.4rem;
     font-family: var(--font-serif);
     font-size: 0.85rem;
     line-height: 1;
