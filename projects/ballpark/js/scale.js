@@ -11,7 +11,7 @@
 //     and logarithmic for extreme heat (the Sun's core is 15 million °C).
 // Sliders are linear in T, so the same maths drives drawing and scoring.
 
-import { toDisplay, fromDisplay, sig, unitInfo } from "./format.js?v=ffd76e96";
+import { toDisplay, fromDisplay, sig, unitInfo } from "./format.js?v=e76d07e6";
 
 export const NOW = 2026;
 const YEAR_REF = NOW + 10;
@@ -61,20 +61,20 @@ export function error(g, a, code) {
 // Big numbers are harder to estimate, so scoring judges an error against the
 // size of the number: 10x off a quintillion is a far better guess than 10x
 // off ten.  An error counts divided by this leniency, which is 1 up to 10 and
-// grows by 0.2 per further digit (1.4 at a thousand, 2 at a million, 2.6 at a
-// billion, 4.4 at a quintillion).  Years and percentages have their own scales.
+// grows by 0.1 per further digit (1.2 at a thousand, 1.5 at a million, 1.8 at
+// a billion, 2.7 at a quintillion).  Years and percentages have their own scales.
 export function leniency(v, code) {
   const k = kind(code);
   if (k !== "log" && k !== "temp") return 1;
   const digits = k === "temp" ? Math.log10(Math.max(1, Math.abs(v))) : Math.abs(Math.log10(v));
-  return 1 + Math.max(0, digits - 1) / 5;
+  return 1 + Math.max(0, digits - 1) / 10;
 }
 
 // 0-100.  For answers up to 10: within 3% is a bullseye; 25% off scores ~92,
 // 2x off ~68, 3x ~52, 10x ~26, 100x ~11, 1,000x ~6.  A flat, long tail:
 // getting the order of magnitude roughly right is always worth something.
-// Bigger answers are scored more leniently (10x off a billion ~57, off a
-// quintillion ~77).
+// Bigger answers are scored more leniently (10x off a million ~39, off a
+// billion ~46, off a quintillion ~61).
 export function guessScore(g, a, code) {
   const e = error(g, a, code) / leniency(a, code);
   if (e < 0.013) return 100;
@@ -89,13 +89,13 @@ export function inRange(lo, hi, a, code) {
 }
 
 // What a range is worth if it catches the answer: tighter ranges score more.
-// For answers up to 10: +-12% ~92, a 2x spread ~78, a 10x spread 50, 100x ~33,
-// 1,000x ~24.  Leniency comes from the range's own middle, not the answer,
+// For answers up to 10: +-12% ~90, a 2x spread ~70, a 10x spread ~35, 100x
+// ~19, 1,000x ~13.  Leniency comes from the range's own middle, not the answer,
 // since the points are shown while the player drags.
 export function rangePoints(lo, hi, code) {
   const mid = Tinv((T(lo, code) + T(hi, code)) / 2, code);
   const w = (weight(code) * Math.abs(T(hi, code) - T(lo, code))) / leniency(mid, code);
-  return Math.max(1, Math.round(100 / (1 + Math.pow(w, 1.05))));
+  return Math.max(1, Math.round(100 / (1 + Math.pow(w / 0.6, 1.2))));
 }
 
 export function rangeScore(lo, hi, a, code) {

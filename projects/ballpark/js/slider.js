@@ -5,8 +5,8 @@
 // current selection, grows to fit typed values, and on reveal it widens to
 // show the true answer and drops a pin on it.
 
-import { T, Tinv, tickCandidates, snap, clampWindow, kind } from "./scale.js?v=ffd76e96";
-import { shortValue, formatValue } from "./format.js?v=ffd76e96";
+import { T, Tinv, tickCandidates, snap, clampWindow, kind } from "./scale.js?v=e76d07e6";
+import { shortValue, formatValue } from "./format.js?v=e76d07e6";
 
 const el = (tag, cls, parent) => {
   const e = document.createElement(tag);
