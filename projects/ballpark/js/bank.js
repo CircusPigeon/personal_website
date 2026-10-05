@@ -8,10 +8,11 @@
 // Seen questions are remembered per browser so repeats only come once a
 // topic is exhausted.
 
-import { toBase, localize } from "./format.js?v=e76d07e6";
-import { error, kind } from "./scale.js?v=e76d07e6";
+import { toBase, localize } from "./format.js?v=e5704f5d";
+import { error, kind } from "./scale.js?v=e5704f5d";
 
 export const CATEGORIES = [
+  { id: "Wildcard", icon: "sparkles", description: "Strange what-ifs" },
   { id: "Mental Math", icon: "calc" },
   { id: "Geography", icon: "globe" },
   { id: "Countries", icon: "flag" },
@@ -35,7 +36,7 @@ const store = {
 };
 export { store };
 
-const CATEGORY_WEIGHT = { "Mental Math": 2.2 };
+const CATEGORY_WEIGHT = { "Mental Math": 2.2, "Wildcard": 1.8 };
 // "Boxed" questions have answers everyone knows lie in a narrow band
 // (years, ages, life expectancy, film running times).
 const BOXED_UNITS = new Set(["year", "years old"]);

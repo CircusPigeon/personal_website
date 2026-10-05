@@ -1,17 +1,17 @@
 // Ballpark: screens and game modes.
 
-import { Bank, AiSource, CATEGORIES, store } from "./bank.js?v=e76d07e6";
-import { Slider } from "./slider.js?v=e76d07e6";
-import { sfx, unlock, isMuted, setMuted } from "./sound.js?v=e76d07e6";
+import { Bank, AiSource, CATEGORIES, store } from "./bank.js?v=e5704f5d";
+import { Slider } from "./slider.js?v=e5704f5d";
+import { sfx, unlock, isMuted, setMuted } from "./sound.js?v=e5704f5d";
 import {
   settings, localize, formatValue, unitLabel, unitInfo, toDisplay, fromDisplay, parseInput,
   describeError, friendlyNumber, plainNumber, formatYear, toBase,
-} from "./format.js?v=e76d07e6";
+} from "./format.js?v=e5704f5d";
 import {
   T, Tinv, kind, standardWindow, guessScore, rangeScore, rangePoints, inRange,
   threshold,
-} from "./scale.js?v=e76d07e6";
-import { AI_ENDPOINT } from "./config.js?v=e76d07e6";
+} from "./scale.js?v=e5704f5d";
+import { AI_ENDPOINT } from "./config.js?v=e5704f5d";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const screen = $("#screen");
@@ -82,7 +82,7 @@ async function boot() {
   try {
     // Relative to this script, not the page, so the game also works when the
     // page lives elsewhere (the website serves it from /ballpark).
-    const res = await fetch(new URL("../data/bank.json?v=e76d07e6", import.meta.url));
+    const res = await fetch(new URL("../data/bank.json?v=e5704f5d", import.meta.url));
     bank = new Bank(await res.json());
   } catch (e) {
     screen.innerHTML = '<div class="loading">Could not load the question bank. If you opened this file directly, serve the folder over http instead (for example <code>python -m http.server</code>).</div>';
@@ -165,8 +165,10 @@ function renderHome() {
           <button class="link" id="topics-none">None</button>
         </div>
         <div class="chips">
-          ${CATEGORIES.map((c) => `<button class="chip${prefs.cats.has(c.id) ? " on" : ""}" data-cat="${c.id}" aria-pressed="${prefs.cats.has(c.id)}">${c.id}</button>`).join("")}
+          ${CATEGORIES.map((c) => `<button class="chip${c.id === "Wildcard" ? " wildcard" : ""}${prefs.cats.has(c.id) ? " on" : ""}" data-cat="${c.id}" aria-pressed="${prefs.cats.has(c.id)}">${c.id}</button>`).join("")}
         </div>
+        <p class="topics-note">Wildcard brings strange what-ifs, familiar objects, and big surprises. Each reveal explains the estimate.</p>
+        <p class="topics-count" id="topics-count" aria-live="polite"></p>
       </div>
       ${ai ? `
       <label class="ai-toggle">
@@ -177,6 +179,7 @@ function renderHome() {
     </section>`;
   const updateCount = () => {
     const c = bank.count(prefs.cats);
+    $("#topics-count").textContent = `${c.toLocaleString()} questions selected · ${bank.size.toLocaleString()} in the full bank`;
     screen.querySelectorAll(".mode-card").forEach((b) => { b.disabled = c === 0; });
   };
   updateCount();
@@ -351,6 +354,14 @@ function refreshText() {
 
 function esc(s) {
   return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function sourceMarkup(source) {
+  const text = String(source || "Ballpark fact bank");
+  const match = text.match(/https:\/\/[^\s)]+/);
+  if (!match) return esc(text);
+  const label = text.slice(0, match.index).replace(/[\s—:]+$/, "") || "View source";
+  return `<a href="${esc(match[0])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 }
 
 // Text for the input box: "211 million", "1912", "44 BC", "2:00:35".
@@ -599,6 +610,7 @@ function compareView(a, b, area) {
   const card = (q, side) => `
     <button class="pick" data-side="${side}">
       <span class="pick-label">${tx(q.l)}</span>
+      ${q.n && q.n.startsWith("Calculation:") ? `<span class="pick-context">${tx(q.q)}</span>` : ""}
       ${q.h ? `<span class="pick-hint">${tx(q.h)}</span>` : ""}
       <span class="pick-val" data-val></span>
     </button>`;
@@ -686,8 +698,8 @@ function showReveal(q, r) {
   const sameSource = notes.length > 1 && notes.every((x) => x.s === notes[0].s);
   const noteHTML = notes.map((x) => (x.n ? `<p class="note">${notes.length > 1 ? `<b>${tx(x.l)}.</b> ` : ""}${tx(x.n)}</p>` : "")).join("")
     + (sameSource
-      ? `<p class="source">Source: ${esc(notes[0].s)}</p>`
-      : notes.map((x) => `<p class="source">${notes.length > 1 ? tx(x.l) + ": " : ""}Source: ${esc(x.s)}${x.ai ? " (written by AI, not fact-checked)" : ""}</p>`).join(""));
+      ? `<p class="source">Source: ${sourceMarkup(notes[0].s)}</p>`
+      : notes.map((x) => `<p class="source">${notes.length > 1 ? tx(x.l) + ": " : ""}Source: ${sourceMarkup(x.s)}${x.ai ? " (written by AI, not fact-checked)" : ""}</p>`).join(""));
   // Guesses and ranges lead with the answer and the points; the right/wrong
   // modes lead with the verdict.
   const head = r.streak

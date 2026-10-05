@@ -11,7 +11,7 @@
 //     and logarithmic for extreme heat (the Sun's core is 15 million °C).
 // Sliders are linear in T, so the same maths drives drawing and scoring.
 
-import { toDisplay, fromDisplay, sig, unitInfo } from "./format.js?v=e76d07e6";
+import { toDisplay, fromDisplay, sig, unitInfo } from "./format.js?v=e5704f5d";
 
 export const NOW = 2026;
 const YEAR_REF = NOW + 10;

@@ -19,8 +19,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
-    <link rel="stylesheet" href="/projects/ballpark/css/ballpark.css?v=6a3ce87e">
-    <script type="module" src="/projects/ballpark/js/app.js?v=6c665baa"></script>
+    <link rel="stylesheet" href="/projects/ballpark/css/ballpark.css?v=c120535e">
+    <script type="module" src="/projects/ballpark/js/app.js?v=ec31f0b0"></script>
     <link rel="manifest" href="/projects/ballpark/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/projects/ballpark/icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-title" content="Ballpark">
@@ -42,6 +42,10 @@
                 <button class="icon-btn" id="sound-btn" type="button"></button>
             </div>
         </header>
+        <nav class="game-tabs" aria-label="Game version">
+            <a href="/ballpark" aria-current="page">Solo</a>
+            <a href="/ballpark-online.html">Online <span>2–5 players</span></a>
+        </nav>
         <main id="screen" aria-live="polite"></main>
     </div>
     <noscript><p style="text-align:center">Ballpark needs JavaScript to run.</p></noscript>
