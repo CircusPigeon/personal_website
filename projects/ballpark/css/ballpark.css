@@ -248,10 +248,7 @@ svg { display: block; }
 .chip:hover { border-color: var(--ink-3); }
 .chip:active { transform: scale(0.95); }
 .chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.chip.wildcard { border-color: var(--compare); color: var(--compare); }
-.chip.wildcard.on { background: var(--compare); color: white; }
-.topics-note, .topics-count { color: var(--ink-3); font-size: .8rem; line-height: 1.5; margin: 12px 0 0; }
-.topics-count { margin-top: 6px; font-variant-numeric: tabular-nums; }
+.topics-count { color: var(--ink-3); font-size: .8rem; line-height: 1.5; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
 
 .ai-toggle {
   display: flex;

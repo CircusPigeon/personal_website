@@ -65,9 +65,6 @@
 }
 .category-vote:hover { transform: translateY(-1px); }
 .category-vote.picked { border-color: var(--guess); background: color-mix(in srgb, var(--guess) 11%, var(--card)); }
-.category-vote.wildcard { border-color: color-mix(in srgb, var(--compare) 45%, var(--line)); background: color-mix(in srgb, var(--compare) 6%, var(--card)); }
-.category-vote.wildcard.picked { border-color: var(--compare); background: color-mix(in srgb, var(--compare) 14%, var(--card)); box-shadow: inset 0 0 0 1px var(--compare); }
-.category-caption { display: block; font-size: 11px; font-weight: 500; margin-top: 4px; color: var(--ink-2); }
 .vote-count { display: block; color: var(--ink-3); margin-top: 5px; font-size: 11px; font-weight: 500; }
 .category-vote.picked .vote-count { color: var(--guess); }
 .section-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }

@@ -1,9 +1,9 @@
-import { Bank, CATEGORIES, store } from "/projects/ballpark/js/bank.js?v=2162f4be2e49";
-import { settings, formatValue, unitLabel, parseInput, fromDisplay, localize, describeError } from "/projects/ballpark/js/format.js?v=2162f4be2e49";
-import { guessScore, rangeScore, threshold } from "/projects/ballpark/js/scale.js?v=2162f4be2e49";
-import { sfx, unlock, isMuted, setMuted } from "/projects/ballpark/js/sound.js?v=2162f4be2e49";
-import { CUSTOM_TOPIC_ENDPOINT } from "./config.js?v=2162f4be2e49";
-import { findSavedTopic, researchTopic } from "./topics.js?v=2162f4be2e49";
+import { Bank, CATEGORIES, store } from "/projects/ballpark/js/bank.js?v=800e08fb7618";
+import { settings, formatValue, unitLabel, parseInput, fromDisplay, localize, describeError } from "/projects/ballpark/js/format.js?v=800e08fb7618";
+import { guessScore, rangeScore, threshold } from "/projects/ballpark/js/scale.js?v=800e08fb7618";
+import { sfx, unlock, isMuted, setMuted } from "/projects/ballpark/js/sound.js?v=800e08fb7618";
+import { CUSTOM_TOPIC_ENDPOINT } from "./config.js?v=800e08fb7618";
+import { findSavedTopic, researchTopic } from "./topics.js?v=800e08fb7618";
 
 const $ = (s, root = document) => root.querySelector(s);
 const screen = $("#screen");
@@ -163,7 +163,7 @@ function renderHome(message, retryCode = "") {
           '<button class="online-btn secondary full" type="submit" style="margin-top:12px">Join room</button></form>' +
           '<p class="inline-note">Everyone joins from their own phone or computer.</p></section>' +
       '</div>' + (message ? '<section class="panel error-card" style="margin-top:16px"><p class="error-message">' + esc(message) + '</p></section>' : "") +
-      '<p class="inline-note" style="text-align:center;margin:18px 0">Familiar facts, everyday estimates, and Wildcard what-ifs. Pick your comfort zone—or surprise yourselves.</p>' +
+      '<p class="inline-note" style="text-align:center;margin:18px 0">Familiar facts and surprising estimates. Pick your categories and play together.</p>' +
     '</div>';
 }
 
@@ -179,7 +179,7 @@ async function connect(code, host) {
   screen.innerHTML = '<div class="loading"><div class="spinner"></div>Connecting to room ' + esc(roomCode) + '...</div>';
   try {
     if (!bank) {
-      const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=2162f4be2e49", import.meta.url));
+      const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=800e08fb7618", import.meta.url));
       if (!response.ok) throw new Error("Question bank did not load");
       bank = new Bank(await response.json());
     }
@@ -491,8 +491,8 @@ function renderLobby() {
   state.players.forEach(p => p.vote.forEach(c => votes[c] = (votes[c] || 0) + 1));
   const picks = draftVote;
   const categories = CATEGORIES.map(c =>
-    '<button class="category-vote' + (c.id === "Wildcard" ? " wildcard" : "") + (picks.has(c.id) ? " picked" : "") + '" data-action="pick-category" data-category="' + esc(c.id) + '" aria-pressed="' + picks.has(c.id) + '"' + (draftReady ? " disabled" : "") + '>' +
-      esc(c.id) + (c.description ? '<span class="category-caption">' + esc(c.description) + '</span>' : '') + '<span class="vote-count">' + (votes[c.id] || 0) + ' friend' + ((votes[c.id] || 0) === 1 ? "" : "s") + '</span></button>'
+    '<button class="category-vote' + (picks.has(c.id) ? " picked" : "") + '" data-action="pick-category" data-category="' + esc(c.id) + '" aria-pressed="' + picks.has(c.id) + '"' + (draftReady ? " disabled" : "") + '>' +
+      esc(c.id) + '<span class="vote-count">' + (votes[c.id] || 0) + ' friend' + ((votes[c.id] || 0) === 1 ? "" : "s") + '</span></button>'
   ).join("");
   const custom = activeTopic(), loadingTopic = state.customTopic && state.customTopic.status === "loading";
   const readyCount = state.players.filter(lobbyReady).length;
@@ -823,7 +823,7 @@ setInterval(() => {
 
 async function boot() {
   try {
-  const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=2162f4be2e49", import.meta.url));
+  const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=800e08fb7618", import.meta.url));
     bank = new Bank(await response.json());
     renderHome();
   } catch (_) {

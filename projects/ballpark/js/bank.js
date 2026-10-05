@@ -8,11 +8,10 @@
 // Seen questions are remembered per browser so repeats only come once a
 // topic is exhausted.
 
-import { toBase, localize } from "./format.js?v=2162f4be2e49";
-import { error, kind } from "./scale.js?v=2162f4be2e49";
+import { toBase, localize } from "./format.js?v=800e08fb7618";
+import { error, kind } from "./scale.js?v=800e08fb7618";
 
 export const CATEGORIES = [
-  { id: "Wildcard", icon: "sparkles", description: "Strange what-ifs" },
   { id: "Mental Math", icon: "calc" },
   { id: "Geography", icon: "globe" },
   { id: "Countries", icon: "flag" },
@@ -28,6 +27,7 @@ export const CATEGORIES = [
   { id: "Money", icon: "coin" },
   { id: "Food", icon: "fork" },
   { id: "Everyday", icon: "home" },
+  { id: "Wildcard", icon: "sparkles" },
 ];
 
 const store = {
