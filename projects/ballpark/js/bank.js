@@ -8,8 +8,8 @@
 // Seen questions are remembered per browser so repeats only come once a
 // topic is exhausted.
 
-import { toBase, localize } from "./format.js?v=e5704f5d";
-import { error, kind } from "./scale.js?v=e5704f5d";
+import { toBase, localize } from "./format.js?v=2162f4be2e49";
+import { error, kind } from "./scale.js?v=2162f4be2e49";
 
 export const CATEGORIES = [
   { id: "Wildcard", icon: "sparkles", description: "Strange what-ifs" },
