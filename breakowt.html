@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#9c2f25">
+    <meta name="theme-color" content="#13100d">
     <title>BREAKOWT: Seven Days to Steak</title>
     <meta name="description" content="A first-person stealth comedy. It's Monday on Happy Acres Family Farm, and on Sunday you're the barbecue. Free for Windows.">
 
@@ -26,30 +26,40 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@144,900,100&family=Nunito:wght@600;700;800;900&family=Patrick+Hand&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@144,900,100&family=Nunito:wght@600;700;800;900&display=swap">
 
-    <link rel="stylesheet" href="projects/breakowt/breakowt.css?v=b8c60778">
-    <script defer src="projects/breakowt/breakowt.js?v=ceeca950"></script>
+    <link rel="stylesheet" href="projects/breakowt/breakowt.css?v=479751fa">
+    <script defer src="projects/breakowt/breakowt.js?v=05f97c99"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
 <body>
     <header class="hero">
-        <button class="sign" type="button" aria-label="Moo">
-            <img src="projects/breakowt/sign.svg?v=d7b993bc" alt="" width="200" height="200">
-        </button>
-        <h1>BREAKOWT</h1>
-        <p class="subtitle">Seven Days to Steak</p>
-        <p class="premise">It's Monday on Happy Acres Family Farm, and on Sunday you're the&nbsp;barbecue.</p>
-        <p class="where">Free for Windows. <a href="https://github.com/CircusPigeon/breakowt" target="_blank" rel="noopener">Download it from GitHub</a>.</p>
+        <video class="hero-bg" autoplay muted loop playsinline preload="auto" poster="projects/breakowt/clips/aerial.jpg?v=ae0e0a52" aria-hidden="true">
+            <source src="projects/breakowt/clips/aerial.mp4?v=7aa6d114" type="video/mp4">
+        </video>
+        <div class="hero-in">
+            <button class="sign" type="button" aria-label="Moo">
+                <img src="projects/breakowt/sign.svg?v=d7b993bc" alt="" width="200" height="200">
+            </button>
+            <h1>BREAKOWT</h1>
+            <p class="subtitle">Seven Days to Steak</p>
+            <p class="premise">It's Monday on Happy Acres Family Farm, and on Sunday you're the&nbsp;barbecue.</p>
+            <div class="actions">
+                <a class="button" href="#trailer">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L6.2 2.1A.8.8 0 0 0 5 2.8Z"/></svg>
+                    <span>Watch the trailer</span>
+                </a>
+                <a class="button ghost" href="https://github.com/CircusPigeon/breakowt" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
     </header>
 
     <main>
-        <section class="trailer" aria-label="Trailer">
+        <section class="trailer" id="trailer" aria-label="Trailer">
             <div class="frame">
-                <video id="trailer" controls preload="none" playsinline
-                       poster="projects/breakowt/trailer.jpg?v=5e7857d9">
-                    <source src="projects/breakowt/trailer.mp4?v=fa85c009" type="video/mp4">
+                <video id="trailer-video" controls preload="none" playsinline poster="projects/breakowt/trailer.jpg?v=667f05f3">
+                    <source src="projects/breakowt/trailer.mp4?v=635e8a89" type="video/mp4">
                 </video>
                 <button class="play" type="button" aria-label="Play the trailer (with sound)">
                     <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 17.5v29a2 2 0 0 0 3 1.7l23.5-14.5a2 2 0 0 0 0-3.4L27 15.8a2 2 0 0 0-3 1.7Z"/></svg>
@@ -57,89 +67,41 @@
             </div>
         </section>
 
-        <section class="week">
-            <figure class="planner" aria-label="A page from Chuck's planner">
-                <figcaption>Chuck's planner</figcaption>
-                <ol>
-                    <li><span>MON</span>fix fence (AGAIN)</li>
-                    <li><span>TUE</span>oil tractor</li>
-                    <li><span>WED</span>dentist??</li>
-                    <li><span>THU</span>truck: #12 -&gt; Happy Acres</li>
-                    <li><span>FRI</span>BOWLING W/ THE BOYS!!!</li>
-                    <li><span>SAT</span>sharpen knives</li>
-                    <li class="sunday"><span>SUN</span>#47 -&gt; BBQ w/ Dale!!!
-                        <svg class="circled" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M150 6C80 4 14 12 10 30s60 26 140 25 138-8 140-26S220 2 120 9"/></svg>
-                    </li>
-                    <li class="aside">(do it myself, save $$)</li>
-                    <li class="aside">buy charcoal</li>
-                </ol>
-            </figure>
-            <div class="story">
-                <p>You are cow number 47. On Monday the wind blows a page of Farmer Chuck's planner up the old oak. Monday is the fence again, Friday is bowling, and Sunday has your number on it.</p>
-                <p>The rest of the herd are ancient Greek philosophers, and most of them think the truck is like the weather. Moocrates answers your questions with more questions. Epicowrus says death is nothing to us, and sells things behind the hay bales. Archimoodes wants a lever and a place to stand. Chuck keeps one in the barn and calls it "baby".</p>
-                <p>Chuck can only catch you where a cow shouldn't be. Sneak through the tall grass, throw rocks to make him look the other way, push crates, read his email, and headbutt anything that looks loose. When you're stuck, press H and Moocrates will answer with a question.</p>
-            </div>
+        <section class="collage" aria-label="Clips and screenshots">
+            <figure class="tile big"><video muted loop playsinline preload="none" poster="projects/breakowt/clips/rooster.jpg?v=3c4cd9aa" aria-label="Headbutting Cluckydides the rooster in the chicken coop"><source src="projects/breakowt/clips/rooster.mp4?v=4f9e4b13" type="video/mp4"></video></figure>
+            <figure class="tile tall"><img src="projects/breakowt/shots/note.jpg?v=c09ed357" loading="lazy" alt="A sticky note under the doormat: Spare key is under the flowerpot. (Burglars: it's not. Go away.)"></figure>
+            <figure class="tile"><video muted loop playsinline preload="none" poster="projects/breakowt/clips/herd.jpg?v=c9f5df22" aria-label="The herd under the old oak at sunset"><source src="projects/breakowt/clips/herd.mp4?v=777bd0b7" type="video/mp4"></video></figure>
+            <figure class="tile"><img src="projects/breakowt/shots/fight.jpg?v=05a7dc97" loading="lazy" alt="Chuck in his long johns with a pitchfork at the farm gate"></figure>
+            <figure class="tile big"><video muted loop playsinline preload="none" poster="projects/breakowt/clips/gate.jpg?v=1d8265b0" aria-label="The tractor smashing through the Happy Acres gate"><source src="projects/breakowt/clips/gate.mp4?v=d604c49f" type="video/mp4"></video></figure>
+            <figure class="tile"><img src="projects/breakowt/shots/planner.jpg?v=0bde9df9" loading="lazy" alt="A page from Chuck's planner: Sunday, #47, BBQ with Dale"></figure>
+            <figure class="tile"><video muted loop playsinline preload="none" poster="projects/breakowt/clips/grass.jpg?v=cc653cb8" aria-label="Slipping out of the tool shed into the tall grass"><source src="projects/breakowt/clips/grass.mp4?v=e4b0880b" type="video/mp4"></video></figure>
+            <figure class="tile wide top"><img src="projects/breakowt/shots/email.jpg?v=dc8f6384" loading="lazy" alt="An email from Chuck's computer to Dale: BBQ's off, I've gone vegetarian, and your potato salad has raisins in it"></figure>
+            <figure class="tile wide"><video muted loop playsinline preload="none" poster="projects/breakowt/clips/charge.jpg?v=9e438dbe" aria-label="Chuck charging with a pitchfork"><source src="projects/breakowt/clips/charge.mp4?v=061b1e03" type="video/mp4"></video></figure>
+            <figure class="tile"><video muted loop playsinline preload="none" poster="projects/breakowt/clips/dive.jpg?v=0d47fa67" aria-label="Chuck diving out of the tractor's way"><source src="projects/breakowt/clips/dive.mp4?v=1b64a252" type="video/mp4"></video></figure>
+            <figure class="tile"><video muted loop playsinline preload="none" poster="projects/breakowt/clips/chuck.jpg?v=2b01bff1" aria-label="Chuck carrying feed into the pasture"><source src="projects/breakowt/clips/chuck.mp4?v=15bcc10a" type="video/mp4"></video></figure>
+            <figure class="tile"><video muted loop playsinline preload="none" poster="projects/breakowt/clips/pickup.jpg?v=929c5c70" aria-label="Chuck driving off to go bowling"><source src="projects/breakowt/clips/pickup.mp4?v=186575f4" type="video/mp4"></video></figure>
+            <figure class="tile"><video muted loop playsinline preload="none" poster="projects/breakowt/clips/truck.jpg?v=606997ce" aria-label="The truck arriving at dusk"><source src="projects/breakowt/clips/truck.mp4?v=bc314ced" type="video/mp4"></video></figure>
+            <figure class="tile wide"><img src="projects/breakowt/shots/plant.jpg?v=c580d80b" loading="lazy" alt="The Happy Acres processing plant under a grey sky"></figure>
         </section>
 
-        <section class="clips" aria-label="Clips from the game">
-            <figure class="clip">
-                <video muted loop playsinline preload="none" poster="projects/breakowt/clips/herd.jpg?v=c9f5df22" aria-label="The herd under the old oak at sunset">
-                    <source src="projects/breakowt/clips/herd.mp4?v=777bd0b7" type="video/mp4">
-                </video>
-                <figcaption>Everyone in the herd is an ancient Greek philosopher. Most of them are fine with the truck.</figcaption>
-            </figure>
-            <figure class="clip">
-                <video muted loop playsinline preload="none" poster="projects/breakowt/clips/grass.jpg?v=cc653cb8" aria-label="Slipping out of the tool shed into the tall grass with Chuck's radio">
-                    <source src="projects/breakowt/clips/grass.mp4?v=e4b0880b" type="video/mp4">
-                </video>
-                <figcaption>Chuck can only catch you where a cow shouldn't be. Tall grass helps.</figcaption>
-            </figure>
-            <figure class="clip">
-                <video muted loop playsinline preload="none" poster="projects/breakowt/clips/rooster.jpg?v=3c4cd9aa" aria-label="Headbutting Cluckydides the rooster in the chicken coop">
-                    <source src="projects/breakowt/clips/rooster.mp4?v=4f9e4b13" type="video/mp4">
-                </video>
-                <figcaption>The diesel is in the chicken coop. Cluckydides would like a word first.</figcaption>
-            </figure>
-            <figure class="clip">
-                <video muted loop playsinline preload="none" poster="projects/breakowt/clips/tractor.jpg?v=dee1d952" aria-label="Driving the tractor out of the barn while Chuck runs at it in his long johns with a pitchfork">
-                    <source src="projects/breakowt/clips/tractor.mp4?v=619a54df" type="video/mp4">
-                </video>
-                <figcaption>Sunday. Chuck would like his tractor back.</figcaption>
-            </figure>
-        </section>
-
-        <section class="shots" aria-label="Screenshots">
-            <a href="projects/breakowt/shots/email.jpg?v=dc8f6384" target="_blank" rel="noopener"><img src="projects/breakowt/shots/email.jpg?v=dc8f6384" loading="lazy" width="1280" height="720" alt="An email from Chuck's computer to Dale: BBQ's off, I've gone vegetarian, and your potato salad has raisins in it"></a>
-            <a href="projects/breakowt/shots/plant.jpg?v=c580d80b" target="_blank" rel="noopener"><img src="projects/breakowt/shots/plant.jpg?v=c580d80b" loading="lazy" width="1280" height="720" alt="The Happy Acres processing plant under a grey sky: Happy Cows Come From Happy Acres"></a>
-            <a href="projects/breakowt/shots/fight.jpg?v=05a7dc97" target="_blank" rel="noopener"><img src="projects/breakowt/shots/fight.jpg?v=05a7dc97" loading="lazy" width="1280" height="720" alt="Chuck in his long johns with a pitchfork at the farm gate: I wrestled a hog at the county fair! I lost, but I wrestled!"></a>
-        </section>
-
-        <section class="quotes" aria-label="Things people say on the farm">
-            <blockquote class="quote"><cite style="color:#80d9ff">Moothagoras</cite><p>With what? A cow weighs six hundred kilos and is very sorry about it.</p></blockquote>
-            <blockquote class="quote"><cite style="color:#ff8c33">Cluckydides</cite><p>This is my coop. I've seen off two foxes, a weasel, a hawk and a very confused goose, and I wrote a history of each war. Eight volumes. Nobody reads them. The hens can't read.</p></blockquote>
-            <blockquote class="quote"><cite style="color:#f2d959">Chuck</cite><p>...Forty-nine. Close enough. Nobody ever audits a cow.</p></blockquote>
-            <blockquote class="quote"><cite style="color:#bfbfbf">Epicowrus</cite><p>It's a philosophy. Friends, simple food, no fear. Also a shop.</p></blockquote>
-            <blockquote class="quote"><cite style="color:#e6a6f2">Heifercleitus</cite><p>Well. That settles it. I was going to die of old age out of spite.</p></blockquote>
-            <blockquote class="quote"><cite style="color:#ff7366">Moogenes</cite><p>OUT OF MY SUNLIGHT, CHUCK! ALL OF IT! FOREVER!</p></blockquote>
-        </section>
-
-        <section class="get" id="download">
-            <h2>Download</h2>
-            <p>BREAKOWT is free. It runs on Windows with Python 3.12 or newer, needs about 100&nbsp;MB, and a mouse.</p>
+        <section class="get">
+            <h2>Get out by Sunday.</h2>
+            <p>A first-person stealth comedy. Sneak, headbutt and plot your way off Happy Acres before Chuck's barbecue.</p>
             <a class="button" href="https://github.com/CircusPigeon/breakowt" target="_blank" rel="noopener">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
                 <span>Get it on GitHub</span>
             </a>
-            <pre><code>git clone https://github.com/CircusPigeon/breakowt.git
-cd breakowt
-python -m pip install -r requirements.txt
-python main.py</code></pre>
-            <p class="small">Every model, texture, moo and note of music is made by code the first time you run it, so the first launch takes a couple of minutes. After that it starts in a few seconds.</p>
+            <p class="small">Free &middot; Windows &middot; Python 3.12+</p>
         </section>
     </main>
 
     <footer>
-        <p>Made by <a href="/">Ethan Mader</a>. Source on <a href="https://github.com/CircusPigeon/breakowt" target="_blank" rel="noopener">GitHub</a>.</p>
+        <p>Made by <a href="/">Ethan Mader</a></p>
     </footer>
+
+    <div class="lightbox" hidden>
+        <button class="close" type="button" aria-label="Close">&times;</button>
+        <div class="stage"></div>
+    </div>
 </body>
 </html>

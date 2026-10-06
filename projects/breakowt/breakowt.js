@@ -1,5 +1,5 @@
-// The sign moos, the trailer plays with sound, clips loop while they're on screen,
-// and the cow circles Sunday on Chuck's planner when you scroll to it.
+// The sign moos, the trailer plays with sound, collage clips loop while they're on screen, and a click on any
+// tile shows it big.
 (function () {
     var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -18,8 +18,11 @@
         });
     }
 
+    var hero = document.querySelector(".hero-bg");
+    if (hero && still) { hero.removeAttribute("autoplay"); hero.pause(); }
+
     var frame = document.querySelector(".frame");
-    var trailer = document.getElementById("trailer");
+    var trailer = document.getElementById("trailer-video");
     var play = document.querySelector(".play");
     if (frame && trailer && play) {
         // the big button stands in for the controls until the trailer starts (without JS they stay)
@@ -34,34 +37,55 @@
         });
     }
 
-    var clips = Array.prototype.slice.call(document.querySelectorAll(".clip video"));
-    var planner = document.querySelector(".planner");
-    if (!("IntersectionObserver" in window)) {
-        if (planner) planner.classList.add("seen");
-        clips.forEach(function (v) { v.controls = true; });
-        return;
+    // lightbox: the same picture or clip, big
+    var box = document.querySelector(".lightbox");
+    var stage = box && box.querySelector(".stage");
+    function close() {
+        if (!box) return;
+        box.hidden = true;
+        stage.innerHTML = "";
     }
-    if (planner) {
-        var po = new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) {
-                if (e.isIntersecting) { planner.classList.add("seen"); po.disconnect(); }
-            });
-        }, { threshold: 0.6 });
-        po.observe(planner);
-    }
-    if (still) {
-        // no autoplay: a click plays and pauses
-        clips.forEach(function (v) {
-            v.addEventListener("click", function () { if (v.paused) v.play().catch(function () {}); else v.pause(); });
+    document.querySelectorAll(".tile").forEach(function (tile) {
+        tile.addEventListener("click", function () {
+            if (!box) return;
+            var media = tile.querySelector("img, video");
+            var big;
+            if (media.tagName === "IMG") {
+                big = document.createElement("img");
+                big.src = media.currentSrc || media.src;
+                big.alt = media.alt;
+            } else {
+                big = document.createElement("video");
+                big.src = media.querySelector("source").src;
+                big.poster = media.poster;
+                big.muted = true;
+                big.loop = true;
+                big.playsInline = true;
+                big.autoplay = true;
+                big.setAttribute("aria-label", media.getAttribute("aria-label") || "");
+            }
+            stage.innerHTML = "";
+            stage.appendChild(big);
+            box.hidden = false;
         });
-        return;
+    });
+    if (box) {
+        box.addEventListener("click", close);
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
     }
-    var co = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-            var v = e.target;
-            if (e.isIntersecting) v.play().catch(function () {});
+
+    // only the four most visible clips play at once, so a phone isn't decoding the whole collage
+    var clips = Array.prototype.slice.call(document.querySelectorAll(".tile video"));
+    if (still || !("IntersectionObserver" in window)) return;
+    var seen = new Map();
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0); });
+        var order = clips.filter(function (v) { return (seen.get(v) || 0) >= 0.3; })
+            .sort(function (a, b) { return seen.get(b) - seen.get(a); });
+        clips.forEach(function (v) {
+            if (order.indexOf(v) > -1 && order.indexOf(v) < 4) v.play().catch(function () {});
             else v.pause();
         });
-    }, { threshold: 0.35 });
-    clips.forEach(function (v) { co.observe(v); });
+    }, { threshold: [0, 0.3, 0.6, 0.9] });
+    clips.forEach(function (v) { io.observe(v); });
 })();
