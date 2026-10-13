@@ -87,14 +87,14 @@
         <div class="about-card">
             <button id="about-close" aria-label="Close">&times;</button>
             <h2 id="about-title">About</h2>
-            <p>Two maps of hard problems. Each sphere on the NP map is an NP-complete problem. Each sphere on the PSPACE map is PSPACE-hard, and most of those are games and puzzles.</p>
+            <p>Two maps of hard problems. Each node on the NP map is an NP-complete problem, and each node on the PSPACE map is PSPACE-complete, with two exceptions noted below. Most of the PSPACE problems are games and puzzles.</p>
             <p>An arrow <b>A &rarr; B</b> is a polynomial-time reduction: it turns any instance of A into an instance of B with the same answer, so B is at least as hard as A. Everything starts from SAT on the NP map (Cook&ndash;Levin) and from TQBF, quantified SAT, on the PSPACE map (Stockmeyer &amp; Meyer).</p>
             <p>Click a problem for its definition and the reductions that prove it hard, or an arrow for the construction.<span class="wide-only"> <b>Implied</b> adds dashed lines for pairs joined only through a longer path.</span> Search covers both maps.</p>
             <h3>Controls</h3>
             <p>Drag to turn, right-drag or two fingers to pan, scroll or pinch to zoom.<span class="keys-only"> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to fly, <kbd>Q</kbd> and <kbd>E</kbd> down and up, <kbd>Shift</kbd> to go faster. <kbd>/</kbd> searches. <kbd>Esc</kbd> clears the selection, and a second <kbd>Esc</kbd> goes back to the start.</span></p>
             <h3>Layout</h3>
             <p>Each problem has one bright <em>canonical</em> arrow: Karp's reduction where he gave one, otherwise the standard one from Garey &amp; Johnson, Hearn &amp; Demaine, or the original paper. A problem's height is the length of its canonical chain. Thin arrows are other published reductions.</p>
-            <p>Every problem on the NP map is in NP, so it also reduces back to SAT; those arrows are left out. The same goes for the PSPACE map, except Go and Checkers, which under some rules are EXPTIME-complete.</p>
+            <p>A problem's panel shows why it is in its class (a certificate for NP, a polynomial-space algorithm for PSPACE) as well as why it is hard. Being in the class means it also reduces back to SAT or TQBF; those arrows are left out. The two exceptions are Go and Checkers. Both are PSPACE-hard, but Checkers without a move limit and Go under Japanese ko rules are EXPTIME-complete (Robson), so they are not in PSPACE unless PSPACE = EXPTIME.</p>
             <h3>Checking</h3>
             <p id="about-checks"></p>
             <p>Karp's 1972 paper has typos in three constructions (Chromatic Number, Max Cut, Job Sequencing), noted on those arrows. His Exact Cover &rarr; Steiner Tree reduction is wrong as printed: zero-weight edges let the tree use a set without paying for it, so the map uses Garey &amp; Johnson's version. Where a printed version can be run, the program shows that it fails and that the fix works.</p>
