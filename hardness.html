@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hardness - Ethan Mader</title>
-    <meta name="description" content="An interactive 3D map of NP-complete problems and the reductions between them, starting from SAT. Every problem has a formal definition and every reduction a sketch and a source.">
+    <meta name="description" content="Interactive 3D maps of NP-complete and PSPACE-hard problems and the reductions between them, starting from SAT and from TQBF. Every problem has a formal definition and every reduction a sketch and a source.">
     <meta name="theme-color" content="#0d0f16">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Ethan Mader">
     <meta property="og:title" content="Hardness | Ethan Mader">
-    <meta property="og:description" content="A 3D map of NP-complete problems and the reductions between them, starting from SAT.">
+    <meta property="og:description" content="3D maps of NP-complete and PSPACE-hard problems and the reductions between them, from SAT and from TQBF.">
     <meta property="og:url" content="https://ethan-mader.com/hardness">
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -0.45 32 32'%3E%3Cdefs%3E%3ClinearGradient id='l' gradientUnits='userSpaceOnUse' x1='16' y1='9' x2='7.5' y2='23.5'%3E%3Cstop offset='.25' stop-color='%23f2b544'/%3E%3Cstop offset='.85' stop-color='%235fa8ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' gradientUnits='userSpaceOnUse' x1='16' y1='9' x2='24.5' y2='23.5'%3E%3Cstop offset='.25' stop-color='%23f2b544'/%3E%3Cstop offset='.85' stop-color='%23ff7f6e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 9 7.5 23.5' stroke='url(%23l)' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M16 9 24.5 23.5' stroke='url(%23r)' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='7.5' cy='23.5' r='4.2' fill='%235fa8ff'/%3E%3Ccircle cx='24.5' cy='23.5' r='4.2' fill='%23ff7f6e'/%3E%3Ccircle cx='16' cy='9' r='5.6' fill='%23f2b544'/%3E%3C/svg%3E">
@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Roboto:ital,wght@0,400;0,500;1,400&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <link rel="stylesheet" href="/projects/hardness/css/style.css?v=0dbbd4bc">
+    <link rel="stylesheet" href="/projects/hardness/css/style.css?v=9c30818c">
     <link rel="manifest" href="/projects/hardness/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/projects/hardness/icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-title" content="Hardness">
@@ -43,7 +43,11 @@
             </svg>
             <span>Hardness</span>
         </button></h1>
-        <p id="tagline">How NP-hardness spreads out from SAT. <span id="counts"></span></p>
+        <div id="tabs" role="tablist" aria-label="Which map">
+            <button type="button" role="tab" data-tab="np" class="on" aria-selected="true">NP-hard</button>
+            <button type="button" role="tab" data-tab="pspace" aria-selected="false">PSPACE-hard</button>
+        </div>
+        <p id="tagline"><span id="tagline-text">How NP-hardness spreads out from SAT.</span> <span id="counts"></span></p>
     </header>
 
     <div id="controls">
@@ -52,12 +56,7 @@
             <ul id="search-results" role="listbox" hidden></ul>
         </div>
         <div class="row">
-            <div class="seg" role="group" aria-label="Implied edges">
-                <span class="seg-label">Implied</span>
-                <button data-implied="off" class="on">Off</button>
-                <button data-implied="sel">Selected</button>
-                <button data-implied="all">All</button>
-            </div>
+            <button id="btn-implied" class="toggle" aria-pressed="false" title="Dashed lines for reductions implied by a longer path">Implied</button>
             <button id="btn-labels" class="toggle on" aria-pressed="true">Labels</button>
             <button id="btn-about" class="toggle">About</button>
         </div>
@@ -87,30 +86,35 @@
     <div id="about" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
         <div class="about-card">
             <button id="about-close" aria-label="Close">&times;</button>
-            <h2 id="about-title">About this map</h2>
-            <p>Each sphere is an NP-complete problem (decision version). An arrow <b>A &rarr; B</b> is a polynomial-time reduction <span class="nowrap">A &le;<sub>p</sub> B</span>: it translates every instance of A into an instance of B with the same answer, so if B had a fast algorithm, so would A. Hardness therefore flows along the arrows, starting from SAT, which is NP-complete by the Cook&ndash;Levin theorem.</p>
-            <p>Every problem here is also in NP, so each one reduces back to SAT as well; those arrows are left out. Click a problem for its formal definition and the reductions that prove it hard. Click an arrow for the construction.</p>
-            <h3>Moving around</h3>
-            <p>Drag to turn, right-drag (or two fingers) to pan, scroll or pinch to zoom. On a keyboard, W, A, S and D fly forward, left, back and right, Q and E move down and up, and Shift speeds this up. <kbd>/</kbd> jumps to search; <kbd>Esc</kbd> clears the selection, and pressed again returns to the starting view.</p>
+            <h2 id="about-title">About</h2>
+            <p>Two maps of hard problems. Each sphere on the NP map is an NP-complete problem. Each sphere on the PSPACE map is PSPACE-hard, and most of those are games and puzzles.</p>
+            <p>An arrow <b>A &rarr; B</b> is a polynomial-time reduction: it turns any instance of A into an instance of B with the same answer, so B is at least as hard as A. Everything starts from SAT on the NP map (Cook&ndash;Levin) and from TQBF, quantified SAT, on the PSPACE map (Stockmeyer &amp; Meyer).</p>
+            <p>Click a problem for its definition and the reductions that prove it hard, or an arrow for the construction.<span class="wide-only"> <b>Implied</b> adds dashed lines for pairs joined only through a longer path.</span> Search covers both maps.</p>
+            <h3>Controls</h3>
+            <p>Drag to turn, right-drag or two fingers to pan, scroll or pinch to zoom.<span class="keys-only"> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to fly, <kbd>Q</kbd> and <kbd>E</kbd> down and up, <kbd>Shift</kbd> to go faster. <kbd>/</kbd> searches. <kbd>Esc</kbd> clears the selection, and a second <kbd>Esc</kbd> goes back to the start.</span></p>
             <h3>Layout</h3>
-            <p>Each problem has one <em>canonical</em> reduction (bright arrows): Karp's original one where it exists, otherwise the standard one from Garey &amp; Johnson or the original paper. The height of a problem is the length of its canonical chain from SAT. Thinner arrows are other published reductions. Dashed lines, shown on request, are <em>implied</em> reductions: pairs connected only through a longer path, which compose because polynomial-time maps compose.</p>
-            <h3>How it was checked</h3>
+            <p>Each problem has one bright <em>canonical</em> arrow: Karp's reduction where he gave one, otherwise the standard one from Garey &amp; Johnson, Hearn &amp; Demaine, or the original paper. A problem's height is the length of its canonical chain. Thin arrows are other published reductions.</p>
+            <p>Every problem on the NP map is in NP, so it also reduces back to SAT; those arrows are left out. The same goes for the PSPACE map, except Go and Checkers, which under some rules are EXPTIME-complete.</p>
+            <h3>Checking</h3>
             <p id="about-checks"></p>
-            <p>Karp's 1972 paper was read in full from a scan. Three of its printed constructions contain typos, which are noted on the edges concerned: the Chromatic Number reduction (wrong number of colors, and one &isin; that should be &notin;), the Max Cut threshold (&frac14;&Sigma;c<sub>i</sub><sup>2</sup> for &frac14;(&Sigma;c<sub>i</sub>)<sup>2</sup>), and the missing penalty bound in Job Sequencing. One is wrong outright: the Exact Cover &rarr; Steiner Tree construction, where zero-weight edges let the tree use a set without paying for it. Wherever the printed version can be run, the checker confirms that it fails and that the corrected one holds; the map uses Garey &amp; Johnson's version of the Steiner Tree reduction instead.</p>
-            <p>Garey &amp; Johnson codes (GT1, SP5, &hellip;) refer to the appendix of <i>Computers and Intractability</i> (1979), which is still the closest thing to a zoo of NP-complete <em>problems</em>; the <a href="https://complexityzoo.net/Complexity_Zoo:N#np" target="_blank" rel="noopener">Complexity Zoo</a> catalogs complexity classes instead.</p>
+            <p>Karp's 1972 paper has typos in three constructions (Chromatic Number, Max Cut, Job Sequencing), noted on those arrows. His Exact Cover &rarr; Steiner Tree reduction is wrong as printed: zero-weight edges let the tree use a set without paying for it, so the map uses Garey &amp; Johnson's version. Where a printed version can be run, the program shows that it fails and that the fix works.</p>
+            <p>Hearn &amp; Demaine's two Rush Hour gadgets were copied car by car from their figures, and every reachable position was searched. Both behave as claimed, though the text of their Lemma&nbsp;18 has the OR gadget's directions backwards. Sipser's Geography graph also works for Edge Geography with the players swapped; the program found this, and it is not from a paper.</p>
+            <h3>Sources</h3>
+            <p>Codes like GT1 or LO11 are from the appendix of Garey &amp; Johnson's <i>Computers and Intractability</i> (1979). The puzzle half of the PSPACE map follows Hearn &amp; Demaine's <i>Games, Puzzles, and Computation</i> (2009). Each problem and arrow lists its own sources. For complexity classes rather than problems, see the <a href="https://complexityzoo.net/Complexity_Zoo:N#np" target="_blank" rel="noopener">Complexity Zoo</a>.</p>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <script src="/projects/hardness/js/data.js?v=533f2f9b"></script>
-    <script src="/projects/hardness/js/checks.js?v=a05945d5"></script>
+    <script src="/projects/hardness/js/data_pspace.js?v=60d025a3"></script>
+    <script src="/projects/hardness/js/checks.js?v=ee25f077"></script>
     <script type="importmap">
       { "imports": {
           "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       } }
     </script>
-    <script type="module" src="/projects/hardness/js/app.js?v=d3980616"></script>
+    <script type="module" src="/projects/hardness/js/app.js?v=ff0b5889"></script>
 </body>
 </html>

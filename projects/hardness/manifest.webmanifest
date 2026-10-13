@@ -2,7 +2,7 @@
   "id": "/hardness",
   "name": "Hardness",
   "short_name": "Hardness",
-  "description": "A 3D map of NP-complete problems and the reductions between them, starting from SAT.",
+  "description": "3D maps of NP-complete and PSPACE-hard problems and the reductions between them.",
   "start_url": "/hardness",
   "scope": "/hardness",
   "display": "standalone",

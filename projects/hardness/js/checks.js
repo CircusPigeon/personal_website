@@ -1,6 +1,6 @@
 // Written by tools/verify_reductions.py; do not edit by hand.
 window.HARDNESS_CHECKS = {
- "date": "2026-09-29",
+ "date": "2026-10-13",
  "checks": {
   "clause gadgets": {
    "name": "clause gadgets",
@@ -545,6 +545,62 @@ window.HARDNESS_CHECKS = {
    "trials": 200,
    "yes": 150,
    "no": 50
+  },
+  "TQBF -> QBF in 3-CNF (split clauses, new vars innermost E)": {
+   "name": "TQBF -> QBF in 3-CNF (split clauses, new vars innermost E)",
+   "ok": true,
+   "kind": "random",
+   "trials": 200,
+   "yes": 45,
+   "no": 155
+  },
+  "QBF -> Geography (Sipser / Lichtenstein-Sipser)": {
+   "name": "QBF -> Geography (Sipser / Lichtenstein-Sipser)",
+   "ok": true,
+   "kind": "random",
+   "trials": 150,
+   "yes": 129,
+   "no": 21
+  },
+  "QBF -> Edge Geography (Sipser's graph, sides swapped)": {
+   "name": "QBF -> Edge Geography (Sipser's graph, sides swapped)",
+   "ok": true,
+   "kind": "random",
+   "trials": 150,
+   "yes": 122,
+   "no": 28
+  },
+  "QBF -> Node Kayles (Schaefer 1978)": {
+   "name": "QBF -> Node Kayles (Schaefer 1978)",
+   "ok": true,
+   "kind": "random",
+   "trials": 120,
+   "yes": 75,
+   "no": 45
+  },
+  "SAT reconfiguration -> Independent Set reconfiguration (Ito et al.)": {
+   "name": "SAT reconfiguration -> Independent Set reconfiguration (Ito et al.)",
+   "ok": true,
+   "kind": "random",
+   "trials": 150,
+   "yes": 119,
+   "no": 31
+  },
+  "Rush Hour AND gadget (Hearn-Demaine Fig. 14b)": {
+   "name": "Rush Hour AND gadget (Hearn-Demaine Fig. 14b)",
+   "ok": true,
+   "kind": "exhaustive",
+   "trials": 26,
+   "yes": 0,
+   "no": 0
+  },
+  "Rush Hour protected OR gadget (Hearn-Demaine Fig. 14c)": {
+   "name": "Rush Hour protected OR gadget (Hearn-Demaine Fig. 14c)",
+   "ok": true,
+   "kind": "exhaustive",
+   "trials": 18,
+   "yes": 0,
+   "no": 0
   }
  }
 };

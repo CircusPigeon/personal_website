@@ -1,6 +1,8 @@
-// Hardness: a 3D map of NP-complete problems and the reductions between them.
-// Data comes from js/data.js (window.HARDNESS) and js/checks.js
-// (window.HARDNESS_CHECKS, written by tools/verify_reductions.py).
+// Hardness: 3D maps of hard problems and the reductions between them, one tab
+// for NP-hardness (rooted at SAT) and one for PSPACE-hardness (rooted at TQBF).
+// Data comes from js/data.js (window.HARDNESS), js/data_pspace.js
+// (window.HARDNESS_PSPACE) and js/checks.js (window.HARDNESS_CHECKS, written by
+// tools/verify_reductions.py).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -8,10 +10,13 @@ import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 
-const { categories, nodes, edges, refs } = window.HARDNESS;
+const DATASETS = { np: window.HARDNESS, pspace: window.HARDNESS_PSPACE };
+const TABS = {
+  np: { tagline: 'How NP-hardness spreads out from SAT.', short: 'NP' },
+  pspace: { tagline: 'How PSPACE-hardness spreads out from TQBF.', short: 'PSPACE' },
+};
 const CHECKS = (window.HARDNESS_CHECKS && window.HARDNESS_CHECKS.checks) || {};
-const CAT_ORDER = Object.keys(categories);
-const ROOT = 'sat';
+const REFS = Object.assign({}, ...Object.values(DATASETS).filter(Boolean).map(d => d.refs));
 
 const SHORT = {
   cook1971: 'Cook 1971', levin1973: 'Levin 1973', karp1972: 'Karp 1972', gj1979: 'Garey & Johnson 1979',
@@ -23,30 +28,79 @@ const SHORT = {
   dhl2003: 'Demaine, Hohenberger & Liben-Nowell 2003', barahona1982: 'Barahona 1982', chaitin1981: 'Chaitin et al. 1981',
   bdr2007: 'Bouchez, Darte & Rastello 2007', tseitin1968: 'Tseitin 1968', papadimitriou1994: 'Papadimitriou 1994',
   clrs: 'CLRS', sipser: 'Sipser', kt: 'Kleinberg & Tardos', demaine6890: 'Demaine, MIT 6.890', wiki_domset: 'Wikipedia',
+  sm1973: 'Stockmeyer & Meyer 1973', savitch1970: 'Savitch 1970', kuroda1964: 'Kuroda 1964', kozen1977: 'Kozen 1977', bylander1994: 'Bylander 1994',
+  gkmp2009: 'Gopalan, Kolaitis, Maneva & Papadimitriou 2009', schwerdtfeger2013: 'Schwerdtfeger 2013',
+  ito2011: 'Ito et al. 2011', bc2009: 'Bonsma & Cereceda 2009', ls1980: 'Lichtenstein & Sipser 1980',
+  schaefer1978g: 'Schaefer 1978', chandran2022: 'Chandran S. V. et al. 2022', et1976: 'Even & Tarjan 1976',
+  reisch1981: 'Reisch 1981', fgjsy1978: 'Fraenkel et al. 1978', robson1984: 'Robson 1984', ik1994: 'Iwata & Kasai 1994',
+  hd2005: 'Hearn & Demaine 2005', hd2009: 'Hearn & Demaine 2009', dh_survey: 'Demaine & Hearn (survey)',
+  fb2002: 'Flake & Baum 2002', bcdhhsz2021: 'Brunner et al. 2021', culberson1998: 'Culberson 1998',
+  hss1984: 'Hopcroft, Schwartz & Sharir 1984', viglietta2014: 'Viglietta 2014', adgv2015: 'Aloupis et al. 2015',
+  dvw2016: 'Demaine, Viglietta & Williams 2016',
 };
 
-// ------------------------------------------------------------------ graph
-const byId = new Map(nodes.map(n => [n.id, n]));
-for (const e of edges) e.id = `${e.from}>${e.to}`;
-const edgeById = new Map(edges.map(e => [e.id, e]));
-const outE = new Map(nodes.map(n => [n.id, []]));
-const inE = new Map(nodes.map(n => [n.id, []]));
-const parentEdge = new Map();
-for (const e of edges) {
-  if (!byId.has(e.from) || !byId.has(e.to)) { console.error('edge with unknown endpoint', e.id); continue; }
-  outE.get(e.from).push(e);
-  inE.get(e.to).push(e);
-  if (e.primary) {
-    if (parentEdge.has(e.to)) console.warn('two canonical edges into', e.to);
-    parentEdge.set(e.to, e);
-  }
+// --------------------------------------------------------------- per-graph state
+// One context per tab; switchTab() copies a context into these variables, so the
+// rest of the code always works on the graph that is showing.
+let tab, categories, nodes, edges, CAT_ORDER, ROOT, byId, edgeById, outE, inE, parentEdge;
+let implied, impliedById, pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group;
+const CTX = {};
+function snapshot() {
+  return { tab, categories, nodes, edges, CAT_ORDER, ROOT, byId, edgeById, outE, inE, parentEdge, implied, impliedById,
+    pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group };
 }
-for (const n of nodes) if (n.id !== ROOT && !parentEdge.has(n.id)) console.warn('no canonical edge into', n.id);
-const byPrimary = (a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0);
-for (const list of outE.values()) list.sort(byPrimary);
-for (const list of inE.values()) list.sort(byPrimary);
+function restore(c) {
+  ({ tab, categories, nodes, edges, CAT_ORDER, ROOT, byId, edgeById, outE, inE, parentEdge, implied, impliedById,
+    pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group } = c);
+}
 
-function chainTo(id) {                         // canonical edges SAT -> ... -> id
+// ------------------------------------------------------------------ graph
+function prepareGraph(key, data) {
+  tab = key;
+  ({ categories, nodes, edges } = data);
+  CAT_ORDER = Object.keys(categories);
+  byId = new Map(nodes.map(n => [n.id, n]));
+  for (const e of edges) e.id = `${e.from}>${e.to}`;
+  edgeById = new Map(edges.map(e => [e.id, e]));
+  outE = new Map(nodes.map(n => [n.id, []]));
+  inE = new Map(nodes.map(n => [n.id, []]));
+  parentEdge = new Map();
+  for (const e of edges) {
+    if (!byId.has(e.from) || !byId.has(e.to)) { console.error(key, 'edge with unknown endpoint', e.id); continue; }
+    outE.get(e.from).push(e);
+    inE.get(e.to).push(e);
+    if (e.primary) {
+      if (parentEdge.has(e.to)) console.warn(key, 'two canonical edges into', e.to);
+      parentEdge.set(e.to, e);
+    }
+  }
+  const roots = nodes.filter(n => !parentEdge.has(n.id));
+  if (roots.length !== 1) console.warn(key, 'expected one root, found', roots.map(n => n.id));
+  ROOT = roots[0].id;
+  const byPrimary = (a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0);
+  for (const list of outE.values()) list.sort(byPrimary);
+  for (const list of inE.values()) list.sort(byPrimary);
+
+  const reach = new Map(nodes.map(n => [n.id, bfs(n.id)]));
+  implied = [];
+  impliedById = new Map();
+  for (const n of nodes) {
+    const prev = reach.get(n.id);
+    for (const v of prev.keys()) {
+      if (v === n.id || edgeById.has(`${n.id}>${v}`)) continue;
+      const imp = { from: n.id, to: v, id: `${n.id}~${v}`, path: pathFrom(prev, v) };
+      implied.push(imp);
+      impliedById.set(imp.id, imp);
+    }
+  }
+  for (const e of edges) {                     // direct edges that a longer path also gives
+    const p = pathFrom(bfs(e.from, e), e.to);
+    if (p.length >= 2) e.alsoPath = p;
+  }
+  layout();
+}
+
+function chainTo(id) {                         // canonical edges root -> ... -> id
   const out = [];
   let e = parentEdge.get(id);
   while (e) { out.unshift(e); e = parentEdge.get(e.from); }
@@ -73,28 +127,11 @@ function pathFrom(prev, target) {
   return p;
 }
 
-const reach = new Map(nodes.map(n => [n.id, bfs(n.id)]));
-const implied = [];                            // {from, to, path}
-const impliedById = new Map();
-for (const n of nodes) {
-  const prev = reach.get(n.id);
-  for (const v of prev.keys()) {
-    if (v === n.id || edgeById.has(`${n.id}>${v}`)) continue;
-    const imp = { from: n.id, to: v, id: `${n.id}~${v}`, path: pathFrom(prev, v) };
-    implied.push(imp);
-    impliedById.set(imp.id, imp);
-  }
-}
-for (const e of edges) {                       // direct edges that a longer path also gives
-  const p = pathFrom(bfs(e.from, e), e.to);
-  if (p.length >= 2) e.alsoPath = p;
-}
-
 // ----------------------------------------------------------------- layout
 const LEVEL_H = 40, SPACING = 44, MIN_RING = 40;
-const depth = new Map([[ROOT, 0]]);
-const pos = new Map();
-(function layout() {
+function layout() {
+  const depth = new Map([[ROOT, 0]]);
+  pos = new Map();
   const kids = new Map(nodes.map(n => [n.id, []]));
   for (const e of edges) if (e.primary) kids.get(e.from).push(e.to);
   const leaves = new Map();
@@ -165,7 +202,12 @@ const pos = new Map();
     }
   }
   for (const p of P) pos.set(p.id, new THREE.Vector3(p.x, p.y, p.z));
-})();
+  const bbox = new THREE.Box3();
+  for (const p of pos.values()) bbox.expandByPoint(p);
+  center = bbox.getCenter(new THREE.Vector3());
+  sphere = new THREE.Sphere();
+  bbox.getBoundingSphere(sphere);
+}
 
 // ------------------------------------------------------------------ scene
 const stage = document.getElementById('stage');
@@ -192,9 +234,6 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.55));
 const sun = new THREE.DirectionalLight(0xffffff, 1.1);
 sun.position.set(1, 2, 1.4);
 scene.add(sun);
-const satGlow = new THREE.PointLight(0xf2b544, 2.2, 260, 1.2);
-satGlow.position.copy(pos.get(ROOT));
-scene.add(satGlow);
 
 function glowTexture() {
   const c = document.createElement('canvas');
@@ -211,104 +250,123 @@ function glowTexture() {
   return t;
 }
 const GLOW = glowTexture();
-const catColor = id => new THREE.Color(categories[byId.get(id).cat].color);
-
-// nodes
-const nodeObj = new Map();                     // id -> {group, mesh, halo, label, r}
+const DOT = glowTexture();
 const sphereGeo = new THREE.SphereGeometry(1, 32, 20);
-const nodeMeshes = [];
-for (const n of nodes) {
-  const deg = outE.get(n.id).length + inE.get(n.id).length;
-  const r = n.id === ROOT ? 6.5 : 2.5 + 0.38 * Math.sqrt(deg);
-  const color = catColor(n.id);
-  const group = new THREE.Group();
-  group.position.copy(pos.get(n.id));
-  const mat = new THREE.MeshStandardMaterial({
-    color, emissive: color, emissiveIntensity: n.id === ROOT ? 0.8 : 0.35,
-    roughness: 0.45, metalness: 0.1, transparent: true,
-  });
-  const mesh = new THREE.Mesh(sphereGeo, mat);
-  mesh.scale.setScalar(r);
-  mesh.userData = { kind: 'node', id: n.id };
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: GLOW, color, transparent: true, opacity: n.id === ROOT ? 0.55 : 0.22,
-    depthWrite: false, blending: THREE.AdditiveBlending,
-  }));
-  halo.scale.setScalar(r * (n.id === ROOT ? 5.5 : 5));
-  const div = document.createElement('div');
-  div.className = 'label' + (n.id === ROOT ? ' root' : '');
-  div.textContent = n.name;
-  div.addEventListener('click', ev => { ev.stopPropagation(); select({ type: 'node', id: n.id }, true); });
-  div.addEventListener('pointerenter', () => setHover({ kind: 'node', id: n.id }, null));
-  div.addEventListener('pointerleave', () => setHover(null, null));
-  const label = new CSS2DObject(div);
-  label.position.set(0, -r - 3.2, 0);
-  group.add(mesh, halo, label);
-  scene.add(group);
-  nodeMeshes.push(mesh);
-  nodeObj.set(n.id, { group, mesh, halo, label, div, r, baseEmissive: mat.emissiveIntensity, baseHalo: halo.material.opacity });
-}
-
-// direct edges: gently curved, colored from source to target, arrowhead at target
-const lineMats = [];
-const edgeObj = new Map();                     // id -> {line, arrow, curve, t0, t1}
-const edgeLines = [];
 const coneGeo = new THREE.ConeGeometry(1, 1, 14);
 coneGeo.translate(0, -0.5, 0);                 // apex at the origin, pointing +y
 const UP = new THREE.Vector3(0, 1, 0);
-for (const e of edges) {
-  const a = pos.get(e.from), b = pos.get(e.to);
-  const len = a.distanceTo(b);
-  const mid = a.clone().add(b).multiplyScalar(0.5);
-  const radial = new THREE.Vector3(mid.x, 0, mid.z);
-  if (radial.lengthSq() < 1e-6) radial.set(1, 0, 0);
-  radial.normalize();
-  const ctrl = mid.clone().addScaledVector(radial, len * 0.08);
-  if (edgeById.has(`${e.to}>${e.from}`)) {     // two-way pair: bow them apart
-    const side = new THREE.Vector3().subVectors(b, a).cross(UP);
-    if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
-    ctrl.addScaledVector(side.normalize(), len * 0.14);
+const lineMats = [];                           // every LineMaterial, for resolution updates
+const catColor = id => new THREE.Color(categories[byId.get(id).cat].color);
+
+function buildScene() {
+  group = new THREE.Group();
+  scene.add(group);
+  const rootGlow = new THREE.PointLight(categories[byId.get(ROOT).cat].color, 2.2, 260, 1.2);
+  rootGlow.position.copy(pos.get(ROOT));
+  group.add(rootGlow);
+
+  nodeObj = new Map();
+  nodeMeshes = [];
+  for (const n of nodes) {
+    const deg = outE.get(n.id).length + inE.get(n.id).length;
+    const r = n.id === ROOT ? 6.5 : 2.5 + 0.38 * Math.sqrt(deg);
+    const color = catColor(n.id);
+    const g = new THREE.Group();
+    g.position.copy(pos.get(n.id));
+    const mat = new THREE.MeshStandardMaterial({
+      color, emissive: color, emissiveIntensity: n.id === ROOT ? 0.8 : 0.35,
+      roughness: 0.45, metalness: 0.1, transparent: true,
+    });
+    const mesh = new THREE.Mesh(sphereGeo, mat);
+    mesh.scale.setScalar(r);
+    mesh.userData = { kind: 'node', id: n.id };
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: GLOW, color, transparent: true, opacity: n.id === ROOT ? 0.55 : 0.22,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    halo.scale.setScalar(r * (n.id === ROOT ? 5.5 : 5));
+    const div = document.createElement('div');
+    div.className = 'label' + (n.id === ROOT ? ' root' : '');
+    div.textContent = n.name;
+    div.addEventListener('click', ev => { ev.stopPropagation(); select({ type: 'node', id: n.id }, true); });
+    div.addEventListener('pointerenter', () => setHover({ kind: 'node', id: n.id }, null));
+    div.addEventListener('pointerleave', () => setHover(null, null));
+    const label = new CSS2DObject(div);
+    label.position.set(0, -r - 3.2, 0);
+    g.add(mesh, halo, label);
+    group.add(g);
+    nodeMeshes.push(mesh);
+    nodeObj.set(n.id, { group: g, mesh, halo, label, div, r, baseEmissive: mat.emissiveIntensity, baseHalo: halo.material.opacity });
   }
-  const curve = new THREE.QuadraticBezierCurve3(a.clone(), ctrl, b.clone());
-  const ra = nodeObj.get(e.from).r, rb = nodeObj.get(e.to).r;
-  const arrowLen = e.primary ? 4.2 : 3.4;
-  const t0 = Math.min(0.45, (ra + 0.8) / len), t1 = Math.max(0.55, 1 - (rb + 0.6) / len);
-  const tA = Math.max(0.55, 1 - (rb + 0.6 + arrowLen) / len);
-  const N = 24, P = [], C = [];
-  const ca = catColor(e.from), cb = catColor(e.to);
-  for (let i = 0; i <= N; i++) {
-    const t = t0 + (tA - t0) * i / N;
-    const p = curve.getPoint(t);
-    P.push(p.x, p.y, p.z);
-    const c = ca.clone().lerp(cb, i / N);
-    C.push(c.r, c.g, c.b);
+
+  // direct edges: gently curved, colored from source to target, arrowhead at target
+  edgeObj = new Map();
+  edgeLines = [];
+  for (const e of edges) {
+    const a = pos.get(e.from), b = pos.get(e.to);
+    const len = a.distanceTo(b);
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    const radial = new THREE.Vector3(mid.x, 0, mid.z);
+    if (radial.lengthSq() < 1e-6) radial.set(1, 0, 0);
+    radial.normalize();
+    const ctrl = mid.clone().addScaledVector(radial, len * 0.08);
+    if (edgeById.has(`${e.to}>${e.from}`)) {   // two-way pair: bow them apart
+      const side = new THREE.Vector3().subVectors(b, a).cross(UP);
+      if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+      ctrl.addScaledVector(side.normalize(), len * 0.14);
+    }
+    const curve = new THREE.QuadraticBezierCurve3(a.clone(), ctrl, b.clone());
+    const ra = nodeObj.get(e.from).r, rb = nodeObj.get(e.to).r;
+    const arrowLen = e.primary ? 4.2 : 3.4;
+    const t0 = Math.min(0.45, (ra + 0.8) / len), t1 = Math.max(0.55, 1 - (rb + 0.6) / len);
+    const tA = Math.max(0.55, 1 - (rb + 0.6 + arrowLen) / len);
+    const N = 24, P = [], C = [];
+    const ca = catColor(e.from), cb = catColor(e.to);
+    for (let i = 0; i <= N; i++) {
+      const t = t0 + (tA - t0) * i / N;
+      const p = curve.getPoint(t);
+      P.push(p.x, p.y, p.z);
+      const c = ca.clone().lerp(cb, i / N);
+      C.push(c.r, c.g, c.b);
+    }
+    const geo = new LineGeometry();
+    geo.setPositions(P);
+    geo.setColors(C);
+    const mat = new LineMaterial({
+      color: 0xffffff, vertexColors: true, linewidth: e.primary ? 2.4 : 1.3,
+      transparent: true, opacity: e.primary ? 0.85 : 0.5, depthWrite: false, worldUnits: false,
+    });
+    mat.resolution.set(window.innerWidth, window.innerHeight);
+    lineMats.push(mat);
+    const line = new Line2(geo, mat);
+    line.computeLineDistances();
+    line.userData = { kind: 'edge', id: e.id };
+    group.add(line);
+    edgeLines.push(line);
+    const tip = curve.getPoint(t1), tail = curve.getPoint(tA);
+    const dir = new THREE.Vector3().subVectors(tip, tail).normalize();
+    const arrow = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: cb, transparent: true, opacity: e.primary ? 0.95 : 0.6, depthWrite: false }));
+    const w = e.primary ? 1.5 : 1.15;
+    arrow.scale.set(w, tip.distanceTo(tail), w);
+    arrow.position.copy(tip);
+    arrow.quaternion.setFromUnitVectors(UP, dir);
+    arrow.userData = { kind: 'edge', id: e.id };
+    group.add(arrow);
+    edgeObj.set(e.id, { line, arrow, curve, t0, t1, primary: !!e.primary });
   }
-  const geo = new LineGeometry();
-  geo.setPositions(P);
-  geo.setColors(C);
-  const mat = new LineMaterial({
-    color: 0xffffff, vertexColors: true, linewidth: e.primary ? 2.4 : 1.3,
-    transparent: true, opacity: e.primary ? 0.85 : 0.5, depthWrite: false, worldUnits: false,
-  });
-  lineMats.push(mat);
-  const line = new Line2(geo, mat);
-  line.computeLineDistances();
-  line.userData = { kind: 'edge', id: e.id };
-  scene.add(line);
-  edgeLines.push(line);
-  const tip = curve.getPoint(t1), tail = curve.getPoint(tA);
-  const dir = new THREE.Vector3().subVectors(tip, tail).normalize();
-  const arrow = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: cb, transparent: true, opacity: e.primary ? 0.95 : 0.6, depthWrite: false }));
-  const w = e.primary ? 1.5 : 1.15;
-  arrow.scale.set(w, tip.distanceTo(tail), w);
-  arrow.position.copy(tip);
-  arrow.quaternion.setFromUnitVectors(UP, dir);
-  arrow.userData = { kind: 'edge', id: e.id };
-  scene.add(arrow);
-  edgeObj.set(e.id, { line, arrow, curve, t0, t1, primary: !!e.primary });
+
+  impliedAll = impliedSegments(implied, 0.2);
+  impliedAll.visible = false;
+  group.add(impliedAll);
+
+  ambient = makeFlowLayer(Math.max(1, edges.length), 5 * renderer.getPixelRatio(), 0.55);
+  hot = makeFlowLayer(400, 8 * renderer.getPixelRatio(), 0.95);
+  setFlows(ambient, edges.filter(e => e.primary).map((e, i) => ({
+    edge: edgeObj.get(e.id), phase: (i * 0.618) % 1, speed: 0.12, color: catColor(e.to),
+  })));
 }
 
-// implied edges: dashed straight segments, built on demand
+// implied edges: dashed straight segments
 function impliedSegments(list, opacity) {
   const P = [], C = [];
   for (const imp of list) {
@@ -330,13 +388,9 @@ function impliedSegments(list, opacity) {
   seg.computeLineDistances();
   return seg;
 }
-const impliedAll = impliedSegments(implied, 0.2);
-impliedAll.visible = false;
-scene.add(impliedAll);
 let impliedSel = null;
 
 // particles: little lights flowing along edges in the direction of hardness
-const DOT = glowTexture();
 function makeFlowLayer(capacity, size, opacity) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(capacity * 3), 3));
@@ -345,11 +399,9 @@ function makeFlowLayer(capacity, size, opacity) {
   const m = new THREE.PointsMaterial({ size, map: DOT, vertexColors: true, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false });
   const pts = new THREE.Points(g, m);
   pts.frustumCulled = false;
-  scene.add(pts);
+  group.add(pts);
   return { pts, flows: [], capacity };
 }
-const ambient = makeFlowLayer(edges.length, 5 * renderer.getPixelRatio(), 0.55);
-const hot = makeFlowLayer(400, 8 * renderer.getPixelRatio(), 0.95);
 function setFlows(layer, list) {
   layer.flows = list.slice(0, layer.capacity);
   const col = layer.pts.geometry.getAttribute('color');
@@ -357,16 +409,22 @@ function setFlows(layer, list) {
   col.needsUpdate = true;
   layer.pts.geometry.setDrawRange(0, layer.flows.length);
 }
-setFlows(ambient, edges.filter(e => e.primary).map((e, i) => ({
-  edge: edgeObj.get(e.id), phase: (i * 0.618) % 1, speed: 0.12, color: catColor(e.to),
-})));
+
+// Build both graphs once; labels of the hidden one are hidden too (CSS2D labels
+// ignore their parent's visibility).
+for (const [key, data] of Object.entries(DATASETS)) {
+  if (!data) continue;
+  prepareGraph(key, data);
+  buildScene();
+  CTX[key] = snapshot();
+}
+function showGroup(key, on) {
+  const c = CTX[key];
+  c.group.visible = on;
+  for (const o of c.nodeObj.values()) { o.label.visible = on; if (!on) o.div.style.display = 'none'; }
+}
 
 // ----------------------------------------------------------- camera fit
-const bbox = new THREE.Box3();
-for (const p of pos.values()) bbox.expandByPoint(p);
-const center = bbox.getCenter(new THREE.Vector3());
-const sphere = new THREE.Sphere();
-bbox.getBoundingSphere(sphere);
 function homeView() {                          // fit the bounding sphere for the current aspect
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
@@ -399,7 +457,7 @@ function updateViewOffset(snap) {
 // ------------------------------------------------------------- selection
 let sel = null;                                // {type:'node'|'edge'|'implied'|'cat', id}
 let hoverTarget = null;
-let impliedMode = 'off';
+let showImplied = false;
 
 function highlightSets() {
   const hotNodes = new Set(), hotEdges = new Set(), hotImplied = [];
@@ -459,16 +517,22 @@ function applyHighlight() {
 }
 
 function refreshImplied(h) {
-  if (impliedSel) { scene.remove(impliedSel); impliedSel.geometry.dispose(); impliedSel.material.dispose(); impliedSel = null; }
-  impliedAll.visible = impliedMode === 'all';
+  if (impliedSel) { impliedSel.parent.remove(impliedSel); impliedSel.geometry.dispose(); impliedSel.material.dispose(); impliedSel = null; }
+  // Implied on: the selected problem's implied pairs, or all of them when no problem is selected
+  impliedAll.visible = showImplied && (!sel || sel.type === 'cat');
   impliedAll.material.opacity = h ? 0.06 : 0.2;
   let list = [];
   if (h && h.hotImplied.length) list = h.hotImplied;
-  else if (impliedMode !== 'off' && sel && sel.type === 'node') list = implied.filter(i => i.from === sel.id || i.to === sel.id);
+  else if (showImplied && sel && sel.type === 'node') list = implied.filter(i => i.from === sel.id || i.to === sel.id);
   if (list.length) {
     impliedSel = impliedSegments(list, 0.6);
-    scene.add(impliedSel);
+    group.add(impliedSel);
   }
+}
+
+function hashFor(s) {
+  if (!s || s.type === 'cat') return tab === 'np' ? '' : '#' + tab;
+  return '#' + (tab === 'np' ? '' : tab + '/') + s.id;
 }
 
 function select(s, focus) {
@@ -482,7 +546,7 @@ function select(s, focus) {
     if (focus) focusOn(s);
   }
   document.querySelectorAll('#legend-cats li').forEach(li => li.classList.toggle('on', !!s && s.type === 'cat' && li.dataset.cat === s.id));
-  const hash = s && s.type !== 'cat' ? '#' + s.id : '';
+  const hash = hashFor(s);
   if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
 }
 
@@ -508,6 +572,13 @@ function focusOn(s) {
   };
 }
 
+function goHome() {
+  const home = homeView();
+  controls.autoRotate = false;
+  tween = { t: 0, dur: 0.9, fromTarget: controls.target.clone(), toTarget: home.target,
+            fromPos: camera.position.clone(), toPos: home.pos };
+}
+
 // ------------------------------------------------------------------ panel
 const panel = document.getElementById('panel');
 const panelBody = document.getElementById('panel-body');
@@ -520,12 +591,12 @@ const math = el => {
 const dot = id => `<span class="dot" style="background:${categories[byId.get(id).cat].color}"></span>`;
 const nlink = id => `<button class="nlink" data-node="${id}">${esc(byId.get(id).name)}</button>`;
 const elink = (e, text) => `<button class="nlink" data-edge="${e.id}">${text}</button>`;
-const refList = keys => keys.filter(k => refs[k]).map(k => {
-  const r = refs[k];
+const refList = keys => keys.filter(k => REFS[k]).map(k => {
+  const r = REFS[k];
   const links = [r.url ? `<a href="${r.url}" target="_blank" rel="noopener">link</a>` : '', r.read ? `<a href="${r.read}" target="_blank" rel="noopener">scan</a>` : ''].filter(Boolean).join(' · ');
   return `<li>${esc(r.text)}${links ? ' ' + links : ''}</li>`;
 }).join('');
-const refShort = keys => keys.filter(k => refs[k]).map(k => esc(SHORT[k] || k)).join('; ');
+const refShort = keys => keys.filter(k => REFS[k]).map(k => esc(SHORT[k] || k)).join('; ');
 
 function chainHTML(list) {
   if (!list.length) return '';
@@ -547,7 +618,7 @@ function verifyHTML(e) {
     if (!c) return `${tag}check not run yet`;
     if (!c.ok) return `${tag}<b style="color:#ff8f8f">check failed</b>`;
     if (c.kind === 'counterexample') return `${tag}<b>&#10003;</b> the checker finds a counterexample to the printed version (after ${c.trials} random instance${c.trials > 1 ? 's' : ''}).`;
-    if (c.kind === 'exhaustive') return `${tag}<b>&#10003;</b> gadget checked exhaustively (${c.trials.toLocaleString()} cases).`;
+    if (c.kind === 'exhaustive') return `${tag}<b>&#10003;</b> checked exhaustively (${c.trials.toLocaleString()} cases).`;
     return `${tag}<b>&#10003;</b> ${c.trials} random small instances (${c.yes} yes, ${c.no} no) keep their answer under the reduction, by brute force on both sides.`;
   });
   const allOk = names.every(n => CHECKS[n] && CHECKS[n].ok);
@@ -587,7 +658,8 @@ function nodePanel(id) {
   h.push(`<div class="chips">${chips.join('')}</div>`);
   h.push(`<h2>${esc(n.name)}</h2>`);
   if (n.full && n.full !== n.name) h.push(`<p class="full">${esc(n.full)}</p>`);
-  h.push(`<dl class="def"><dt>Instance</dt><dd>${esc(n.instance)}</dd><dt>Question</dt><dd>${esc(n.question)}</dd>${n.cert ? `<dt>Certificate (in NP)</dt><dd>${esc(n.cert)}</dd>` : ''}</dl>`);
+  if (n.play) h.push(`<p class="play"><a href="${esc(n.play.url)}">${esc(n.play.text)} &rarr;</a></p>`);
+  h.push(`<dl class="def"><dt>Instance</dt><dd>${esc(n.instance)}</dd><dt>Question</dt><dd>${esc(n.question)}</dd>${n.cert ? `<dt>${tab === 'np' ? 'Certificate (in NP)' : 'Membership'}</dt><dd>${esc(n.cert)}</dd>` : ''}</dl>`);
 
   if (n.proof) {
     h.push(`<h3>${esc(n.proof.title)}</h3><ol>${n.proof.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`);
@@ -595,9 +667,9 @@ function nodePanel(id) {
   }
   const ins = inE.get(id);
   if (ins.length) {
-    h.push(`<h3>Why it is NP-hard</h3>`);
+    h.push(`<h3>Why it is ${TABS[tab].short}-hard</h3>`);
     const chain = chainTo(id);
-    if (chain.length > 1) h.push(`<h4>Canonical chain from SAT</h4>${chainHTML(chain)}`);
+    if (chain.length > 1) h.push(`<h4>Canonical chain from ${esc(byId.get(ROOT).name)}</h4>${chainHTML(chain)}`);
     h.push(`<h4>Reductions into ${esc(n.name)}</h4>`);
     h.push(ins.map(e => reductionCard(e, 'from', e.from, e.primary)).join(''));
   }
@@ -660,7 +732,7 @@ function renderPanel() {
 function closePanel(clearSel) {
   panel.hidden = true;
   document.body.classList.remove('panel-open');
-  if (clearSel && sel && sel.type !== 'cat') { sel = null; applyHighlight(); history.replaceState(null, '', location.pathname + location.search); }
+  if (clearSel && sel && sel.type !== 'cat') { sel = null; applyHighlight(); history.replaceState(null, '', hashFor(null) || location.pathname + location.search); }
   updateViewOffset(false);
 }
 panelBody.addEventListener('click', ev => {
@@ -740,20 +812,23 @@ function runSearch() {
   const q = norm(search.value);
   if (!q) { results.hidden = true; return; }
   const scored = [];
-  for (const n of nodes) {
-    const hay = [n.name, n.full, n.gj, n.karp ? 'karp ' + n.karp : ''].map(norm);
-    let score = -1;
-    if (hay[0].startsWith(q)) score = 3;
-    else if (hay.some(s => s.startsWith(q))) score = 2;
-    else if (hay.some(s => s.includes(q))) score = 1;
-    if (score >= 0) scored.push([score, n]);
+  for (const [key, c] of Object.entries(CTX)) {   // search both maps; the other tab's hits say which
+    for (const n of c.nodes) {
+      const hay = [n.name, n.full, n.gj, n.karp ? 'karp ' + n.karp : ''].map(norm);
+      let score = -1;
+      if (hay[0].startsWith(q)) score = 3;
+      else if (hay.some(s => s.startsWith(q))) score = 2;
+      else if (hay.some(s => s.includes(q))) score = 1;
+      if (score >= 0) scored.push([score + (key === tab ? 0.5 : 0), key, n]);
+    }
   }
-  scored.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name));
-  resultIds = scored.slice(0, 9).map(s => s[1].id);
+  scored.sort((a, b) => b[0] - a[0] || a[2].name.localeCompare(b[2].name));
+  resultIds = scored.slice(0, 9).map(s => [s[1], s[2].id]);
   active = 0;
-  results.innerHTML = resultIds.length ? resultIds.map((id, i) => {
-    const n = byId.get(id);
-    return `<li data-id="${id}" class="${i === 0 ? 'active' : ''}" role="option">${dot(id)}${esc(n.name)}<span class="sub">${esc(n.gj || '')}</span></li>`;
+  results.innerHTML = resultIds.length ? resultIds.map(([key, id], i) => {
+    const c = CTX[key], n = c.nodes.find(x => x.id === id);
+    const where = key === tab ? (n.gj || '') : TABS[key].short + ' map';
+    return `<li data-key="${key}" data-id="${id}" class="${i === 0 ? 'active' : ''}" role="option"><span class="dot" style="background:${c.categories[n.cat].color}"></span>${esc(n.name)}<span class="sub">${esc(where)}</span></li>`;
   }).join('') : '<li class="empty">No match</li>';
   results.hidden = false;
 }
@@ -765,28 +840,31 @@ search.addEventListener('keydown', ev => {
     [...results.children].forEach((li, i) => li.classList.toggle('active', i === active));
     ev.preventDefault();
   } else if (ev.key === 'Enter' && resultIds.length) {
-    choose(resultIds[active]);
+    choose(...resultIds[active]);
   } else if (ev.key === 'Escape') {
     search.value = ''; results.hidden = true; search.blur();
   }
 });
 results.addEventListener('pointerdown', ev => {
   const li = ev.target.closest('li[data-id]');
-  if (li) { ev.preventDefault(); choose(li.dataset.id); }
+  if (li) { ev.preventDefault(); choose(li.dataset.key, li.dataset.id); }
 });
 search.addEventListener('blur', () => setTimeout(() => { results.hidden = true; }, 120));
-function choose(id) {
+function choose(key, id) {
   search.value = '';
   results.hidden = true;
   search.blur();
+  if (key !== tab) switchTab(key, false);
   select({ type: 'node', id }, true);
 }
 
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-  impliedMode = b.dataset.implied;
-  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+const btnImplied = document.getElementById('btn-implied');
+btnImplied.addEventListener('click', () => {
+  showImplied = !showImplied;
+  btnImplied.classList.toggle('on', showImplied);
+  btnImplied.setAttribute('aria-pressed', String(showImplied));
   applyHighlight();
-}));
+});
 const btnLabels = document.getElementById('btn-labels');
 btnLabels.addEventListener('click', () => {
   const on = document.body.classList.toggle('no-labels');
@@ -805,16 +883,49 @@ document.getElementById('legend-toggle').addEventListener('click', () => {
   document.getElementById('legend-toggle').setAttribute('aria-expanded', String(open));
 });
 const legendCats = document.getElementById('legend-cats');
-legendCats.innerHTML = CAT_ORDER.map(c => {
-  const count = nodes.filter(n => n.cat === c).length;
-  return `<li data-cat="${c}"><span class="dot" style="background:${categories[c].color}"></span>${esc(categories[c].name)} <span style="color:var(--faint)">${count}</span></li>`;
-}).join('');
+function renderLegend() {
+  legendCats.innerHTML = CAT_ORDER.map(c => {
+    const count = nodes.filter(n => n.cat === c).length;
+    return `<li data-cat="${c}"><span class="dot" style="background:${categories[c].color}"></span>${esc(categories[c].name)} <span style="color:var(--faint)">${count}</span></li>`;
+  }).join('');
+}
 legendCats.addEventListener('click', ev => {
   const li = ev.target.closest('li[data-cat]');
   if (!li) return;
   const same = sel && sel.type === 'cat' && sel.id === li.dataset.cat;
   select(same ? null : { type: 'cat', id: li.dataset.cat });
 });
+
+// ------------------------------------------------------------------ tabs
+const tabButtons = document.querySelectorAll('#tabs button');
+function switchTab(key, animate = true) {
+  if (!CTX[key]) return;
+  if (tab && CTX[tab]) {
+    if (impliedSel) { impliedSel.parent.remove(impliedSel); impliedSel = null; }
+    sel = null;
+    applyHighlight();
+    showGroup(tab, false);
+  }
+  restore(CTX[key]);
+  showGroup(key, true);
+  for (const b of tabButtons) {
+    const on = b.dataset.tab === key;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  }
+  document.getElementById('tagline-text').textContent = TABS[key].tagline;
+  document.getElementById('counts').textContent = `${nodes.length} problems, ${edges.length} reductions, ${implied.length} implied.`;
+  renderLegend();
+  closePanel(false);
+  setHover(null, null);
+  sel = null;
+  applyHighlight();
+  if (animate) goHome();
+  else { const home = homeView(); controls.target.copy(home.target); camera.position.copy(home.pos); }
+  const hash = hashFor(null);
+  if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
+}
+for (const b of tabButtons) b.addEventListener('click', () => { if (b.dataset.tab !== tab) switchTab(b.dataset.tab); });
 
 window.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') {
@@ -827,12 +938,6 @@ window.addEventListener('keydown', ev => {
   }
 });
 
-function goHome() {
-  const home = homeView();
-  controls.autoRotate = false;
-  tween = { t: 0, dur: 0.9, fromTarget: controls.target.clone(), toTarget: home.target,
-            fromPos: camera.position.clone(), toPos: home.pos };
-}
 // The logo and title work like Ballpark's: back to the start, selection cleared.
 document.getElementById('home-btn').addEventListener('click', () => {
   if (sel) select(null);
@@ -884,32 +989,39 @@ function fly(dt) {
   controls.target.add(flyMove);
 }
 
-// counts and the verification summary
-const checkedEdges = edges.filter(e => [].concat(e.check || []).length && [].concat(e.check).every(n => CHECKS[n] && CHECKS[n].ok));
+// the verification summary (both maps)
+function checkSummary(key) {
+  const es = CTX[key].edges;
+  const checked = es.filter(e => [].concat(e.check || []).length && [].concat(e.check).every(n => CHECKS[n] && CHECKS[n].ok));
+  return { checked: checked.length, total: es.length };
+}
 const instances = Object.values(CHECKS).reduce((s, c) => s + (c.kind === 'random' ? c.trials : 0), 0);
-document.getElementById('counts').textContent = `${nodes.length} problems, ${edges.length} reductions, ${implied.length} implied.`;
-document.getElementById('about-checks').innerHTML = Object.keys(CHECKS).length
-  ? `${checkedEdges.length} of the ${edges.length} drawn reductions are machine-checked by <code>tools/verify_reductions.py</code>: each construction is implemented, run on random small instances (${instances.toLocaleString()} in all, with both yes- and no-instances for every reduction), and both sides are solved by brute force. The clause gadgets and Paterson's crossover gadget are checked exhaustively. The other ${edges.length - checkedEdges.length} are either immediate special cases or summarized from the literature without a machine check: Holyer's edge-coloring paper, Kaye's Minesweeper paper and the Tetris paper were read in full; Holyer's triangle construction comes from notes that reproduce it, 3-Partition from a published re-derivation of Garey &amp; Johnson's numbers, and Planar 3-SAT, Colbourn's Latin squares and register allocation from their abstracts and standard summaries.`
-  : `Machine-check results (js/checks.js) are missing; run <code>python -B tools/verify_reductions.py</code>.`;
+{
+  const np = checkSummary('np'), ps = CTX.pspace ? checkSummary('pspace') : null;
+  document.getElementById('about-checks').innerHTML = Object.keys(CHECKS).length
+    ? `${np.checked} of the ${np.total} NP reductions${ps ? ` and ${ps.checked} of the ${ps.total} PSPACE reductions` : ''} are tested by a program: it builds each construction on random small instances (${instances.toLocaleString()} in all, both yes and no) and solves both sides by brute force, or for games by searching the whole game tree. Gadgets are checked on every case. The other arrows are special cases or are summarized from the papers, and each one says which.`
+    : `Machine-check results (js/checks.js) are missing; run <code>python -B tools/verify_reductions.py</code>.`;
+}
 
 // ------------------------------------------------------------------- deep links
 function fromHash() {
-  const h = decodeURIComponent(location.hash.slice(1));
-  if (!h) return;
-  if (byId.has(h)) select({ type: 'node', id: h }, true);
-  else if (edgeById.has(h)) select({ type: 'edge', id: h }, true);
-  else if (impliedById.has(h)) select({ type: 'implied', id: h }, true);
+  const raw = decodeURIComponent(location.hash.slice(1));
+  let key = 'np', id = raw;
+  const m = raw.match(/^(np|pspace)(?:\/(.*))?$/);
+  if (m && CTX[m[1]]) { key = m[1]; id = m[2] || ''; }
+  if (key !== tab) switchTab(key, false);
+  if (!id) { if (sel) select(null); return; }
+  if (byId.has(id)) select({ type: 'node', id }, true);
+  else if (edgeById.has(id)) select({ type: 'edge', id }, true);
+  else if (impliedById.has(id)) select({ type: 'implied', id }, true);
 }
 window.addEventListener('hashchange', fromHash);
 
 // ------------------------------------------------------------------ loop
 window.addEventListener('resize', resize);
+for (const key of Object.keys(CTX)) showGroup(key, false);
+tab = null;                                    // no tab showing yet; fromHash picks one
 resize();
-{
-  const home = homeView();
-  controls.target.copy(home.target);
-  camera.position.copy(home.pos);
-}
 fromHash();
 
 const clock = new THREE.Clock();
