@@ -1164,11 +1164,46 @@
       return true;
     }
 
+    // Inside a supposition (no report wanted) the order is the one this has
+    // always used: settle() runs to the same fixed point whatever the order,
+    // but the second pass of the contradiction search ranks suppositions by
+    // how many forced moves settle() logged on the way, which does depend on
+    // it, and changing it moved some boards onto different hint paths.
+    if (!report) {
+      for (f = 0; f < fams.length; f++) {
+        for (a = 0; a < open.length; a++) if (attempt(fams[f], [open[a]])) return true;
+        for (a = 0; a < open.length; a++) {
+          for (b = a + 1; b < open.length; b++) {
+            if (attempt(fams[f], [open[a], open[b]])) return true;
+            for (c = b + 1; c < open.length; c++) {
+              if (attempt(fams[f], [open[a], open[b], open[c]])) return true;
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    // For a hint: smallest sets first, across both families. This used to go
+    // depth first within one family -- the pair (a, b), then every triple
+    // (a, b, c), then the next pair -- so a triple could be found before the
+    // pair that did all the work, and the hint named a region it did not need:
+    // typically one already confined to a single line, which rules out
+    // nothing on its own. Searching by size means every region named is
+    // needed, since any smaller set that worked would have been found first.
     for (f = 0; f < fams.length; f++) {
       for (a = 0; a < open.length; a++) if (attempt(fams[f], [open[a]])) return true;
+    }
+    for (f = 0; f < fams.length; f++) {
       for (a = 0; a < open.length; a++) {
         for (b = a + 1; b < open.length; b++) {
           if (attempt(fams[f], [open[a], open[b]])) return true;
+        }
+      }
+    }
+    for (f = 0; f < fams.length; f++) {
+      for (a = 0; a < open.length; a++) {
+        for (b = a + 1; b < open.length; b++) {
           for (c = b + 1; c < open.length; c++) {
             if (attempt(fams[f], [open[a], open[b], open[c]])) return true;
           }
