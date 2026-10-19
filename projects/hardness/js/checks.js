@@ -666,6 +666,30 @@ window.HARDNESS_CHECKS = {
    "yes": 0,
    "no": 0
   },
+  "LCS -> Ulam distance on strings (n + m - 2 LCS)": {
+   "name": "LCS -> Ulam distance on strings (n + m - 2 LCS)",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
+  "Edit Distance -> Weighted ED (unit costs)": {
+   "name": "Edit Distance -> Weighted ED (unit costs)",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
+  "Ulam distance on strings -> Weighted ED (substitutions cost 2)": {
+   "name": "Ulam distance on strings -> Weighted ED (substitutions cost 2)",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
   "LIS -> LCS (sorted distinct values)": {
    "name": "LIS -> LCS (sorted distinct values)",
    "ok": true,
@@ -679,32 +703,32 @@ window.HARDNESS_CHECKS = {
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 127,
-   "no": 173
+   "yes": 116,
+   "no": 184
   },
   "3SUM -> GeomBase (Gajentaan-Overmars)": {
    "name": "3SUM -> GeomBase (Gajentaan-Overmars)",
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 182,
-   "no": 118
+   "yes": 167,
+   "no": 133
   },
   "GeomBase -> 3SUM (back to sums)": {
    "name": "GeomBase -> 3SUM (back to sums)",
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 153,
-   "no": 147
+   "yes": 156,
+   "no": 144
   },
   "Collinearity -> Point on 3 Lines (shear, then duality)": {
    "name": "Collinearity -> Point on 3 Lines (shear, then duality)",
    "ok": true,
    "kind": "random",
    "trials": 200,
-   "yes": 107,
-   "no": 93
+   "yes": 126,
+   "no": 74
   },
   "APSP -> (min,+) product (repeated squaring)": {
    "name": "APSP -> (min,+) product (repeated squaring)",
@@ -735,16 +759,16 @@ window.HARDNESS_CHECKS = {
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 261,
-   "no": 39
+   "yes": 262,
+   "no": 38
   },
   "Negative Triangle -> Metricity": {
    "name": "Negative Triangle -> Metricity",
    "ok": true,
    "kind": "random",
    "trials": 200,
-   "yes": 174,
-   "no": 26
+   "yes": 169,
+   "no": 31
   },
   "(max,+) convolution -> Convolution upper bound (Cygan et al. Thm 7)": {
    "name": "(max,+) convolution -> Convolution upper bound (Cygan et al. Thm 7)",
@@ -759,22 +783,22 @@ window.HARDNESS_CHECKS = {
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 123,
-   "no": 177
+   "yes": 118,
+   "no": 182
   },
   "Superadditivity Testing -> Unbounded Knapsack (Cygan et al. Thm 5, D enlarged)": {
    "name": "Superadditivity Testing -> Unbounded Knapsack (Cygan et al. Thm 5, D enlarged)",
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 173,
-   "no": 127
+   "yes": 195,
+   "no": 105
   },
   "Superadditivity Testing -> Unbounded Knapsack (Cygan et al. Thm 5, AS PRINTED)": {
    "name": "Superadditivity Testing -> Unbounded Knapsack (Cygan et al. Thm 5, AS PRINTED)",
    "ok": true,
    "kind": "counterexample",
-   "trials": 4,
+   "trials": 1,
    "yes": 0,
    "no": 0
   },
@@ -799,8 +823,8 @@ window.HARDNESS_CHECKS = {
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 80,
-   "no": 220
+   "yes": 82,
+   "no": 218
   },
   "BMM -> Transitive Closure (three-layer graph)": {
    "name": "BMM -> Transitive Closure (three-layer graph)",
@@ -815,8 +839,8 @@ window.HARDNESS_CHECKS = {
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 177,
-   "no": 123
+   "yes": 186,
+   "no": 114
   },
   "Sorting -> Convex Hull (lift to a parabola)": {
    "name": "Sorting -> Convex Hull (lift to a parabola)",
@@ -831,16 +855,16 @@ window.HARDNESS_CHECKS = {
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 202,
-   "no": 98
+   "yes": 199,
+   "no": 101
   },
   "Element Distinctness -> 3SUM (index-packed differences)": {
    "name": "Element Distinctness -> 3SUM (index-packed differences)",
    "ok": true,
    "kind": "random",
    "trials": 300,
-   "yes": 115,
-   "no": 185
+   "yes": 125,
+   "no": 175
   },
   "Closest Pair -> Euclidean MST (shortest tree edge)": {
    "name": "Closest Pair -> Euclidean MST (shortest tree edge)",

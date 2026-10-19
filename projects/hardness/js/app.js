@@ -72,6 +72,10 @@ const SHORT = {
   ph1977: 'Preparata & Hong 1977', aw2015: 'Alman & Williams 2015', acw2016: 'Alman, Chan & Williams 2016',
   arw2017: 'Abboud, Rubinstein & Williams 2017', rubinstein2018: 'Rubinstein 2018', cw2019: 'Chen & Williams 2019',
   cglrr2019: 'Chen, Goldwasser, Lyu, Rothblum & Rubinstein 2019', ab2017: 'Abboud & Backurs 2017', aw2009: 'Aaronson & Wigderson 2009',
+  cdgks2018: 'Chakraborty et al. 2018', grs2020: 'Goldenberg, Rubinstein & Saha 2020', gorbachev2026: 'Gorbachev 2026',
+  mtw2026: 'Mader, Tavasoli & Wang 2026', dkk2026: 'Das, Kipouridis & Kociumaka 2026', ckw2023: 'Cassis, Kociumaka & Wellnitz 2023',
+  dghks2023: 'Das et al. 2023', lv1988: 'Landau & Vishkin 1988', bos2019: 'Buchin, Ophelders & Speckmann 2019',
+  chz2025: 'Cheng, Huang & Zhang 2025', lw2026: 'Liu & Wang 2026', vdho2026: 'van der Horst & Ophelders 2026',
 };
 
 // --------------------------------------------------------------- per-graph state
