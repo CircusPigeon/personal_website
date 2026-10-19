@@ -56,6 +56,7 @@ a:hover { color: var(--link-hover); }
   user-select: none;
 }
 .label.root { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; color: var(--sat); }
+.label.refuted { text-decoration: line-through; text-decoration-color: rgba(255, 107, 107, .95); text-decoration-thickness: 2px; }
 .label.hot { color: #fff; font-weight: 500; }
 .label.sel { color: #fff; font-weight: 500; font-size: 13px; background: rgba(13, 15, 22, .75); }
 body.no-labels .label:not(.sel):not(.hot):not(.root) { opacity: 0 !important; pointer-events: none; }
@@ -182,6 +183,8 @@ body.panel-open #controls { right: calc(var(--panel-w) + 22px); }
   border-radius: 8px;
 }
 .toggle.on { color: var(--text); }
+.toggle[hidden] { display: none; }
+#btn-2026.on { background: #262d45; border-color: #4a5680; }
 .toggle:hover { color: var(--text); }
 
 /* ---------------------------------------------------------------- legend */
@@ -207,6 +210,8 @@ body.panel-open #controls { right: calc(var(--panel-w) + 22px); }
 }
 #legend-cats li:hover { color: var(--text); background: rgba(38, 45, 69, .6); }
 #legend-cats li.on { color: var(--text); background: rgba(38, 45, 69, .9); }
+#legend-cats li.static { cursor: default; }
+#legend-cats li.static:hover { background: none; color: inherit; }
 #legend-edges { margin-top: 10px !important; }
 #legend-edges li { display: flex; align-items: center; gap: 8px; padding: 1px 0; }
 .lg-primary { stroke: #cfd6f2; stroke-width: 2.4; }
@@ -369,6 +374,23 @@ details.red[open] > summary::before { transform: rotate(90deg); }
   font-size: .88rem;
 }
 .meta { color: var(--faint); font-size: .82rem; margin-top: 8px; }
+.time { font-size: .86rem; color: #cdd2e6; margin-top: 8px; }
+.time .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin-right: 6px; }
+.status-card {
+  margin: 12px 0 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left-width: 3px;
+  border-radius: 8px;
+  background: #151a26;
+  font-size: .9rem;
+}
+.status-card .chain { margin: 6px 0; }
+button.chip.status { background: #161a28; font: inherit; font-size: .78rem; cursor: pointer; }
+ul.plain { list-style: none; padding-left: 0 !important; }
+ul.plain li { display: flex; align-items: center; gap: 6px; }
+ul.cols { columns: 2; column-gap: 16px; }
+ul.cols li { break-inside: avoid; }
 .verify {
   margin-top: 10px;
   font-size: .82rem;
@@ -385,6 +407,7 @@ details.red[open] > summary::before { transform: rotate(90deg); }
 
 .refs { font-size: .84rem; color: var(--muted); padding-left: 18px !important; }
 .refs li { margin: 5px 0; }
+#tabs .short { display: none; }
 .empty { color: var(--faint); font-style: italic; }
 .more { font-size: .86rem; }
 .more summary { cursor: pointer; color: var(--link); margin: 4px 0; }
@@ -447,6 +470,8 @@ details.red[open] > summary::before { transform: rotate(90deg); }
   #top h1 { font-size: 1.5rem; margin-top: 6px; }
   #tabs { margin: 2px 0 0; }
   #tabs button { padding: 5px 10px; font-size: .82rem; }
+  #tabs .long { display: none; }
+  #tabs .short { display: inline; }
   .logo { width: 26px; height: 26px; }
   .brand { gap: 8px; }
   #tagline { display: none; }

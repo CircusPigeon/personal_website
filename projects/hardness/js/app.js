@@ -1,8 +1,9 @@
-// Hardness: 3D maps of hard problems and the reductions between them, one tab
-// for NP-hardness (rooted at SAT) and one for PSPACE-hardness (rooted at TQBF).
-// Data comes from js/data.js (window.HARDNESS), js/data_pspace.js
-// (window.HARDNESS_PSPACE) and js/checks.js (window.HARDNESS_CHECKS, written by
-// tools/verify_reductions.py).
+// Hardness: 3D maps of hard problems and the reductions between them, in three
+// tabs: NP-hardness (rooted at SAT), PSPACE-hardness (rooted at TQBF), and
+// fine-grained hardness inside P (rooted at SETH, 3SUM, APSP and other
+// hypotheses). Data comes from js/data.js (window.HARDNESS), js/data_pspace.js
+// (window.HARDNESS_PSPACE), js/data_p.js (window.HARDNESS_P) and js/checks.js
+// (window.HARDNESS_CHECKS, written by tools/verify_reductions.py).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -10,10 +11,11 @@ import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 
-const DATASETS = { np: window.HARDNESS, pspace: window.HARDNESS_PSPACE };
+const DATASETS = { np: window.HARDNESS, pspace: window.HARDNESS_PSPACE, p: window.HARDNESS_P };
 const TABS = {
-  np: { tagline: 'How NP-hardness spreads out from SAT.', short: 'NP' },
-  pspace: { tagline: 'How PSPACE-hardness spreads out from TQBF.', short: 'PSPACE' },
+  np: { tagline: 'How NP-hardness spreads out from SAT.', short: 'NP', hard: 'Why it is NP-hard' },
+  pspace: { tagline: 'How PSPACE-hardness spreads out from TQBF.', short: 'PSPACE', hard: 'Why it is PSPACE-hard' },
+  p: { tagline: 'How hardness spreads inside P, from SETH, 3SUM and APSP.', short: 'P', hard: 'Why it is believed hard' },
 };
 const CHECKS = (window.HARDNESS_CHECKS && window.HARDNESS_CHECKS.checks) || {};
 const REFS = Object.assign({}, ...Object.values(DATASETS).filter(Boolean).map(d => d.refs));
@@ -37,27 +39,59 @@ const SHORT = {
   fb2002: 'Flake & Baum 2002', bcdhhsz2021: 'Brunner et al. 2021', culberson1998: 'Culberson 1998',
   hss1984: 'Hopcroft, Schwartz & Sharir 1984', viglietta2014: 'Viglietta 2014', adgv2015: 'Aloupis et al. 2015',
   dvw2016: 'Demaine, Viglietta & Williams 2016',
+  vw_icm2018: 'Vassilevska Williams 2018 (survey)', av2026: 'Alman & Vassilevska Williams 2026',
+  ip2001: 'Impagliazzo & Paturi 2001', ipz2001: 'Impagliazzo, Paturi & Zane 2001', ppsz2005: 'Paturi et al. 2005',
+  cgimps2016: 'Carmosino et al. 2016', williams2005: 'Williams 2005', awy2015: 'Abboud, Williams & Yu 2015',
+  cw2016: 'Chan & Williams 2016', wy2014: 'Williams & Yu 2014', avww2016: 'Abboud, Vassilevska Williams & Wang 2016',
+  rv2013: 'Roditty & Vassilevska Williams 2013', cllrstv2014: 'Chechik et al. 2014', brsvw2018: 'Backurs et al. 2018',
+  wf1974: 'Wagner & Fischer 1974', mp1980: 'Masek & Paterson 1980', bi2015: 'Backurs & Indyk 2015',
+  bk2015: 'Bringmann & Künnemann 2015', abv2015: 'Abboud, Backurs & Vassilevska Williams 2015', an2020: 'Andoni & Nosatzki 2020',
+  ahvww2016: 'Abboud et al. 2016', gs2018: 'Gold & Sharir 2018', ag1995: 'Alt & Godau 1995', bringmann2014: 'Bringmann 2014',
+  bbmm2017: 'Buchin et al. 2017', thompson1968: 'Thompson 1968', bi2016: 'Backurs & Indyk 2016',
+  bgl2017: 'Bringmann, Grønlund & Larsen 2017', sw1981: 'Smith & Waterman 1981',
+  avww2014: 'Abboud, Vassilevska Williams & Weimann 2014', bringmann2017: 'Bringmann 2017', kx2017: 'Koiliaris & Xu 2017',
+  abhs2022: 'Abboud, Bringmann, Hermelin & Shabtay 2019', avwy2015: 'Abboud, Vassilevska Williams & Yu 2015',
+  fredman1975: 'Fredman 1975', hs1977: 'Hunt & Szymanski 1977', ad1999: 'Aldous & Diaconis 1999',
+  go1995: 'Gajentaan & Overmars 1995', bdp2005: 'Baran, Demaine & Pătraşcu 2005', chan2018: 'Chan 2018',
+  klm2019: 'Kane, Lovett & Moran 2019', patrascu2010: 'Pătraşcu 2010', kpp2016: 'Kopelowitz, Pettie & Porat 2016',
+  ch2020: 'Chan & He 2020', vww2013: 'Vassilevska Williams & Williams 2013', gp2014: 'Grønlund & Pettie 2014',
+  eos1986: "Edelsbrunner, O'Rourke & Seidel 1986", bhp2001: 'Barequet & Har-Peled 2001', bpvz2014: 'Björklund et al. 2014',
+  vww2018: 'Vassilevska Williams & Williams 2010', williams2014: 'Williams 2014', fredman1976: 'Fredman 1976',
+  seidel1995: 'Seidel 1995', fm1971: 'Fischer & Meyer 1971', munro1971: 'Munro 1971', furman1970: 'Furman 1970',
+  rvw2011: 'Roditty & Vassilevska Williams 2011', agvw2015: 'Abboud, Grandoni & Vassilevska Williams 2015',
+  brandes2001: 'Brandes 2001', lvww2018: 'Lincoln, Vassilevska Williams & Williams 2018', bdt2016: 'Backurs, Dikkala & Tzamos 2016',
+  tt1998: 'Tamaki & Tokuyama 1998', dmrw2009: 'Demaine et al. 2009', bgmw2018: 'Bringmann et al. 2018', cmww2019: 'Cygan et al. 2017',
+  kps2017: 'Künnemann, Paturi & Schneider 2017', bcdeh2006: 'Bremner et al. 2006', bis2017: 'Backurs, Indyk & Schmidt 2017',
+  lrc2014: 'Laber, Bardales Roncalla & Cicalese 2014', adv2025: 'Alman et al. 2025', afklm2024: 'Abboud et al. 2024',
+  np1985: 'Nešetřil & Poljak 1985', abv2015c: 'Abboud, Backurs & Vassilevska Williams 2015', hkns2015: 'Henzinger et al. 2015',
+  lw2017: 'Larsen & Williams 2017', avw2014: 'Abboud & Vassilevska Williams 2014', ir1978: 'Itai & Rodeh 1978',
+  valiant1975: 'Valiant 1975', lee2002: 'Lee 2002', bgsvw2016: 'Bringmann et al. 2016', chang2016: 'Chang 2016',
+  benor1983: 'Ben-Or 1983', ps1985: 'Preparata & Shamos 1985', ht2002: 'Han & Thorup 2002', graham1972: 'Graham 1972',
+  yao1981: 'Yao 1981', ks1986: 'Kirkpatrick & Seidel 1986', sh1975: 'Shamos & Hoey 1975', rabin1976: 'Rabin 1976',
+  km1995: 'Khuller & Matias 1995', fortune1987: 'Fortune 1987', brown1979: 'Brown 1979', es1986: 'Edelsbrunner & Seidel 1986',
+  ph1977: 'Preparata & Hong 1977',
 };
 
 // --------------------------------------------------------------- per-graph state
 // One context per tab; switchTab() copies a context into these variables, so the
 // rest of the code always works on the graph that is showing.
-let tab, categories, nodes, edges, CAT_ORDER, ROOT, byId, edgeById, outE, inE, parentEdge;
+let tab, categories, nodes, edges, CAT_ORDER, ROOT, ROOTS, isRoot, byId, edgeById, outE, inE, parentEdge, y2026, STATUS;
 let implied, impliedById, pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group;
 const CTX = {};
 function snapshot() {
-  return { tab, categories, nodes, edges, CAT_ORDER, ROOT, byId, edgeById, outE, inE, parentEdge, implied, impliedById,
-    pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group };
+  return { tab, categories, nodes, edges, CAT_ORDER, ROOT, ROOTS, isRoot, byId, edgeById, outE, inE, parentEdge, y2026, STATUS,
+    implied, impliedById, pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group };
 }
 function restore(c) {
-  ({ tab, categories, nodes, edges, CAT_ORDER, ROOT, byId, edgeById, outE, inE, parentEdge, implied, impliedById,
-    pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group } = c);
+  ({ tab, categories, nodes, edges, CAT_ORDER, ROOT, ROOTS, isRoot, byId, edgeById, outE, inE, parentEdge, y2026, STATUS,
+    implied, impliedById, pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group } = c);
 }
 
 // ------------------------------------------------------------------ graph
 function prepareGraph(key, data) {
   tab = key;
   ({ categories, nodes, edges } = data);
+  y2026 = data.y2026 || null;
   CAT_ORDER = Object.keys(categories);
   byId = new Map(nodes.map(n => [n.id, n]));
   for (const e of edges) e.id = `${e.from}>${e.to}`;
@@ -74,9 +108,14 @@ function prepareGraph(key, data) {
       parentEdge.set(e.to, e);
     }
   }
-  const roots = nodes.filter(n => !parentEdge.has(n.id));
-  if (roots.length !== 1) console.warn(key, 'expected one root, found', roots.map(n => n.id));
-  ROOT = roots[0].id;
+  // Roots: problems with no canonical reduction into them (the hypotheses on the
+  // P map). A node marked `near` has none either, but is laid out beside the
+  // problem it names instead of being treated as a root.
+  ROOTS = nodes.filter(n => !parentEdge.has(n.id) && !n.near).map(n => n.id);
+  if (!ROOTS.length) console.error(key, 'no root');
+  ROOT = ROOTS[0];
+  const rootSet = new Set(ROOTS);
+  isRoot = id => rootSet.has(id);
   const byPrimary = (a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0);
   for (const list of outE.values()) list.sort(byPrimary);
   for (const list of inE.values()) list.sort(byPrimary);
@@ -97,8 +136,37 @@ function prepareGraph(key, data) {
     const p = pathFrom(bfs(e.from, e), e.to);
     if (p.length >= 2) e.alsoPath = p;
   }
+  STATUS = y2026 ? statuses() : new Map();
   layout();
 }
+
+// What the 2026 refutation of 3SUM and APSP did to each problem, read off the
+// arrows: a problem with a path of reductions into something the paper solves
+// gets a faster algorithm (a refuted hypothesis, if it is one); a problem whose
+// hardness came only from refuted hypotheses loses its lower bound; a problem
+// that also hangs below a standing hypothesis keeps one ("kept").
+function statuses() {
+  const st = new Map();
+  const solved = new Set(y2026.solved);
+  const fast = new Set(solved);
+  const q = [...solved];
+  while (q.length) {
+    const v = q.shift();
+    for (const e of inE.get(v)) if (!fast.has(e.from)) { fast.add(e.from); q.push(e.from); }
+  }
+  for (const n of nodes) {
+    if (solved.has(n.id)) { st.set(n.id, 'solved'); continue; }
+    if (fast.has(n.id)) { st.set(n.id, n.hypothesis ? 'refuted' : 'faster'); continue; }
+    const anc = new Set([n.id]), stack = [n.id];
+    while (stack.length) for (const e of inE.get(stack.pop())) if (!anc.has(e.from)) { anc.add(e.from); stack.push(e.from); }
+    const roots = [...anc].filter(id => isRoot(id));
+    const standing = roots.filter(id => !fast.has(id));
+    if (roots.length && !standing.length) st.set(n.id, 'lost');
+    else if (roots.some(id => fast.has(id))) st.set(n.id, 'kept');
+  }
+  return st;
+}
+const refutedNow = id => STATUS.get(id) === 'refuted' || (STATUS.get(id) === 'solved' && byId.get(id).hypothesis);
 
 function chainTo(id) {                         // canonical edges root -> ... -> id
   const out = [];
@@ -130,52 +198,118 @@ function pathFrom(prev, target) {
 // ----------------------------------------------------------------- layout
 const LEVEL_H = 40, SPACING = 44, MIN_RING = 40;
 function layout() {
-  const depth = new Map([[ROOT, 0]]);
   pos = new Map();
   const kids = new Map(nodes.map(n => [n.id, []]));
   for (const e of edges) if (e.primary) kids.get(e.from).push(e.to);
-  const leaves = new Map();
-  const countLeaves = id => {
+  for (const n of nodes) if (n.near && !parentEdge.has(n.id)) kids.get(n.near).push(n.id);
+  const leaves = new Map(), depth = new Map();
+  const walk = (id, d) => {
+    depth.set(id, d);
     const k = kids.get(id);
-    const c = k.length ? k.reduce((s, c2) => s + countLeaves(c2), 0) : 1;
+    const c = k.length ? k.reduce((s2, c2) => s2 + walk(c2, d + 1), 0) : 1;
     leaves.set(id, c);
     return c;
   };
-  countLeaves(ROOT);
+  for (const id of ROOTS) walk(id, 0);
   for (const list of kids.values()) {
     list.sort((a, b) => CAT_ORDER.indexOf(byId.get(a).cat) - CAT_ORDER.indexOf(byId.get(b).cat)
       || leaves.get(b) - leaves.get(a) || a.localeCompare(b));
   }
+  const maxD = Math.max(...depth.values());
+  const height = d => (maxD / 2 - d) * LEVEL_H;
+  const subtree = id => [id, ...kids.get(id).flatMap(subtree)];
+
+  if (ROOTS.length === 1) {
+    for (const p of radial(ROOT, nodes.map(n => n.id), kids, leaves, depth)) {
+      pos.set(p.id, new THREE.Vector3(p.x, height(p.d), p.z));
+    }
+  } else {
+    // Several roots (the hypotheses of the P map): each one's tree becomes its
+    // own cone, and the cones are packed together like discs, pulled toward the
+    // middle and toward the cones they share reductions with, so the reductions
+    // between families show up as arcs between neighboring cones.
+    const order = ROOTS.slice().sort((a, b) => CAT_ORDER.indexOf(byId.get(a).cat) - CAT_ORDER.indexOf(byId.get(b).cat)
+      || leaves.get(b) - leaves.get(a));
+    const coneOf = new Map();
+    const cones = order.map((id, i) => {
+      const members = subtree(id);
+      for (const m of members) if (!coneOf.has(m)) coneOf.set(m, i);
+      const P = radial(id, members, kids, leaves, depth);
+      const rho = Math.max(...P.map(p => Math.hypot(p.x, p.z))) + CONE_PAD;
+      const a = Math.PI * 2 * i / order.length;
+      return { P, rho, x: Math.cos(a) * 120, z: Math.sin(a) * 120 };
+    });
+    const links = new Map();                   // cross-family reductions, counted per pair of cones
+    for (const e of edges) {
+      const i = coneOf.get(e.from), j = coneOf.get(e.to);
+      if (i === undefined || j === undefined || i === j) continue;
+      const k = i < j ? `${i},${j}` : `${j},${i}`;
+      links.set(k, (links.get(k) || 0) + 1);
+    }
+    for (let it = 0; it < 500; it++) {
+      for (const c of cones) { c.x *= 0.985; c.z *= 0.985; }          // gravity toward the middle
+      for (const [k, w] of links) {
+        const [i, j] = k.split(',').map(Number), A = cones[i], B = cones[j];
+        const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) + 1e-6;
+        const pull = Math.min(0.02 * w, 0.08) * (d - A.rho - B.rho - CONE_GAP) / d;
+        if (pull > 0) { A.x += dx * pull; A.z += dz * pull; B.x -= dx * pull; B.z -= dz * pull; }
+      }
+      for (let i = 0; i < cones.length; i++) for (let j = i + 1; j < cones.length; j++) {
+        const A = cones[i], B = cones[j];
+        const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) + 1e-6;
+        const overlap = A.rho + B.rho + CONE_GAP - d;
+        if (overlap > 0) {
+          const ux = dx / d, uz = dz / d, wa = B.rho / (A.rho + B.rho), wb = 1 - wa;
+          A.x -= ux * overlap * wa; A.z -= uz * overlap * wa;
+          B.x += ux * overlap * wb; B.z += uz * overlap * wb;
+        }
+      }
+    }
+    for (const c of cones) for (const p of c.P) if (!pos.has(p.id)) pos.set(p.id, new THREE.Vector3(c.x + p.x, height(p.d), c.z + p.z));
+  }
+  for (const n of nodes) if (!pos.has(n.id)) { console.warn(tab, 'not placed', n.id); pos.set(n.id, new THREE.Vector3()); }
+  const bbox = new THREE.Box3();
+  for (const p of pos.values()) bbox.expandByPoint(p);
+  center = bbox.getCenter(new THREE.Vector3());
+  sphere = new THREE.Sphere();
+  bbox.getBoundingSphere(sphere);
+}
+const CONE_PAD = 24, CONE_GAP = 34, CONE_SPACING = 60;
+
+// One tree laid out around its root: each level is a ring whose circumference
+// fits its problems, children get angles in proportion to their leaves, and a
+// short force relaxation spreads crowded spots. Returns local {id, d, x, z}.
+function radial(rootId, members, kids, leaves, depth) {
+  const inTree = new Set(members);
   const ang = new Map();
-  const place = (id, a0, a1, d) => {
+  const place = (id, a0, a1) => {
     ang.set(id, (a0 + a1) / 2);
-    depth.set(id, d);
     let a = a0;
     for (const c of kids.get(id)) {
       const span = (a1 - a0) * leaves.get(c) / leaves.get(id);
-      place(c, a, a + span, d + 1);
+      place(c, a, a + span);
       a += span;
     }
   };
-  place(ROOT, 0, Math.PI * 2, 0);
-  const maxD = Math.max(...depth.values());
-  // each level is a ring whose circumference fits its problems
+  place(rootId, 0, Math.PI * 2);
   const perLevel = new Map();
-  for (const d of depth.values()) perLevel.set(d, (perLevel.get(d) || 0) + 1);
-  const ringR = d => d === 0 ? 0 : Math.max(MIN_RING, perLevel.get(d) * SPACING / (2 * Math.PI));
-  const P = nodes.map(n => {
-    const d = depth.get(n.id) ?? maxD, a = ang.get(n.id) ?? 0;
-    return { id: n.id, d, x: Math.cos(a) * ringR(d), z: Math.sin(a) * ringR(d), y: (maxD / 2 - d) * LEVEL_H };
+  for (const id of members) perLevel.set(depth.get(id), (perLevel.get(depth.get(id)) || 0) + 1);
+  const spacing = ROOTS.length > 1 ? CONE_SPACING : SPACING;   // cones have room to spread
+  const ringR = d => d === 0 ? 0 : Math.max(MIN_RING, perLevel.get(d) * spacing / (2 * Math.PI));
+  const P = members.map(id => {
+    const d = depth.get(id), a = ang.get(id) ?? 0;
+    return { id, d, x: Math.cos(a) * ringR(d), z: Math.sin(a) * ringR(d) };
   });
   const idx = new Map(P.map((p, i) => [p.id, i]));
-  const springs = edges.map(e => [idx.get(e.from), idx.get(e.to), e.primary ? 0.012 : 0.004]);
+  const springs = edges.filter(e => inTree.has(e.from) && inTree.has(e.to))
+    .map(e => [idx.get(e.from), idx.get(e.to), e.primary ? 0.012 : 0.004]);
   const ITER = 600;
   for (let it = 0; it < ITER; it++) {
     const cool = 1 - it / ITER;
     const F = P.map(() => [0, 0]);
     for (let i = 0; i < P.length; i++) {
       for (let j = i + 1; j < P.length; j++) {
-        const dx = P[i].x - P[j].x, dz = P[i].z - P[j].z, dy = (P[i].y - P[j].y) / LEVEL_H;
+        const dx = P[i].x - P[j].x, dz = P[i].z - P[j].z, dy = P[i].d - P[j].d;
         const w = Math.exp(-dy * dy * 1.1);
         if (w < 0.02) continue;
         const d2 = dx * dx + dz * dz;
@@ -192,7 +326,7 @@ function layout() {
     }
     for (let i = 0; i < P.length; i++) {
       const p = P[i];
-      if (p.id === ROOT) continue;
+      if (p.id === rootId) continue;
       const r = Math.hypot(p.x, p.z) + 1e-6, target = ringR(p.d);
       F[i][0] += 0.02 * (target - r) * p.x / r;
       F[i][1] += 0.02 * (target - r) * p.z / r;
@@ -201,12 +335,7 @@ function layout() {
       p.z += Math.max(-step, Math.min(step, F[i][1]));
     }
   }
-  for (const p of P) pos.set(p.id, new THREE.Vector3(p.x, p.y, p.z));
-  const bbox = new THREE.Box3();
-  for (const p of pos.values()) bbox.expandByPoint(p);
-  center = bbox.getCenter(new THREE.Vector3());
-  sphere = new THREE.Sphere();
-  bbox.getBoundingSphere(sphere);
+  return P;
 }
 
 // ------------------------------------------------------------------ scene
@@ -261,33 +390,39 @@ const catColor = id => new THREE.Color(categories[byId.get(id).cat].color);
 function buildScene() {
   group = new THREE.Group();
   scene.add(group);
-  const rootGlow = new THREE.PointLight(categories[byId.get(ROOT).cat].color, 2.2, 260, 1.2);
-  rootGlow.position.copy(pos.get(ROOT));
-  group.add(rootGlow);
+  if (ROOTS.length === 1) {
+    const rootGlow = new THREE.PointLight(categories[byId.get(ROOT).cat].color, 2.2, 260, 1.2);
+    rootGlow.position.copy(pos.get(ROOT));
+    group.add(rootGlow);
+  }
+  const rootR = ROOTS.length === 1 ? 6.5 : 4.6;
 
   nodeObj = new Map();
   nodeMeshes = [];
   for (const n of nodes) {
     const deg = outE.get(n.id).length + inE.get(n.id).length;
-    const r = n.id === ROOT ? 6.5 : 2.5 + 0.38 * Math.sqrt(deg);
+    const root = isRoot(n.id);
+    const r = root ? rootR : 2.5 + 0.38 * Math.sqrt(deg);
     const color = catColor(n.id);
     const g = new THREE.Group();
     g.position.copy(pos.get(n.id));
     const mat = new THREE.MeshStandardMaterial({
-      color, emissive: color, emissiveIntensity: n.id === ROOT ? 0.8 : 0.35,
+      color, emissive: color, emissiveIntensity: root ? 0.8 : 0.35,
       roughness: 0.45, metalness: 0.1, transparent: true,
     });
     const mesh = new THREE.Mesh(sphereGeo, mat);
     mesh.scale.setScalar(r);
     mesh.userData = { kind: 'node', id: n.id };
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: GLOW, color, transparent: true, opacity: n.id === ROOT ? 0.55 : 0.22,
+      map: GLOW, color, transparent: true, opacity: root ? 0.55 : 0.22,
       depthWrite: false, blending: THREE.AdditiveBlending,
     }));
-    halo.scale.setScalar(r * (n.id === ROOT ? 5.5 : 5));
+    halo.scale.setScalar(r * (root ? 5.5 : 5));
     const div = document.createElement('div');
-    div.className = 'label' + (n.id === ROOT ? ' root' : '');
+    div.className = 'label' + (root ? ' root' : '') + (refutedNow(n.id) ? ' refuted' : '');
+    if (root && ROOTS.length > 1) div.style.color = categories[n.cat].color;
     div.textContent = n.name;
+    if (refutedNow(n.id)) div.title = 'Hypothesis refuted in 2026';
     div.addEventListener('click', ev => { ev.stopPropagation(); select({ type: 'node', id: n.id }, true); });
     div.addEventListener('pointerenter', () => setHover({ kind: 'node', id: n.id }, null));
     div.addEventListener('pointerleave', () => setHover(null, null));
@@ -430,7 +565,7 @@ function homeView() {                          // fit the bounding sphere for th
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
   // on portrait screens let the rings run off the sides a little rather than shrink everything
   const dist = sphere.radius / Math.sin(Math.min(vfov, hfov) / 2) * (camera.aspect < 1 ? 0.72 : 0.92);
-  const dir = new THREE.Vector3(0, 0.62, 1).normalize();
+  const dir = new THREE.Vector3(0, ROOTS.length > 1 ? 0.8 : 0.62, 1).normalize();
   return { target: center.clone(), pos: center.clone().addScaledVector(dir, dist) };
 }
 
@@ -459,9 +594,26 @@ let sel = null;                                // {type:'node'|'edge'|'implied'|
 let hoverTarget = null;
 let showImplied = false;
 
+let overlay = false;                          // the 2026 view on the P map
+const STATUS_COLORS = { solved: '#ffe066', refuted: '#ff6b6b', faster: '#7fd49a', lost: '#7c86a8' };
+const STATUS_TEXT = {
+  solved: 'Solved directly by the 2026 paper', refuted: 'Hypothesis refuted', faster: 'Faster algorithm follows',
+  lost: 'Lower bound lost', kept: 'Lost one lower bound, kept another', none: 'Unaffected',
+};
+function overlaySets() {                       // what the 2026 view lights up
+  const hotNodes = new Set(), hotEdges = new Set(), back = new Set();
+  for (const n of nodes) if (STATUS.has(n.id)) hotNodes.add(n.id);
+  for (const e of edges) {
+    const a = STATUS.get(e.from), b = STATUS.get(e.to);
+    const fastA = a === 'faster' || a === 'refuted' || a === 'solved', fastB = b === 'faster' || b === 'refuted' || b === 'solved';
+    if (fastA && fastB) { hotEdges.add(e.id); back.add(e.id); }      // algorithms flow back along these
+  }
+  return { hotNodes, hotEdges, hotImplied: [], back };
+}
 function highlightSets() {
   const hotNodes = new Set(), hotEdges = new Set(), hotImplied = [];
-  if (!sel) return null;
+  if (overlay && (!sel || sel.type === 'paper')) return overlaySets();
+  if (!sel || sel.type === 'paper') return null;
   if (sel.type === 'node') {
     hotNodes.add(sel.id);
     for (const e of [...inE.get(sel.id), ...outE.get(sel.id)]) { hotEdges.add(e.id); hotNodes.add(e.from); hotNodes.add(e.to); }
@@ -488,6 +640,10 @@ function applyHighlight() {
   for (const n of nodes) {
     const o = nodeObj.get(n.id);
     const on = !h || h.hotNodes.has(n.id);
+    const c = overlay && STATUS_COLORS[STATUS.get(n.id)] ? new THREE.Color(STATUS_COLORS[STATUS.get(n.id)]) : catColor(n.id);
+    o.mesh.material.color.copy(c);
+    o.mesh.material.emissive.copy(c);
+    o.halo.material.color.copy(c);
     o.mesh.material.opacity = on ? 1 : 0.16;
     o.mesh.material.emissiveIntensity = n.id === focusId ? 0.95 : o.baseEmissive;
     o.halo.material.opacity = n.id === focusId ? 0.6 : on ? o.baseHalo : 0.04;
@@ -508,7 +664,9 @@ function applyHighlight() {
     let i = 0;
     for (const id of h.hotEdges) {
       const e = edgeById.get(id);
-      for (let k = 0; k < 2; k++) flows.push({ edge: edgeObj.get(id), phase: (i * 0.37 + k * 0.5) % 1, speed: 0.22, color: catColor(e.to) });
+      const back = h.back && h.back.has(id);
+      const color = back ? new THREE.Color(STATUS_COLORS.faster) : catColor(e.to);
+      for (let k = 0; k < 2; k++) flows.push({ edge: edgeObj.get(id), phase: (i * 0.37 + k * 0.5) % 1, speed: back ? -0.22 : 0.22, color });
       i++;
     }
   }
@@ -531,6 +689,7 @@ function refreshImplied(h) {
 }
 
 function hashFor(s) {
+  if (s && s.type === 'paper') return `#${tab}/2026`;
   if (!s || s.type === 'cat') return tab === 'np' ? '' : '#' + tab;
   return '#' + (tab === 'np' ? '' : tab + '/') + s.id;
 }
@@ -541,6 +700,8 @@ function select(s, focus) {
   applyHighlight();
   if (!s || s.type === 'cat') {
     closePanel(!s);
+  } else if (s.type === 'paper') {
+    renderPanel();
   } else {
     renderPanel();
     if (focus) focusOn(s);
@@ -607,6 +768,11 @@ function chainHTML(list) {
 
 function verifyHTML(e) {
   const names = [].concat(e.check || []);
+  if (!names.length && tab === 'p') {
+    const immediate = e.technique === 'restriction' || e.technique === 'special case' || e.technique === 'direct';
+    return `<div class="verify">${immediate ? 'Immediate from the definitions, so there is nothing to machine-check.'
+      : 'Not machine-checked: the construction is summarized from the sources listed.'}</div>`;
+  }
   if (!names.length) {
     const immediate = e.technique === 'restriction';
     return `<div class="verify">${immediate ? 'Immediate from the definitions (a special case), so there is nothing to machine-check.'
@@ -619,6 +785,7 @@ function verifyHTML(e) {
     if (!c.ok) return `${tag}<b style="color:#ff8f8f">check failed</b>`;
     if (c.kind === 'counterexample') return `${tag}<b>&#10003;</b> the checker finds a counterexample to the printed version (after ${c.trials} random instance${c.trials > 1 ? 's' : ''}).`;
     if (c.kind === 'exhaustive') return `${tag}<b>&#10003;</b> checked exhaustively (${c.trials.toLocaleString()} cases).`;
+    if (c.kind === 'function') return `${tag}<b>&#10003;</b> ${c.trials} random small instances give the same output computed directly and through the reduction.`;
     return `${tag}<b>&#10003;</b> ${c.trials} random small instances (${c.yes} yes, ${c.no} no) keep their answer under the reduction, by brute force on both sides.`;
   });
   const allOk = names.every(n => CHECKS[n] && CHECKS[n].ok);
@@ -631,6 +798,7 @@ function reductionBody(e, withAlso = true) {
   if (e.steps && e.steps.length) parts.push(`<h4>Construction</h4><ul>${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`);
   if (e.why && e.why.length) parts.push(`<h4>Why it works</h4><ul>${e.why.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`);
   if (e.note) parts.push(`<p class="note">${esc(e.note)}</p>`);
+  if (e.time) parts.push(`<p class="time"><span class="lbl">Running times</span> ${esc(e.time)}</p>`);
   if (withAlso && e.alsoPath) parts.push(`<p class="meta">Also implied by the path ${chainHTML(e.alsoPath)}</p>`);
   const meta = [];
   if (e.size) meta.push(`Output size: ${esc(e.size)}`);
@@ -653,13 +821,22 @@ function nodePanel(id) {
   const cat = categories[n.cat];
   const chips = [`<span class="chip cat">${dot(id)}${esc(cat.name)}</span>`];
   if (n.gj) chips.push(`<span class="chip" title="Garey & Johnson (1979) appendix code">G&amp;J ${esc(n.gj)}</span>`);
+  if (isRoot(n.id) && n.hypothesis) chips.push(`<span class="chip">${n.proven ? 'unconditional bound' : 'hypothesis'}</span>`);
+  const st = STATUS.get(id);
+  if (st) chips.push(`<button class="chip status" data-paper="1" style="color:${STATUS_COLORS[st] || 'var(--muted)'}">${esc(st === 'refuted' || (st === 'solved' && n.hypothesis) ? 'refuted in 2026' : st === 'solved' || st === 'faster' ? 'faster since 2026' : st === 'lost' ? 'lower bound lost in 2026' : 'one lower bound lost in 2026')}</button>`);
   if (n.karp) chips.push(`<span class="chip" title="Number in Karp's 1972 list of 21">Karp #${n.karp}</span>`);
   const h = [];
   h.push(`<div class="chips">${chips.join('')}</div>`);
   h.push(`<h2>${esc(n.name)}</h2>`);
   if (n.full && n.full !== n.name) h.push(`<p class="full">${esc(n.full)}</p>`);
   if (n.play) h.push(`<p class="play"><a href="${esc(n.play.url)}">${esc(n.play.text)} &rarr;</a></p>`);
-  h.push(`<dl class="def"><dt>Instance</dt><dd>${esc(n.instance)}</dd><dt>Question</dt><dd>${esc(n.question)}</dd>${n.cert ? `<dt>${tab === 'np' ? 'Certificate (in NP)' : 'Membership'}</dt><dd>${esc(n.cert)}</dd>` : ''}</dl>`);
+  const dl = [`<dt>Instance</dt><dd>${esc(n.instance)}</dd><dt>Question</dt><dd>${esc(n.question)}</dd>`];
+  if (n.cert) dl.push(`<dt>${tab === 'np' ? 'Certificate (in NP)' : 'Membership'}</dt><dd>${esc(n.cert)}</dd>`);
+  if (n.best) dl.push(`<dt>Best known algorithm</dt><dd>${esc(n.best)}</dd>`);
+  if (n.hyp) dl.push(`<dt>${n.proven ? 'Lower bound (proved)' : 'Hypothesis'}</dt><dd>${esc(n.hyp)}</dd>`);
+  if (n.lower) dl.push(`<dt>Conditional lower bound</dt><dd>${esc(n.lower)}</dd>`);
+  h.push(`<dl class="def">${dl.join('')}</dl>`);
+  if (st) h.push(statusCard(id, st));
 
   if (n.proof) {
     h.push(`<h3>${esc(n.proof.title)}</h3><ol>${n.proof.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`);
@@ -667,9 +844,9 @@ function nodePanel(id) {
   }
   const ins = inE.get(id);
   if (ins.length) {
-    h.push(`<h3>Why it is ${TABS[tab].short}-hard</h3>`);
     const chain = chainTo(id);
-    if (chain.length > 1) h.push(`<h4>Canonical chain from ${esc(byId.get(ROOT).name)}</h4>${chainHTML(chain)}`);
+    h.push(`<h3>${chain.length ? TABS[tab].hard : 'Reductions into it'}</h3>`);
+    if (chain.length > 1) h.push(`<h4>Canonical chain from ${esc(byId.get(chain[0].from).name)}</h4>${chainHTML(chain)}`);
     h.push(`<h4>Reductions into ${esc(n.name)}</h4>`);
     h.push(ins.map(e => reductionCard(e, 'from', e.from, e.primary)).join(''));
   }
@@ -698,7 +875,8 @@ function edgePanel(id) {
   h.push(`<div class="chips">${chips.join('')}</div>`);
   h.push(`<h2>${esc(byId.get(e.from).name)} &rarr; ${esc(byId.get(e.to).name)}</h2>`);
   if (e.title) h.push(`<p class="full">${esc(e.title)}</p>`);
-  h.push(`<p class="meta">${nlink(e.from)} &le;<sub>p</sub> ${nlink(e.to)}: every instance of ${esc(byId.get(e.from).name)} maps to an instance of ${esc(byId.get(e.to).name)} with the same answer.</p>`);
+  if (tab === 'p') h.push(`<p class="meta">${nlink(e.from)} reduces to ${nlink(e.to)} by a fine-grained reduction: an algorithm for ${esc(byId.get(e.to).name)} that beats its known running time gives one for ${esc(byId.get(e.from).name)}, so ${esc(byId.get(e.to).name)} is at least as hard.</p>`);
+  else h.push(`<p class="meta">${nlink(e.from)} &le;<sub>p</sub> ${nlink(e.to)}: every instance of ${esc(byId.get(e.from).name)} maps to an instance of ${esc(byId.get(e.to).name)} with the same answer.</p>`);
   h.push(reductionBody(e));
   const chain = chainTo(e.from);
   if (chain.length) h.push(`<h3>How ${esc(byId.get(e.from).name)} gets its hardness</h3>${chainHTML(chain)}`);
@@ -712,16 +890,59 @@ function impliedPanel(id) {
   const h = [];
   h.push(`<div class="chips"><span class="chip">implied reduction</span><span class="chip">${imp.path.length} steps</span></div>`);
   h.push(`<h2>${esc(a.name)} &#8669; ${esc(b.name)}</h2>`);
-  h.push(`<p>No single published reduction between these two is drawn. Composing the reductions along the path gives one, since a composition of polynomial-time maps is again polynomial-time.</p>`);
+  h.push(tab === 'p'
+    ? `<p>No single published reduction between these two is drawn. Composing the reductions along the path usually gives one, since fine-grained reductions compose when the running times line up, though the savings in the exponent can shrink at each step.</p>`
+    : `<p>No single published reduction between these two is drawn. Composing the reductions along the path gives one, since a composition of polynomial-time maps is again polynomial-time.</p>`);
   h.push(chainHTML(imp.path));
   h.push(`<h3>The steps</h3>`);
   h.push(imp.path.map(e => `<details class="red"><summary><span class="red-head">${dot(e.from)} ${esc(byId.get(e.from).name)} <span class="from">&rarr;</span> ${esc(byId.get(e.to).name)}</span><span class="red-sub">${esc(e.title || '')}</span></summary><div class="red-body">${reductionBody(e, false)}</div></details>`).join(''));
   return h.join('');
 }
 
+// The 2026 view: how the refutation of 3SUM and APSP spreads through the map.
+function pathToSolved(id) {                    // arrows from id to something the paper solves
+  const prev = bfs(id);
+  let best = null;
+  for (const s of y2026.solved) if (prev.has(s) && (!best || pathFrom(prev, s).length < best.length)) best = pathFrom(prev, s);
+  return best || [];
+}
+function statusCard(id, st) {
+  const n = byId.get(id);
+  let body;
+  if (st === 'solved') body = `${n.hypothesis ? 'Refuted: the' : 'The'} 2026 paper gives a truly faster algorithm for this problem directly.`;
+  else if (st === 'refuted' || st === 'faster') {
+    const path = pathToSolved(id);
+    body = `${st === 'refuted' ? 'Refuted in 2026.' : 'Gets a truly faster algorithm from the 2026 paper.'} It reduces to a problem the paper solves, so the new algorithm runs back along these arrows:${chainHTML(path)}`;
+  } else if (st === 'lost') body = `Its lower bound came only from hypotheses that were refuted in 2026. No faster algorithm follows, since reductions carry algorithms only backwards, so its complexity is open again.`;
+  else body = `One of the hypotheses behind it was refuted in 2026, but it also hangs below a hypothesis that still stands, so it keeps a conditional lower bound.`;
+  return `<div class="status-card" style="border-color:${STATUS_COLORS[st] || 'var(--line)'}"><b>2026:</b> ${body} <button class="nlink" data-paper="1">About the paper</button></div>`;
+}
+function paperPanel() {
+  const by = st => nodes.filter(n => STATUS.get(n.id) === st || (st === 'refuted' && STATUS.get(n.id) === 'solved' && n.hypothesis));
+  const list = arr => arr.map(n => `<li>${dot(n.id)}${nlink(n.id)}</li>`).join('');
+  const refuted = by('refuted'), faster = nodes.filter(n => STATUS.get(n.id) === 'faster' || (STATUS.get(n.id) === 'solved' && !n.hypothesis));
+  const lost = by('lost'), kept = by('kept');
+  const standing = ROOTS.filter(id => !STATUS.has(id)).map(id => byId.get(id));
+  const h = [];
+  h.push(`<div class="chips"><span class="chip">preprint</span><span class="chip">${esc(y2026.date)}</span></div>`);
+  h.push(`<h2>What the 2026 paper changed</h2>`);
+  h.push(`<p class="full"><a href="${y2026.url}" target="_blank" rel="noopener">${esc(y2026.title)}</a>, by ${esc(y2026.authors)}.</p>`);
+  h.push(`<p>The paper solves Exact Triangle in truly subcubic time by pruning Coppersmith's algorithm for multiplying thin rectangular matrices. 3SUM and APSP already reduced to Exact Triangle, so both get truly faster algorithms ($O(n^{1.9992})$ and $O(n^{2.9995})$), and so does everything that reduces to them. On the map, the green particles carry the new algorithm backwards along the arrows.</p>`);
+  h.push(`<p class="meta">The exponent savings are tiny and the algorithms are impractical; the point is that the exponents 2 and 3 were not the truth. The authors credit Claude, an AI model, with finding the core algorithm. The paper is a preprint.</p>`);
+  h.push(`<h3>Why the direction of an arrow matters</h3><p>A reduction from A to B carries algorithms backwards, from B to A, and hardness forwards, from A to B. So when 3SUM fell, the problems that reduce to it became faster, while the problems 3SUM had been reduced to only lost the reason they were believed hard. Three collinear points in the plane is the standard example: still no faster algorithm, and no lower bound either.</p>`);
+  h.push(`<h3>Hypotheses refuted (${refuted.length})</h3><ul class="plain">${list(refuted)}</ul>`);
+  h.push(`<h3>Faster algorithms (${faster.length})</h3><ul class="plain cols">${list(faster)}</ul>`);
+  h.push(`<h3>Lower bounds lost (${lost.length})</h3><ul class="plain cols">${list(lost)}</ul>`);
+  if (kept.length) h.push(`<h3>Lost one bound, kept another (${kept.length})</h3><ul class="plain">${list(kept)}</ul>`);
+  h.push(`<h3>Still standing</h3><p>${standing.map(n => nlink(n.id)).join(', ')}, and everything that rests on them. SETH in particular is untouched: a fine-grained reduction from OV to 3SUM or APSP would now refute it.</p>`);
+  h.push(`<h3>Source</h3><ol class="refs">${refList(['av2026'])}</ol>`);
+  return h.join('');
+}
+
 function renderPanel() {
   if (!sel) return;
-  const html = sel.type === 'node' ? nodePanel(sel.id) : sel.type === 'edge' ? edgePanel(sel.id) : impliedPanel(sel.id);
+  const html = sel.type === 'node' ? nodePanel(sel.id) : sel.type === 'edge' ? edgePanel(sel.id)
+    : sel.type === 'paper' ? paperPanel() : impliedPanel(sel.id);
   panelBody.innerHTML = html;
   math(panelBody);
   panel.hidden = false;
@@ -732,13 +953,17 @@ function renderPanel() {
 function closePanel(clearSel) {
   panel.hidden = true;
   document.body.classList.remove('panel-open');
-  if (clearSel && sel && sel.type !== 'cat') { sel = null; applyHighlight(); history.replaceState(null, '', hashFor(null) || location.pathname + location.search); }
+  if (clearSel && sel && sel.type !== 'cat') {
+    if (sel.type === 'paper') setOverlay(false);
+    sel = null; applyHighlight(); history.replaceState(null, '', hashFor(null) || location.pathname + location.search);
+  }
   updateViewOffset(false);
 }
 panelBody.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-node],[data-edge],[data-implied]');
+  const t = ev.target.closest('[data-node],[data-edge],[data-implied],[data-paper]');
   if (!t) return;
   ev.preventDefault();
+  if (t.dataset.paper) { setOverlay(true); return; }
   if (t.dataset.node) select({ type: 'node', id: t.dataset.node }, true);
   else if (t.dataset.edge) select({ type: 'edge', id: t.dataset.edge }, true);
   else select({ type: 'implied', id: t.dataset.implied }, true);
@@ -827,7 +1052,7 @@ function runSearch() {
   active = 0;
   results.innerHTML = resultIds.length ? resultIds.map(([key, id], i) => {
     const c = CTX[key], n = c.nodes.find(x => x.id === id);
-    const where = key === tab ? (n.gj || '') : TABS[key].short + ' map';
+    const where = key === tab ? (n.gj || '') : TABS[key].short + ' tab';
     return `<li data-key="${key}" data-id="${id}" class="${i === 0 ? 'active' : ''}" role="option"><span class="dot" style="background:${c.categories[n.cat].color}"></span>${esc(n.name)}<span class="sub">${esc(where)}</span></li>`;
   }).join('') : '<li class="empty">No match</li>';
   results.hidden = false;
@@ -884,6 +1109,15 @@ document.getElementById('legend-toggle').addEventListener('click', () => {
 });
 const legendCats = document.getElementById('legend-cats');
 function renderLegend() {
+  if (overlay) {
+    legendCats.innerHTML = ['solved', 'refuted', 'faster', 'lost', 'kept', 'none'].map(st => {
+      const count = st === 'none' ? nodes.filter(n => !STATUS.has(n.id)).length : nodes.filter(n => STATUS.get(n.id) === st).length;
+      if (!count) return '';
+      const color = STATUS_COLORS[st] || (st === 'kept' ? 'var(--muted)' : 'var(--faint)');
+      return `<li class="static"><span class="dot" style="background:${color}"></span>${STATUS_TEXT[st]} <span style="color:var(--faint)">${count}</span></li>`;
+    }).join('');
+    return;
+  }
   legendCats.innerHTML = CAT_ORDER.map(c => {
     const count = nodes.filter(n => n.cat === c).length;
     return `<li data-cat="${c}"><span class="dot" style="background:${categories[c].color}"></span>${esc(categories[c].name)} <span style="color:var(--faint)">${count}</span></li>`;
@@ -903,6 +1137,7 @@ function switchTab(key, animate = true) {
   if (tab && CTX[tab]) {
     if (impliedSel) { impliedSel.parent.remove(impliedSel); impliedSel = null; }
     sel = null;
+    overlay = false;
     applyHighlight();
     showGroup(tab, false);
   }
@@ -914,6 +1149,9 @@ function switchTab(key, animate = true) {
     b.setAttribute('aria-selected', String(on));
   }
   document.getElementById('tagline-text').textContent = TABS[key].tagline;
+  btn2026.hidden = !y2026;
+  btn2026.classList.remove('on');
+  btn2026.setAttribute('aria-pressed', 'false');
   document.getElementById('counts').textContent = `${nodes.length} problems, ${edges.length} reductions, ${implied.length} implied.`;
   renderLegend();
   closePanel(false);
@@ -926,6 +1164,20 @@ function switchTab(key, animate = true) {
   if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
 }
 for (const b of tabButtons) b.addEventListener('click', () => { if (b.dataset.tab !== tab) switchTab(b.dataset.tab); });
+
+// The 2026 button (P map only): color every problem by what the refutation of
+// 3SUM and APSP did to it, and explain the paper in the panel.
+const btn2026 = document.getElementById('btn-2026');
+function setOverlay(on) {
+  overlay = on;
+  btn2026.classList.toggle('on', on);
+  btn2026.setAttribute('aria-pressed', String(on));
+  document.body.classList.toggle('overlay-2026', on);
+  renderLegend();
+  if (on) select({ type: 'paper' }, false);
+  else { if (sel && sel.type === 'paper') { sel = null; closePanel(false); } applyHighlight(); }
+}
+btn2026.addEventListener('click', () => setOverlay(!overlay));
 
 window.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') {
@@ -997,9 +1249,9 @@ function checkSummary(key) {
 }
 const instances = Object.values(CHECKS).reduce((s, c) => s + (c.kind === 'random' ? c.trials : 0), 0);
 {
-  const np = checkSummary('np'), ps = CTX.pspace ? checkSummary('pspace') : null;
+  const np = checkSummary('np'), ps = CTX.pspace ? checkSummary('pspace') : null, pp = CTX.p ? checkSummary('p') : null;
   document.getElementById('about-checks').innerHTML = Object.keys(CHECKS).length
-    ? `${np.checked} of the ${np.total} NP reductions${ps ? ` and ${ps.checked} of the ${ps.total} PSPACE reductions` : ''} are tested by a program: it builds each construction on random small instances (${instances.toLocaleString()} in all, both yes and no) and solves both sides by brute force, or for games by searching the whole game tree. Gadgets are checked on every case. The other arrows are special cases or are summarized from the papers, and each one says which.`
+    ? `${np.checked} of the ${np.total} NP reductions${ps ? `, ${ps.checked} of the ${ps.total} PSPACE reductions` : ''}${pp ? ` and ${pp.checked} of the ${pp.total} reductions inside P` : ''} are tested by a program: it builds each construction on random small instances (${instances.toLocaleString()} in all, both yes and no) and solves both sides by brute force, or for games by searching the whole game tree. Gadgets are checked on every case. The other arrows are special cases or are summarized from the papers, and each one says which.`
     : `Machine-check results (js/checks.js) are missing; run <code>python -B tools/verify_reductions.py</code>.`;
 }
 
@@ -1007,10 +1259,11 @@ const instances = Object.values(CHECKS).reduce((s, c) => s + (c.kind === 'random
 function fromHash() {
   const raw = decodeURIComponent(location.hash.slice(1));
   let key = 'np', id = raw;
-  const m = raw.match(/^(np|pspace)(?:\/(.*))?$/);
+  const m = raw.match(/^(np|pspace|p)(?:\/(.*))?$/);
   if (m && CTX[m[1]]) { key = m[1]; id = m[2] || ''; }
   if (key !== tab) switchTab(key, false);
   if (!id) { if (sel) select(null); return; }
+  if (id === '2026' && y2026) { setOverlay(true); return; }
   if (byId.has(id)) select({ type: 'node', id }, true);
   else if (edgeById.has(id)) select({ type: 'edge', id }, true);
   else if (impliedById.has(id)) select({ type: 'implied', id }, true);
@@ -1031,7 +1284,7 @@ const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function stepFlows(layer, time) {
   const arr = layer.pts.geometry.getAttribute('position');
   layer.flows.forEach((f, i) => {
-    const u = (f.phase + time * f.speed) % 1;
+    const u = (((f.phase + time * f.speed) % 1) + 1) % 1;
     const t = f.edge.t0 + (f.edge.t1 - f.edge.t0) * u;
     f.edge.curve.getPoint(t, tmp);
     arr.setXYZ(i, tmp.x, tmp.y, tmp.z);
@@ -1072,12 +1325,12 @@ function animate() {
     const d = camera.position.distanceTo(o.group.position);
     let a = Math.max(0.3, Math.min(1, 1.35 - d / 520));
     if (o.dim) a = 0.12;
-    if (id === ROOT) a = Math.max(a, 0.9);
+    if (isRoot(id)) a = Math.max(a, 0.9);
     const s = a.toFixed(2);
     if (o.div.style.opacity !== s) o.div.style.opacity = s;
   }
   const pulse = 0.5 + 0.08 * Math.sin(time * 1.6);
-  nodeObj.get(ROOT).halo.material.opacity = sel && nodeObj.get(ROOT).dim ? 0.08 : pulse;
+  for (const id of ROOTS) { const o = nodeObj.get(id); o.halo.material.opacity = o.dim ? 0.08 : pulse; }
 
   stepFlows(ambient, time);
   stepFlows(hot, time);

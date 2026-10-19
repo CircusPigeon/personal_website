@@ -1,6 +1,6 @@
 // Written by tools/verify_reductions.py; do not edit by hand.
 window.HARDNESS_CHECKS = {
- "date": "2026-10-13",
+ "date": "2026-10-19",
  "checks": {
   "clause gadgets": {
    "name": "clause gadgets",
@@ -599,6 +599,254 @@ window.HARDNESS_CHECKS = {
    "ok": true,
    "kind": "exhaustive",
    "trials": 18,
+   "yes": 0,
+   "no": 0
+  },
+  "CNF-SAT -> Orthogonal Vectors (Williams split and list)": {
+   "name": "CNF-SAT -> Orthogonal Vectors (Williams split and list)",
+   "ok": true,
+   "kind": "random",
+   "trials": 200,
+   "yes": 104,
+   "no": 96
+  },
+  "Hitting Set -> Orthogonal Vectors (block-and-remove self-reduction)": {
+   "name": "Hitting Set -> Orthogonal Vectors (block-and-remove self-reduction)",
+   "ok": true,
+   "kind": "random",
+   "trials": 200,
+   "yes": 148,
+   "no": 52
+  },
+  "Orthogonal Vectors -> Diameter 2 vs 3 (Roditty-Vassilevska Williams)": {
+   "name": "Orthogonal Vectors -> Diameter 2 vs 3 (Roditty-Vassilevska Williams)",
+   "ok": true,
+   "kind": "random",
+   "trials": 200,
+   "yes": 115,
+   "no": 85
+  },
+  "Backurs-Indyk vector gadgets (Theorem 2, scaled constants)": {
+   "name": "Backurs-Indyk vector gadgets (Theorem 2, scaled constants)",
+   "ok": true,
+   "kind": "exhaustive",
+   "trials": 170,
+   "yes": 0,
+   "no": 0
+  },
+  "Orthogonal Vectors -> Edit Distance (Backurs-Indyk, scaled constants)": {
+   "name": "Orthogonal Vectors -> Edit Distance (Backurs-Indyk, scaled constants)",
+   "ok": true,
+   "kind": "random",
+   "trials": 30,
+   "yes": 11,
+   "no": 19
+  },
+  "Most-Orthogonal Vectors -> Weighted LCS (Abboud-Backurs-Vassilevska Williams)": {
+   "name": "Most-Orthogonal Vectors -> Weighted LCS (Abboud-Backurs-Vassilevska Williams)",
+   "ok": true,
+   "kind": "random",
+   "trials": 150,
+   "yes": 129,
+   "no": 21
+  },
+  "Weighted LCS -> LCS (repeat each letter by its weight)": {
+   "name": "Weighted LCS -> LCS (repeat each letter by its weight)",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
+  "Ulam distance -> LIS (relabel by position)": {
+   "name": "Ulam distance -> LIS (relabel by position)",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
+  "LIS -> LCS (sorted distinct values)": {
+   "name": "LIS -> LCS (sorted distinct values)",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
+  "Convolution 3SUM -> 3SUM (pack index with value)": {
+   "name": "Convolution 3SUM -> 3SUM (pack index with value)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 127,
+   "no": 173
+  },
+  "3SUM -> GeomBase (Gajentaan-Overmars)": {
+   "name": "3SUM -> GeomBase (Gajentaan-Overmars)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 182,
+   "no": 118
+  },
+  "GeomBase -> 3SUM (back to sums)": {
+   "name": "GeomBase -> 3SUM (back to sums)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 153,
+   "no": 147
+  },
+  "Collinearity -> Point on 3 Lines (shear, then duality)": {
+   "name": "Collinearity -> Point on 3 Lines (shear, then duality)",
+   "ok": true,
+   "kind": "random",
+   "trials": 200,
+   "yes": 107,
+   "no": 93
+  },
+  "APSP -> (min,+) product (repeated squaring)": {
+   "name": "APSP -> (min,+) product (repeated squaring)",
+   "ok": true,
+   "kind": "function",
+   "trials": 200,
+   "yes": 0,
+   "no": 0
+  },
+  "(min,+) product -> APSP (three-layer graph)": {
+   "name": "(min,+) product -> APSP (three-layer graph)",
+   "ok": true,
+   "kind": "function",
+   "trials": 200,
+   "yes": 0,
+   "no": 0
+  },
+  "(min,+) product -> Negative Triangle (Vassilevska Williams-Williams)": {
+   "name": "(min,+) product -> Negative Triangle (Vassilevska Williams-Williams)",
+   "ok": true,
+   "kind": "function",
+   "trials": 120,
+   "yes": 0,
+   "no": 0
+  },
+  "Negative Triangle -> (min,+) product": {
+   "name": "Negative Triangle -> (min,+) product",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 261,
+   "no": 39
+  },
+  "Negative Triangle -> Metricity": {
+   "name": "Negative Triangle -> Metricity",
+   "ok": true,
+   "kind": "random",
+   "trials": 200,
+   "yes": 174,
+   "no": 26
+  },
+  "(max,+) convolution -> Convolution upper bound (Cygan et al. Thm 7)": {
+   "name": "(max,+) convolution -> Convolution upper bound (Cygan et al. Thm 7)",
+   "ok": true,
+   "kind": "function",
+   "trials": 150,
+   "yes": 0,
+   "no": 0
+  },
+  "Convolution upper bound -> Superadditivity Testing (Cygan et al. Thm 6)": {
+   "name": "Convolution upper bound -> Superadditivity Testing (Cygan et al. Thm 6)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 123,
+   "no": 177
+  },
+  "Superadditivity Testing -> Unbounded Knapsack (Cygan et al. Thm 5, D enlarged)": {
+   "name": "Superadditivity Testing -> Unbounded Knapsack (Cygan et al. Thm 5, D enlarged)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 173,
+   "no": 127
+  },
+  "Superadditivity Testing -> Unbounded Knapsack (Cygan et al. Thm 5, AS PRINTED)": {
+   "name": "Superadditivity Testing -> Unbounded Knapsack (Cygan et al. Thm 5, AS PRINTED)",
+   "ok": true,
+   "kind": "counterexample",
+   "trials": 4,
+   "yes": 0,
+   "no": 0
+  },
+  "Unbounded Knapsack -> 0/1 Knapsack (Cygan et al. Thm 3)": {
+   "name": "Unbounded Knapsack -> 0/1 Knapsack (Cygan et al. Thm 3)",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
+  "BMM -> Triangle Detection (find and delete)": {
+   "name": "BMM -> Triangle Detection (find and delete)",
+   "ok": true,
+   "kind": "function",
+   "trials": 200,
+   "yes": 0,
+   "no": 0
+  },
+  "Triangle Detection -> BMM (square the adjacency matrix)": {
+   "name": "Triangle Detection -> BMM (square the adjacency matrix)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 80,
+   "no": 220
+  },
+  "BMM -> Transitive Closure (three-layer graph)": {
+   "name": "BMM -> Transitive Closure (three-layer graph)",
+   "ok": true,
+   "kind": "function",
+   "trials": 200,
+   "yes": 0,
+   "no": 0
+  },
+  "Element Distinctness -> Sorting (compare neighbors)": {
+   "name": "Element Distinctness -> Sorting (compare neighbors)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 177,
+   "no": 123
+  },
+  "Sorting -> Convex Hull (lift to a parabola)": {
+   "name": "Sorting -> Convex Hull (lift to a parabola)",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
+  "Element Distinctness -> Closest Pair (distance zero)": {
+   "name": "Element Distinctness -> Closest Pair (distance zero)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 202,
+   "no": 98
+  },
+  "Closest Pair -> Euclidean MST (shortest tree edge)": {
+   "name": "Closest Pair -> Euclidean MST (shortest tree edge)",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
+  "Delaunay Triangulation -> 3D Convex Hull (lift to a paraboloid)": {
+   "name": "Delaunay Triangulation -> 3D Convex Hull (lift to a paraboloid)",
+   "ok": true,
+   "kind": "function",
+   "trials": 150,
    "yes": 0,
    "no": 0
   }

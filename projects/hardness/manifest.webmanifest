@@ -2,7 +2,7 @@
   "id": "/hardness",
   "name": "Hardness",
   "short_name": "Hardness",
-  "description": "3D maps of NP-complete and PSPACE-hard problems and the reductions between them.",
+  "description": "3D maps of hard problems and the reductions between them: NP, PSPACE, and fine-grained hardness inside P.",
   "start_url": "/hardness",
   "scope": "/hardness",
   "display": "standalone",
