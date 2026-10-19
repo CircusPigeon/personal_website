@@ -881,6 +881,102 @@ window.HARDNESS_CHECKS = {
    "trials": 150,
    "yes": 0,
    "no": 0
+  },
+  "Negative Triangle -> Minimum Weight Cycle (add 8M, VWW Thm F.3)": {
+   "name": "Negative Triangle -> Minimum Weight Cycle (add 8M, VWW Thm F.3)",
+   "ok": true,
+   "kind": "random",
+   "trials": 200,
+   "yes": 106,
+   "no": 94
+  },
+  "Minimum Triangle -> Second Shortest Simple Path (VWW Thm F.4)": {
+   "name": "Minimum Triangle -> Second Shortest Simple Path (VWW Thm F.4)",
+   "ok": true,
+   "kind": "function",
+   "trials": 150,
+   "yes": 0,
+   "no": 0
+  },
+  "Negative Triangle -> Radius (AGVW Lemma 2.3)": {
+   "name": "Negative Triangle -> Radius (AGVW Lemma 2.3)",
+   "ok": true,
+   "kind": "random",
+   "trials": 100,
+   "yes": 51,
+   "no": 49
+  },
+  "Negative Triangle -> Median (AGVW Lemma 2.4)": {
+   "name": "Negative Triangle -> Median (AGVW Lemma 2.4)",
+   "ok": true,
+   "kind": "random",
+   "trials": 100,
+   "yes": 50,
+   "no": 50
+  },
+  "(min,+) convolution -> (min,+) products of sqrt(n) blocks (Bremner et al. Thm 13)": {
+   "name": "(min,+) convolution -> (min,+) products of sqrt(n) blocks (Bremner et al. Thm 13)",
+   "ok": true,
+   "kind": "function",
+   "trials": 200,
+   "yes": 0,
+   "no": 0
+  },
+  "Superadditivity Testing -> Max Consecutive Subsums (Cygan et al. Thm 18)": {
+   "name": "Superadditivity Testing -> Max Consecutive Subsums (Cygan et al. Thm 18)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 173,
+   "no": 127
+  },
+  "Max Consecutive Subsums -> (max,+) convolution of prefix sums": {
+   "name": "Max Consecutive Subsums -> (max,+) convolution of prefix sums",
+   "ok": true,
+   "kind": "function",
+   "trials": 300,
+   "yes": 0,
+   "no": 0
+  },
+  "OMv (one vector pair) -> s-t Reachability": {
+   "name": "OMv (one vector pair) -> s-t Reachability",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 148,
+   "no": 152
+  },
+  "Multiphase -> Dynamic Reachability (Patrascu)": {
+   "name": "Multiphase -> Dynamic Reachability (Patrascu)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 82,
+   "no": 218
+  },
+  "Hitting Set -> Radius 2 vs 3 (AVWW16 Thm 1.1)": {
+   "name": "Hitting Set -> Radius 2 vs 3 (AVWW16 Thm 1.1)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 138,
+   "no": 162
+  },
+  "Orthogonal Vectors -> Hamming Closest Pair (Alman-Williams Thm 1.4)": {
+   "name": "Orthogonal Vectors -> Hamming Closest Pair (Alman-Williams Thm 1.4)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 227,
+   "no": 73
+  },
+  "Edit Distance <= DTW of interleaved strings (ABV Lemma 7)": {
+   "name": "Edit Distance <= DTW of interleaved strings (ABV Lemma 7)",
+   "ok": true,
+   "kind": "random",
+   "trials": 200,
+   "yes": 158,
+   "no": 42
   }
  }
 };
