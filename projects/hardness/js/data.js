@@ -1510,7 +1510,7 @@
       why: [
         r`All numbers stay bounded by a polynomial in the input size, so 3-Partition is NP-complete in the strong sense.`,
       ],
-      note: r`Garey & Johnson (1975); in the book, Theorem 4.4 (p. 99). Key techniques only: the exact numbers are in the book, and the 4-Partition to 3-Partition step is written out in the Path Puzzles paper of Bosboom et al.`,
+      note: r`Garey & Johnson (1975); in the book, Theorem 4.4 (p. 99), with the exact numbers. The 4-Partition to 3-Partition step is also written out in the Path Puzzles paper of Bosboom et al.`,
       size: r`polynomial, with polynomially bounded numbers`,
     },
     {
@@ -1606,7 +1606,7 @@
         r`Colbourn first shows triangle edge-partition remains NP-complete for tripartite graphs (using Holyer's result), then uses Hall–Ryser-style embedding to realize any such tripartite graph as the unused part of a partial Latin square.`,
       ],
       why: [r`The square can be completed iff the embedded tripartite graph can be partitioned into triangles.`],
-      note: r`Key techniques as summarized in Colbourn's abstract; the paper itself was not available to check.`,
+      note: r`From Colbourn's abstract; the paper itself was not available to check.`,
       size: r`polynomial`,
     },
     {

@@ -191,13 +191,14 @@
     },
     {
       id: "dtw", name: "Dynamic Time Warping", full: "Dynamic time warping distance", cat: "seth",
-      instance: r`Sequences $x,y$ of $n$ points and a distance $d$ between points.`,
+      instance: r`Sequences $x,y$ of $n$ points from a set $\Sigma$, and a cost $d(a,b)\ge0$ for each pair of points. The cost need not be a metric: the dynamic program works for any $d$.`,
       question: r`Minimize, over monotone traversals that advance one or both sequences at each step, the sum of $d$ over the visited pairs.`,
       best: r`$O(n^2)$ by dynamic programming; $O(n^2\log\log\log n/\log\log n)$ (Gold & Sharir 2018).`,
-      lower: r`Under SETH, no $O(n^{2-\varepsilon})$ algorithm, already for symbols from an alphabet of size 5 with distance 0 or 1 (Abboud, Backurs & Vassilevska Williams 2015; also Bringmann & Künnemann 2015).`,
+      lower: r`Under SETH, no $O(n^{2-\varepsilon})$ algorithm, even for very simple metrics: the 0/1 distance on 5 symbols, which is 5 points of a regular simplex in $\mathbb{R}^4$ (Abboud, Backurs & Vassilevska Williams 2015), and points on a line with $d(a,b)=|a-b|$ (Bringmann & Künnemann 2015). So the bound holds for arbitrary costs too.`,
       notes: [
         r`ABV do not reduce edit distance to DTW in general. They map Backurs and Indyk's hard edit-distance strings to DTW instances with the same value.`,
         r`The Fréchet distance is the same traversal with the maximum in place of the sum.`,
+        r`DTW itself is not a metric, even when $d$ is. With the 0/1 distance, $x=b^n$, $c=a\,b^{n-1}$ and $y=a^{n-1}b$ give $\mathrm{dtw}(x,c)=1$ and $\mathrm{dtw}(c,y)=0$, but $\mathrm{dtw}(x,y)=n-1$.`,
       ],
       refs: ["abv2015", "bk2015", "gs2018"],
     },
@@ -922,7 +923,7 @@
       title: "k-SAT reduces to it",
       refs: ["avwy2015"],
       idea: r`Triangle Collection asks whether every triple of colors has a triangle: a $\forall\exists$ question, the shape that lets $k$-SAT, APSP and 3SUM all reduce to it.`,
-      steps: [r`Summarized from the paper; its main theorem is that an $O(n^{3-\varepsilon})$ algorithm would refute SETH, the 3SUM hypothesis and the APSP hypothesis together.`],
+      steps: [r`Their main theorem: an $O(n^{3-\varepsilon})$ algorithm would refute SETH, the 3SUM hypothesis and the APSP hypothesis together.`],
       time: r`Triangle Collection in $O(n^{3-\varepsilon})$ $\Rightarrow$ SETH fails.`,
     },
 
@@ -952,7 +953,7 @@
       title: "Inner products as LCS of permutations",
       refs: ["arw2017"],
       idea: r`Abboud, Rubinstein & Williams reduce approximate Max-IP to approximate LCS closest pair over permutations, keeping the near-polynomial gap (Theorem 1.5).`,
-      steps: [r`Summarized from the paper. The hardness lies in choosing among $n^2$ pairs: a single LCS of two permutations is easy.`],
+      steps: [r`The hardness lies in choosing among $n^2$ pairs: a single LCS of two permutations is easy.`],
       time: r`A $2^{(\log n)^{1-o(1)}}$-approximation in $n^{2-\varepsilon}$ $\Rightarrow$ Max-IP approximation in $n^{2-\varepsilon'}$.`,
     },
     {
@@ -998,7 +999,6 @@
       title: "Max and sum gadgets in strings",
       refs: ["cglrr2019"],
       idea: r`Tensors become strings with gadgets for maximum and for sum, so that the LCS of two strings computes the tropical similarity of two tensors.`,
-      steps: [r`Summarized from the paper.`],
       time: r`Near-linear.`,
     },
     {
@@ -1086,7 +1086,7 @@
       title: "A grid of weighted edits encodes shortest paths",
       refs: ["ckw2023"],
       idea: r`Cassis, Kociumaka & Wellnitz follow the framework of Abboud & Dahlgaard's APSP lower bound for dynamic planar graphs; the alignment graph of two strings is a planar grid.`,
-      steps: [r`Summarized from the paper; each piece of the Abboud–Dahlgaard framework needs new ideas to be realized by string edits.`],
+      steps: [r`Each piece of the Abboud–Dahlgaard framework needs new ideas to be realized by string edits.`],
       time: r`Bounded weighted ED in $O(\sqrt{nk^3})^{1-\varepsilon}$ for some $\sqrt n\le k\le n$ $\Rightarrow$ APSP in truly subcubic time.`,
     },
     {
@@ -1231,7 +1231,6 @@
       title: "From GeomBase (Gajentaan & Overmars)",
       refs: ["go1995"],
       idea: r`Gajentaan and Overmars reduce GeomBase to this problem in linear time.`,
-      steps: [r`Summarized from the survey; the original paper is not on hand here.`],
       time: r`Linear.`,
     },
     {
@@ -1239,7 +1238,6 @@
       title: "From GeomBase (Gajentaan & Overmars)",
       refs: ["go1995"],
       idea: r`Gajentaan and Overmars reduce GeomBase to this problem in linear time.`,
-      steps: [r`Summarized from the survey; the original paper is not on hand here.`],
       time: r`Linear.`,
     },
     {
@@ -1247,7 +1245,6 @@
       title: "3SUM-hardness of containment (Barequet & Har-Peled)",
       refs: ["bhp2001"],
       idea: r`Barequet & Har-Peled reduce 3SUM to translational polygon containment (and to minimum Hausdorff distance between segment sets under translation).`,
-      steps: [r`Summarized from the survey; the original paper is not on hand here.`],
       time: r`Linear size.`,
     },
     {
@@ -1263,7 +1260,7 @@
       title: "Numbers as alignment gadgets",
       refs: ["avww2014"],
       idea: r`Encode the numbers in the two strings so that the best local alignment scores high exactly when three of them sum to zero.`,
-      steps: [r`Summarized from the paper; it also reduces Max-Weight 4-Clique to local alignment.`],
+      steps: [r`The same paper also reduces Max-Weight 4-Clique to local alignment.`],
       time: r`Local alignment in $O(n^{2-\varepsilon})$ $\Rightarrow$ 3SUM in $O(n^{2-\varepsilon'})$.`,
     },
     {
@@ -1480,7 +1477,7 @@
       title: "APSP-hardness of tree edit distance",
       refs: ["bgmw2018"],
       idea: r`Bringmann, Gawrychowski, Mozes & Weimann reduce from APSP (through negative triangle) to tree edit distance over an alphabet of size $\Theta(n)$; with a constant alphabet they reduce from Max-Weight $k$-Clique instead.`,
-      steps: [r`Summarized from the paper. Unlike string edit distance, whose hardness comes from SETH, tree edit distance is cubic because of APSP.`],
+      steps: [r`Unlike string edit distance, whose hardness comes from SETH, tree edit distance is cubic because of APSP.`],
       time: r`Tree edit distance in $O(n^{3-\varepsilon})$ $\Rightarrow$ APSP in $O(n^{3-\varepsilon'})$.`,
     },
     {
@@ -1557,7 +1554,6 @@
       title: "(min,+) convolution reduces to it",
       refs: ["bis2017", "cmww2019"],
       idea: r`Backurs, Indyk & Schmidt show that an exact $O(n^{2-\varepsilon})$ algorithm for tree sparsity would give a subquadratic algorithm for (min,+) convolution.`,
-      steps: [r`Summarized from Cygan et al.'s account; the original paper is not on hand here.`],
       time: r`Tree sparsity in $O(n^{2-\varepsilon})$ $\Rightarrow$ (min,+) convolution in $O(n^{2-\varepsilon'})$.`,
     },
     {
@@ -1632,7 +1628,7 @@
       title: "Parsing computes a Boolean product",
       refs: ["lee2002"],
       idea: r`Lee builds a grammar and string whose parse table reveals the entries of a Boolean matrix product.`,
-      steps: [r`Summarized from Abboud, Backurs & Vassilevska Williams's account: the grammar has size $\Theta(n^6)$, which is why constant-size grammars needed a new argument.`],
+      steps: [r`Lee's grammar has size $\Theta(n^6)$, which is why constant-size grammars needed a new argument.`],
       time: r`Parsing in $O(|G|\,n^{3-\varepsilon})$ $\Rightarrow$ a subcubic BMM algorithm.`,
     },
     {

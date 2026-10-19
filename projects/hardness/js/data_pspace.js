@@ -503,7 +503,7 @@
         r`At the end, the outcome hinges on whether a large group is captured, which outweighs everything else on the board.`,
       ],
       why: [r`The player who would win the Geography game wins the capture race, and with it the game.`],
-      note: r`Key techniques only. The construction needs no ko, so it applies to every rule set.`,
+      note: r`The construction needs no ko, so it applies to every rule set.`,
       size: r`polynomial board`,
     },
     {
@@ -513,7 +513,6 @@
       idea: r`Garey & Johnson record the checkers proof as a transformation from Planar Geography: board regions act as the graph, and forced jump sequences as the moves.`,
       steps: [r`Fraenkel, Garey, Johnson, Schaefer & Yesha (1978) embed planar Geography in an $n\times n$ checkers position.`],
       why: [r`The checkers position is a win for the player to move iff the Geography instance is.`],
-      note: r`Key techniques only; see the paper for the gadgets.`,
       size: r`polynomial board`,
     },
     {
@@ -638,7 +637,6 @@
       idea: r`Culberson's original proof builds a Sokoban level that simulates a linear-space Turing machine.`,
       steps: [r`Tape cells, the head and the finite control are built from block gadgets, including an intricate crossover; pushes that would break the simulation lead to unrecoverable positions.`],
       why: [r`The level is solvable iff the machine accepts.`],
-      note: r`Key techniques only.`,
       size: r`polynomial`,
     },
     {
