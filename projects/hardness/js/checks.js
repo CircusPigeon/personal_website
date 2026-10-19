@@ -834,6 +834,14 @@ window.HARDNESS_CHECKS = {
    "yes": 202,
    "no": 98
   },
+  "Element Distinctness -> 3SUM (index-packed differences)": {
+   "name": "Element Distinctness -> 3SUM (index-packed differences)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 115,
+   "no": 185
+  },
   "Closest Pair -> Euclidean MST (shortest tree edge)": {
    "name": "Closest Pair -> Euclidean MST (shortest tree edge)",
    "ok": true,

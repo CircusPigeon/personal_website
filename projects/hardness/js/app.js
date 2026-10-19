@@ -69,7 +69,7 @@ const SHORT = {
   benor1983: 'Ben-Or 1983', ps1985: 'Preparata & Shamos 1985', ht2002: 'Han & Thorup 2002', graham1972: 'Graham 1972',
   yao1981: 'Yao 1981', ks1986: 'Kirkpatrick & Seidel 1986', sh1975: 'Shamos & Hoey 1975', rabin1976: 'Rabin 1976',
   km1995: 'Khuller & Matias 1995', fortune1987: 'Fortune 1987', brown1979: 'Brown 1979', es1986: 'Edelsbrunner & Seidel 1986',
-  ph1977: 'Preparata & Hong 1977',
+  ph1977: 'Preparata & Hong 1977', aw2015: 'Alman & Williams 2015', acw2016: 'Alman, Chan & Williams 2016',
 };
 
 // --------------------------------------------------------------- per-graph state
@@ -152,13 +152,13 @@ function statuses() {
   const q = [...solved];
   while (q.length) {
     const v = q.shift();
-    for (const e of inE.get(v)) if (!fast.has(e.from)) { fast.add(e.from); q.push(e.from); }
+    for (const e of inE.get(v)) if (e.transfer !== false && !fast.has(e.from)) { fast.add(e.from); q.push(e.from); }
   }
   for (const n of nodes) {
     if (solved.has(n.id)) { st.set(n.id, 'solved'); continue; }
     if (fast.has(n.id)) { st.set(n.id, n.hypothesis ? 'refuted' : 'faster'); continue; }
     const anc = new Set([n.id]), stack = [n.id];
-    while (stack.length) for (const e of inE.get(stack.pop())) if (!anc.has(e.from)) { anc.add(e.from); stack.push(e.from); }
+    while (stack.length) for (const e of inE.get(stack.pop())) if (e.transfer !== false && !anc.has(e.from)) { anc.add(e.from); stack.push(e.from); }
     const roots = [...anc].filter(id => isRoot(id));
     const standing = roots.filter(id => !fast.has(id));
     if (roots.length && !standing.length) st.set(n.id, 'lost');
@@ -224,48 +224,41 @@ function layout() {
       pos.set(p.id, new THREE.Vector3(p.x, height(p.d), p.z));
     }
   } else {
-    // Several roots (the hypotheses of the P map): each one's tree becomes its
-    // own cone, and the cones are packed together like discs, pulled toward the
-    // middle and toward the cones they share reductions with, so the reductions
-    // between families show up as arcs between neighboring cones.
-    const order = ROOTS.slice().sort((a, b) => CAT_ORDER.indexOf(byId.get(a).cat) - CAT_ORDER.indexOf(byId.get(b).cat)
-      || leaves.get(b) - leaves.get(a));
+    // Several roots (the hypotheses of the P map): each one's tree becomes a
+    // cone, cones of one color are packed into a group, and the groups stand
+    // around a circle, ordered so that families joined by reductions are
+    // neighbors, before being pulled in toward the middle.
     const coneOf = new Map();
-    const cones = order.map((id, i) => {
+    const cones = ROOTS.slice().sort((a, b) => leaves.get(b) - leaves.get(a) || a.localeCompare(b)).map((id, i) => {
       const members = subtree(id);
       for (const m of members) if (!coneOf.has(m)) coneOf.set(m, i);
       const P = radial(id, members, kids, leaves, depth);
-      const rho = Math.max(...P.map(p => Math.hypot(p.x, p.z))) + CONE_PAD;
-      const a = Math.PI * 2 * i / order.length;
-      return { P, rho, x: Math.cos(a) * 120, z: Math.sin(a) * 120 };
+      return { P, r: Math.max(...P.map(p => Math.hypot(p.x, p.z))) + CONE_PAD, cat: byId.get(id).cat, x: 0, z: 0 };
     });
-    const links = new Map();                   // cross-family reductions, counted per pair of cones
-    for (const e of edges) {
-      const i = coneOf.get(e.from), j = coneOf.get(e.to);
-      if (i === undefined || j === undefined || i === j) continue;
-      const k = i < j ? `${i},${j}` : `${j},${i}`;
-      links.set(k, (links.get(k) || 0) + 1);
-    }
-    for (let it = 0; it < 500; it++) {
-      for (const c of cones) { c.x *= 0.985; c.z *= 0.985; }          // gravity toward the middle
-      for (const [k, w] of links) {
-        const [i, j] = k.split(',').map(Number), A = cones[i], B = cones[j];
-        const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) + 1e-6;
-        const pull = Math.min(0.02 * w, 0.08) * (d - A.rho - B.rho - CONE_GAP) / d;
-        if (pull > 0) { A.x += dx * pull; A.z += dz * pull; B.x -= dx * pull; B.z -= dz * pull; }
+    const linkCounts = groupOf => {
+      const m = new Map();
+      for (const e of edges) {
+        const a = groupOf(coneOf.get(e.from)), b = groupOf(coneOf.get(e.to));
+        if (a === undefined || b === undefined || a === b) continue;
+        const k = a < b ? `${a},${b}` : `${b},${a}`;
+        m.set(k, (m.get(k) || 0) + 1);
       }
-      for (let i = 0; i < cones.length; i++) for (let j = i + 1; j < cones.length; j++) {
-        const A = cones[i], B = cones[j];
-        const dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) + 1e-6;
-        const overlap = A.rho + B.rho + CONE_GAP - d;
-        if (overlap > 0) {
-          const ux = dx / d, uz = dz / d, wa = B.rho / (A.rho + B.rho), wb = 1 - wa;
-          A.x -= ux * overlap * wa; A.z -= uz * overlap * wa;
-          B.x += ux * overlap * wb; B.z += uz * overlap * wb;
-        }
-      }
+      return m;
+    };
+    const groups = CAT_ORDER.filter(cat => cones.some(c => c.cat === cat)).map(cat => {
+      const idx = cones.map((c, i) => i).filter(i => cones[i].cat === cat);
+      const local = new Map(idx.map((i, k) => [i, k]));
+      const discs = idx.map(i => cones[i]);
+      packDiscs(discs, linkCounts(i => local.get(i)), CONE_GAP);
+      return { idx, r: Math.max(...discs.map(d => Math.hypot(d.x, d.z) + d.r)), x: 0, z: 0 };
+    });
+    const groupOf = new Map();
+    groups.forEach((g, gi) => g.idx.forEach(i => groupOf.set(i, gi)));
+    packDiscs(groups, linkCounts(i => groupOf.get(i)), GROUP_GAP, true);
+    for (const g of groups) for (const i of g.idx) {
+      const c = cones[i];
+      for (const p of c.P) if (!pos.has(p.id)) pos.set(p.id, new THREE.Vector3(g.x + c.x + p.x, height(p.d), g.z + c.z + p.z));
     }
-    for (const c of cones) for (const p of c.P) if (!pos.has(p.id)) pos.set(p.id, new THREE.Vector3(c.x + p.x, height(p.d), c.z + p.z));
   }
   for (const n of nodes) if (!pos.has(n.id)) { console.warn(tab, 'not placed', n.id); pos.set(n.id, new THREE.Vector3()); }
   const bbox = new THREE.Box3();
@@ -274,7 +267,55 @@ function layout() {
   sphere = new THREE.Sphere();
   bbox.getBoundingSphere(sphere);
 }
-const CONE_PAD = 24, CONE_GAP = 34, CONE_SPACING = 60;
+const CONE_PAD = 24, CONE_GAP = 26, GROUP_GAP = 44, CONE_SPACING = 60;
+
+// Pack discs {r, x, z} (cones, or groups of cones) into a round cluster: start
+// them on a circle, then pull everything toward the middle and push overlapping
+// discs apart. With `reorder`, first pick the order around the circle that
+// keeps discs joined by many reductions close together.
+function packDiscs(D, links, gap, reorder = false) {
+  if (D.length === 1) { D[0].x = D[0].z = 0; return; }
+  let order = D.map((_, i) => i);
+  if (reorder && D.length <= 8) {
+    const w = (a, b) => links.get(a < b ? `${a},${b}` : `${b},${a}`) || 0;
+    const cost = o => {
+      let c = 0;
+      for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) c += w(o[i], o[j]) * Math.min(j - i, o.length - j + i);
+      return c;
+    };
+    let best = order, bestCost = cost(order);
+    const permute = (prefix, rest) => {
+      if (!rest.length) { const c = cost(prefix); if (c < bestCost) { best = prefix; bestCost = c; } return; }
+      rest.forEach((x, k) => permute([...prefix, x], rest.filter((_, m) => m !== k)));
+    };
+    permute([0], order.slice(1));
+    order = best;
+  }
+  const R = order.reduce((s2, i) => s2 + 2 * D[i].r + gap, 0) / (2 * Math.PI);
+  let arc = 0;
+  for (const i of order) {
+    const th = (arc + D[i].r + gap / 2) / R;
+    arc += 2 * D[i].r + gap;
+    D[i].x = R * Math.cos(th);
+    D[i].z = R * Math.sin(th);
+  }
+  for (let it = 0; it < 600; it++) {
+    for (const d of D) { d.x *= 0.97; d.z *= 0.97; }
+    for (let i = 0; i < D.length; i++) for (let j = i + 1; j < D.length; j++) {
+      const A = D[i], B = D[j];
+      const dx = B.x - A.x, dz = B.z - A.z, dd = Math.hypot(dx, dz) + 1e-6;
+      const overlap = A.r + B.r + gap - dd;
+      if (overlap > 0) {
+        const ux = dx / dd, uz = dz / dd, wa = B.r / (A.r + B.r), wb = 1 - wa;
+        A.x -= ux * overlap * wa; A.z -= uz * overlap * wa;
+        B.x += ux * overlap * wb; B.z += uz * overlap * wb;
+      }
+    }
+  }
+  let cx = 0, cz = 0, area = 0;                  // center the cluster
+  for (const d of D) { cx += d.x * d.r * d.r; cz += d.z * d.r * d.r; area += d.r * d.r; }
+  for (const d of D) { d.x -= cx / area; d.z -= cz / area; }
+}
 
 // One tree laid out around its root: each level is a ring whose circumference
 // fits its problems, children get angles in proportion to their leaves, and a
@@ -565,7 +606,7 @@ function homeView() {                          // fit the bounding sphere for th
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
   // on portrait screens let the rings run off the sides a little rather than shrink everything
   const dist = sphere.radius / Math.sin(Math.min(vfov, hfov) / 2) * (camera.aspect < 1 ? 0.72 : 0.92);
-  const dir = new THREE.Vector3(0, ROOTS.length > 1 ? 0.8 : 0.62, 1).normalize();
+  const dir = new THREE.Vector3(0, ROOTS.length > 1 ? 1.0 : 0.62, 1).normalize();
   return { target: center.clone(), pos: center.clone().addScaledVector(dir, dist) };
 }
 
@@ -875,7 +916,8 @@ function edgePanel(id) {
   h.push(`<div class="chips">${chips.join('')}</div>`);
   h.push(`<h2>${esc(byId.get(e.from).name)} &rarr; ${esc(byId.get(e.to).name)}</h2>`);
   if (e.title) h.push(`<p class="full">${esc(e.title)}</p>`);
-  if (tab === 'p') h.push(`<p class="meta">${nlink(e.from)} reduces to ${nlink(e.to)} by a fine-grained reduction: an algorithm for ${esc(byId.get(e.to).name)} that beats its known running time gives one for ${esc(byId.get(e.from).name)}, so ${esc(byId.get(e.to).name)} is at least as hard.</p>`);
+  if (tab === 'p' && e.transfer === false) h.push(`<p class="meta">${nlink(e.from)} reduces to ${nlink(e.to)}, but ${esc(byId.get(e.to).name)} is much harder, so no running-time savings carry over; the arrow records a special case or a decision-tree argument.</p>`);
+  else if (tab === 'p') h.push(`<p class="meta">${nlink(e.from)} reduces to ${nlink(e.to)} by a fine-grained reduction: an algorithm for ${esc(byId.get(e.to).name)} that beats its known running time gives one for ${esc(byId.get(e.from).name)}, so ${esc(byId.get(e.to).name)} is at least as hard.</p>`);
   else h.push(`<p class="meta">${nlink(e.from)} &le;<sub>p</sub> ${nlink(e.to)}: every instance of ${esc(byId.get(e.from).name)} maps to an instance of ${esc(byId.get(e.to).name)} with the same answer.</p>`);
   h.push(reductionBody(e));
   const chain = chainTo(e.from);

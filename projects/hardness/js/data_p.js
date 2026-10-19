@@ -5,7 +5,10 @@
 // faster-than-known algorithm for A), so hardness flows from A to B.
 // Hypotheses are the roots (`hypothesis: true`); `near` places a node with no
 // hardness reduction into it beside the problem it reduces to; `time` says how
-// running times transfer along an edge; `check` names results in js/checks.js.
+// running times transfer along an edge; `check` names results in js/checks.js. An edge
+// with `transfer: false` is a valid reduction that carries no running-time
+// savings (a special case of a harder problem, or a reduction that matters only
+// in a decision-tree model), so the 2026 view does not follow it.
 // `y2026` lists what Alman & Vassilevska Williams (arXiv 2610.06783) solve
 // directly; the app colors everything else by following the arrows from them.
 (function () {
@@ -246,6 +249,18 @@
         r`Designed to rest on the safest assumption available: that at least one of the three main hypotheses holds. With APSP and 3SUM refuted in 2026, its lower bound now rests on SETH alone.`,
       ],
       refs: ["avwy2015"],
+    },
+
+    {
+      id: "closestpairhd", name: "Closest Pair (high dim.)", full: "Closest pair in dimension about log n", cat: "seth",
+      instance: r`$n$ points in $\mathbb{R}^d$ with $d=c\log n$.`,
+      question: r`Which two points are closest (in Euclidean or Hamming distance)?`,
+      best: r`$O(n^2d)$ by trying every pair; $n^{2-1/O(c\log^2 c)}$ for binary vectors (Alman, Chan & Williams 2016).`,
+      lower: r`Under SETH, no $n^{2-\varepsilon}2^{o(d)}$ algorithm for Hamming distance (Alman & Williams 2015). On binary vectors the squared Euclidean distance is the Hamming distance, so the Euclidean version is as hard.`,
+      notes: [
+        r`In the plane the same question takes $O(n\log n)$ (the Closest Pair node in the sorting cluster). Once the dimension reaches about $\log n$ it is conditionally quadratic.`,
+      ],
+      refs: ["aw2015", "acw2016", "vw_icm2018"],
     },
 
     // ------------------------------------------------------------------ easy special cases
@@ -781,7 +796,34 @@
       check: "Ulam distance -> LIS (relabel by position)",
     },
     {
-      from: "lis", to: "lcs", technique: "special case",
+      from: "ov", to: "closestpairhd", primary: true, technique: "gadgets",
+      title: "Orthogonality as a distance threshold",
+      refs: ["aw2015", "vw_icm2018"],
+      steps: [r`Key techniques only.`],
+      time: r`Closest pair in $n^{2-\varepsilon}2^{o(d)}$ $\Rightarrow$ OV in $n^{2-\varepsilon'}$.`,
+    },
+    {
+      from: "closestpair", to: "closestpairhd", technique: "special case", transfer: false,
+      title: "The plane is a low-dimensional case",
+      refs: ["sh1975", "aw2015"],
+      idea: r`A planar instance is a high-dimensional one whose other coordinates are all zero.`,
+      steps: [r`Pad each point with zeros up to $d$ coordinates.`],
+      time: r`Linear.`,
+      note: r`This arrow only says that the high-dimensional problem is at least as hard as the planar one. The interesting fact is the gap between them: $O(n\log n)$ in the plane, but $n^{2-o(1)}$ under SETH once $d$ reaches $c\log n$.`,
+    },
+    {
+      from: "elemdist", to: "threesum", technique: "encoding", transfer: false,
+      title: "A repeated value is a zero sum",
+      refs: ["benor1983", "klm2019"],
+      idea: r`Pack each position next to its value, so that a zero sum can only come from two equal values at different positions.`,
+      steps: [r`With $M>2n$: $A=\{x_iM+i\}$, $B=\{-(x_jM+j)\}$ and $C=\{1,\dots,n-1\}$.`],
+      why: [r`$a+b+c=(x_i-x_j)M+(i-j+c)$ is zero only if $x_i=x_j$ and $c=j-i\ge1$: a value repeated at two positions.`],
+      time: r`Linear, using only additions and multiplications by constants, so it works inside algebraic decision trees.`,
+      note: r`So 3SUM needs $\Omega(n\log n)$ depth in algebraic decision trees, and Kane, Lovett & Moran (2019) found linear decision trees of depth $O(n\log^2 n)$ for it: in that model 3SUM is nearly as easy as sorting. The quadratic 3SUM hypothesis was about the word-RAM, where no such lower bound is known. This simple reduction is not taken from a particular paper; it is checked here.`,
+      check: "Element Distinctness -> 3SUM (index-packed differences)",
+    },
+    {
+      from: "lis", to: "lcs", technique: "special case", transfer: false,
       title: "LIS is LCS with the sorted sequence",
       refs: ["hs1977"],
       idea: r`The strictly increasing subsequences of $x$ are exactly its common subsequences with the sorted list of its distinct values.`,
@@ -1371,6 +1413,8 @@
     mp1980: { text: r`W. J. Masek, M. S. Paterson. A faster algorithm computing string edit distances. J. Comput. Syst. Sci. 20(1) (1980), 18–31.` },
     bi2015: { text: r`A. Backurs, P. Indyk. Edit distance cannot be computed in strongly subquadratic time (unless SETH is false). STOC 2015, 51–58; SIAM J. Comput. 47(3) (2018).`, url: "https://arxiv.org/abs/1412.0348" },
     bk2015: { text: r`K. Bringmann, M. Künnemann. Quadratic conditional lower bounds for string problems and dynamic time warping. FOCS 2015, 79–97.`, url: "https://arxiv.org/abs/1502.01063" },
+    aw2015: { text: r`J. Alman, R. Williams. Probabilistic polynomials and Hamming nearest neighbors. FOCS 2015, 136–150.` },
+    acw2016: { text: r`J. Alman, T. M. Chan, R. Williams. Polynomial representations of threshold functions and algorithmic applications. FOCS 2016, 467–476.` },
     abv2015: { text: r`A. Abboud, A. Backurs, V. Vassilevska Williams. Tight hardness results for LCS and other sequence similarity measures. FOCS 2015, 59–78.`, url: "https://arxiv.org/abs/1501.07053" },
     an2020: { text: r`A. Andoni, N. S. Nosatzki. Edit distance in near-linear time: it's a constant factor. FOCS 2020.` },
     ahvww2016: { text: r`A. Abboud, T. D. Hansen, V. Vassilevska Williams, R. Williams. Simulating branching programs with edit distance and friends, or: a polylog shaved is a lower bound made. STOC 2016, 375–388.` },
