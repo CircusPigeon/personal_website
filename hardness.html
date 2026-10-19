@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Roboto:ital,wght@0,400;0,500;1,400&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <link rel="stylesheet" href="/projects/hardness/css/style.css?v=c56c814d">
+    <link rel="stylesheet" href="/projects/hardness/css/style.css?v=5e3c414f">
     <link rel="manifest" href="/projects/hardness/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/projects/hardness/icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-title" content="Hardness">
@@ -118,6 +118,7 @@
                     <summary><span class="map-name">Within P</span> fine-grained hardness, starting from SETH, 3SUM and APSP</summary>
                     <p>Polynomial-time reductions say nothing inside P, because such a reduction can simply solve the problem. The arrows on this map are fine-grained reductions, which run faster than the problems they connect and keep track of exponents: if B could beat its known running time by a polynomial factor, so could A.</p>
                     <p>There is no single source. Each big node is a hypothesis about one problem's exact running time, mainly SETH (through Orthogonal Vectors), 3SUM and APSP, and each cluster is the family of problems whose hardness rests on one of them. The three main hypotheses are not known to be related, and NSETH suggests that SETH cannot be reduced to the other two. Thin arrows pointing back up close equivalences, such as the APSP class. A few small nodes, like LIS, have no hardness at all and show how a special case can drop to near-linear time.</p>
+                    <p>The orange family is about approximation. Distributed PCPs (PCP-Vectors) and an IP = PSPACE-style protocol (tropical similarity) turn SETH into hardness for approximate inner products, LCS pairs and closest pairs. Gap Block Disjointness is the one hypothesis here that concerns only deterministic algorithms.</p>
                     <p>The <b>2026</b> button shows what happened when Alman and Vassilevska Williams refuted the 3SUM and APSP hypotheses (a preprint from October 2026). Reductions carry algorithms backwards along the arrows, so everything that reduces to 3SUM or APSP got faster, while the problems that had only been reduced from them just lost their lower bounds.</p>
                     <h4>Checking</h4>
                     <p id="about-checks-p"></p>
@@ -134,7 +135,7 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <script src="/projects/hardness/js/data.js?v=533f2f9b"></script>
     <script src="/projects/hardness/js/data_pspace.js?v=60d025a3"></script>
-    <script src="/projects/hardness/js/data_p.js?v=84c992de"></script>
+    <script src="/projects/hardness/js/data_p.js?v=48e145ef"></script>
     <script src="/projects/hardness/js/checks.js?v=580d8b84"></script>
     <script type="importmap">
       { "imports": {
@@ -142,6 +143,6 @@
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       } }
     </script>
-    <script type="module" src="/projects/hardness/js/app.js?v=675d4f76"></script>
+    <script type="module" src="/projects/hardness/js/app.js?v=fccd23a5"></script>
 </body>
 </html>

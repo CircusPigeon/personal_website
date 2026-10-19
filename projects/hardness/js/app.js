@@ -70,6 +70,8 @@ const SHORT = {
   yao1981: 'Yao 1981', ks1986: 'Kirkpatrick & Seidel 1986', sh1975: 'Shamos & Hoey 1975', rabin1976: 'Rabin 1976',
   km1995: 'Khuller & Matias 1995', fortune1987: 'Fortune 1987', brown1979: 'Brown 1979', es1986: 'Edelsbrunner & Seidel 1986',
   ph1977: 'Preparata & Hong 1977', aw2015: 'Alman & Williams 2015', acw2016: 'Alman, Chan & Williams 2016',
+  arw2017: 'Abboud, Rubinstein & Williams 2017', rubinstein2018: 'Rubinstein 2018', cw2019: 'Chen & Williams 2019',
+  cglrr2019: 'Chen, Goldwasser, Lyu, Rothblum & Rubinstein 2019', ab2017: 'Abboud & Backurs 2017', aw2009: 'Aaronson & Wigderson 2009',
 };
 
 // --------------------------------------------------------------- per-graph state
@@ -225,9 +227,9 @@ function layout() {
     }
   } else {
     // Several roots (the hypotheses of the P map): each one's tree becomes a
-    // cone, cones of one color are packed into a group, and the groups stand
-    // around a circle, ordered so that families joined by reductions are
-    // neighbors, before being pulled in toward the middle.
+    // cone. The cone joined by reductions to the most other families (3SUM)
+    // goes in the middle; the others stand around it, same colors side by side
+    // and families joined by reductions next to each other, and slide in.
     const coneOf = new Map();
     const cones = ROOTS.slice().sort((a, b) => leaves.get(b) - leaves.get(a) || a.localeCompare(b)).map((id, i) => {
       const members = subtree(id);
@@ -235,30 +237,17 @@ function layout() {
       const P = radial(id, members, kids, leaves, depth);
       return { P, r: Math.max(...P.map(p => Math.hypot(p.x, p.z))) + CONE_PAD, cat: byId.get(id).cat, x: 0, z: 0 };
     });
-    const linkCounts = groupOf => {
-      const m = new Map();
-      for (const e of edges) {
-        const a = groupOf(coneOf.get(e.from)), b = groupOf(coneOf.get(e.to));
-        if (a === undefined || b === undefined || a === b) continue;
-        const k = a < b ? `${a},${b}` : `${b},${a}`;
-        m.set(k, (m.get(k) || 0) + 1);
-      }
-      return m;
-    };
-    const groups = CAT_ORDER.filter(cat => cones.some(c => c.cat === cat)).map(cat => {
-      const idx = cones.map((c, i) => i).filter(i => cones[i].cat === cat);
-      const local = new Map(idx.map((i, k) => [i, k]));
-      const discs = idx.map(i => cones[i]);
-      packDiscs(discs, linkCounts(i => local.get(i)), CONE_GAP);
-      return { idx, r: Math.max(...discs.map(d => Math.hypot(d.x, d.z) + d.r)), x: 0, z: 0 };
-    });
-    const groupOf = new Map();
-    groups.forEach((g, gi) => g.idx.forEach(i => groupOf.set(i, gi)));
-    packDiscs(groups, linkCounts(i => groupOf.get(i)), GROUP_GAP, true);
-    for (const g of groups) for (const i of g.idx) {
-      const c = cones[i];
-      for (const p of c.P) if (!pos.has(p.id)) pos.set(p.id, new THREE.Vector3(g.x + c.x + p.x, height(p.d), g.z + c.z + p.z));
+    const links = new Map(), reachCats = cones.map(() => new Set());
+    for (const e of edges) {
+      const a = coneOf.get(e.from), b = coneOf.get(e.to);
+      if (a === undefined || b === undefined || a === b) continue;
+      const k = a < b ? `${a},${b}` : `${b},${a}`;
+      links.set(k, (links.get(k) || 0) + 1);
+      if (cones[a].cat !== cones[b].cat) { reachCats[a].add(cones[b].cat); reachCats[b].add(cones[a].cat); }
     }
+    const hub = cones.map((_, i) => i).sort((a, b) => reachCats[b].size - reachCats[a].size)[0];
+    packDiscs(cones, links, CONE_GAP, true, hub, (a, b) => cones[a].cat === cones[b].cat ? 50 : 0);
+    for (const c of cones) for (const p of c.P) if (!pos.has(p.id)) pos.set(p.id, new THREE.Vector3(c.x + p.x, height(p.d), c.z + p.z));
   }
   for (const n of nodes) if (!pos.has(n.id)) { console.warn(tab, 'not placed', n.id); pos.set(n.id, new THREE.Vector3()); }
   const bbox = new THREE.Box3();
@@ -267,17 +256,18 @@ function layout() {
   sphere = new THREE.Sphere();
   bbox.getBoundingSphere(sphere);
 }
-const CONE_PAD = 24, CONE_GAP = 26, GROUP_GAP = 44, CONE_SPACING = 60;
+const CONE_PAD = 24, CONE_GAP = 30, CONE_SPACING = 60;
 
 // Pack discs {r, x, z} (cones, or groups of cones) into a round cluster: start
 // them on a circle, then pull everything toward the middle and push overlapping
 // discs apart. With `reorder`, first pick the order around the circle that
-// keeps discs joined by many reductions close together.
-function packDiscs(D, links, gap, reorder = false) {
+// keeps discs joined by many reductions (or bonded, like same colors) close
+// together. With a `hub`, that disc stays at the center and the others ring it.
+function packDiscs(D, links, gap, reorder = false, hub = -1, bond = () => 0) {
   if (D.length === 1) { D[0].x = D[0].z = 0; return; }
-  let order = D.map((_, i) => i);
-  if (reorder && D.length <= 8) {
-    const w = (a, b) => links.get(a < b ? `${a},${b}` : `${b},${a}`) || 0;
+  let order = D.map((_, i) => i).filter(i => i !== hub);
+  if (reorder && order.length <= 8) {
+    const w = (a, b) => (links.get(a < b ? `${a},${b}` : `${b},${a}`) || 0) + bond(a, b);
     const cost = o => {
       let c = 0;
       for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) c += w(o[i], o[j]) * Math.min(j - i, o.length - j + i);
@@ -288,17 +278,38 @@ function packDiscs(D, links, gap, reorder = false) {
       if (!rest.length) { const c = cost(prefix); if (c < bestCost) { best = prefix; bestCost = c; } return; }
       rest.forEach((x, k) => permute([...prefix, x], rest.filter((_, m) => m !== k)));
     };
-    permute([0], order.slice(1));
+    permute([order[0]], order.slice(1));
     order = best;
   }
-  const R = order.reduce((s2, i) => s2 + 2 * D[i].r + gap, 0) / (2 * Math.PI);
+  const Rc = order.reduce((s2, i) => s2 + 2 * D[i].r + gap, 0) / (2 * Math.PI);
+  const ang = new Map();
   let arc = 0;
-  for (const i of order) {
-    const th = (arc + D[i].r + gap / 2) / R;
+  for (const i of order) {                       // angular slots in proportion to size
+    ang.set(i, (arc + D[i].r + gap / 2) / Rc);
     arc += 2 * D[i].r + gap;
-    D[i].x = R * Math.cos(th);
-    D[i].z = R * Math.sin(th);
   }
+  if (hub >= 0) {
+    // Keep every disc on its own spoke and slide it in until it touches the hub
+    // or a neighbor, so the cluster stays round.
+    D[hub].x = D[hub].z = 0;
+    const rad = new Map(order.map(i => [i, 1.5 * (Rc + D[hub].r + Math.max(...order.map(k => D[k].r)))]));
+    const place = (i, rho) => { D[i].x = rho * Math.cos(ang.get(i)); D[i].z = rho * Math.sin(ang.get(i)); };
+    for (const i of order) place(i, rad.get(i));
+    const free = i => order.every(j => j === i || Math.hypot(D[i].x - D[j].x, D[i].z - D[j].z) >= D[i].r + D[j].r + gap - 1e-6);
+    for (let pass = 0; pass < 40; pass++) {
+      for (const i of order) {
+        let lo = D[hub].r + gap + D[i].r, hi = rad.get(i);
+        place(i, lo);
+        if (!free(i)) {
+          for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; place(i, m); if (free(i)) hi = m; else lo = m; }
+          place(i, hi);
+        }
+        rad.set(i, Math.hypot(D[i].x, D[i].z));
+      }
+    }
+    return;
+  }
+  for (const i of order) { D[i].x = Rc * Math.cos(ang.get(i)); D[i].z = Rc * Math.sin(ang.get(i)); }
   for (let it = 0; it < 600; it++) {
     for (const d of D) { d.x *= 0.97; d.z *= 0.97; }
     for (let i = 0; i < D.length; i++) for (let j = i + 1; j < D.length; j++) {
@@ -463,7 +474,13 @@ function buildScene() {
     div.className = 'label' + (root ? ' root' : '') + (refutedNow(n.id) ? ' refuted' : '');
     if (root && ROOTS.length > 1) div.style.color = categories[n.cat].color;
     div.textContent = n.name;
-    if (refutedNow(n.id)) div.title = 'Hypothesis refuted in 2026';
+    if (refutedNow(n.id)) {                    // a small tag rather than a strikethrough, so the name stays readable
+      const tagEl = document.createElement('span');
+      tagEl.className = 'tag';
+      tagEl.textContent = 'refuted';
+      div.append(tagEl);
+      div.title = 'Hypothesis refuted in 2026';
+    }
     div.addEventListener('click', ev => { ev.stopPropagation(); select({ type: 'node', id: n.id }, true); });
     div.addEventListener('pointerenter', () => setHover({ kind: 'node', id: n.id }, null));
     div.addEventListener('pointerleave', () => setHover(null, null));
@@ -601,12 +618,37 @@ function showGroup(key, on) {
 }
 
 // ----------------------------------------------------------- camera fit
-function homeView() {                          // fit the bounding sphere for the current aspect
+function homeView() {
   const vfov = THREE.MathUtils.degToRad(camera.fov);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  // on portrait screens let the rings run off the sides a little rather than shrink everything
-  const dist = sphere.radius / Math.sin(Math.min(vfov, hfov) / 2) * (camera.aspect < 1 ? 0.72 : 0.92);
   const dir = new THREE.Vector3(0, ROOTS.length > 1 ? 1.0 : 0.62, 1).normalize();
+  let dist;
+  if (ROOTS.length > 1) {
+    // The round P map: find the closest distance at which every problem projects
+    // inside the screen with room left for labels. (Its tall cones make a
+    // bounding sphere far too generous.)
+    const cam = new THREE.PerspectiveCamera(camera.fov, camera.aspect, 1, 20000);
+    const v = new THREE.Vector3();
+    const mx = 0.84, my = 0.8;
+    const fits = d => {
+      cam.position.copy(center).addScaledVector(dir, d);
+      cam.lookAt(center);
+      cam.updateMatrixWorld();
+      for (const p of pos.values()) {
+        v.copy(p).project(cam);
+        if (v.z > 1 || Math.abs(v.x) > mx || Math.abs(v.y) > my) return false;
+      }
+      return true;
+    };
+    let lo = 10, hi = 20000;
+    for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; }
+    dist = hi;
+  } else {
+    // fit the bounding sphere; on portrait screens let a tall tree run off the
+    // sides a little rather than shrink everything
+    dist = sphere.radius / Math.sin(Math.min(vfov, hfov) / 2) * (camera.aspect < 1 ? 0.72 : 0.92);
+  }
+  controls.maxDistance = Math.max(1400, dist * 1.6);   // a narrow phone may need to stand far back
   return { target: center.clone(), pos: center.clone().addScaledVector(dir, dist) };
 }
 
@@ -1343,6 +1385,32 @@ const clock = new THREE.Clock();
 const tmp = new THREE.Vector3();
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
+// Phone labels: place them greedily in order of importance (the selection, the
+// roots, what the selection lights up, then by number of reductions), skipping
+// any label that would overlap one already placed. Returns the ids to show.
+const labelPt = new THREE.Vector3();
+function declutter() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const deg = id => outE.get(id).length + inE.get(id).length;
+  const prio = id => (sel && sel.type === 'node' && sel.id === id ? 4000 : 0) + (isRoot(id) ? 2000 : 0)
+    + (sel && !nodeObj.get(id).dim ? 1000 : 0) + deg(id);
+  const placed = [], shown = new Set();
+  for (const id of nodes.map(n => n.id).sort((a, b) => prio(b) - prio(a))) {
+    const o = nodeObj.get(id);
+    if (o.dim) continue;
+    if (!o.size && o.div.isConnected && o.div.offsetWidth) o.size = [o.div.offsetWidth, o.div.offsetHeight];
+    const [w, h] = o.size || [o.div.textContent.length * 6 + 8, 14];
+    o.label.getWorldPosition(labelPt).project(camera);
+    if (labelPt.z > 1) continue;
+    const x = (labelPt.x + 1) / 2 * W, y = (1 - labelPt.y) / 2 * H;
+    const r = [x - w / 2 - 3, y - h / 2 - 2, x + w / 2 + 3, y + h / 2 + 2];
+    if (placed.some(q => r[0] < q[2] && q[0] < r[2] && r[1] < q[3] && q[1] < r[3])) continue;
+    placed.push(r);
+    shown.add(id);
+  }
+  return shown;
+}
+
 function stepFlows(layer, time) {
   const arr = layer.pts.geometry.getAttribute('position');
   layer.flows.forEach((f, i) => {
@@ -1382,14 +1450,20 @@ function animate() {
     else if (hit) setHover(hit, pointerClient);
   }
 
-  // labels fade with distance and when dimmed
+  // labels fade with distance and when dimmed; on phones they are also
+  // decluttered, so overlapping labels give way to more important ones
+  const shown = window.innerWidth <= 760 ? declutter() : null;
   for (const [id, o] of nodeObj) {
     const d = camera.position.distanceTo(o.group.position);
     let a = Math.max(0.3, Math.min(1, 1.35 - d / 520));
     if (o.dim) a = 0.12;
     if (isRoot(id)) a = Math.max(a, 0.9);
+    if (shown && !shown.has(id)) a = 0;
     const s = a.toFixed(2);
-    if (o.div.style.opacity !== s) o.div.style.opacity = s;
+    if (o.div.style.opacity !== s) {
+      o.div.style.opacity = s;
+      o.div.style.pointerEvents = a === 0 ? 'none' : '';
+    }
   }
   const pulse = 0.5 + 0.08 * Math.sin(time * 1.6);
   for (const id of ROOTS) { const o = nodeObj.get(id); o.halo.material.opacity = o.dim ? 0.08 : pulse; }
