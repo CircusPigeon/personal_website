@@ -1098,7 +1098,19 @@ btnLabels.addEventListener('click', () => {
 });
 
 const about = document.getElementById('about');
-document.getElementById('btn-about').addEventListener('click', () => { about.hidden = false; });
+const aboutMaps = document.getElementById('about-maps');
+function openAbout() {                         // the current tab's section first and open, the others folded
+  const order = [tab, ...Object.keys(TABS).filter(k => k !== tab)];
+  for (const key of order) {
+    const d = aboutMaps.querySelector(`details[data-map="${key}"]`);
+    if (!d) continue;
+    d.open = key === tab;
+    aboutMaps.append(d);
+  }
+  about.hidden = false;
+  about.querySelector('.about-card').scrollTop = 0;
+}
+document.getElementById('btn-about').addEventListener('click', openAbout);
 document.getElementById('about-close').addEventListener('click', () => { about.hidden = true; });
 about.addEventListener('click', ev => { if (ev.target === about) about.hidden = true; });
 
@@ -1241,17 +1253,25 @@ function fly(dt) {
   controls.target.add(flyMove);
 }
 
-// the verification summary (both maps)
+// the verification summary, one per map
 function checkSummary(key) {
   const es = CTX[key].edges;
+  const names = new Set(es.flatMap(e => [].concat(e.check || [])));
   const checked = es.filter(e => [].concat(e.check || []).length && [].concat(e.check).every(n => CHECKS[n] && CHECKS[n].ok));
-  return { checked: checked.length, total: es.length };
+  const instances = [...names].reduce((s, n) => s + (CHECKS[n] && (CHECKS[n].kind === 'random' || CHECKS[n].kind === 'function') ? CHECKS[n].trials : 0), 0);
+  return { checked: checked.length, total: es.length, instances };
 }
-const instances = Object.values(CHECKS).reduce((s, c) => s + (c.kind === 'random' ? c.trials : 0), 0);
-{
-  const np = checkSummary('np'), ps = CTX.pspace ? checkSummary('pspace') : null, pp = CTX.p ? checkSummary('p') : null;
-  document.getElementById('about-checks').innerHTML = Object.keys(CHECKS).length
-    ? `${np.checked} of the ${np.total} NP reductions${ps ? `, ${ps.checked} of the ${ps.total} PSPACE reductions` : ''}${pp ? ` and ${pp.checked} of the ${pp.total} reductions inside P` : ''} are tested by a program: it builds each construction on random small instances (${instances.toLocaleString()} in all, both yes and no) and solves both sides by brute force, or for games by searching the whole game tree. Gadgets are checked on every case. The other arrows are special cases or are summarized from the papers, and each one says which.`
+const HOW = {
+  np: 'solves both sides by brute force. The clause and crossover gadgets are checked on every case',
+  pspace: 'solves both sides exactly, searching the whole game tree for games. The Rush Hour gadgets are checked on every reachable position',
+  p: 'solves both sides by brute force, or for problems with a numeric or list answer compares the answer computed directly with the one computed through the reduction. The edit distance gadgets are checked on every case',
+};
+for (const key of Object.keys(CTX)) {
+  const el = document.getElementById(`about-checks-${key}`);
+  if (!el) continue;
+  const c = checkSummary(key);
+  el.innerHTML = Object.keys(CHECKS).length
+    ? `${c.checked} of the ${c.total} reductions on this map are tested by a program: it runs each construction on random small instances (${c.instances.toLocaleString()} in all) and ${HOW[key]}. The other arrows are special cases or are summarized from the papers, and each one says which.`
     : `Machine-check results (js/checks.js) are missing; run <code>python -B tools/verify_reductions.py</code>.`;
 }
 

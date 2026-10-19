@@ -438,6 +438,28 @@ ul.cols li { break-inside: avoid; }
 .about-card h2 { font-family: 'Space Grotesk', sans-serif; margin: 22px 0 8px; }
 .about-card h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 1.05rem; margin: 18px 0 4px; color: #c9cfe6; }
 .about-card p { color: #cdd2e6; margin: 8px 0; }
+.about-card h4 { font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); font-weight: 500; margin: 16px 0 2px; }
+#about-maps { display: flex; flex-direction: column; margin-top: 18px; border-bottom: 1px solid var(--line); }
+details.about-map { border-top: 1px solid var(--line); }
+details.about-map > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 11px 0;
+  color: var(--muted);
+}
+details.about-map > summary::-webkit-details-marker { display: none; }
+details.about-map > summary::before {
+  content: "\25B8";
+  display: inline-block;
+  width: 16px;
+  color: var(--faint);
+  transition: transform .15s;
+}
+details.about-map[open] > summary::before { transform: rotate(90deg); }
+details.about-map > summary:hover, details.about-map[open] > summary { color: var(--text); }
+details.about-map[open] { padding-bottom: 10px; }
+.map-name { font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 1.05rem; color: #c9cfe6; margin-right: 8px; }
+.about-foot { color: var(--faint) !important; font-size: .86rem; }
 .nowrap { white-space: nowrap; }
 
 /* --------------------------------------------------------------- tooltip */

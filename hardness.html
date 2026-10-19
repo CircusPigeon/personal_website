@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Roboto:ital,wght@0,400;0,500;1,400&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-    <link rel="stylesheet" href="/projects/hardness/css/style.css?v=a5bd2e1d">
+    <link rel="stylesheet" href="/projects/hardness/css/style.css?v=c56c814d">
     <link rel="manifest" href="/projects/hardness/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/projects/hardness/icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-title" content="Hardness">
@@ -89,25 +89,44 @@
         <div class="about-card">
             <button id="about-close" aria-label="Close">&times;</button>
             <h2 id="about-title">About</h2>
-            <p>Three maps of hard problems. Each node on the NP map is an NP-complete problem, and each node on the PSPACE map is PSPACE-complete, with two exceptions noted below; most of those are games and puzzles. The third map is about problems inside P that seem stuck at a particular running time, such as quadratic or cubic.</p>
-            <p>An arrow <b>A &rarr; B</b> is a reduction: it turns any instance of A into an instance of B with the same answer, so B is at least as hard as A. On the first two maps the reductions take polynomial time, and everything starts from SAT (Cook&ndash;Levin) or from TQBF, quantified SAT (Stockmeyer &amp; Meyer).</p>
-            <p>Click a problem for its definition and the reductions that prove it hard, or an arrow for the construction.<span class="wide-only"> <b>Implied</b> adds dashed lines for pairs joined only through a longer path.</span> Search covers all three maps.</p>
-            <h3>Within P</h3>
-            <p>Polynomial-time reductions say nothing inside P, because such a reduction can simply solve the problem. The arrows on this map are fine-grained reductions, which run faster than the problems they connect and keep track of exponents: if B could beat its known running time by a polynomial factor, so could A.</p>
-            <p>There is no single source. Each big node is a hypothesis about one problem's exact running time, mainly SETH (through Orthogonal Vectors), 3SUM and APSP, and the colors show which one a problem's hardness rests on. The three are not known to be related, and NSETH suggests that SETH cannot be reduced to the other two. A few small nodes, like LIS, have no hardness at all and show how a special case can drop to near-linear time.</p>
-            <p>The <b>2026</b> button shows what happened when Alman and Vassilevska Williams refuted the 3SUM and APSP hypotheses (a preprint from October 2026). Reductions carry algorithms backwards along the arrows, so everything that reduces to 3SUM or APSP got faster, while the problems that had only been reduced from them just lost their lower bounds.</p>
+            <p>Three maps of hard problems, one per tab. An arrow <b>A &rarr; B</b> is a reduction: it turns any instance of A into an instance of B with the same answer, so B is at least as hard as A. Hardness flows down the arrows from the problems at the top.</p>
+            <p>Click a problem for its definition and the reductions that prove it hard, or an arrow for the construction. Each problem has one bright <em>canonical</em> arrow, and its height is the length of its chain of canonical arrows; thin arrows are other published reductions.<span class="wide-only"> <b>Implied</b> adds dashed lines for pairs joined only through a longer path.</span> Search covers all three maps.</p>
             <h3>Controls</h3>
             <p>Drag to turn, right-drag or two fingers to pan, scroll or pinch to zoom.<span class="keys-only"> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to fly, <kbd>Q</kbd> and <kbd>E</kbd> down and up, <kbd>Shift</kbd> to go faster. <kbd>/</kbd> searches. <kbd>Esc</kbd> clears the selection, and a second <kbd>Esc</kbd> goes back to the start.</span></p>
-            <h3>Layout</h3>
-            <p>Each problem has one bright <em>canonical</em> arrow: Karp's reduction where he gave one, otherwise the standard one from Garey &amp; Johnson, Hearn &amp; Demaine, or the original paper. A problem's height is the length of its canonical chain. Thin arrows are other published reductions; on the P map many of them point back up and close an equivalence.</p>
-            <p>A problem's panel shows why it is in its class (a certificate for NP, a polynomial-space algorithm for PSPACE) as well as why it is hard. Being in the class means it also reduces back to SAT or TQBF; those arrows are left out. The two exceptions are Go and Checkers. Both are PSPACE-hard, but Checkers without a move limit and Go under Japanese ko rules are EXPTIME-complete (Robson), so they are not in PSPACE unless PSPACE = EXPTIME.</p>
-            <h3>Checking</h3>
-            <p id="about-checks"></p>
-            <p>Karp's 1972 paper has typos in three constructions (Chromatic Number, Max Cut, Job Sequencing), noted on those arrows. His Exact Cover &rarr; Steiner Tree reduction is wrong as printed: zero-weight edges let the tree use a set without paying for it, so the map uses Garey &amp; Johnson's version. Where a printed version can be run, the program shows that it fails and that the fix works.</p>
-            <p>Hearn &amp; Demaine's two Rush Hour gadgets were copied car by car from their figures, and every reachable position was searched. Both behave as claimed, though the text of their Lemma&nbsp;18 has the OR gadget's directions backwards. Sipser's Geography graph also works for Edge Geography with the players swapped; the program found this, and it is not from a paper.</p>
-            <p>On the P map, Backurs and Indyk's edit distance gadgets and Abboud, Backurs and Vassilevska Williams' LCS gadgets are run with the smallest constants their proofs allow; the published ones (such as l<sub>0</sub>&nbsp;=&nbsp;1000d) make strings too long to solve exactly. One printed construction fails: in Cygan et al.'s reduction from superadditivity testing to unbounded knapsack, the threshold D is too small, because a light item can be used twice. A larger D fixes it, and the checker confirms both the failure and the fix.</p>
-            <h3>Sources</h3>
-            <p>Codes like GT1 or LO11 are from the appendix of Garey &amp; Johnson's <i>Computers and Intractability</i> (1979). The puzzle half of the PSPACE map follows Hearn &amp; Demaine's <i>Games, Puzzles, and Computation</i> (2009). The P map follows Vassilevska Williams' survey <a href="https://people.csail.mit.edu/virgi/eccentri.pdf" target="_blank" rel="noopener"><i>On some fine-grained questions in algorithms and complexity</i></a> (2018), with Cygan et al. for the convolution problems and Gajentaan &amp; Overmars for the geometry. Each problem and arrow lists its own sources. For complexity classes rather than problems, see the <a href="https://complexityzoo.net/Complexity_Zoo:N#np" target="_blank" rel="noopener">Complexity Zoo</a>.</p>
+            <div id="about-maps">
+                <details class="about-map" data-map="np">
+                    <summary><span class="map-name">NP-hard</span> NP-complete problems, starting from SAT</summary>
+                    <p>Each node is an NP-complete problem (decision version), and every arrow is a polynomial-time reduction. Everything starts from SAT, which is NP-complete by the Cook&ndash;Levin theorem.</p>
+                    <p>A problem's canonical arrow is Karp's reduction where he gave one, otherwise the standard one from Garey &amp; Johnson or the original paper. Every problem here is also in NP (its panel shows the certificate), so each one reduces back to SAT as well; those arrows are left out.</p>
+                    <h4>Checking</h4>
+                    <p id="about-checks-np"></p>
+                    <p>Karp's 1972 paper has typos in three constructions (Chromatic Number, Max Cut, Job Sequencing), noted on those arrows. His Exact Cover &rarr; Steiner Tree reduction is wrong as printed: zero-weight edges let the tree use a set without paying for it, so the map uses Garey &amp; Johnson's version. Where a printed version can be run, the program shows that it fails and that the fix works.</p>
+                    <h4>Sources</h4>
+                    <p>Codes like GT1 or SP5 are from the appendix of Garey &amp; Johnson's <i>Computers and Intractability</i> (1979), still the closest thing to a catalogue of NP-complete problems. For complexity classes rather than problems, see the <a href="https://complexityzoo.net/Complexity_Zoo:N#np" target="_blank" rel="noopener">Complexity Zoo</a>.</p>
+                </details>
+                <details class="about-map" data-map="pspace">
+                    <summary><span class="map-name">PSPACE-hard</span> games, puzzles and logic, starting from TQBF</summary>
+                    <p>Each node is PSPACE-complete, with the two exceptions below, and most are games and puzzles. Every arrow is a polynomial-time reduction, starting from TQBF, true quantified Boolean formulas (Stockmeyer &amp; Meyer).</p>
+                    <p>Canonical arrows are the standard proofs; for the puzzles that is Hearn &amp; Demaine's constraint logic, which replaced several longer first proofs. Each panel shows a polynomial-space algorithm for the problem, so it also reduces back to TQBF; those arrows are left out. The exceptions are Go and Checkers. Both are PSPACE-hard, but Checkers without a move limit and Go under Japanese ko rules are EXPTIME-complete (Robson), so they are not in PSPACE unless PSPACE = EXPTIME.</p>
+                    <h4>Checking</h4>
+                    <p id="about-checks-pspace"></p>
+                    <p>Hearn &amp; Demaine's two Rush Hour gadgets were copied car by car from their figures, and every reachable position was searched. Both behave as claimed, though the text of their Lemma&nbsp;18 has the OR gadget's directions backwards. Sipser's Geography graph also works for Edge Geography with the players swapped; the program found this, and it is not from a paper.</p>
+                    <h4>Sources</h4>
+                    <p>The puzzles follow Hearn &amp; Demaine's <i>Games, Puzzles, and Computation</i> (2009); the logic and automata problems follow Garey &amp; Johnson (codes like LO11) and Sipser's textbook.</p>
+                </details>
+                <details class="about-map" data-map="p">
+                    <summary><span class="map-name">Within P</span> fine-grained hardness, starting from SETH, 3SUM and APSP</summary>
+                    <p>Polynomial-time reductions say nothing inside P, because such a reduction can simply solve the problem. The arrows on this map are fine-grained reductions, which run faster than the problems they connect and keep track of exponents: if B could beat its known running time by a polynomial factor, so could A.</p>
+                    <p>There is no single source. Each big node is a hypothesis about one problem's exact running time, mainly SETH (through Orthogonal Vectors), 3SUM and APSP, and each cluster is the family of problems whose hardness rests on one of them. The three main hypotheses are not known to be related, and NSETH suggests that SETH cannot be reduced to the other two. Thin arrows pointing back up close equivalences, such as the APSP class. A few small nodes, like LIS, have no hardness at all and show how a special case can drop to near-linear time.</p>
+                    <p>The <b>2026</b> button shows what happened when Alman and Vassilevska Williams refuted the 3SUM and APSP hypotheses (a preprint from October 2026). Reductions carry algorithms backwards along the arrows, so everything that reduces to 3SUM or APSP got faster, while the problems that had only been reduced from them just lost their lower bounds.</p>
+                    <h4>Checking</h4>
+                    <p id="about-checks-p"></p>
+                    <p>Backurs and Indyk's edit distance gadgets and Abboud, Backurs and Vassilevska Williams' LCS gadgets are run with the smallest constants their proofs allow; the published ones (such as l<sub>0</sub>&nbsp;=&nbsp;1000d) make strings too long to solve exactly. One printed construction fails: in Cygan et al.'s reduction from superadditivity testing to unbounded knapsack, the threshold D is too small, because a light item can be used twice. A larger D fixes it, and the checker confirms both the failure and the fix.</p>
+                    <h4>Sources</h4>
+                    <p>Vassilevska Williams' survey <a href="https://people.csail.mit.edu/virgi/eccentri.pdf" target="_blank" rel="noopener"><i>On some fine-grained questions in algorithms and complexity</i></a> (2018) is the closest thing to a catalogue. The convolution problems follow Cygan et al. (2017) and the geometry Gajentaan &amp; Overmars (1995).</p>
+                </details>
+            </div>
+            <p class="about-foot">Each problem and arrow lists its own sources.</p>
         </div>
     </div>
 
@@ -123,6 +142,6 @@
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       } }
     </script>
-    <script type="module" src="/projects/hardness/js/app.js?v=92e01f46"></script>
+    <script type="module" src="/projects/hardness/js/app.js?v=9037001f"></script>
 </body>
 </html>
