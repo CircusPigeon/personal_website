@@ -235,7 +235,8 @@ function layout() {
       const members = subtree(id);
       for (const m of members) if (!coneOf.has(m)) coneOf.set(m, i);
       const P = radial(id, members, kids, leaves, depth);
-      return { P, r: Math.max(...P.map(p => Math.hypot(p.x, p.z))) + CONE_PAD, cat: byId.get(id).cat, x: 0, z: 0 };
+      const cats = new Set(members.map(m => byId.get(m).cat));
+      return { P, r: Math.max(...P.map(p => Math.hypot(p.x, p.z))) + CONE_PAD, cat: byId.get(id).cat, cats, x: 0, z: 0 };
     });
     const links = new Map(), reachCats = cones.map(() => new Set());
     for (const e of edges) {
@@ -246,7 +247,10 @@ function layout() {
       if (cones[a].cat !== cones[b].cat) { reachCats[a].add(cones[b].cat); reachCats[b].add(cones[a].cat); }
     }
     const hub = cones.map((_, i) => i).sort((a, b) => reachCats[b].size - reachCats[a].size)[0];
-    packDiscs(cones, links, CONE_GAP, true, hub, (a, b) => cones[a].cat === cones[b].cat ? 50 : 0);
+    // cones that share a color (like Gap Block Disjointness and the orange
+    // problems under SETH) are kept side by side
+    const shareColor = (a, b) => [...cones[a].cats].some(c => cones[b].cats.has(c));
+    packDiscs(cones, links, CONE_GAP, true, hub, (a, b) => shareColor(a, b) ? 50 : 0);
     for (const c of cones) for (const p of c.P) if (!pos.has(p.id)) pos.set(p.id, new THREE.Vector3(c.x + p.x, height(p.d), c.z + p.z));
   }
   for (const n of nodes) if (!pos.has(n.id)) { console.warn(tab, 'not placed', n.id); pos.set(n.id, new THREE.Vector3()); }
@@ -266,19 +270,25 @@ const CONE_PAD = 24, CONE_GAP = 30, CONE_SPACING = 60;
 function packDiscs(D, links, gap, reorder = false, hub = -1, bond = () => 0) {
   if (D.length === 1) { D[0].x = D[0].z = 0; return; }
   let order = D.map((_, i) => i).filter(i => i !== hub);
-  if (reorder && order.length <= 8) {
+  if (reorder && order.length <= 10) {          // try every circular order (first disc fixed; Heap's algorithm)
     const w = (a, b) => (links.get(a < b ? `${a},${b}` : `${b},${a}`) || 0) + bond(a, b);
     const cost = o => {
       let c = 0;
       for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) c += w(o[i], o[j]) * Math.min(j - i, o.length - j + i);
       return c;
     };
-    let best = order, bestCost = cost(order);
-    const permute = (prefix, rest) => {
-      if (!rest.length) { const c = cost(prefix); if (c < bestCost) { best = prefix; bestCost = c; } return; }
-      rest.forEach((x, k) => permute([...prefix, x], rest.filter((_, m) => m !== k)));
-    };
-    permute([order[0]], order.slice(1));
+    const rest = order.slice(1), m = rest.length, cnt = new Array(m).fill(0);
+    let best = order.slice(), bestCost = cost(best);
+    for (let i = 0; i < m;) {
+      if (cnt[i] < i) {
+        const k = i % 2 === 0 ? 0 : cnt[i];
+        [rest[k], rest[i]] = [rest[i], rest[k]];
+        const o = [order[0], ...rest], c = cost(o);
+        if (c < bestCost) { best = o; bestCost = c; }
+        cnt[i]++;
+        i = 0;
+      } else { cnt[i] = 0; i++; }
+    }
     order = best;
   }
   const Rc = order.reduce((s2, i) => s2 + 2 * D[i].r + gap, 0) / (2 * Math.PI);
