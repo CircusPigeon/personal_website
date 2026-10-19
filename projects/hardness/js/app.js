@@ -251,7 +251,44 @@ function layout() {
     // problems under SETH) are kept side by side
     const shareColor = (a, b) => [...cones[a].cats].some(c => cones[b].cats.has(c));
     packDiscs(cones, links, CONE_GAP, true, hub, (a, b) => shareColor(a, b) ? 50 : 0);
-    for (const c of cones) for (const p of c.P) if (!pos.has(p.id)) pos.set(p.id, new THREE.Vector3(c.x + p.x, height(p.d), c.z + p.z));
+    // A cone holding members colored like another family (the orange problems
+    // under SETH) turns about its root so that they face that family's cone,
+    // with its other links to the rest of the map as a tiebreak.
+    const local = new Map();
+    cones.forEach((c, i) => { for (const p of c.P) if (coneOf.get(p.id) === i) local.set(p.id, p); });
+    const theta = cones.map(() => 0);
+    const at = (id, th = theta[coneOf.get(id)]) => {
+      const c = cones[coneOf.get(id)], p = local.get(id), cs = Math.cos(th), sn = Math.sin(th);
+      return [c.x + p.x * cs - p.z * sn, c.z + p.x * sn + p.z * cs];
+    };
+    const homes = cat => cones.filter(c => c.cat === cat);
+    for (let pass = 0; pass < 3; pass++) {
+      cones.forEach((c, i) => {
+        const cross = edges.filter(e => (coneOf.get(e.from) === i) !== (coneOf.get(e.to) === i));
+        const guests = [...local.keys()].filter(id => coneOf.get(id) === i && byId.get(id).cat !== c.cat && homes(byId.get(id).cat).length);
+        if (!guests.length) return;
+        let best = 0, bestCost = Infinity;
+        for (let k = 0; k < 72; k++) {
+          const th = k * Math.PI / 36;
+          let cost = 0;
+          for (const e of cross) {
+            const [ax, az] = coneOf.get(e.from) === i ? at(e.from, th) : at(e.from);
+            const [bx, bz] = coneOf.get(e.to) === i ? at(e.to, th) : at(e.to);
+            cost += Math.hypot(ax - bx, az - bz);
+          }
+          for (const id of guests) {
+            const [x, z] = at(id, th);
+            cost += 12 * Math.min(...homes(byId.get(id).cat).map(h => Math.hypot(x - h.x, z - h.z)));
+          }
+          if (cost < bestCost - 1e-6) { bestCost = cost; best = th; }
+        }
+        theta[i] = best;
+      });
+    }
+    for (const id of local.keys()) {
+      const [x, z] = at(id);
+      pos.set(id, new THREE.Vector3(x, height(local.get(id).d), z));
+    }
   }
   for (const n of nodes) if (!pos.has(n.id)) { console.warn(tab, 'not placed', n.id); pos.set(n.id, new THREE.Vector3()); }
   const bbox = new THREE.Box3();
