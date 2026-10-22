@@ -190,9 +190,9 @@ footer {
     align-items: center;
 }
 
-/* Beside it, just as faint: the Ballpark and Hardness logos, drawn in the
-   same white so they read as more marks in the grid. Neither page is linked
-   anywhere else. */
+/* Beside it, just as faint: the Ballpark, Hardness, BREAKOWT and Toolkit
+   logos, drawn in the same white so they read as more marks in the grid. The
+   footer is the only place these pages are linked from. */
 .footer-doodle svg {
     display: block;
     width: 0.95rem;
