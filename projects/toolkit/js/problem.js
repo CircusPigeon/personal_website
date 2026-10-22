@@ -8,11 +8,11 @@
 //           | { type: "choice", options(p), correct(p), why: [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=96a6bde64290";
-import { evaluate } from "./expr.js?v=96a6bde64290";
-import { fmt } from "./format.js?v=96a6bde64290";
-import { rng } from "./num.js?v=96a6bde64290";
-import { record } from "./store.js?v=96a6bde64290";
+import { tex, escapeHtml } from "./tex.js?v=2441fd3f9d58";
+import { evaluate } from "./expr.js?v=2441fd3f9d58";
+import { fmt } from "./format.js?v=2441fd3f9d58";
+import { rng } from "./num.js?v=2441fd3f9d58";
+import { record } from "./store.js?v=2441fd3f9d58";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };

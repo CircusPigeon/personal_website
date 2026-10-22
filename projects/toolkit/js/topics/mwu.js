@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=96a6bde64290";
-import { fmtTex as N, fmt } from "../format.js?v=96a6bde64290";
-import { chart } from "../plot.js?v=96a6bde64290";
-import { curves, pairedBars } from "../viz/pics.js?v=96a6bde64290";
-import { controls, stats, div } from "../widgets.js?v=96a6bde64290";
+import { rng as makeRng } from "../num.js?v=2441fd3f9d58";
+import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
+import { chart } from "../plot.js?v=2441fd3f9d58";
+import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
+import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
