@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toolkit - Ethan Mader</title>
+    <meta name="description" content="Worked problems, explanations and interactive plots for the probability, asymptotics, spectral and information-theory facts that theoretical computer science uses without comment.">
+    <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1218" media="(prefers-color-scheme: dark)">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%232a78d6'/%3E%3Cpath d='M5 23.5h22' stroke='%23fff' stroke-opacity='.55' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M5 23c3.6 0 5-1.2 6.6-5.4C13.3 13 14.2 8 16 8s2.7 5 4.4 9.6C22 21.8 23.4 23 27 23' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <link rel="stylesheet" href="/projects/toolkit/css/toolkit.css?v=32c4db8e">
+    <script defer id="katex-js" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script type="module" src="/projects/toolkit/js/app.js?v=98f4b696"></script>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ethan Mader">
+    <meta property="og:title" content="Toolkit | Ethan Mader">
+    <meta property="og:description" content="Concentration bounds, distributions, estimation, asymptotics, spectra, Fourier analysis, information theory and optimization, learned by working problems with interactive plots.">
+    <meta property="og:url" content="https://ethan-mader.com/toolkit">
+    <link rel="manifest" href="/projects/toolkit/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/projects/toolkit/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Toolkit">
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
+    <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
+</head>
+<body>
+    <div id="app">
+        <header class="topbar">
+            <a class="brand" href="#/" aria-label="Toolkit home">
+                <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+                    <rect x="1" y="1" width="30" height="30" rx="8"/>
+                    <path class="base" d="M5 23.5h22"/>
+                    <path class="curve" d="M5 23c3.6 0 5-1.2 6.6-5.4C13.3 13 14.2 8 16 8s2.7 5 4.4 9.6C22 21.8 23.4 23 27 23"/>
+                </svg>
+                <span>Toolkit</span>
+            </a>
+            <nav class="top-nav" aria-label="Sections">
+                <a href="#/" data-nav="home">Topics</a>
+                <a href="#/practice" data-nav="practice">Practice</a>
+                <button class="icon-btn" id="theme-btn" type="button"></button>
+            </nav>
+        </header>
+        <main id="screen" aria-live="polite"></main>
+        <footer class="foot">
+            <span>Answers take expressions: <code>1/e</code>, <code>exp(-2)</code>, <code>C(10,3)/2^10</code>, <code>H(52)</code>, <code>37%</code>.</span>
+        </footer>
+    </div>
+    <noscript><p style="text-align:center">Toolkit needs JavaScript to run.</p></noscript>
+</body>
+</html>

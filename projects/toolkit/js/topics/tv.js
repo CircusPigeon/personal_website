@@ -1,0 +1,339 @@
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=96a6bde64290";
+import { fmtTex as N, fmt } from "../format.js?v=96a6bde64290";
+import { chart } from "../plot.js?v=96a6bde64290";
+import { curves, pairedBars } from "../viz/pics.js?v=96a6bde64290";
+import { controls, stats } from "../widgets.js?v=96a6bde64290";
+
+const T = String.raw;
+
+// TV between Bin(n, p) and Bin(n, q), exactly
+function tvBinom(n, p, q) {
+  let s = 0;
+  for (let k = 0; k <= n; k++) s += Math.abs(Math.exp(binomLogPmf(n, p, k)) - Math.exp(binomLogPmf(n, q, k)));
+  return s / 2;
+}
+// Bhattacharyya coefficient of two Bernoullis; Hellinger^2 = 1 - BC
+const bcBern = (p, q) => Math.sqrt(p * q) + Math.sqrt((1 - p) * (1 - q));
+
+// The loaded die: Pr[6] = s, the other faces share the rest equally.
+function dieTV(s, rolls) {
+  // the number of sixes is sufficient: given it, both dice are uniform on the non-six faces
+  const pmf = (q, k) => Math.exp(binomLogPmf(rolls, q, k));
+  let t = 0;
+  for (let k = 0; k <= rolls; k++) t += Math.abs(pmf(s, k) - pmf(1 / 6, k));
+  return t / 2;
+}
+const frac6 = (s) => (s === 1 / 3 ? "1/3" : "1/2");
+
+export default {
+  id: "tv",
+  name: "Total variation & distinguishers",
+  short: "TV distance",
+  area: "four",
+  blurb: "How well can any test tell two distributions apart? Total variation, couplings, Hellinger and KL, sample complexity, and the Fourier view.",
+  seeAlso: ["info", "fourier", "chernoff", "poisson"],
+  learn: {
+    intro: T`The total variation distance between distributions $P$ and $Q$ on the same space is
+    $$\TV(P, Q) = \max_A\,|P(A) - Q(A)| = \tfrac12\sum_x|P(x) - Q(x)|.$$
+    Its meaning is operational: it is the **best advantage of any distinguisher**. Given one sample, drawn from $P$ or $Q$ with equal probability, the best possible guess is right with probability $\tfrac12 + \tfrac12\TV(P,Q)$, and no test, however clever or computationally expensive, does better. That is why cryptography, pseudorandomness, property testing and lower bounds all speak in TV.
+
+    Three tools make TV usable. **Couplings**: $\TV(P, Q)$ is the smallest possible $\Pr[X \ne Y]$ over joint distributions with $X \sim P$, $Y \sim Q$. **Data processing**: no function of the sample can increase TV. **Other divergences**: TV of $n$ independent samples is awkward to compute, but Hellinger distance and KL divergence tensorize, and they sandwich TV. Finally, for distributions on $\{0,1\}^n$, the **Fourier view** bounds TV to uniform by the biases of parities.`,
+    facts: [
+      { name: "Two definitions, one distance", tex: T`$$\TV(P,Q) = \max_A |P(A) - Q(A)| = \tfrac12\|P - Q\|_1 = \max_{f : \Omega \to [0,1]}\big|\E_P[f] - \E_Q[f]\big|$$`, when: T`The maximizing event is $A = \{x : P(x) > Q(x)\}$: guess "$P$" exactly when the likelihood ratio favours it.` },
+      { name: "Coupling", tex: T`$$\TV(P, Q) = \min_{(X,Y):\ X\sim P,\ Y\sim Q}\Pr[X \ne Y]$$`, when: "The maximal coupling makes X = Y with probability Σ min(P(x), Q(x))." },
+      { name: "Data processing and hybrids", tex: T`$$\TV(f(X), f(Y)) \le \TV(X, Y), \qquad \TV(P_1\otimes\cdots\otimes P_n,\ Q_1\otimes\cdots\otimes Q_n) \le \sum_i \TV(P_i, Q_i)$$`, when: "The second is the hybrid argument: change one coordinate at a time." },
+      { name: "Sandwiches", tex: T`$$H^2 \le \TV \le \sqrt{1 - (1 - H^2)^2} \le \sqrt2\,H, \qquad \TV \le \sqrt{\tfrac12\KL(P\|Q)}\ \ \text{(Pinsker)}$$`, when: T`$H^2(P,Q) = 1 - \sum_x\sqrt{P(x)Q(x)}$. Tensorization: $1 - H^2(P^{\otimes n}, Q^{\otimes n}) = (1 - H^2(P,Q))^n$ and $\KL(P^{\otimes n}\|Q^{\otimes n}) = n\KL(P\|Q)$.` },
+      { name: "Fourier view on the cube", tex: T`$$\tfrac12\max_{S\ne\emptyset}|\hat\mu(S)| \;\le\; \TV(\mu, U) \;\le\; \tfrac12\Big(\sum_{S\ne\emptyset}\hat\mu(S)^2\Big)^{1/2}, \qquad \hat\mu(S) = \E_{x\sim\mu}\big[(-1)^{\sum_{i\in S}x_i}\big]$$`, when: T`$\hat\mu(S)$ is the bias of the parity of the bits in $S$. Vazirani's XOR lemma: if every bias is at most $\eps$, then $\TV(\mu, U) \le \tfrac12\,2^{n/2}\eps$.` },
+    ],
+    sections: [
+      {
+        title: "Why ½‖P − Q‖₁ is the best advantage",
+        body: T`A (randomized) test outputs "P" with probability $f(x) \in [0,1]$ on sample $x$. Its success probability with equal priors is $\tfrac12\E_P[f] + \tfrac12\E_Q[1 - f] = \tfrac12 + \tfrac12(\E_P[f] - \E_Q[f])$, and $\E_P[f] - \E_Q[f] = \sum_x f(x)(P(x) - Q(x))$ is maximized by $f = \one[P(x) > Q(x)]$, giving $\sum_{x: P > Q}(P(x) - Q(x)) = \tfrac12\|P - Q\|_1$. The optimal test is the likelihood ratio test: no cleverness is needed, only knowledge of $P$ and $Q$.`,
+      },
+      {
+        title: "Why more samples help slowly: tensorization",
+        body: T`TV doesn't behave well under products: $\TV(P^{\otimes 2}, Q^{\otimes 2})$ is not a simple function of $\TV(P,Q)$. Hellinger affinity does: $\sum_{x,y}\sqrt{P(x)P(y)Q(x)Q(y)} = \big(\sum_x\sqrt{P(x)Q(x)}\big)^2$. For coins with biases $\tfrac12$ and $\tfrac12 + \eps$, $H^2 \approx \eps^2/2$, so $n$ flips have $1 - H^2_n \approx e^{-n\eps^2/2}$: the distributions become distinguishable exactly when $n \gtrsim 1/\eps^2$. This is the source of the ubiquitous $\Theta(1/\eps^2)$ sample complexity.`,
+      },
+      {
+        title: "The Fourier view: biases of parities",
+        body: T`Write $\mu$ for a distribution on $\{0,1\}^n$ and $U$ for uniform. Each parity $\chi_S(x) = (-1)^{\sum_{i\in S}x_i}$ is a $\pm1$-valued test, and $|\E_\mu[\chi_S] - \E_U[\chi_S]| = |\hat\mu(S)|$, so $\TV \ge \tfrac12|\hat\mu(S)|$ for every $S \ne \emptyset$. Conversely, by Cauchy–Schwarz and Parseval,
+        $$\|\mu - U\|_1 = 2^n\,\E_x\big[|\mu(x) - 2^{-n}|\big] \le 2^n\sqrt{\E_x\big[(\mu(x) - 2^{-n})^2\big]} = \Big(\sum_{S\ne\emptyset}\hat\mu(S)^2\Big)^{1/2}.$$
+        So "every parity is nearly unbiased" implies "nearly uniform", losing a $2^{n/2}$ factor in the worst case. That loss is why small-bias spaces fool linear tests but not all tests, and why $\eps$ must be below $2^{-n/2}$ for full pseudorandomness.`,
+      },
+    ],
+    playground: {
+      title: "Telling two coins apart",
+      caption: T`Flip a coin $n$ times; it is fair or has bias $\tfrac12 + \eps$. The bars are the two distributions of the number of heads; their overlap is $1 - \TV$. Increase $n$ and watch TV climb from near $0$ to near $1$ around $n \approx 1/\eps^2$, with the Hellinger sandwich bracketing it and the hybrid bound $n\eps$ useless almost immediately.`,
+      mount(el) {
+        let eps = 0.05, n = 100;
+        controls(el, [
+          { id: "eps", type: "range", label: "bias ε", min: 0.01, max: 0.2, step: 0.005, value: eps, fmt: (v) => v.toFixed(3) },
+          { id: "n", type: "range", label: "flips n", min: 1, max: 20000, log: true, int: true, value: n, fmt: (v) => fmt(v) },
+        ], (v) => { eps = v.eps; n = v.n; draw(); });
+        const c = chart(el, { height: 240, x: { min: 0, max: 1 }, y: { min: 0, max: 1 }, series: [] });
+        const st = stats(el, [
+          { id: "tv", label: "TV, exactly" },
+          { id: "hel", label: "Hellinger sandwich" },
+          { id: "pin", label: "Pinsker √(n·KL/2)" },
+          { id: "hyb", label: "Hybrid bound nε" },
+          { id: "guess", label: "Best guess succeeds" },
+        ]);
+        function draw() {
+          const q = 0.5 + eps, mu = n / 2, sd = Math.sqrt(n) / 2;
+          const lo = Math.max(0, Math.floor(mu - 4 * sd)), hi = Math.min(n, Math.ceil(n * q + 4 * sd));
+          const step = Math.max(1, Math.round((hi - lo) / 120));
+          const a = [], b = [];
+          for (let k = lo; k <= hi; k += step) {
+            a.push([k, Math.exp(binomLogPmf(n, 0.5, k))]);
+            b.push([k, Math.exp(binomLogPmf(n, q, k))]);
+          }
+          const top = Math.max(...a.map((d) => d[1]), ...b.map((d) => d[1]));
+          c.update({
+            x: { min: lo - 0.6 * step, max: hi + 0.6 * step, label: "number of heads", name: "heads", int: true },
+            y: { min: 0, max: top * 1.15, label: "probability" },
+            series: [
+              { label: "fair coin", color: "var(--s1)", type: step > 1 ? "area" : "bars", group: 0, groups: 2, step: 1, data: a },
+              { label: `bias ½ + ${eps.toFixed(3)}`, color: "var(--s2)", type: step > 1 ? "area" : "bars", group: 1, groups: 2, step: 1, data: b },
+            ],
+          });
+          const tv = tvBinom(n, 0.5, q), bcn = Math.pow(bcBern(0.5, q), n);
+          st.update({
+            tv: fmt(tv, 3),
+            hel: `${fmt(1 - bcn, 3)} – ${fmt(Math.sqrt(1 - bcn * bcn), 3)}`,
+            pin: fmt(Math.sqrt((n * klBern(0.5, q)) / 2), 3),
+            hyb: fmt(n * eps, 3),
+            guess: fmt(0.5 + tv / 2, 3),
+          });
+        }
+        draw();
+      },
+    },
+    thumbs: [
+      T`TV is about the best test, not a particular one: to show two things are hard to tell apart, bound TV; to show they're easy, exhibit a test.`,
+      T`Distinguishing a bias of $\eps$ takes $\Theta(1/\eps^2)$ samples. That's the price of averaging away noise of size $1/\sqrt n$.`,
+      T`For products, convert: TV $\to$ Hellinger or KL, tensorize, convert back. The hybrid bound $n\cdot\TV$ is fine only when it's already small.`,
+      T`Small bias for every parity means close to uniform only up to a $2^{n/2}$ factor, which is why $\eps$-biased spaces fool linear tests but not arbitrary ones.`,
+    ],
+    uses: [
+      T`<b>Cryptography:</b> indistinguishability and the hybrid argument; statistical vs computational distance.`,
+      T`<b>Lower bounds:</b> Le Cam's method, sample complexity of testing, query lower bounds via indistinguishable input distributions.`,
+      T`<b>Pseudorandomness:</b> $\eps$-biased spaces, $k$-wise independence, extractors (output close to uniform in TV).`,
+      T`<b>Markov chains:</b> mixing time is the time until the chain is within TV $\tfrac14$ of stationarity; couplings bound it.`,
+    ],
+  },
+
+  problems: [
+    {
+      id: "die",
+      title: "Fair or loaded?",
+      level: 1,
+      gen: (r) => ({ s: r.pick([1 / 3, 1 / 2]) }),
+      prompt: (p) => T`A die is either fair or loaded so that it shows $6$ with probability $${frac6(p.s)}$ (the other five faces equally likely). Each is equally likely a priori. You see one roll. What is the best possible probability of guessing correctly which die it is?`,
+      answer: {
+        type: "number", tol: 0.002, value: (p) => 0.5 + dieTV(p.s, 1) / 2,
+        traps: [{ value: (p) => dieTV(p.s, 1), say: T`That's the total variation distance, i.e. the <i>advantage</i>. The success probability is $\tfrac12 + \tfrac12\TV$.` }],
+      },
+      hints: [T`Compute $\TV = \tfrac12\sum_x|P(x) - Q(x)|$ over the six faces.`, T`The best test guesses "loaded" exactly on the outcomes that are more likely under the loaded die.`],
+      solution: (p) => {
+        const other = (1 - p.s) / 5, tv = dieTV(p.s, 1);
+        return T`Loaded: $\Pr[6] = ${frac6(p.s)}$ and $${N(other, 3)}$ for each other face; fair: $\tfrac16$ each. So
+        $$\TV = \tfrac12\Big(\big|${frac6(p.s)} - \tfrac16\big| + 5\big|${N(other, 3)} - \tfrac16\big|\Big) = ${N(tv, 4)},$$
+        and the best guess is right with probability $\tfrac12 + \tfrac12\cdot${N(tv, 4)} = ${N(0.5 + tv / 2, 4)}$. The test: say "loaded" if you see a $6$, "fair" otherwise. (Note the two halves of the sum are equal: $P(A) - Q(A)$ for $A = \{6\}$ is exactly matched by the deficit on the other faces.)`;
+      },
+      takeaway: T`Best one-shot success probability $= \tfrac12 + \tfrac12\TV$, achieved by the likelihood ratio test.`,
+      followups: [
+        {
+          id: "die-two",
+          title: "Two rolls",
+          teaser: "Does a second roll double your advantage?",
+          level: 2,
+          prompt: (p) => T`Now you see two independent rolls of the same die. What is the best possible probability of guessing correctly?`,
+          answer: {
+            type: "number", tol: 0.002, value: (p) => 0.5 + dieTV(p.s, 2) / 2,
+            traps: [{ value: (p) => 0.5 + dieTV(p.s, 1), say: "That doubles the one-roll advantage. TV doesn't add up like that." }],
+          },
+          hints: [T`Only the number of sixes matters: given it, both dice are uniform over the non-six faces. Compare the distributions of "number of sixes in two rolls".`],
+          solution: (p) => {
+            const tv2 = dieTV(p.s, 2), q = p.s;
+            return T`The number of sixes $K$ is a sufficient statistic, so $\TV$ of the two-roll distributions equals $\TV$ of $K$: loaded gives $(${N((1 - q) ** 2, 3)}, ${N(2 * q * (1 - q), 3)}, ${N(q * q, 3)})$ for $K = 0, 1, 2$, fair gives $(\tfrac{25}{36}, \tfrac{10}{36}, \tfrac{1}{36})$. Half the $\ell_1$ distance is $${N(tv2, 4)}$, so the best success probability is $${N(0.5 + tv2 / 2, 4)}$, less than the $${N(0.5 + dieTV(p.s, 1), 4)}$ you'd get by doubling the advantage.
+
+            In general $\TV(P^{\otimes n}, Q^{\otimes n}) \le n\,\TV(P,Q)$, but the truth grows more slowly, and it can never exceed $1$. Samples help like $\sqrt n$ at first (the $1/\eps^2$ law), not like $n$.`;
+          },
+          visual: (el, p) => {
+            const rolls = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
+            chart(el, {
+              height: 210,
+              x: { min: 0, max: 33, label: "rolls", name: "rolls", int: true },
+              y: { min: 0, max: 1.05, label: "TV between n rolls of the two dice" },
+              series: [
+                { label: "TV exactly", color: "var(--s1)", type: "dots", data: rolls.map((k) => [k, dieTV(p.s, k)]) },
+                { label: "hybrid bound n·TV", color: "var(--ink-3)", dash: "5 4", data: rolls.map((k) => [k, Math.min(1.05, k * dieTV(p.s, 1))]) },
+              ],
+            });
+          },
+          takeaway: T`TV is subadditive over independent samples, and usually far below $n\cdot\TV$.`,
+        },
+      ],
+    },
+
+    {
+      id: "coins",
+      title: "How many flips to spot a biased coin?",
+      level: 2,
+      gen: (r) => ({ eps: r.pick([0.01, 0.02, 0.05]) }),
+      prompt: (p) => T`A coin is either fair or has $\Pr[\text{heads}] = \tfrac12 + ${p.eps}$. Roughly how many flips do you need before some test tells them apart with success probability, say, $0.9$?`,
+      answer: {
+        type: "choice",
+        options: (p) => {
+          const k = Math.round(Math.log10(1 / (p.eps * p.eps)));
+          return [k - 2, k, k + 2, 2 * k].map((e) => T`about $10^{${e}}$`);
+        },
+        correct: () => 1,
+        why: [T`With that few flips, the heads count has standard deviation $\tfrac12\sqrt n$, much larger than the shift $\eps n$.`, null, T`That many is more than enough: the shift $\eps n$ is already many standard deviations.`, T`Far more than needed.`],
+      },
+      hints: [T`The number of heads has standard deviation about $\tfrac12\sqrt n$, and the two hypotheses shift its mean by $\eps n$. When does the shift exceed the noise?`],
+      solution: (p) => T`The means differ by $\eps n$ and the standard deviation is about $\tfrac12\sqrt n$, so the hypotheses separate once $\eps n \gtrsim \sqrt n$, i.e. $n \gtrsim 1/\eps^2 = ${N(1 / (p.eps * p.eps))}$; a constant multiple of that achieves success $0.9$. And no test can do better than order $1/\eps^2$: Hellinger affinity per flip is $1 - \Theta(\eps^2)$ and multiplies across flips, so after $n \ll 1/\eps^2$ flips the two distributions are still close in TV.`,
+      takeaway: T`Distinguishing a bias of $\eps$ costs $\Theta(1/\eps^2)$ samples.`,
+      followups: [
+        {
+          id: "coins-hellinger",
+          title: "Hellinger, exactly",
+          teaser: "Make the 1/ε² precise with the Hellinger affinity.",
+          level: 3,
+          prompt: (p) => T`The Bhattacharyya coefficient of the two coins is $BC = \sqrt{\tfrac12(\tfrac12 + \eps)} + \sqrt{\tfrac12(\tfrac12 - \eps)} \approx 1 - \eps^2/2$, and for $n$ independent flips it is $BC^n$. For $\eps = ${p.eps}$, about how many flips until $BC^n = \tfrac12$?`,
+          answer: { type: "number", tol: 0.02, value: (p) => Math.log(2) / -Math.log(bcBern(0.5, 0.5 + p.eps)) },
+          hints: [T`$BC^n \approx e^{-n\eps^2/2}$. Solve $e^{-n\eps^2/2} = \tfrac12$.`],
+          solution: (p) => T`$n \approx \frac{2\ln 2}{\eps^2} = ${N((2 * Math.LN2) / (p.eps * p.eps))}$. Since $1 - BC^n \le \TV \le \sqrt{1 - BC^{2n}}$, at that point $\TV$ is between $0.5$ and $0.87$: a constant. Hellinger's product rule turns the one-sample quantity $\eps^2/2$ into the $n$-sample answer with no further work.`,
+          visual: (el, p) => curves(el, {
+            x: { min: 1, max: 40 / (p.eps * p.eps), log: true, label: "flips n" },
+            y: { min: 0, max: 1.02, label: "TV between n flips of the two coins" },
+            fns: [
+              { label: "upper: √(1 − BC²ⁿ)", color: "var(--s2)", f: (n) => Math.sqrt(1 - Math.pow(bcBern(0.5, 0.5 + p.eps), 2 * n)) },
+              { label: "lower: 1 − BCⁿ", color: "var(--s1)", f: (n) => 1 - Math.pow(bcBern(0.5, 0.5 + p.eps), n) },
+            ],
+            marks: [{ type: "vline", x: 1 / (p.eps * p.eps), label: "1/ε²", color: "var(--ink-3)", width: 1 }],
+          }),
+          takeaway: T`Hellinger tensorizes: $BC(P^{\otimes n}, Q^{\otimes n}) = BC(P,Q)^n$.`,
+        },
+      ],
+    },
+
+    {
+      id: "coupling",
+      title: "The best coupling",
+      level: 1,
+      gen: (r) => r.pick([[0.3, 0.5], [0.1, 0.4], [0.25, 0.75]].map(([a, b]) => ({ a, b }))),
+      prompt: (p) => T`$X \sim \Ber(${p.a})$ and $Y \sim \Ber(${p.b})$ can be jointly distributed however you like. What is the smallest possible $\Pr[X \ne Y]$?`,
+      answer: { type: "number", tol: 0.002, value: (p) => p.b - p.a, traps: [{ value: (p) => p.a * (1 - p.b) + p.b * (1 - p.a), say: "That's for independent X and Y. You may correlate them." }] },
+      hints: [(p) => T`Try: draw $U$ uniform on $[0,1]$ and set $X = \one[U < ${p.a}]$, $Y = \one[U < ${p.b}]$.`],
+      solution: (p) => T`With a shared uniform $U$, $X \ne Y$ exactly when $${p.a} \le U < ${p.b}$: probability $${N(p.b - p.a, 3)}$. No coupling does better, since $\Pr[X \ne Y] \ge \Pr[Y = 1] - \Pr[X = 1] = ${N(p.b - p.a, 3)}$. In general $\min\Pr[X \ne Y] = \TV(P, Q)$, and the optimal coupling agrees on the overlap $\min(P(x), Q(x))$.`,
+      takeaway: "TV = the smallest disagreement probability over all couplings.",
+      followups: [
+        {
+          id: "coupling-poisson",
+          title: "Coupling a coin with a Poisson",
+          teaser: "The coupling behind the Poisson approximation.",
+          level: 3,
+          gen: (r, p) => ({ ...p, q: r.pick([0.1, 0.05]) }),
+          prompt: (p) => T`What is $\TV(\Ber(${p.q}), \Poi(${p.q}))$? (Le Cam's bound for sums of Bernoullis comes from adding these up.)`,
+          answer: { type: "number", tol: 0.01, value: (p) => p.q * (1 - Math.exp(-p.q)) },
+          hints: [T`Compare the two pmfs at $0$, at $1$, and on $\{2, 3, \dots\}$. It simplifies to $p(1 - e^{-p})$.`],
+          solution: (p) => T`At $0$: $1 - p$ vs $e^{-p}$ (Poisson larger by $e^{-p} - 1 + p$). At $1$: $p$ vs $pe^{-p}$ (Bernoulli larger by $p(1 - e^{-p})$). Beyond: Poisson has $1 - e^{-p} - pe^{-p}$, Bernoulli $0$. The total excess of the Bernoulli is $p(1 - e^{-p}) = ${N(p.q * (1 - Math.exp(-p.q)), 3)} \le p^2$. Couple each $\Ber(p_i)$ with a $\Poi(p_i)$ to disagree with probability at most $p_i^2$; then the sums disagree with probability at most $\sum_i p_i^2$, which is Le Cam's theorem.`,
+          takeaway: T`Couple coordinatewise, then union bound: $\TV(\sum\Ber(p_i), \Poi(\sum p_i)) \le \sum p_i^2$.`,
+        },
+      ],
+    },
+
+    {
+      id: "pinsker",
+      title: "From KL to TV",
+      level: 2,
+      gen: (r) => ({ kl: r.pick([0.02, 0.08, 0.005]) }),
+      prompt: (p) => T`Two distributions have $\KL(P\|Q) = ${p.kl}$ nats. What upper bound does Pinsker's inequality give on $\TV(P, Q)$?`,
+      answer: { type: "number", tol: 0.002, value: (p) => Math.sqrt(p.kl / 2) },
+      hints: [T`$\TV \le \sqrt{\KL/2}$.`],
+      solution: (p) => T`$\sqrt{${p.kl}/2} = ${N(Math.sqrt(p.kl / 2), 3)}$. For example $\KL(\Ber(0.6)\|\Ber(0.5)) \approx 0.0201$ and Pinsker gives $0.1003$, against the true $\TV = 0.1$: nearly tight for close distributions.`,
+      takeaway: T`Pinsker: $\TV \le \sqrt{\KL/2}$; tight for nearby distributions.`,
+      followups: [
+        {
+          id: "pinsker-n",
+          title: "When Pinsker gives up",
+          teaser: "KL adds over samples. When does Pinsker become useless?",
+          level: 2,
+          prompt: (p) => T`KL adds over independent samples: $\KL(P^{\otimes n}\|Q^{\otimes n}) = n\cdot${p.kl}$. For which $n$ does Pinsker's bound on $\TV(P^{\otimes n}, Q^{\otimes n})$ reach $1$ and stop saying anything?`,
+          answer: { type: "number", tol: 0.005, value: (p) => 2 / p.kl },
+          solution: (p) => T`$\sqrt{n\cdot ${p.kl}/2} = 1$ at $n = ${N(2 / p.kl)}$. Beyond that Pinsker is vacuous, though the distributions keep getting further apart: TV approaches $1$ exponentially, like $1 - e^{-\Theta(n\cdot\text{distance})}$. For that regime, use Hellinger ($\TV \ge 1 - BC^n$) or the Chernoff/Stein exponent: the error of the best test decays like $e^{-n\cdot\KL}$.`,
+          takeaway: "Pinsker is for small TV; for TV near 1, use Hellinger or exponents.",
+        },
+      ],
+    },
+
+    {
+      id: "hybrid",
+      title: "A hybrid argument",
+      level: 1,
+      gen: (r) => ({ n: r.pick([100, 1000]), e: r.pick([6, 9]) }),
+      prompt: (p) => T`Each of $${p.n}$ independent random strings is within total variation $10^{-${p.e}}$ of uniform. How far, at most, is the whole tuple of $${p.n}$ strings from uniform?`,
+      answer: { type: "number", tol: 0.002, value: (p) => p.n * 10 ** -p.e },
+      hints: [(p) => T`Swap the strings for truly uniform ones one at a time; each swap changes the distribution by at most $10^{-${p.e}}$ in TV.`],
+      solution: (p) => T`Hybrids $H_0, \dots, H_{${p.n}}$, where $H_i$ has the first $i$ strings uniform: consecutive hybrids differ in one independent coordinate, so $\TV(H_{i-1}, H_i) \le 10^{-${p.e}}$, and the triangle inequality gives $\TV(H_0, H_{${p.n}}) \le ${p.n}\cdot 10^{-${p.e}} = ${N(p.n * 10 ** -p.e)}$. This is the pattern behind every "a polynomial number of samples doesn't help" argument in cryptography: negligible times polynomial is negligible.`,
+      takeaway: "Hybrid argument: change one piece at a time and add up with the triangle inequality.",
+      followups: [
+        {
+          id: "data-processing",
+          title: "Post-processing can't help",
+          teaser: "Could clever processing of the strings reveal more?",
+          level: 1,
+          prompt: () => T`You apply a (possibly randomized, possibly exponential-time) function $f$ to a sample before testing it. Compared with $\TV(X, Y)$, $\TV(f(X), f(Y))$ is`,
+          answer: { type: "choice", options: () => ["always at most TV(X, Y)", "always at least TV(X, Y)", "can be either", "always equal"], correct: () => 0, why: [null, T`Take $f$ constant: then $\TV(f(X), f(Y)) = 0$.`, T`Any test of $f(X)$ is a test of $X$ (first apply $f$).`, T`Take $f$ constant.`] },
+          solution: () => T`Any test $g$ on $f$'s output gives the test $g \circ f$ on the original samples, so the best advantage after processing is at most the best before. This is the data processing inequality for TV (KL, Hellinger and mutual information satisfy it too). It's why statistical security is "information-theoretic": no amount of computation extracts an advantage that isn't there.`,
+          takeaway: "Data processing: no function of the sample increases TV.",
+        },
+      ],
+    },
+
+    {
+      id: "parity",
+      title: "Even-parity strings",
+      level: 1,
+      gen: (r) => ({ n: r.pick([3, 10, 64]) }),
+      prompt: (p) => T`Let $\mu$ be the uniform distribution on strings $x \in \{0,1\}^{${p.n}}$ with an even number of ones. What is $\TV(\mu, U)$, its distance from uniform?`,
+      answer: { type: "number", tol: 0.001, value: () => 0.5 },
+      hints: [T`$\mu$ is uniform on exactly half of the cube. Use $\max_A|\mu(A) - U(A)|$ with $A$ = the even strings.`],
+      solution: (p) => T`$\mu(\text{even}) = 1$ and $U(\text{even}) = \tfrac12$, so $\TV \ge \tfrac12$; and in fact $\tfrac12\|\mu - U\|_1 = \tfrac12\big(2^{${p.n}-1}\cdot 2^{-${p.n}} + 2^{${p.n}-1}\cdot 2^{-${p.n}}\big) = \tfrac12$ (each even string has excess $2^{-${p.n}}$, each odd string a deficit of $2^{-${p.n}}$).
+
+      The Fourier picture: every parity $\chi_S$ with $S \ne \emptyset, [n]$ has bias exactly $0$ under $\mu$, but $\chi_{[n]}$ has bias $1$. A single parity test exposes $\mu$ perfectly, even though $\mu$ is $(n-1)$-wise independent: any $n - 1$ of its bits are uniform.`,
+      takeaway: T`$\TV(\mu, U) \ge \tfrac12|\hat\mu(S)|$: one biased parity is a distinguisher.`,
+    },
+
+    {
+      id: "xor-lemma",
+      title: "Slightly biased bits",
+      level: 3,
+      gen: (r) => r.pick([[100, 0.01], [400, 0.01], [100, 0.02]].map(([n, d]) => ({ n, d }))),
+      prompt: (p) => T`Each of $n = ${p.n}$ independent bits is $1$ with probability $\tfrac12 + ${p.d}$. In $\pm1$ notation each bit has bias $\E[(-1)^{x_i}] = -2\delta$, so the parity of a set $S$ has bias $(-2\delta)^{|S|}$. Use the Fourier bound $\TV(\mu, U) \le \tfrac12\big(\sum_{S\ne\emptyset}\hat\mu(S)^2\big)^{1/2}$ to bound the distance from uniform.`,
+      answer: { type: "number", tol: 0.02, value: (p) => 0.5 * Math.sqrt(Math.pow(1 + 4 * p.d * p.d, p.n) - 1) },
+      hints: [T`$\sum_{S}\prod_{i\in S}a = (1 + a)^n$, so $\sum_{S\ne\emptyset}(4\delta^2)^{|S|} = (1 + 4\delta^2)^n - 1$.`, T`For small $x$, $(1 + x)^n - 1 \approx nx$.`],
+      solution: (p) => {
+        const s = Math.pow(1 + 4 * p.d * p.d, p.n) - 1;
+        return T`$\sum_{S\ne\emptyset}(2\delta)^{2|S|} = (1 + 4\delta^2)^{n} - 1 \approx 4\delta^2 n = ${N(4 * p.d * p.d * p.n, 3)}$ (exactly $${N(s, 4)}$), so $\TV \le \tfrac12\sqrt{${N(s, 4)}} \approx ${N(0.5 * Math.sqrt(s), 3)}$, i.e. about $\delta\sqrt n$.
+
+        Read it as a sample-complexity statement: the $n$ bits are $n$ flips of a coin with bias $\delta$, and they are hard to tell from fair until $\delta\sqrt n$ is a constant, i.e. $n \approx 1/\delta^2$, the same law as the coin problem, now derived purely from Fourier coefficients.`;
+      },
+      takeaway: T`Parseval + Cauchy–Schwarz: TV to uniform $\le \tfrac12\sqrt{\sum_{S\ne\emptyset}\text{bias}_S^2}$.`,
+      followups: [
+        {
+          id: "small-bias",
+          title: "Small-bias spaces",
+          teaser: "How small must every parity's bias be for full closeness to uniform?",
+          level: 3,
+          prompt: () => T`A distribution on $\{0,1\}^{20}$ has every nonempty parity's bias at most $\eps$ in absolute value. The XOR lemma gives $\TV(\mu, U) \le \tfrac12\,2^{n/2}\eps$. What $\eps$ makes this at most $0.01$?`,
+          answer: { type: "number", tol: 0.01, value: () => 0.02 / 1024 },
+          hints: [T`$2^{20/2} = 1024$.`],
+          solution: () => T`$\tfrac12\cdot 1024\,\eps \le 0.01$ needs $\eps \le 0.02/1024 \approx ${N(0.02 / 1024, 3)}$. The $2^{n/2}$ loss is real: the uniform distribution on a random subset of size about $\eps^{-2}n$ is $\eps$-biased but supported on a tiny fraction of the cube, so it's far from uniform in TV. $\eps$-biased spaces (Naor–Naor, Alon–Goldreich–Håstad–Peralta) of size $\poly(n/\eps)$ fool every <i>linear</i> test, which is exactly what they're used for.`,
+          takeaway: T`Small bias fools parities; for TV you pay a $2^{n/2}$ factor.`,
+        },
+      ],
+    },
+  ],
+};

@@ -1,0 +1,557 @@
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=96a6bde64290";
+import { fmtTex as N, fmt } from "../format.js?v=96a6bde64290";
+import { chart } from "../plot.js?v=96a6bde64290";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=96a6bde64290";
+import { stats } from "../widgets.js?v=96a6bde64290";
+
+const T = String.raw;
+
+// distribution of the sum of `count` fair dice, as probabilities indexed by the sum
+function diceSum(count, faces = [1, 2, 3, 4, 5, 6]) {
+  let dist = new Map([[0, 1]]);
+  for (let i = 0; i < count; i++) {
+    const nd = new Map();
+    for (const [s, pr] of dist) for (const f of faces) nd.set(s + f, (nd.get(s + f) || 0) + pr / faces.length);
+    dist = nd;
+  }
+  return dist;
+}
+const tailOf = (dist, s) => [...dist].reduce((a, [v, pr]) => a + (v >= s ? pr : 0), 0);
+
+const majErr = (k, pc) => binomCdf(k, pc, (k - 1) / 2);
+function smallestOdd(pred, start = 1) {
+  for (let k = start % 2 ? start : start + 1; k < 1e6; k += 2) if (pred(k)) return k;
+  return NaN;
+}
+
+const fullChernoff = (mu, R) => Math.exp(-mu) * Math.pow((Math.E * mu) / R, R);
+
+export default {
+  id: "chernoff",
+  name: "Chernoff & Hoeffding bounds",
+  short: "Chernoff",
+  area: "prob",
+  blurb: "Sums of independent bounded variables have exponentially small tails. How small, and which form of the bound to reach for.",
+  seeAlso: ["chebyshev", "bins", "martingales", "info"],
+  learn: {
+    intro: T`Let $X = X_1 + \dots + X_n$ be a sum of **independent** random variables with each $X_i \in [0,1]$, and write $\mu = \E[X]$. Chebyshev only knows the variance, so its tails decay like $1/t^2$. Independence gives far more: the chance that $X$ lands $t$ above its mean falls off like $e^{-2t^2/n}$, and in relative terms like $e^{-\delta^2 \mu/3}$.
+
+    This is the inequality behind amplification, sampling, load balancing, randomized rounding, and nearly every "union bound over polynomially many bad events". The useful skill is knowing which of its several forms fits the situation, and how loose each one is.`,
+    facts: [
+      { name: "Hoeffding (additive)", tex: T`$$\Pr[X - \mu \ge t] \le e^{-2t^2/n}, \qquad \Pr[X - \mu \le -t] \le e^{-2t^2/n}$$`, when: T`For $X_i \in [a_i, b_i]$ the exponent is $2t^2/\sum_i (b_i-a_i)^2$. Only the ranges matter, not the variances.` },
+      { name: "Chernoff (multiplicative)", tex: T`$$\Pr[X \ge (1+\delta)\mu] \le \left(\frac{e^{\delta}}{(1+\delta)^{1+\delta}}\right)^{\mu} \le e^{-\delta^2\mu/(2+\delta)}$$`, when: T`For $0 < \delta \le 1$ this gives the familiar $e^{-\delta^2\mu/3}$. Lower tail: $\Pr[X \le (1-\delta)\mu] \le e^{-\delta^2\mu/2}$.` },
+      { name: "Chernoff (relative entropy)", tex: T`$$\Pr[X \ge qn] \le e^{-n\,\KL(q\,\|\,p)}, \qquad \KL(q\|p) = q\ln\tfrac{q}{p} + (1-q)\ln\tfrac{1-q}{1-p}$$`, when: T`For $X \sim \Bin(n,p)$ and $q > p$. This has the exact exponent. Pinsker's inequality $\KL(q\|p) \ge 2(q-p)^2$ turns it into Hoeffding.` },
+      { name: "Far above a small mean", tex: T`$$\Pr[X \ge R] \le e^{-\mu}\left(\frac{e\mu}{R}\right)^{R}, \qquad \Pr[X \ge R] \le 2^{-R} \text{ for } R \ge 6\mu$$`, when: T`The same bound as the multiplicative one with $R = (1+\delta)\mu$. Use this when $\mu$ is small and the deviation is many times $\mu$.` },
+    ],
+    sections: [
+      {
+        title: "Why it holds: Markov applied to $e^{\\lambda X}$",
+        body: T`For any $\lambda > 0$, the map $x \mapsto e^{\lambda x}$ is increasing, so
+        $$\Pr[X \ge a] = \Pr[e^{\lambda X} \ge e^{\lambda a}] \le e^{-\lambda a}\,\E[e^{\lambda X}] = e^{-\lambda a}\prod_i \E[e^{\lambda X_i}],$$
+        where the last step is where independence is used. For $X_i \sim \Ber(p_i)$, $\E[e^{\lambda X_i}] = 1 + p_i(e^\lambda - 1) \le \exp(p_i(e^\lambda - 1))$, so the product is at most $\exp(\mu(e^\lambda-1))$.
+
+        Take $a = (1+\delta)\mu$ and choose the best $\lambda = \ln(1+\delta)$: the bound becomes $\big(e^\delta/(1+\delta)^{1+\delta}\big)^\mu$. The simpler forms follow from $\ln(1+\delta) \ge 2\delta/(2+\delta)$.
+
+        Hoeffding replaces the Bernoulli computation with Hoeffding's lemma, $\E[e^{\lambda(Y-\E[Y])}] \le e^{\lambda^2(b-a)^2/8}$ for $Y \in [a,b]$, and optimizes $\lambda = 4t/n$.`,
+      },
+      {
+        title: "Which form to use",
+        body: T`<ul>
+          <li><b>Additive error on $n$ terms</b> (estimating a fraction to $\pm\eps$): Hoeffding, $2e^{-2\eps^2 n}$.</li>
+          <li><b>Relative error around a known mean</b>: $e^{-\delta^2\mu/3}$, valid for $\delta \le 1$.</li>
+          <li><b>Small mean, large multiple</b> (balls in bins, rare events): $(e\mu/R)^R e^{-\mu}$. The form $e^{-\delta^2\mu/3}$ is <i>false</i> for large $\delta$; the true decay is $e^{-\Theta(\mu\,\delta\log\delta)}$.</li>
+          <li><b>Variance much smaller than the range</b>: Bernstein, $\exp\!\big(-\tfrac{t^2}{2(\sigma^2 + Mt/3)}\big)$ where $|X_i - \E[X_i]| \le M$.</li>
+          <li><b>Not independent</b>: negatively associated variables (bin loads) still satisfy Chernoff; martingales with bounded differences get Azuma; $k$-wise independence only gets moment bounds.</li>
+        </ul>`,
+      },
+    ],
+    playground: {
+      title: "How tight is each bound?",
+      caption: T`The upper tail $\Pr[X \ge k]$ of $X \sim \Bin(n,p)$ on a log scale, against Markov, Chebyshev, Hoeffding, the KL form of Chernoff, and the normal approximation. Near the mean the normal curve is best and every bound is loose by a constant; far out, Chebyshev and Markov are hopeless, Hoeffding has the wrong exponent, and the KL bound runs parallel to the truth.`,
+      mount(el) {
+        tailPlot(el, { n: 100, p: 0.5, controls: true });
+      },
+    },
+    thumbs: [
+      T`To fail with probability at most $\delta$ you need about $\ln(1/\delta)$ in the exponent: $n \approx \ln(2/\delta)/(2\eps^2)$ samples estimate a fraction to $\pm\eps$.`,
+      T`A union bound over $N$ events costs only $\ln N$ in the exponent, which is why $O(\log n)$ repetitions and $\Theta(\sqrt{n\log n})$ deviations show up everywhere.`,
+      T`Halving the error quadruples the samples; squaring the failure probability only doubles them.`,
+      T`Within a few standard deviations of the mean, trust the normal approximation, not the bounds. In the far tail, the KL exponent is the truth up to a $\Theta(1/\sqrt n)$ factor.`,
+    ],
+    uses: [
+      T`<b>Amplification.</b> The majority of $O(\log(1/\delta))$ runs of a BPP algorithm errs with probability at most $\delta$.`,
+      T`<b>Load balancing.</b> $n$ jobs on $n/\log n$ machines: the busiest machine has $O(\log n)$ jobs, w.h.p.`,
+      T`<b>Randomized rounding.</b> Routing with congestion $O(\log n/\log\log n)$ times the LP optimum (Raghavan–Thompson).`,
+      T`<b>Learning theory.</b> A finite hypothesis class $H$ needs $O\big((\log|H| + \log\frac1\delta)/\eps^2\big)$ samples: Hoeffding per hypothesis, then a union bound.`,
+    ],
+  },
+
+  problems: [
+    {
+      id: "coins",
+      title: "How unlikely is a lopsided coin run?",
+      level: 1,
+      gen: (r) => {
+        const n = r.pick([100, 200, 400]);
+        const q = r.pick([0.6, 0.65, 0.7, 0.75]);
+        return { n, q, k: Math.round(n * q) };
+      },
+      prompt: (p) => T`You flip a fair coin $n = ${p.n}$ times. Use Hoeffding's inequality to bound the probability of seeing at least $${p.k}$ heads.`,
+      answer: {
+        type: "number",
+        value: (p) => Math.exp((-2 * (p.k - p.n / 2) ** 2) / p.n),
+        tol: 0.01,
+        traps: [
+          { value: (p) => (p.n / 4) / (p.k - p.n / 2) ** 2, say: T`That's Chebyshev's $\sigma^2/t^2$. Hoeffding uses independence and decays exponentially in $t$.` },
+          { value: (p) => Math.exp(-((p.k - p.n / 2) ** 2) / p.n), say: T`Check the constant: for $X_i \in [0,1]$ the exponent is $2t^2/n$.` },
+          { value: (p) => Math.exp(-((p.k - p.n / 2) ** 2) / (2 * p.n)), say: T`Check the constant: for $X_i \in [0,1]$ the exponent is $2t^2/n$, not $t^2/(2n)$.` },
+          { value: (p) => binomTailGE(p.n, 0.5, p.k), say: T`That's the exact probability. The question asks what Hoeffding gives.` },
+        ],
+      },
+      hints: [
+        T`Hoeffding: if $X$ is a sum of $n$ independent variables in $[0,1]$, then $\Pr[X - \E[X] \ge t] \le e^{-2t^2/n}$.`,
+        (p) => T`Here $\E[X] = ${p.n / 2}$, so $t = ${p.k} - ${p.n / 2} = ${p.k - p.n / 2}$.`,
+      ],
+      solution: (p) => {
+        const t = p.k - p.n / 2, b = Math.exp((-2 * t * t) / p.n), ex = binomTailGE(p.n, 0.5, p.k);
+        return T`The number of heads $X$ is a sum of $${p.n}$ independent indicators with $\E[X] = ${p.n / 2}$. With $t = ${t}$,
+        $$\Pr[X \ge ${p.k}] \le e^{-2t^2/n} = e^{-${N((2 * t * t) / p.n, 4)}} \approx ${N(b)}.$$
+        For comparison, Chebyshev gives $\sigma^2/t^2 = ${N(p.n / 4 / (t * t))}$, and the exact probability is $${N(ex)}$, so Hoeffding is about $${N(b / ex, 2)}$ times too large. The plot shows where that gap comes from: Hoeffding's line falls away from the exact tail more slowly, because its exponent $2(q - \tfrac12)^2$ is smaller than the true exponent.`;
+      },
+      visual: (el, p) => tailPlot(el, { n: p.n, p: 0.5, k: p.k, show: ["exact", "cheb", "hoeff", "kl"], height: 260 }),
+      takeaway: "Exponentially small, and right in shape, but not exact: Hoeffding only uses the range of each variable.",
+      followups: [
+        {
+          id: "kl-vs-hoeff",
+          title: "Hoeffding or relative entropy?",
+          teaser: "The KL form of the bound has a different exponent. Which one is smaller?",
+          level: 2,
+          prompt: (p) => T`The relative-entropy form of the Chernoff bound is $\Pr[X \ge qn] \le e^{-n\KL(q\|p)}$, where here $p = \tfrac12$ and $q = ${p.q}$. Compared with Hoeffding's $e^{-2n(q-p)^2}$, the KL bound is`,
+          answer: {
+            type: "choice",
+            options: () => ["always at most Hoeffding's bound", "always at least Hoeffding's bound", "smaller for some $n$ and larger for others", "exactly equal to it"],
+            correct: () => 0,
+            why: [null, T`Compare the exponents $\KL(q\|p)$ and $2(q-p)^2$; which is larger?`, T`Both bounds are $e^{-n\cdot(\text{constant})}$, so the comparison doesn't depend on $n$.`, T`Try $q = 1$: $\KL(1\|\tfrac12) = \ln 2 \approx 0.69$, but $2(1-\tfrac12)^2 = 0.5$.`],
+          },
+          hints: [T`Both bounds have the form $e^{-n c}$; compare the constants $c$.`, T`Pinsker's inequality relates $\KL(q\|p)$ and $(q-p)^2$.`],
+          solution: (p) => T`Pinsker's inequality says $\KL(q\|p) \ge 2(q-p)^2$ (in nats), with equality only at $q = p$. So the KL exponent is always at least Hoeffding's and the KL bound is always at most Hoeffding's. Here the two exponents are $\KL(${p.q}\|\tfrac12) = ${N(klBern(p.q, 0.5), 4)}$ and $2(${p.q} - \tfrac12)^2 = ${N(2 * (p.q - 0.5) ** 2, 4)}$.
+
+          Hoeffding is what you get by bounding $\KL$ below by its quadratic approximation around $q = p$. Near the mean, the two agree; far from it, $\KL$ grows faster, and for $q$ near 1 it even stays finite where a quadratic would not. That is why the exact tail eventually drops away from Hoeffding's line.`,
+          takeaway: T`Hoeffding is Chernoff with $\KL(q\|p)$ replaced by its quadratic lower bound $2(q-p)^2$.`,
+        },
+        {
+          id: "kl-number",
+          title: "How far off, as n grows?",
+          teaser: "Both bounds overestimate. How does the gap scale with n?",
+          level: 2,
+          prompt: (p) => T`Keep $q = ${p.q}$ fixed and let $n$ grow. How do the ratios $\frac{\text{bound}}{\text{exact } \Pr[X \ge qn]}$ behave for Hoeffding's bound and for the KL bound?`,
+          answer: {
+            type: "choice",
+            options: () => [
+              "Both ratios stay bounded",
+              T`KL's ratio grows like $\sqrt n$; Hoeffding's grows exponentially in $n$`,
+              T`Both grow like $\sqrt n$`,
+              T`KL's ratio grows exponentially; Hoeffding's like $\sqrt n$`,
+            ],
+            correct: () => 1,
+            why: [T`Neither bound has the $1/\sqrt n$ prefactor that the exact tail has.`, null, T`Hoeffding's exponent $2(q-\tfrac12)^2$ is strictly smaller than the true exponent $\KL(q\|\tfrac12)$, and that difference is multiplied by $n$.`, T`It's the other way round: KL has the exact exponent.`],
+          },
+          hints: [T`Which bound has the correct exponent? A wrong exponent costs a factor $e^{cn}$; a right exponent with a missing prefactor costs only a polynomial factor.`],
+          solution: (p) => {
+            const kl = Math.exp(-p.n * klBern(p.q, 0.5)), ex = binomTailGE(p.n, 0.5, p.k);
+            const rr = (0.5 * (1 - p.q)) / (p.q * 0.5);
+            const pre = 1 / ((1 - rr) * Math.sqrt(2 * Math.PI * p.n * p.q * (1 - p.q)));
+            return T`$\KL(${p.q}\|\tfrac12) = ${N(klBern(p.q, 0.5), 4)}$, so the bound is $e^{-${N(p.n * klBern(p.q, 0.5), 4)}} \approx ${N(kl)}$, against the exact $${N(ex)}$ and Hoeffding's $${N(Math.exp((-2 * (p.k - p.n / 2) ** 2) / p.n))}$.
+
+            The KL bound has the right exponent; what remains is a polynomial factor. For fixed $q > p$,
+            $$\Pr[\Bin(n,p) \ge qn] \approx \frac{1}{(1-r)\sqrt{2\pi n q(1-q)}}\, e^{-n\KL(q\|p)}, \qquad r = \frac{p(1-q)}{q(1-p)},$$
+            and here the prefactor is $${N(pre, 3)}$, giving $${N(pre * kl)}$, within a few percent of the exact value.`;
+          },
+          visual: (el, p) => tailPlot(el, { n: p.n, p: 0.5, k: p.k, show: ["exact", "hoeff", "kl"], height: 240 }),
+          takeaway: T`$e^{-n\KL}$ is the true exponential rate; the truth is smaller only by a $\Theta(1/\sqrt n)$ factor.`,
+        },
+        {
+          id: "near-mean",
+          title: "Two standard deviations out",
+          teaser: "What about deviations of only a couple of standard deviations?",
+          level: 2,
+          prompt: (p) => T`Now take a small deviation: $\Pr[X \ge ${p.n / 2 + Math.sqrt(p.n)}]$ for $n = ${p.n}$ fair flips, which is $2$ standard deviations above the mean. Which estimate is closest to the exact probability?`,
+          answer: {
+            type: "choice",
+            options: (p) => {
+              const t = Math.sqrt(p.n);
+              return [
+                T`Hoeffding: $e^{-2t^2/n} = e^{-2} \approx 0.135$`,
+                T`Chebyshev: $\sigma^2/t^2 = 1/4$`,
+                T`Normal approximation: $\Pr[Z \ge ${N((t - 0.5) / (Math.sqrt(p.n) / 2), 3)}] \approx ${N(normalTail((t - 0.5) / (Math.sqrt(p.n) / 2)), 3)}$`,
+                T`Markov: $\mu/k \approx ${N(p.n / 2 / (p.n / 2 + t), 3)}$`,
+              ];
+            },
+            correct: () => 2,
+            why: [T`Hoeffding is off by a constant factor here: its exponent is right only to leading order, and its prefactor is 1.`, T`Chebyshev never uses more than the variance, so at $2\sigma$ it can only say $1/4$.`, null, T`Markov ignores the variance entirely; it is useless this close to the mean.`],
+          },
+          solution: (p) => {
+            const k = p.n / 2 + Math.sqrt(p.n);
+            return T`The exact value is $\Pr[X \ge ${k}] = ${N(binomTailGE(p.n, 0.5, k), 3)}$. The normal approximation with continuity correction gives $${N(normalTail((Math.sqrt(p.n) - 0.5) / (Math.sqrt(p.n) / 2)), 3)}$; Hoeffding gives $0.135$ and Chebyshev $0.25$.
+
+            Concentration bounds are built for the far tail, where they are off by small factors in a tiny number. A few standard deviations out, the central limit theorem is accurate and the bounds are loose by constant factors. In an analysis that's fine, since constants rarely matter; in an estimate or a simulation sanity check, use the normal curve.`;
+          },
+          takeaway: "Bounds for proofs, the normal curve for estimates near the mean.",
+        },
+      ],
+    },
+
+    {
+      id: "amplify",
+      title: "Majority vote amplification",
+      level: 2,
+      gen: (r) => ({ pc: r.pick([2 / 3, 3 / 4]), d: r.pick([6, 9]) }),
+      prompt: (p) => T`A randomized algorithm for a decision problem answers correctly with probability $${p.pc === 2 / 3 ? "2/3" : "3/4"}$, independently on each run. You run it $k$ times ($k$ odd) and output the majority answer. Using Hoeffding's inequality, what is the smallest odd $k$ that guarantees error probability at most $10^{-${p.d}}$?`,
+      answer: {
+        type: "number",
+        int: true,
+        slack: 1,
+        value: (p) => smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * (p.pc - 0.5) ** 2)),
+      },
+      hints: [
+        (p) => T`The majority is wrong only if at most $k/2$ runs are correct. The expected number of correct runs is $${p.pc === 2 / 3 ? "2k/3" : "3k/4"}$, so that is a deviation of $t = ${p.pc === 2 / 3 ? "k/6" : "k/4"}$ below the mean.`,
+        (p) => T`Hoeffding gives $e^{-2t^2/k} = e^{-2(${p.pc === 2 / 3 ? "1/6" : "1/4"})^2 k}$. Set this to at most $10^{-${p.d}}$ and solve for $k$.`,
+      ],
+      solution: (p) => {
+        const g = p.pc - 0.5, need = Math.log(10 ** p.d) / (2 * g * g);
+        const kH = smallestOdd((k) => k >= need);
+        return T`Let $C$ be the number of correct runs; $\E[C] = ${p.pc === 2 / 3 ? "2k/3" : "3k/4"}$ and the majority fails only if $C \le k/2$, a deviation of $${N(g, 3)}k$. Hoeffding:
+        $$\Pr[\text{majority wrong}] \le e^{-2(${N(g, 3)})^2 k} \le 10^{-${p.d}} \iff k \ge \frac{${p.d}\ln 10}{2\cdot ${N(g * g, 4)}} = ${N(need, 5)}.$$
+        The smallest odd $k$ is $${kH}$. The pattern to remember: error $\delta$ costs $O(\log(1/\delta))$ runs, with a constant of $1/(2\gamma^2)$ for advantage $\gamma$.`;
+      },
+      visual: (el, p) => {
+        const g = p.pc - 0.5;
+        const kH = smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * g * g));
+        const data = [], hoeff = [], kl = [];
+        for (let k = 1; k <= kH * 1.15; k += 2) {
+          data.push([k, Math.log10(majErr(k, p.pc))]);
+          hoeff.push([k, (-2 * g * g * k) / Math.LN10]);
+          kl.push([k, (-k * klBern(0.5, p.pc)) / Math.LN10]);
+        }
+        const ymin = Math.floor(Math.min(...data.map((d) => d[1]))) - 1;
+        const ticks = [];
+        for (let v = 0; v >= ymin; v -= p.d > 6 ? 2 : 1) ticks.push(v);
+        chart(el, {
+          height: 260,
+          x: { min: 1, max: data[data.length - 1][0], label: "number of runs k", name: "k", int: true },
+          y: { min: ymin, max: 0, label: "Pr[majority wrong]", ticks, fmt: (v) => pow10(Math.round(v)), tipFmt: fromLog10 },
+          series: [
+            { label: "Exact", color: "var(--s1)", data },
+            { label: "Hoeffding bound", color: "var(--s2)", data: hoeff },
+            { label: "KL bound", color: "var(--s3)", data: kl },
+          ],
+          marks: [{ type: "hline", y: -p.d, label: `target 10⁻${p.d === 6 ? "⁶" : "⁹"}` }],
+        });
+      },
+      takeaway: T`Error $\delta$ costs $\Theta(\log(1/\delta))$ repetitions.`,
+      followups: [
+        {
+          id: "amplify-exact",
+          title: "How many runs do you really need?",
+          teaser: "Hoeffding certified a number of runs. How many does the exact binomial need?",
+          level: 2,
+          prompt: (p) => T`The exact error of a $k$-run majority is $\Pr[\Bin(k, ${p.pc === 2 / 3 ? "2/3" : "3/4"}) \le (k-1)/2]$. The smallest odd $k$ with exact error at most $10^{-${p.d}}$ is closest to`,
+          answer: {
+            type: "choice",
+            options: (p) => {
+              const g = p.pc - 0.5;
+              const kH = smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * g * g));
+              const kE = smallestOdd((k) => majErr(k, p.pc) <= 10 ** -p.d);
+              return [Math.round(kE * 0.45), kE, kH, 2 * kH].map((x) => T`$k \approx ${x}$`);
+            },
+            correct: () => 1,
+            why: [T`Too few: the exponent can't be more than about twice Hoeffding's here.`, null, T`That's what Hoeffding certifies; the exact requirement is smaller.`, T`Hoeffding's answer is already sufficient, so the truth can't be larger.`],
+          },
+          solution: (p) => {
+            const g = p.pc - 0.5;
+            const kH = smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * g * g));
+            const kE = smallestOdd((k) => majErr(k, p.pc) <= 10 ** -p.d);
+            const kK = smallestOdd((k) => k >= Math.log(10 ** p.d) / klBern(0.5, p.pc));
+            return T`Computing the binomial tail directly, the smallest odd $k$ is $${kE}$, against Hoeffding's $${kH}$ and the KL form's $${kK}$.
+
+            Two things account for the gap. The exponents differ: the true rate is $\KL(\tfrac12\|${N(p.pc, 3)}) = ${N(klBern(0.5, p.pc), 4)}$ per run, Hoeffding's is $2\gamma^2 = ${N(2 * g * g, 4)}$. And even the KL bound misses a $\Theta(1/\sqrt k)$ prefactor, worth a few dozen runs here. Neither changes the $O(\log 1/\delta)$ shape, but if you are budgeting real computation, compute the binomial.`;
+          },
+          takeaway: "Bounds certify; the binomial tells the truth. The gap is a constant factor in the number of runs.",
+        },
+        {
+          id: "amplify-weak",
+          title: "A barely-better-than-chance algorithm",
+          teaser: "What if the algorithm is only slightly better than a coin flip?",
+          level: 2,
+          gen: (r, p) => ({ ...p, eps: r.pick([0.01, 0.02, 0.05]) }),
+          prompt: (p) => T`Suppose instead the algorithm is correct with probability $\tfrac12 + ${p.eps}$. With the same Hoeffding argument, what is the smallest odd $k$ that guarantees error at most $10^{-${p.d}}$?`,
+          answer: { type: "number", int: true, slack: 1, value: (p) => smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * p.eps * p.eps)) },
+          hints: [(p) => T`Same calculation with advantage $\gamma = ${p.eps}$: $k \ge \ln(10^{${p.d}})/(2\gamma^2)$.`],
+          solution: (p) => T`$k \ge ${p.d}\ln 10 / (2\cdot ${p.eps}^2) = ${N(Math.log(10 ** p.d) / (2 * p.eps * p.eps), 6)}$, so $k = ${smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * p.eps * p.eps))}$.
+
+          The cost is $1/\gamma^2$ in the advantage but only $\log(1/\delta)$ in the error. This is why "correct with probability $\tfrac12 + 1/\poly(n)$" is as good as BPP, while "correct with probability $\tfrac12 + 2^{-n}$" (PP) is not: the number of runs needed would be exponential.`,
+          takeaway: T`Repetitions scale as $\log(1/\delta)/\gamma^2$: cheap in $\delta$, expensive in the advantage $\gamma$.`,
+        },
+      ],
+    },
+
+    {
+      id: "busiest",
+      title: "The busiest server",
+      level: 2,
+      gen: (r) => ({ m: r.pick([10, 20, 50]), mu: r.pick([100, 200]) }),
+      prompt: (p) => T`$${p.m * p.mu}$ jobs are assigned to $${p.m}$ servers independently and uniformly at random, so each server expects $\mu = ${p.mu}$ jobs. Using $\Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2\mu/3}$ and a union bound over the servers, find the smallest load $L$ for which you can conclude $\Pr[\text{some server gets at least } L \text{ jobs}] \le 1\%$.`,
+      answer: {
+        type: "number", int: true, slack: 1,
+        value: (p) => Math.ceil((1 + Math.sqrt((3 * Math.log(100 * p.m)) / p.mu)) * p.mu),
+      },
+      hints: [
+        (p) => T`The union bound needs each server's failure probability to be at most $0.01/${p.m}$.`,
+        (p) => T`Solve $e^{-\delta^2 \cdot ${p.mu}/3} \le 1/${100 * p.m}$: $\delta = \sqrt{3\ln(${100 * p.m})/${p.mu}}$.`,
+      ],
+      solution: (p) => {
+        const d = Math.sqrt((3 * Math.log(100 * p.m)) / p.mu);
+        return T`Each server's load is $\Bin(${p.m * p.mu}, 1/${p.m})$ with mean $${p.mu}$. We need $${p.m}\, e^{-\delta^2 ${p.mu}/3} \le 0.01$, i.e.
+        $$\delta \ge \sqrt{\frac{3\ln ${100 * p.m}}{${p.mu}}} = ${N(d, 4)}, \qquad L = \lceil (1+\delta)\mu \rceil = ${Math.ceil((1 + d) * p.mu)}.$$
+        The simulation below shows the actual distribution of the busiest server's load. The bound is valid but loose: the constant $3$ and the union bound both cost something, and the true 99th percentile sits well below $L$.`;
+      },
+      visual: (el, p) => {
+        const r = makeRng(7);
+        const trials = 1500, n = p.m * p.mu;
+        const maxes = [];
+        const loads = new Int32Array(p.m);
+        for (let t = 0; t < trials; t++) {
+          loads.fill(0);
+          for (let j = 0; j < n; j++) loads[(r() * p.m) | 0]++;
+          let mx = 0;
+          for (let i = 0; i < p.m; i++) if (loads[i] > mx) mx = loads[i];
+          maxes.push(mx);
+        }
+        maxes.sort((a, b) => a - b);
+        const L = Math.ceil((1 + Math.sqrt((3 * Math.log(100 * p.m)) / p.mu)) * p.mu);
+        const q99 = maxes[Math.floor(0.99 * trials)];
+        const counts = new Map();
+        for (const x of maxes) counts.set(x, (counts.get(x) || 0) + 1);
+        const lo = maxes[0], hi = Math.max(L + 2, maxes[trials - 1]);
+        const data = [];
+        for (let x = lo; x <= hi; x++) data.push([x, (counts.get(x) || 0) / trials]);
+        chart(el, {
+          height: 230,
+          x: { min: lo - 1, max: hi + 1, label: "load of the busiest server (1,500 simulations)", name: "max load", int: true },
+          y: { min: 0, max: Math.max(...data.map((d) => d[1])) * 1.15, label: "fraction of runs", fmt: (v) => fmt(v) },
+          series: [{ label: "simulated", color: "var(--s1)", type: "bars", data }],
+          marks: [
+            { type: "vline", x: L, label: `Chernoff + union: ${L}`, color: "var(--s2)" },
+            { type: "vline", x: q99, label: `simulated 99th pct: ${q99}`, color: "var(--ink-2)", dy: 16 },
+          ],
+        });
+      },
+      takeaway: T`Chernoff plus a union bound over $m$ events: the deviation grows like $\sqrt{\mu \log m}$.`,
+      followups: [
+        {
+          id: "busiest-balance",
+          title: "How many jobs before the load evens out?",
+          teaser: "With enough jobs, every server is close to average. How many is enough?",
+          level: 2,
+          prompt: (p) => T`Keep $${p.m}$ servers. Using the same bound and union bound, how large must the per-server mean $\mu$ be before you can guarantee that, with probability at least $99\%$, every server is within $10\%$ above average (i.e. $\delta = 0.1$)? Give the smallest integer $\mu$.`,
+          answer: { type: "number", int: true, slack: 1, value: (p) => Math.ceil((3 * Math.log(100 * p.m)) / 0.01) },
+          hints: [(p) => T`Solve $${p.m} e^{-(0.1)^2\mu/3} \le 0.01$ for $\mu$.`],
+          solution: (p) => T`$\mu \ge 3\ln(${100 * p.m})/0.01 = ${N((3 * Math.log(100 * p.m)) / 0.01, 5)}$, so $\mu = ${Math.ceil((3 * Math.log(100 * p.m)) / 0.01)}$ jobs per server, or about $${N(p.m * Math.ceil((3 * Math.log(100 * p.m)) / 0.01))}$ jobs in total.
+
+          Relative error $\delta$ needs $\mu = \Theta(\delta^{-2}\log m)$: random assignment balances load well only when each bin's expectation is large compared with $\log m$.`,
+          takeaway: T`Random allocation is balanced to within $1\pm\delta$ once $\mu \gtrsim 3\ln(m/\text{failure})/\delta^2$.`,
+        },
+        {
+          id: "busiest-unit",
+          title: "One job per server",
+          teaser: "And if there are only as many jobs as servers?",
+          level: 2,
+          prompt: () => T`Now assign $n$ jobs to $n$ servers, so $\mu = 1$. How does the busiest server's load grow with $n$ (with high probability)?`,
+          answer: {
+            type: "choice",
+            options: () => [T`$\Theta(1)$`, T`$\Theta(\log n / \log\log n)$`, T`$\Theta(\log n)$`, T`$\Theta(\sqrt n)$`],
+            correct: () => 1,
+            why: [T`Some server gets $\ge k$ jobs with probability about $n/k!$, which is large for any fixed $k$.`, null, T`Close, but too big: solve $n/k! \approx 1$ more carefully.`, T`That's the scale of the deviation of the <i>total</i>, not of the largest bin.`],
+          },
+          hints: [T`With $\mu = 1$ the form $e^{-\delta^2\mu/3}$ is useless (it's only valid for $\delta \le 1$). Use $\Pr[X \ge k] \le (e/k)^k$.`],
+          solution: () => T`For a single server, $\Pr[X \ge k] \le e^{-1}(e/k)^k \approx 1/k!$. A union bound over $n$ servers needs $k! \gtrsim n$, i.e. $k \ln k \approx \ln n$, so $k \approx \ln n/\ln\ln n$. A second-moment argument shows this is tight.
+
+          For $n = 10^6$ that is about $9$ in practice (see Balls, bins and birthdays). The form $e^{-\delta^2\mu/3}$ would have suggested $\Theta(\sqrt{\log n})$, but it is false for $\delta > 1$: when $\mu$ is small the tail decays like $e^{-k\ln k}$, faster than exponential in $k$ but slower than Gaussian.`,
+          takeaway: T`Small $\mu$, large deviation: use $(e\mu/k)^k$, not $e^{-\delta^2\mu/3}$.`,
+        },
+      ],
+    },
+
+    {
+      id: "rare",
+      title: "Rare events: a tiny mean",
+      level: 2,
+      gen: (r) => r.pick([{ mu: 1, R: 8 }, { mu: 2, R: 12 }, { mu: 2, R: 16 }, { mu: 3, R: 18 }]),
+      prompt: (p) => T`The number $X$ of requests a server gets in one millisecond is a sum of many independent Bernoulli variables, with $\E[X] = ${p.mu}$. Bound $\Pr[X \ge ${p.R}]$ using the full Chernoff bound $\left(\frac{e^\delta}{(1+\delta)^{1+\delta}}\right)^{\mu}$.`,
+      answer: {
+        type: "number", tol: 0.01, value: (p) => fullChernoff(p.mu, p.R),
+        traps: [
+          { value: (p) => Math.pow(2, -p.R), say: (p) => T`That's the crude form $2^{-R}$ (valid since $R \ge 6\mu$). The full bound is smaller.` },
+          { value: (p) => Math.exp(-((p.R / p.mu - 1) ** 2) * p.mu / 3), say: (p) => T`That's $e^{-\delta^2\mu/3}$, which only holds for $\delta \le 1$. Here $\delta = ${p.R / p.mu - 1}$ and it isn't even true: the actual probability is about $${N(poissonTailGE(p.mu, p.R), 2)}$, larger than this.` },
+        ],
+      },
+      hints: [
+        (p) => T`$1 + \delta = R/\mu = ${p.R / p.mu}$.`,
+        T`Equivalently the bound is $e^{-\mu}(e\mu/R)^R$.`,
+      ],
+      solution: (p) => {
+        const d = p.R / p.mu - 1, b = fullChernoff(p.mu, p.R), tr = poissonTailGE(p.mu, p.R);
+        return T`With $1+\delta = ${p.R / p.mu}$,
+        $$\left(\frac{e^{${d}}}{${p.R / p.mu}^{${p.R / p.mu}}}\right)^{${p.mu}} = e^{-${p.mu}}\left(\frac{${p.mu}e}{${p.R}}\right)^{${p.R}} \approx ${N(b)}.$$
+        When $X$ is a sum of many tiny Bernoullis it is essentially $\Poi(${p.mu})$, whose exact tail is $${N(tr)}$. The crude form $2^{-${p.R}} = ${N(Math.pow(2, -p.R))}$ is valid but weak. The tempting $e^{-\delta^2\mu/3} = ${N(Math.exp((-d * d * p.mu) / 3))}$ is <i>smaller than the truth</i>: it simply does not hold for $\delta > 1$.`;
+      },
+      visual: (el, p) => {
+        const data = [], full = [], crude = [], bad = [];
+        for (let R = p.mu + 1; R <= p.R + 8; R++) {
+          data.push([R, Math.log10(poissonTailGE(p.mu, R))]);
+          full.push([R, Math.log10(Math.min(1, fullChernoff(p.mu, R)))]);
+          if (R >= 6 * p.mu) crude.push([R, -R * Math.log10(2)]);
+          const d = R / p.mu - 1;
+          bad.push([R, (-d * d * p.mu) / 3 / Math.LN10]);
+        }
+        const ymin = Math.floor(Math.min(...data.map((d) => d[1]))) - 1;
+        const ticks = [];
+        for (let v = 0; v >= ymin; v -= ymin < -12 ? 3 : 2) ticks.push(v);
+        chart(el, {
+          height: 260,
+          x: { min: p.mu + 1, max: p.R + 8, label: "R", name: "R", int: true },
+          y: { min: ymin, max: 0, label: "Pr[X ≥ R]", ticks, fmt: (v) => pow10(Math.round(v)), tipFmt: fromLog10 },
+          series: [
+            { label: "Exact (Poisson)", color: "var(--s1)", data },
+            { label: "Full Chernoff", color: "var(--s3)", data: full },
+            { label: "2^−R (R ≥ 6μ)", color: "var(--s4)", data: crude },
+            { label: "e^(−δ²μ/3), invalid for δ > 1", color: "var(--s8)", dash: "5 4", data: bad },
+          ],
+          marks: [{ type: "vline", x: p.R, color: "var(--ink-3)", width: 1 }],
+        });
+      },
+      takeaway: T`For a small mean, the tail decays like $(e\mu/R)^R$: super-exponentially in $R$, and $e^{-\delta^2\mu/3}$ gets it wrong.`,
+      followups: [
+        {
+          id: "rare-threshold",
+          title: "Provisioning for one-in-a-billion",
+          teaser: "How much capacity do you need for a one-in-a-billion overload?",
+          level: 2,
+          prompt: (p) => T`With $\E[X] = ${p.mu}$ as before, what is the smallest integer $R$ for which the full Chernoff bound $e^{-\mu}(e\mu/R)^R$ is at most $10^{-9}$?`,
+          answer: {
+            type: "number", int: true,
+            value: (p) => { for (let R = p.mu + 1; ; R++) if (fullChernoff(p.mu, R) <= 1e-9) return R; },
+          },
+          hints: [T`Take logs: you need $R\ln\frac{R}{e\mu} + \mu \ge 9\ln 10 \approx 20.7$. Try a few values of $R$.`],
+          solution: (p) => {
+            let R = p.mu + 1;
+            while (fullChernoff(p.mu, R) > 1e-9) R++;
+            let Rt = p.mu + 1;
+            while (poissonTailGE(p.mu, Rt) > 1e-9) Rt++;
+            return T`The bound first drops below $10^{-9}$ at $R = ${R}$ (it gives $${N(fullChernoff(p.mu, R))}$). The exact Poisson tail crosses $10^{-9}$ at $R = ${Rt}$.
+
+            Notice how little room is needed: a mean of $${p.mu}$ and a one-in-a-billion overload threshold of about $${R}$. Since $R\ln R$ is what matters, going from $10^{-9}$ to $10^{-18}$ needs much less than twice the headroom.`;
+          },
+          takeaway: T`Thresholds for rare events grow like $\log(1/\delta)/\log\log(1/\delta)$ when the mean is constant.`,
+        },
+      ],
+    },
+
+    {
+      id: "dice",
+      title: "Hoeffding ignores the variance",
+      level: 3,
+      gen: (r) => ({ s: r.pick([390, 400, 410]) }),
+      prompt: (p) => T`You roll $100$ fair six-sided dice. Each die lies in $[1, 6]$. Use Hoeffding's inequality to bound the probability that the total is at least $${p.s}$.`,
+      answer: {
+        type: "number", tol: 0.01, value: (p) => Math.exp((-2 * (p.s - 350) ** 2) / (100 * 25)),
+        traps: [{ value: (p) => Math.exp((-2 * (p.s - 350) ** 2) / 100), say: T`Each die has range $b - a = 5$, so the denominator is $\sum (b_i - a_i)^2 = 100 \cdot 25$.` }],
+      },
+      hints: [T`Hoeffding for $X_i \in [a_i, b_i]$: $\Pr[S - \E[S] \ge t] \le \exp\big(-2t^2/\sum_i (b_i - a_i)^2\big)$.`, T`$\E[S] = 350$ and each range is $5$.`],
+      solution: (p) => {
+        const t = p.s - 350, b = Math.exp((-2 * t * t) / 2500), ex = tailOf(diceSum(100), p.s);
+        return T`$t = ${t}$ and $\sum(b_i - a_i)^2 = 100\cdot 25 = 2500$, so the bound is $e^{-2\cdot${t}^2/2500} = e^{-${N((2 * t * t) / 2500, 3)}} \approx ${N(b, 3)}$.
+
+        The exact probability (by convolving 100 dice) is $${N(ex, 3)}$, about $${Math.round(b / ex)}$ times smaller. Hoeffding only knows each die lies in $[1,6]$, so it must also cover dice that only ever show $1$ or $6$. Those have variance $6.25$; a fair die has variance $35/12 \approx 2.92$. The chart compares the two sums.`;
+      },
+      visual: (el, p) => {
+        const fair = diceSum(100), ext = diceSum(100, [1, 6]);
+        const fairD = [], extD = [];
+        for (let s = 250; s <= 450; s += 5) {
+          let a = 0, b2 = 0;
+          for (let j = s; j < s + 5; j++) { a += fair.get(j) || 0; b2 += ext.get(j) || 0; }
+          fairD.push([s + 2, a]);
+          extD.push([s + 2, b2]);
+        }
+        chart(el, {
+          height: 230,
+          x: { min: 250, max: 452, label: "sum of 100 dice (bins of 5)", name: "sum" },
+          y: { min: 0, max: Math.max(...fairD.map((d) => d[1])) * 1.1, label: "probability" },
+          series: [
+            { label: "fair dice (σ² = 2.92 each)", color: "var(--s1)", type: "bars", group: 0, groups: 2, data: fairD },
+            { label: "dice showing only 1 or 6 (σ² = 6.25)", color: "var(--s2)", type: "bars", group: 1, groups: 2, data: extD },
+          ],
+          marks: [{ type: "vline", x: p.s, label: `≥ ${p.s}`, color: "var(--ink-2)" }],
+        });
+      },
+      takeaway: "Hoeffding's worst case puts all the mass at the ends of the range. When the variance is much smaller than that, use Bernstein.",
+      followups: [
+        {
+          id: "bernstein",
+          title: "What Hoeffding doesn't know",
+          teaser: "A bound that knows more about the dice.",
+          level: 2,
+          prompt: (p) => T`Bernstein's inequality bounds the same tail by $\exp\!\left(-\frac{t^2}{2(\sigma^2 + Mt/3)}\right)$, where $|X_i - \E[X_i]| \le M$ and $\sigma^2 = \sum_i\Var[X_i]$. For the $100$ dice and threshold $${p.s}$, what does it use that Hoeffding doesn't, and what does that buy?`,
+          answer: {
+            type: "choice",
+            options: (p) => {
+              const t = p.s - 350, b = Math.exp(-(t * t) / (2 * ((100 * 35) / 12 + (2.5 * t) / 3)));
+              return [
+                T`The variance of each die; the bound improves to about $${N(b, 2)}$`,
+                T`Independence of the dice; the bound improves to about $${N(b, 2)}$`,
+                T`The variance of each die; the bound is unchanged`,
+                T`The mean of each die; the bound improves to about $${N(Math.exp((-2 * t * t) / 2500) / 2, 2)}$`,
+              ];
+            },
+            correct: () => 0,
+            why: [null, T`Hoeffding also assumes independence.`, T`Plug in: $\sigma^2 = 100\cdot\tfrac{35}{12} \approx 292$, much less than the range-based $100\cdot\tfrac{25}{4} = 625$ that Hoeffding effectively uses.`, T`Both bounds are about deviations from the mean; the difference is the spread.`],
+          },
+          solution: (p) => {
+            const t = p.s - 350, s2 = (100 * 35) / 12;
+            const b = Math.exp(-(t * t) / (2 * (s2 + (2.5 * t) / 3)));
+            return T`Bernstein uses the variance: $\sigma^2 = 100\cdot\tfrac{35}{12} \approx ${N(s2, 3)}$ and $M = 2.5$, giving $\exp\!\big(-\frac{${t * t}}{2(${N(s2, 3)} + 2.5\cdot ${t}/3)}\big) \approx ${N(b, 3)}$, several times better than Hoeffding's $${N(Math.exp((-2 * t * t) / 2500), 3)}$. Hoeffding's bound is what you'd get if every die had the largest variance its range allows ($\tfrac{25}{4}$ for a range of $5$).
+
+            The term $Mt/3$ takes over when $t \gg \sigma^2/M$; there the tail looks exponential rather than Gaussian, which is the right behaviour for sums with rare large terms.`;
+          },
+          takeaway: T`Bernstein interpolates: Gaussian tail $e^{-t^2/2\sigma^2}$ for small $t$, exponential tail $e^{-3t/2M}$ for large $t$.`,
+        },
+        {
+          id: "dice-clt",
+          title: "And the normal approximation?",
+          teaser: "Which estimate is actually close to the truth?",
+          level: 2,
+          prompt: (p) => T`Four estimates of $\Pr[\text{sum of 100 dice} \ge ${p.s}]$. Which is closest to the exact probability?`,
+          answer: {
+            type: "choice",
+            options: (p) => {
+              const t = p.s - 350, s2 = (100 * 35) / 12;
+              return [
+                T`Hoeffding: $\approx ${N(Math.exp((-2 * t * t) / 2500), 2)}$`,
+                T`Bernstein: $\approx ${N(Math.exp(-(t * t) / (2 * (s2 + (2.5 * t) / 3))), 2)}$`,
+                T`Normal approximation: $\approx ${N(normalTail((t - 0.5) / Math.sqrt(s2)), 2)}$`,
+                T`Chebyshev $\sigma^2/t^2$: $\approx ${N(s2 / (t * t), 2)}$`,
+              ];
+            },
+            correct: () => 2,
+            why: [T`Hoeffding ignores the variance and loses a large factor.`, T`Better, but it is still a worst-case bound.`, null, T`Chebyshev only decays like $1/t^2$.`],
+          },
+          solution: (p) => {
+            const z = (p.s - 0.5 - 350) / Math.sqrt((100 * 35) / 12);
+            return T`The exact value (convolving 100 dice) is $${N(tailOf(diceSum(100), p.s), 3)}$, and the normal approximation with continuity correction gives $${N(normalTail(z), 3)}$ ($z = ${N(z, 3)}$). About three standard deviations out from a sum of 100 well-behaved variables, the CLT is accurate to a few percent, while the bounds are off by factors of $${Math.round(Math.exp((-2 * (p.s - 350) ** 2) / 2500) / tailOf(diceSum(100), p.s))}$ (Hoeffding) and $${Math.round(Math.exp(-((p.s - 350) ** 2) / (2 * (100 * 35 / 12 + (2.5 * (p.s - 350)) / 3))) / tailOf(diceSum(100), p.s))}$ (Bernstein).`;
+          },
+          takeaway: "For a sanity check of a moderate deviation, the normal approximation beats every bound.",
+        },
+      ],
+    },
+  ],
+};
