@@ -15,6 +15,8 @@
 
   --accent: #2a78d6;
   --on-accent: #ffffff;
+  --back: #55679a;
+  --back-hover: #3b4b7a;
   --good: #13a355;
   --good-ink: #0b7a3e;
   --good-soft: #e3f6eb;
@@ -61,6 +63,7 @@
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 30px -12px rgba(0, 0, 0, 0.6);
     --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.35), 0 20px 40px -14px rgba(0, 0, 0, 0.7);
     --accent: #3987e5;
+    --back: #9fb0d8; --back-hover: #cfe0ff;
     --good: #34c77b; --good-ink: #4bd88d; --good-soft: rgba(52, 199, 123, 0.13);
     --bad: #ff6b6f; --bad-soft: rgba(255, 107, 111, 0.13);
     --warn: #f2b33d; --warn-soft: rgba(242, 179, 61, 0.13);
@@ -86,6 +89,7 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 30px -12px rgba(0, 0, 0, 0.6);
   --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.35), 0 20px 40px -14px rgba(0, 0, 0, 0.7);
   --accent: #3987e5;
+  --back: #9fb0d8; --back-hover: #cfe0ff;
   --good: #34c77b; --good-ink: #4bd88d; --good-soft: rgba(52, 199, 123, 0.13);
   --bad: #ff6b6f; --bad-soft: rgba(255, 107, 111, 0.13);
   --warn: #f2b33d; --warn-soft: rgba(242, 179, 61, 0.13);
@@ -127,11 +131,20 @@ code { font-size: 0.88em; background: var(--card-2); border: 1px solid var(--lin
 
 /* ------------------------------------------------------------ top bar */
 
-.topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 0 12px; }
-.brand-col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
-/* Same link, place and size as the other projects' "back to site". */
-.back { font-size: 0.9rem; text-decoration: none; }
-.back:hover { text-decoration: underline; }
+/* The same "back to site" link as the other projects (Rush Hour, Kalah, Hardness), in the
+   top-left corner of the page at 0.9rem, #9fb0d8 turning #cfe0ff with an underline on hover.
+   The light theme uses a darker shade of that blue so it stays readable on the paper background. */
+.back {
+  position: absolute; top: 18px; left: 22px; z-index: 5;
+  font-size: 0.9rem; color: var(--back); text-decoration: none;
+}
+.back:hover { color: var(--back-hover); text-decoration: underline; }
+
+/* Room for the back link above the brand, until the page is wide enough for it to sit in the margin. */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 46px 0 12px; }
+@media (min-width: 1240px) {
+  .topbar { padding-top: 18px; }
+}
 .brand {
   display: flex; align-items: center; gap: 10px;
   font-family: var(--display); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em;
@@ -573,9 +586,9 @@ details.sec > .sec-body { padding: 0 18px 16px; line-height: 1.65; }
 
 @media (max-width: 640px) {
   #app { padding: 0 14px 32px; }
-  .topbar { padding-top: 10px; gap: 8px; }
+  .topbar { padding-top: 42px; gap: 8px; }
   .katex-display > .katex { font-size: 1.08em; }
-  .back { font-size: 0.85rem; }
+  .back { top: 14px; left: 16px; }
   .top-nav a { padding: 6px 9px; }
   .pcard { padding: 18px 16px 20px; }
   .setup { padding: 18px 16px; }

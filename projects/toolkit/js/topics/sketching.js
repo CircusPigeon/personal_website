@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=6062a1f3a54a";
-import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
-import { chart } from "../plot.js?v=6062a1f3a54a";
-import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
-import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
+import { rng as makeRng } from "../num.js?v=bbec36ef6df4";
+import { fmtTex as N, fmt } from "../format.js?v=bbec36ef6df4";
+import { chart } from "../plot.js?v=bbec36ef6df4";
+import { curves, pairedBars } from "../viz/pics.js?v=bbec36ef6df4";
+import { controls, stats } from "../widgets.js?v=bbec36ef6df4";
 
 const T = String.raw;
 const bloomFP = (b, k) => Math.pow(1 - Math.exp(-k / b), k);
@@ -21,7 +21,7 @@ export default {
     facts: [
       { name: "Universal hashing", tex: T`$$\Pr_h\big[h(x) = h(y)\big] \le \frac1m \quad (x \ne y), \qquad h_{a,b}(x) = ((ax + b) \bmod p) \bmod m$$`, when: "Pairwise independence is enough for most expectation and variance arguments." },
       { name: "Bloom filter", tex: T`$$\Pr[\text{false positive}] \approx \big(1 - e^{-kn/m}\big)^k, \qquad k^* = \frac mn\ln 2, \qquad \text{FP at } k^* \approx 0.6185^{m/n}$$`, when: T`$m$ bits, $n$ items, $k$ hash functions. About $1.44\log_2(1/\eps)$ bits per item for false-positive rate $\eps$.` },
-      { name: "Distinct elements", tex: T`$$\E\Big[\min_{i\le d}h(x_i)\Big] = \frac{1}{d+1}, \qquad \hat d = \frac{k - 1}{v_{(k)}} \text{ from the } k\text{-th smallest hash}$$`, when: T`Hashes uniform in $[0,1]$; $d$ distinct items. The $k$-th-minimum estimator has relative error about $1/\sqrt k$.` },
+      { name: "Distinct elements", tex: T`$$\E\Big[\min_{i\le d}h(x_i)\Big] = \frac{1}{d+1}, \qquad \hat d = \frac{k - 1}{v_{(k)}} \text{ from the } k\text{-th smallest hash}$$`, when: T`Hashes uniform in $[0,1]$; $d$ distinct items. The $k$-th-minimum estimator is accurate to a factor of about $1 \pm 1/\sqrt k$.` },
       { name: "Count-min sketch", tex: T`$$\text{width } \lceil e/\eps\rceil,\ \text{depth } \lceil\ln(1/\delta)\rceil:\quad f_x \le \hat f_x \le f_x + \eps\|f\|_1 \text{ w.p. } 1 - \delta$$`, when: "Each row overestimates by at most ε‖f‖₁ with probability ≥ 1 − 1/e (Markov); take the minimum over rows." },
       { name: "Reservoir sampling", tex: T`$$\text{keep item } t \text{ with probability } \frac kt \implies \text{every item is in the final sample w.p. } \frac kn$$`, when: "One pass, k memory, n unknown in advance." },
     ],
@@ -175,8 +175,8 @@ export default {
           gen: (r, p) => ({ ...p, k: r.pick([100, 400]), vk: r.pick([0.02, 0.05]) }),
           prompt: (p) => T`Instead, keep the $k = ${p.k}$ smallest distinct hash values. The $${p.k}$-th smallest is $${p.vk}$. Using $\hat d = \frac{k-1}{v_{(k)}}$, estimate $d$.`,
           answer: { type: "number", approx: true, tol: 0.01, value: (p) => (p.k - 1) / p.vk },
-          solution: (p) => T`$\hat d = \frac{${p.k - 1}}{${p.vk}} = ${N((p.k - 1) / p.vk)}$. The $k$-th smallest of $d$ uniforms concentrates around $k/d$ with relative standard deviation about $1/\sqrt k$, so keeping $${p.k}$ values gives roughly $${N(100 / Math.sqrt(p.k), 2)}\%$ error. (HyperLogLog gets similar accuracy keeping only small registers instead of full hash values.)`,
-          takeaway: T`$k$ hashes of memory: relative error $\approx 1/\sqrt k$.`,
+          solution: (p) => T`$\hat d = \frac{${p.k - 1}}{${p.vk}} = ${N((p.k - 1) / p.vk)}$. The $k$-th smallest of $d$ uniforms concentrates around $k/d$, with standard deviation about $1/\sqrt k$ times its mean, so keeping $${p.k}$ values gives roughly $${N(100 / Math.sqrt(p.k), 2)}\%$ error. (HyperLogLog gets similar accuracy keeping only small registers instead of full hash values.)`,
+          takeaway: T`$k$ hashes of memory give multiplicative error about $1 \pm 1/\sqrt k$.`,
         },
       ],
     },
@@ -233,17 +233,17 @@ export default {
           title: "How noisy is it?",
           teaser: "Unbiased, but how accurate?",
           level: 3,
-          prompt: () => T`One can show $\Var\big[2^X\big] = \frac{n(n-1)}{2}$. So for large $n$, the relative standard deviation of the estimate $2^X - 1$ is about`,
+          prompt: () => T`One can show $\Var\big[2^X\big] = \frac{n(n-1)}{2}$. So for large $n$, the standard deviation of the estimate $2^X - 1$, divided by its mean, is about`,
           answer: { type: "choice", options: () => [T`$1/n$`, T`$1/\sqrt n$`, T`$1/\sqrt2 \approx 0.71$`, T`$\log n$`], correct: () => 2, why: [T`Compute $\sqrt{\Var}/n$.`, T`Compute $\sqrt{\Var}/n$.`, null, T`Compute $\sqrt{\Var}/n$.`] },
           solution: () => T`$\frac{\sqrt{n(n-1)/2}}{n} \to \frac{1}{\sqrt2}$: a single Morris counter is typically off by $70\%$. It's a constant-factor approximation in $O(\log\log n)$ bits.`,
-          takeaway: "One Morris counter: constant relative error.",
+          takeaway: "One Morris counter has constant multiplicative error.",
         },
         {
           id: "morris-avg",
           title: "Averaging counters",
           teaser: "How many counters to average for 10% error?",
           level: 2,
-          prompt: () => T`Average $s$ independent Morris counters. How many do you need for the relative standard deviation to be at most $10\%$?`,
+          prompt: () => T`Average $s$ independent Morris counters. How many do you need for the standard deviation to be at most $10\%$ of the mean?`,
           answer: { type: "number", int: true, value: () => 50 },
           hints: [T`Averaging $s$ independent copies divides the standard deviation by $\sqrt s$.`],
           solution: () => T`$\frac{0.707}{\sqrt s} \le 0.1$ needs $s \ge 50$. Then Chebyshev gives a $(1 \pm 0.3)$-approximation with probability $\ge 0.89$, and a median of $O(\log\frac1\delta)$ such averages boosts the confidence. (Changing the base from $2$ to $1 + a$ trades memory for accuracy without averaging.)`,

@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=6062a1f3a54a";
-import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
-import { chart } from "../plot.js?v=6062a1f3a54a";
-import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
-import { div } from "../widgets.js?v=6062a1f3a54a";
+import { harmonic, lfact, logChoose } from "../num.js?v=bbec36ef6df4";
+import { fmtTex as N, fmt } from "../format.js?v=bbec36ef6df4";
+import { chart } from "../plot.js?v=bbec36ef6df4";
+import { curves, pairedBars } from "../viz/pics.js?v=bbec36ef6df4";
+import { div } from "../widgets.js?v=bbec36ef6df4";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -38,32 +38,33 @@ const POOL = [
   { tex: T`2^{2^n}`, rank: 21 },
 ];
 
-// Pairs of running times / recurrences: winner is "A", "B" or "same".
+// Pairs of running times / recurrences: winner is "a", "b" or "same". `why(A, B)` gets the labels
+// the prompt shows for a and b (they swap places half the time), and `hint` names them by formula.
 const DUELS = [
-  { a: T`T(n) = 2T(n/2) + n\log n`, b: T`T(n) = 3T(n/2) + n`, win: "A", why: T`A is $\Theta(n\log^2 n)$ (every level costs $n\log n$-ish, over $\log n$ levels); B is $\Theta(n^{\log_2 3}) = \Theta(n^{1.585})$. Any polynomial gap beats any log factor.` },
-  { a: T`T(n) = 4T(n/2) + n^2`, b: T`T(n) = T(n/2) + n^2`, win: "B", why: T`A has $\log n$ equal levels: $\Theta(n^2\log n)$. B is root-dominated: $\Theta(n^2)$.` },
-  { a: T`T(n) = 8T(n/2) + n^2`, b: T`T(n) = 7T(n/2) + n^{2.8}`, win: "B", why: T`A is $\Theta(n^3)$. In B, $\log_2 7 \approx 2.807 > 2.8$, so the leaves still dominate: $\Theta(n^{2.807})$.` },
-  { a: T`T(n) = T(n/2) + T(n/4) + n`, b: T`T(n) = 2T(n/2) + 1`, win: "same", why: T`A: the sizes sum to $\tfrac34 n$, so it's root-dominated, $\Theta(n)$. B: the tree has $\Theta(n)$ nodes of constant cost, $\Theta(n)$.` },
-  { a: T`T(n) = 2T(n/2) + n/\log n`, b: T`T(n) = 2T(n/2) + n`, win: "A", why: T`The master theorem doesn't cover A (it falls in the gap between cases). Level $i$ costs $n/\log(n/2^i) = n/(\log n - i)$; summing over $i$ gives $n H_{\log n} = \Theta(n\log\log n)$, against B's $\Theta(n\log n)$.` },
-  { a: T`T(n) = T(\sqrt n) + 1`, b: T`\text{binary search: } T(n) = T(n/2) + 1`, win: "A", why: T`A takes $\log\log n$ steps (each halves $\log n$); B takes $\log n$.` },
-  { a: T`2^{\sqrt{n\log n}}`, b: T`2^{(\log n)^3}`, win: "B", why: T`Compare exponents: $(\log n)^3 \ll \sqrt{n\log n}$. Quasi-polynomial beats subexponential: this is roughly Babai's graph isomorphism algorithm against the earlier $2^{O(\sqrt{n\log n})}$ bound.` },
-  { a: T`n^{100}`, b: T`1.0001^n`, win: "A", why: T`Exponential eventually wins, but only once $0.0001\,n \gtrsim 100\ln n$, near $n \approx 1.7\times 10^7$.` },
-  { a: T`2^n`, b: T`3^{n/2}`, win: "B", why: T`$3^{n/2} = (\sqrt 3)^n \approx 1.732^n$, exponentially smaller than $2^n$.` },
-  { a: T`T(n) = 3T(n/3) + n\log n`, b: T`T(n) = 2T(n/2) + n\log n`, win: "same", why: T`Both have $\Theta(\log n)$ levels each costing $\Theta(n\log n)$ at the top, giving $\Theta(n\log^2 n)$ either way.` },
-  { a: T`\text{TSP by trying all tours: } n!`, b: T`\text{Held–Karp DP: } n^2 2^n`, win: "B", why: T`$n! = 2^{\Theta(n\log n)}$ while $n^22^n = 2^{n + O(\log n)}$.` },
-  { a: T`n\log n`, b: T`n\,2^{\log^* n}`, win: "B", why: T`$2^{\log^* n}$ grows slower than any fixed iterate $\log\log\cdots\log n$, so in particular it is $o(\log n)$.` },
+  { a: T`T(n) = 2T(n/2) + n\log n`, b: T`T(n) = 3T(n/2) + n`, win: "a", hint: T`For $3T(n/2) + n$ the leaves win, since $n^{\log_2 3} \approx n^{1.58}$ is polynomially bigger than $n$. For $2T(n/2) + n\log n$ every level costs about $n\log n$.`, why: (A, B) => T`${A} is $\Theta(n\log^2 n)$, since every level costs about $n\log n$ and there are $\log n$ levels. ${B} is $\Theta(n^{\log_2 3}) = \Theta(n^{1.585})$. Any polynomial gap beats any log factor.` },
+  { a: T`T(n) = 4T(n/2) + n^2`, b: T`T(n) = T(n/2) + n^2`, win: "b", hint: T`For $4T(n/2) + n^2$ the leaves, $n^{\log_2 4} = n^2$, match the top-level cost, so all $\log n$ levels cost the same. For $T(n/2) + n^2$ the level costs shrink geometrically.`, why: (A, B) => T`${A} has $\log n$ equal levels, so it is $\Theta(n^2\log n)$. ${B} is dominated by its root and is $\Theta(n^2)$.` },
+  { a: T`T(n) = 8T(n/2) + n^2`, b: T`T(n) = 7T(n/2) + n^{2.8}`, win: "b", hint: T`$\log_2 8 = 3$ and $\log_2 7 \approx 2.807$. In each recurrence, compare the leaf exponent with the exponent of the extra work.`, why: (A, B) => T`${A} is $\Theta(n^3)$. In ${B}, $\log_2 7 \approx 2.807 > 2.8$, so the leaves still dominate and it is $\Theta(n^{2.807})$.` },
+  { a: T`T(n) = T(n/2) + T(n/4) + n`, b: T`T(n) = 2T(n/2) + 1`, win: "same", hint: T`For $T(n/2) + T(n/4) + n$ the subproblem sizes add up to $\tfrac34 n$, so the level costs shrink geometrically. For $2T(n/2) + 1$, count the nodes of the recursion tree.`, why: (A, B) => T`In ${A} the sizes sum to $\tfrac34 n$, so it is dominated by its root and is $\Theta(n)$. ${B} has a tree with $\Theta(n)$ nodes of constant cost, so it is $\Theta(n)$ too.` },
+  { a: T`T(n) = 2T(n/2) + n/\log n`, b: T`T(n) = 2T(n/2) + n`, win: "a", hint: T`Both have $\log n$ levels. Level $i$ of $2T(n/2) + n/\log n$ costs $n/\log(n/2^i) = n/(\log n - i)$, so add that up over $i$.`, why: (A, B) => T`The master theorem doesn't cover ${A}, which falls in the gap between its cases. Level $i$ costs $n/\log(n/2^i) = n/(\log n - i)$, and summing over $i$ gives $n H_{\log n} = \Theta(n\log\log n)$, against ${B}'s $\Theta(n\log n)$.` },
+  { a: T`T(n) = T(\sqrt n) + 1`, b: T`\text{binary search, } T(n) = T(n/2) + 1`, win: "a", hint: T`Track $\log n$. Taking a square root halves $\log n$, while halving $n$ only subtracts $1$ from $\log n$.`, why: (A, B) => T`${A} takes $\log\log n$ steps, because each step halves $\log n$. ${B} takes $\log n$.` },
+  { a: T`2^{\sqrt{n\log n}}`, b: T`2^{(\log n)^3}`, win: "b", hint: T`Compare the exponents $\sqrt{n\log n}$ and $(\log n)^3$.`, why: (A, B) => T`Compare exponents. $(\log n)^3 \ll \sqrt{n\log n}$, so quasi-polynomial beats subexponential. This is roughly Babai's graph isomorphism algorithm (${B}) against the earlier $2^{O(\sqrt{n\log n})}$ bound (${A}).` },
+  { a: T`n^{100}`, b: T`1.0001^n`, win: "a", hint: T`Compare logarithms, $100\ln n$ against $0.0001\,n$. Which one grows faster?`, why: (A, B) => T`The exponential ${B} eventually loses, but only once $0.0001\,n \gtrsim 100\ln n$, near $n \approx 1.7\times 10^7$. Asymptotically ${A} is faster.` },
+  { a: T`2^n`, b: T`3^{n/2}`, win: "b", hint: T`Write $3^{n/2}$ as $(\sqrt 3)^n$.`, why: (A, B) => T`${B} is $3^{n/2} = (\sqrt 3)^n \approx 1.732^n$, exponentially smaller than ${A}'s $2^n$.` },
+  { a: T`T(n) = 3T(n/3) + n\log n`, b: T`T(n) = 2T(n/2) + n\log n`, win: "same", hint: T`In both, the leaves are $\Theta(n)$ and the top level costs about $n\log n$. How do the level costs behave further down?`, why: (A, B) => T`Both have $\Theta(\log n)$ levels, each costing $\Theta(n\log n)$ near the top, giving $\Theta(n\log^2 n)$ either way.` },
+  { a: T`\text{TSP by trying all tours, } n!`, b: T`\text{Held–Karp DP, } n^2 2^n`, win: "b", hint: T`Take $\log_2$. $\log_2 n! \approx n\log_2 n$, while $\log_2(n^2 2^n) = n + 2\log_2 n$.`, why: (A, B) => T`${A} is $n! = 2^{\Theta(n\log n)}$ while ${B} is $n^22^n = 2^{n + O(\log n)}$.` },
+  { a: T`n\log n`, b: T`n\,2^{\log^* n}`, win: "b", hint: T`Compare $\log n$ with $2^{\log^* n}$. How big is $2^{\log^* n}$ even for $n = 2^{65536}$?`, why: (A, B) => T`$2^{\log^* n}$ grows slower than any fixed iterate $\log\log\cdots\log n$, so it is $o(\log n)$ and ${B} wins.` },
 ];
 
-// Counts of combinatorial objects on n labelled elements, by growth rank.
+// Counts of combinatorial objects, by growth rank.
 const COUNTS = [
-  { what: "balanced binary strings (n/2 ones)", tex: T`\binom{n}{n/2} \approx 2^n\sqrt{2/(\pi n)}`, rank: 0 },
-  { what: "subsets", tex: T`2^n`, rank: 1 },
-  { what: "binary trees with n nodes", tex: T`C_n \approx \frac{4^n}{\sqrt\pi\, n^{3/2}}`, rank: 2 },
-  { what: "set partitions (Bell numbers)", tex: T`B_n = \Big(\frac{n}{\ln n}\Big)^{n(1+o(1))}`, rank: 3 },
-  { what: "permutations", tex: T`n! \approx \Big(\frac ne\Big)^n\sqrt{2\pi n}`, rank: 4 },
-  { what: "labelled trees", tex: T`n^{n-2}`, rank: 5 },
-  { what: "functions from [n] to itself", tex: T`n^n`, rank: 6 },
-  { what: "graphs", tex: T`2^{\binom n2}`, rank: 7 },
+  { what: "balanced binary strings of length n (n/2 ones)", short: "balanced strings", tex: T`\binom{n}{n/2} \approx 2^n\sqrt{2/(\pi n)}`, rank: 0, hint: T`A balanced string is a subset of size exactly $n/2$. The middle binomial coefficient is the largest of $n + 1$ terms that add up to $2^n$.` },
+  { what: "subsets of an n-element set", short: "subsets", tex: T`2^n`, rank: 1, hint: T`Each element is in or out, so there are $2^n$ subsets, which is $n$ bits.` },
+  { what: "binary tree shapes with n nodes", short: "binary trees", tex: T`C_n \approx \frac{4^n}{\sqrt\pi\, n^{3/2}}`, rank: 2, hint: T`A tree shape can be written down with about two bits per node, so there are roughly $4^n$ of them.` },
+  { what: "set partitions of n elements", short: "set partitions", tex: T`B_n = \Big(\frac{n}{\ln n}\Big)^{n(1+o(1))}`, rank: 3, hint: T`The cycles of a permutation form a set partition, so there are at most $n!$ partitions, but many permutations give the same one.` },
+  { what: "permutations of n elements", short: "permutations", tex: T`n! \approx \Big(\frac ne\Big)^n\sqrt{2\pi n}`, rank: 4, hint: T`$\log_2 n! \approx n\log_2 n - 1.44n$.` },
+  { what: "labelled trees on n vertices", short: "labelled trees", tex: T`n^{n-2}`, rank: 5, hint: T`Cayley's formula gives $n^{n-2}$ labelled trees.` },
+  { what: "functions from [n] to itself", short: "functions", tex: T`n^n`, rank: 6, hint: T`There are $n$ choices for the image of each of the $n$ elements, so $n^n$.` },
+  { what: "graphs on n labelled vertices", short: "graphs", tex: T`2^{\binom n2}`, rank: 7, hint: T`One bit for each pair of vertices gives $2^{\binom n2}$, about $n^2/2$ bits.` },
 ];
 
 // log2 of each function at n = 2^L, for the race plot
@@ -87,30 +88,53 @@ export default {
   name: "Growth rates & estimates",
   short: "Growth rates",
   area: "asym",
-  blurb: "Ordering functions, Stirling, binomial coefficients, harmonic numbers: estimating big quantities in your head.",
+  blurb: "Ordering functions, Stirling, binomial coefficients and harmonic numbers. Estimating big quantities in your head.",
   seeAlso: ["sums", "einequalities", "info"],
   learn: {
-    intro: T`Most asymptotic comparisons become easy after taking logarithms: to compare $f$ and $g$, compare $\log f$ and $\log g$, and repeat if needed. $n^{\log\log n}$ and $(\log n)^{\log n}$ look different, but both have logarithm $\log n\cdot\log\log n$.
+    intro: T`Most asymptotic comparisons become easy after taking logarithms. To compare $f$ and $g$, compare $\log f$ and $\log g$, and repeat if needed. $n^{\log\log n}$ and $(\log n)^{\log n}$ look different, but both have logarithm $\log n\cdot\log\log n$.
 
-    A few estimates do most of the remaining work. **Stirling**: $n! \approx \sqrt{2\pi n}\,(n/e)^n$, so $\log_2 n! = n\log_2 n - 1.44n + O(\log n)$. **Binomials**: $\binom nk \approx (en/k)^k$ for small $k$, $\binom{n}{n/2} \approx 2^n/\sqrt{\pi n/2}$, and $\binom{n}{\alpha n} = 2^{(h(\alpha) + o(1))n}$. **Harmonic numbers**: $H_n = \ln n + 0.577 + O(1/n)$.`,
+    A few estimates do most of the remaining work. **Stirling** says $n! \approx \sqrt{2\pi n}\,(n/e)^n$, so $\log_2 n! = n\log_2 n - 1.44n + O(\log n)$. For **binomials**, $\binom nk \approx (en/k)^k$ for small $k$, $\binom{n}{n/2} \approx 2^n/\sqrt{\pi n/2}$, and $\binom{n}{\alpha n} = 2^{(h(\alpha) + o(1))n}$. **Harmonic numbers** satisfy $H_n = \ln n + 0.577 + O(1/n)$.`,
     facts: [
-      { name: "The hierarchy", tex: T`$$1 \ll \log^* n \ll \log\log n \ll \log n \ll \log^{k} n \ll 2^{\sqrt{\log n}} \ll n^{\eps} \ll n \ll n\log n \ll n^{k} \ll n^{\log n} \ll 2^{n^{\eps}} \ll 2^n \ll n! \ll n^n$$`, when: T`$\log^* n$ is the number of times you apply $\log_2$ before reaching $1$; it's at most $5$ for $n \le 2^{65536}$.` },
-      { name: "Stirling", tex: T`$$n! = \sqrt{2\pi n}\left(\frac ne\right)^n\big(1 + O(1/n)\big), \qquad \ln n! = n\ln n - n + O(\log n)$$`, when: "Relative error under 1% already at n = 10." },
-      { name: "Binomial coefficients", tex: T`$$\left(\frac nk\right)^k \le \binom nk \le \left(\frac{en}{k}\right)^k, \qquad \binom{2m}{m} \sim \frac{4^m}{\sqrt{\pi m}}$$`, when: "The first pair is the workhorse for union bounds over k-subsets." },
+      { name: "The hierarchy", tex: T`$$1 \ll \log^* n \ll \log\log n \ll \log n \ll \log^{k} n \ll 2^{\sqrt{\log n}} \ll n^{\eps} \ll n \ll n\log n \ll n^{k} \ll n^{\log n} \ll 2^{n^{\eps}} \ll 2^n \ll n! \ll n^n$$`, when: T`$\log^* n$ is the number of times you apply $\log_2$ before reaching $1$. It's at most $5$ for $n \le 2^{65536}$.` },
+      { name: "Stirling", tex: T`$$n! = \sqrt{2\pi n}\left(\frac ne\right)^n\big(1 + O(1/n)\big), \qquad \ln n! = n\ln n - n + O(\log n)$$`, when: "It is accurate to within a factor of 1.01 already at n = 10." },
+      { name: "Binomial coefficients", tex: T`$$\left(\frac nk\right)^k \le \binom nk \le \left(\frac{en}{k}\right)^k, \qquad \binom{2m}{m} \sim \frac{4^m}{\sqrt{\pi m}}$$`, when: "The first pair is the standard tool for union bounds over k-subsets." },
       { name: "Harmonic numbers", tex: T`$$H_n = \sum_{k=1}^n \frac1k = \ln n + \gamma + \frac{1}{2n} - O(n^{-2}), \qquad \gamma \approx 0.5772$$`, when: T`Also $\sum_{p \le n} 1/p = \ln\ln n + O(1)$ over primes.` },
-      { name: "Useful identities", tex: T`$$a^{\log_b c} = c^{\log_b a}, \qquad n^{1/\log_2 n} = 2, \qquad 4^{\log_2 n} = n^2$$`, when: "Most 'surprising' asymptotic equalities are one of these in disguise." },
+      { name: "Useful identities", tex: T`$$a^{\log_b c} = c^{\log_b a}, \qquad n^{1/\log_2 n} = 2, \qquad 4^{\log_2 n} = n^2$$`, when: "Most surprising asymptotic equalities are one of these in disguise." },
     ],
     sections: [
       {
-        title: "Comparing by logarithms",
-        body: T`Write $L = \log_2 n$. Then $\log_2$ of the common functions are: $n^k \to kL$; $n^{\log\log n} \to L\log L$; $n^{\log n} \to L^2$; $2^{\sqrt n} \to 2^{L/2}$; $2^n \to 2^L$; $n! \to \approx L\,2^L$. Comparing these as functions of $L$ is usually obvious.
+        title: "Worked example, ordering five functions",
+        body: T`Put $n^{100}$, $(\log_2 n)!$, $n^{\log_2 n}$, $2^{\sqrt n}$ and $1.01^n$ in order of growth.
 
-        One caution: $f = \Theta(g)$ needs the logs to differ by $O(1)$, not just to agree in their leading term. $\log_2 n^2 = 2L$ and $\log_2 n = L$ are both "linear in $L$" but $n^2 \ne \Theta(n)$; $\log_2 2^{n+1} = \log_2 2^n + 1$, so those two are $\Theta$ of each other.`,
+        Write $L = \log_2 n$ and take $\log_2$ of each.
+        <ul>
+          <li>$\log_2 n^{100} = 100L$.</li>
+          <li>$\log_2 (L!) \approx L\log_2 L$ by Stirling.</li>
+          <li>$\log_2 n^{\log_2 n} = L^2$.</li>
+          <li>$\log_2 2^{\sqrt n} = \sqrt n = 2^{L/2}$.</li>
+          <li>$\log_2 1.01^n = n\log_2 1.01 \approx 0.014\cdot 2^L$.</li>
+        </ul>
+        As functions of $L$ these are a line, $L\log L$, a parabola, and two exponentials in $L$ with rates $\tfrac12$ and $1$. So the order is $n^{100} \ll (\log n)! \ll n^{\log n} \ll 2^{\sqrt n} \ll 1.01^n$. The constants $100$ and $0.014$ never mattered, because each one was beaten by a different shape of function.`,
+      },
+      {
+        title: "Comparing by logarithms",
+        body: T`Write $L = \log_2 n$. The logarithms of the common functions are $kL$ for $n^k$, $L\log L$ for $n^{\log\log n}$, $L^2$ for $n^{\log n}$, $2^{L/2}$ for $2^{\sqrt n}$, $2^L$ for $2^n$, and about $L\,2^L$ for $n!$. Comparing these as functions of $L$ is usually obvious.
+
+        One caution. $f = \Theta(g)$ needs the logarithms to differ by $O(1)$, not just to agree in their leading term. $\log_2 n^2 = 2L$ and $\log_2 n = L$ are both linear in $L$, but $n^2 \ne \Theta(n)$. On the other hand $\log_2 2^{n+1} = \log_2 2^n + 1$, so those two are $\Theta$ of each other.`,
+      },
+      {
+        title: "Slips to avoid",
+        body: T`<ul>
+          <li><b>Log bases in exponents.</b> Inside $\Theta$ the base of a logarithm doesn't matter, but in an exponent it does. $2^{\log_2 n} = n$ while $2^{\ln n} = n^{0.69}$.</li>
+          <li><b>Exponential bases.</b> $3^n$ is not $O(2^n)$, since the ratio $1.5^n$ is unbounded.</li>
+          <li><b>Factorials of halves.</b> $(n/2)!$ is not $\Theta(n!)$. It is about $n!/2^{n\log n/2}$.</li>
+          <li><b>Constants in front of $n$ in an exponent.</b> $2^{2n} = 4^n$ is a different growth class from $2^n$.</li>
+        </ul>`,
       },
     ],
     playground: {
       title: "A race between functions",
-      caption: T`$\log_2 f(n)$ against $\log_2 n$. Polynomials are straight lines with slope equal to the degree; exponentials curve upward; polylogarithms flatten out. Hover to read off values; toggle functions with the chips.`,
+      caption: T`$\log_2 f(n)$ against $\log_2 n$. Polynomials are straight lines with slope equal to the degree, exponentials curve upward, and polylogarithms flatten out. Hover to read off values, and toggle functions with the chips.`,
       mount(el) {
         const on = new Set(RACE.filter((r) => r.on).map((r) => r.id));
         let maxL = 40;
@@ -146,16 +170,16 @@ export default {
       },
     },
     thumbs: [
-      T`Take logs (twice if needed). Exponents are where the growth lives.`,
-      T`Bases of logarithms don't matter inside $\Theta$ ($\log_2 n = \Theta(\ln n)$); bases of exponentials do ($2^n = o(3^n)$).`,
-      T`$\log_2 10 \approx 3.32$, $2^{10} \approx 10^3$, $\ln 2 \approx 0.69$, $e^{10} \approx 22{,}000$, $\log_2 e \approx 1.44$: enough for nearly every estimate.`,
-      T`"Asymptotically faster" can take a long time to matter: $2^n$ only passes $n^{100}$ near $n = 1000$.`,
+      T`Take logs, twice if needed. Exponents are where the growth lives.`,
+      T`Bases of logarithms don't matter inside $\Theta$ ($\log_2 n = \Theta(\ln n)$), but bases of exponentials do ($2^n = o(3^n)$).`,
+      T`$\log_2 10 \approx 3.32$, $2^{10} \approx 10^3$, $\ln 2 \approx 0.69$, $e^{10} \approx 22{,}000$ and $\log_2 e \approx 1.44$ are enough for nearly every estimate.`,
+      T`"Asymptotically faster" can take a long time to matter. $2^n$ only passes $n^{100}$ near $n = 1000$.`,
     ],
     uses: [
-      T`<b>Lower bounds:</b> $\log_2 n! \approx n\log_2 n$ comparisons to sort; $\log_2\binom{n}{k} \approx k\log_2(n/k)$ bits to name a $k$-subset.`,
-      T`<b>Union bounds over subsets:</b> $\binom nk \le (en/k)^k$ turns "for every $k$-set" into a $k\log(n/k)$ term in an exponent.`,
-      T`<b>Union–find:</b> $O(\alpha(n))$ amortized, where the inverse Ackermann function grows slower than $\log^* n$.`,
-      T`<b>Fine-grained complexity:</b> distinguishing $n^2/\log n$ from $n^2/2^{\Omega(\sqrt{\log n})}$ from $n^{2-\eps}$.`,
+      T`<b>Lower bounds.</b> Sorting needs $\log_2 n! \approx n\log_2 n$ comparisons, and naming a $k$-subset takes $\log_2\binom{n}{k} \approx k\log_2(n/k)$ bits.`,
+      T`<b>Union bounds over subsets.</b> $\binom nk \le (en/k)^k$ turns "for every $k$-set" into a $k\log(n/k)$ term in an exponent.`,
+      T`<b>Union–find.</b> It takes $O(\alpha(n))$ amortized time, where the inverse Ackermann function grows slower than $\log^* n$.`,
+      T`<b>Fine-grained complexity.</b> Distinguishing $n^2/\log n$ from $n^2/2^{\Omega(\sqrt{\log n})}$ from $n^{2-\eps}$.`,
     ],
   },
 
@@ -180,14 +204,17 @@ export default {
           return ranks.indexOf(target);
         },
       },
-      hints: [T`Take $\log_2$ of each, writing $L = \log_2 n$.`],
+      hints: [
+        T`Take $\log_2$ of each, writing $L = \log_2 n$.`,
+        T`Some useful logarithms are $kL$ for $n^k$, $L\log_2 L$ for $n^{\log\log n}$, $\sqrt L$ for $2^{\sqrt{\log n}}$, $2^{L/2}$ for $2^{\sqrt n}$, and about $L\cdot 2^L$ for $n!$.`,
+      ],
       solution: (p) => {
         const sorted = p.pick.slice().sort((a, b) => a.rank - b.rank);
-        return T`In increasing order of growth: $${sorted.map((x) => x.tex).join(" \\ll ")}$.
+        return T`In increasing order of growth, $${sorted.map((x) => x.tex).join(" \\ll ")}$.
 
-        Taking $\log_2$ with $L = \log_2 n$ makes the comparisons routine: for instance $\log_2 n^{\log\log n} = L\log_2 L$, $\log_2 2^{\sqrt{\log n}} = \sqrt L$, $\log_2 n^{0.01} = 0.01L$, and $n^{1/\log_2 n} = 2$ is a constant.`;
+        Taking $\log_2$ with $L = \log_2 n$ makes the comparisons routine. For instance $\log_2 n^{\log\log n} = L\log_2 L$, $\log_2 2^{\sqrt{\log n}} = \sqrt L$, $\log_2 n^{0.01} = 0.01L$, and $n^{1/\log_2 n} = 2$ is a constant.`;
       },
-      takeaway: "Compare logarithms; repeat if the logs still look alike.",
+      takeaway: "Compare logarithms, and repeat if the logs still look alike.",
       followups: [
         {
           id: "same-growth",
@@ -201,6 +228,10 @@ export default {
             correct: () => 0,
             why: [null, T`$2^{n + \log n} = n2^n$.`, T`$\log(n^2) = 2\log n$, while $\log^2 n = (\log n)^2$.`, T`$n^n/n! \approx e^n/\sqrt{2\pi n}$.`],
           },
+          hints: [
+            T`Write each function as $2$ to some power and compare the exponents. For $\Theta$, the exponents must differ by $O(1)$.`,
+            T`The identity $a^{\log b} = b^{\log a}$ is useful here.`,
+          ],
           solution: () => T`$(\log n)^{\log n} = 2^{\log n\cdot\log\log n} = n^{\log\log n}$, using $a^{\log b} = b^{\log a}$. They are the same function.`,
           takeaway: T`$a^{\log_b c} = c^{\log_b a}$.`,
         },
@@ -211,7 +242,8 @@ export default {
           level: 1,
           prompt: () => T`What is $n^{1/\log_2 n}$ for every $n > 1$?`,
           answer: { type: "number", tol: 1e-6, value: () => 2 },
-          solution: () => T`$n^{1/\log_2 n} = 2^{\log_2 n/\log_2 n} = 2$. Similarly $n^{1/\ln n} = e$. Exponents of $1/\log n$ undo the $n$ completely, which is why $n^{1/\log\log n}$ still grows: it equals $2^{\log n/\log\log n}$.`,
+          hints: [T`Write $n = 2^{\log_2 n}$.`],
+          solution: () => T`$n^{1/\log_2 n} = 2^{\log_2 n/\log_2 n} = 2$. Similarly $n^{1/\ln n} = e$. Exponents of $1/\log n$ undo the $n$ completely, which is why $n^{1/\log\log n}$ still grows. It equals $2^{\log n/\log\log n}$.`,
           takeaway: T`$n^{c/\log n}$ is a constant.`,
         },
       ],
@@ -231,10 +263,13 @@ export default {
       answer: {
         type: "choice",
         options: () => ["A is asymptotically faster", "B is asymptotically faster", "They are Θ of each other"],
-        correct: (p) => (p.d.win === "same" ? 2 : (p.d.win === "A") !== p.swap ? 0 : 1),
+        correct: (p) => (p.d.win === "same" ? 2 : (p.d.win === "a") !== p.swap ? 0 : 1),
       },
-      hints: [T`Solve each one first (recursion tree: is the per-level cost growing, shrinking or flat?), then compare logs if needed.`],
-      solution: (p) => T`${p.d.why}`,
+      hints: [
+        T`For a recurrence $T(n) = aT(n/b) + f(n)$, compare the number of leaves $n^{\log_b a}$ with the extra work $f(n)$. The bigger one wins, and if they match there is an extra $\log n$ factor. For closed forms, compare logarithms.`,
+        (p) => p.d.hint,
+      ],
+      solution: (p) => (p.swap ? p.d.why("B", "A") : p.d.why("A", "B")),
       takeaway: "Solve each recurrence to a closed form, then compare exponents first and log factors last.",
     },
 
@@ -246,19 +281,22 @@ export default {
         const [x, y] = r.shuffle(COUNTS).slice(0, 2);
         return { x, y };
       },
-      prompt: (p) => T`For large $n$, which is larger: the number of **${p.x.what}** on $n$ labelled elements, or the number of **${p.y.what}**?`,
+      prompt: (p) => T`For large $n$, which is larger, the number of **${p.x.what}** or the number of **${p.y.what}**?`,
       answer: {
         type: "choice",
         options: (p) => [`the ${p.x.what}`, `the ${p.y.what}`],
         correct: (p) => (p.x.rank > p.y.rank ? 0 : 1),
       },
-      hints: [T`Estimate $\log_2$ of each count. Is it about $n$, $n\log n$, or $n^2$? Then compare the next term.`],
+      hints: [
+        T`Estimate $\log_2$ of each count. Is it about $n$, $n\log n$ or $n^2$? If the leading terms tie, compare the next term.`,
+        (p) => T`${p.x.hint} ${p.y.hint}`,
+      ],
       solution: (p) => {
         const [big, small] = p.x.rank > p.y.rank ? [p.x, p.y] : [p.y, p.x];
-        return T`$$\#\text{${big.what}} = ${big.tex} \qquad \gg \qquad \#\text{${small.what}} = ${small.tex}.$$
-        The full ordering of this family, by $\log_2$: balanced strings $\approx n - \tfrac12\log n$ $<$ subsets $n$ $<$ binary trees $\approx 2n$ $<$ set partitions $\approx n\log n - n\log\log n$ $<$ permutations $\approx n\log n - 1.44n$ $<$ labelled trees $n\log n - 2\log n$ $<$ functions $n\log n$ $<$ graphs $\approx n^2/2$.
+        return T`$$\#\text{${big.short}} = ${big.tex} \qquad \gg \qquad \#\text{${small.short}} = ${small.tex}.$$
+        Here is the full ordering of this family by $\log_2$. Balanced strings have about $n - \tfrac12\log n$ bits, then subsets $n$, binary trees about $2n$, set partitions about $n\log n - n\log\log n$, permutations about $n\log n - 1.44n$, labelled trees $n\log n - 2\log n$, functions $n\log n$, and graphs about $n^2/2$.
 
-        Two of these are worth a sentence. Set partitions lose to permutations because every permutation's cycles form a set partition, so $B_n \le n!$; the gap is a factor $(\ln n)^{n}$. Labelled trees beat permutations by about $e^n$ (up to a polynomial factor), even though both are "$n^{n}$-ish".`;
+        Two of these are worth a sentence. Set partitions lose to permutations because every permutation's cycles form a set partition, so $B_n \le n!$, and the gap is a factor $(\ln n)^{n}$. Labelled trees beat permutations by about $e^n$ (up to a polynomial factor), even though both are "$n^{n}$-ish".`;
       },
       visual: (el) => {
         const bell = [1];
@@ -283,29 +321,31 @@ export default {
     },
 
     {
-      id: "logfact",
-      title: "Is (log n)! polynomial?",
-      level: 3,
-      prompt: () => T`How does $(\log_2 n)!$ grow?`,
-      answer: {
-        type: "choice",
-        options: () => ["Polylogarithmically", "Polynomially, like n^k for some fixed k", "Faster than every polynomial, but slower than 2^(n^ε)", "Exponentially"],
-        correct: () => 2,
-        why: [T`Its logarithm is about $\log n\cdot\log\log n$, which is much more than $O(\log\log n)$.`, T`Take $\log_2$: $\log_2((\log n)!) \approx \log n\cdot\log_2\log n$. Compare with $\log_2 n^k = k\log n$.`, null, T`Its logarithm is $\log n\log\log n$, far below $n^{\eps}$.`],
-      },
-      hints: [T`Stirling: $\log_2 m! \approx m\log_2 m$, with $m = \log_2 n$.`],
-      solution: () => T`With $m = \log_2 n$: $\log_2 m! \approx m\log_2 m = \log_2 n\cdot\log_2\log_2 n$, so $(\log n)! = n^{\Theta(\log\log n)}$: superpolynomial, but only barely (quasi-polynomial). By the same reasoning $(\log\log n)! = (\log n)^{\Theta(\log\log\log n)}$ is super-polylogarithmic but subpolynomial. Factorials of logs are a classic trap in "order these functions" exercises.`,
-      takeaway: T`$(\log n)! = n^{\Theta(\log\log n)}$: superpolynomial.`,
+      id: "shuffle",
+      title: "How many bits in a shuffle?",
+      level: 1,
+      prompt: () => T`How many bits does it take to specify an ordering of a 52-card deck? That is, what is $\log_2 52!$? Use Stirling. An answer within a couple of percent is fine.`,
+      answer: { type: "number", approx: true, tol: 0.02, value: () => lfact(52) * LOG2E, traps: [{ value: () => 52 * Math.log2(52), say: T`That's $\log_2 52^{52}$. The deck has $52!$ orderings, not $52^{52}$, and the $-n\log_2 e$ term matters.` }] },
+      hints: [
+        T`Stirling gives $\log_2 n! \approx n\log_2 n - n\log_2 e$, with $\log_2 52 \approx 5.70$ and $\log_2 e \approx 1.44$.`,
+        T`$52\times 5.70 \approx 296$ and $52\times 1.44 \approx 75$. The next term, $\tfrac12\log_2(2\pi\cdot 52)$, adds about $4$.`,
+      ],
+      solution: () => T`$52\log_2 52 - 52\log_2 e \approx 296.4 - 75.0 = 221.4$, and the $\tfrac12\log_2(2\pi\cdot 52) \approx 4.2$ correction gives $225.6$. The exact value is $\log_2 52! = ${N(lfact(52) * LOG2E, 5)}$. So a shuffle carries about 226 bits of entropy, and a 64-bit random seed can reach only a vanishing fraction of all orderings.`,
+      takeaway: T`$\log_2 n! \approx n\log_2 n - 1.44n$.`,
       followups: [
         {
-          id: "logstar",
-          title: "The iterated logarithm",
-          teaser: "And the slowest-growing function people actually use?",
-          level: 1,
-          prompt: () => T`$\log^* n$ is the number of times $\log_2$ must be applied to $n$ before the result is at most $1$. What is $\log^*\big(2^{65536}\big)$?`,
-          answer: { type: "number", int: true, value: () => 5 },
-          solution: () => T`$2^{65536} \to 65536 \to 16 \to 4 \to 2 \to 1$: five applications. Since $2^{65536}$ dwarfs the number of atoms in the universe ($\approx 2^{266}$), $\log^* n \le 5$ for every input you'll ever see. Union–find with path compression runs in $O(\alpha(n))$ amortized, where the inverse Ackermann function $\alpha$ grows even slower than $\log^*$.`,
-          takeaway: T`$\log^* n \le 5$ for all practical $n$.`,
+          id: "riffles",
+          title: "Counting riffle shuffles",
+          teaser: "How many riffle shuffles can possibly be enough?",
+          level: 2,
+          prompt: () => T`A riffle shuffle cuts the deck and interleaves the two halves. Each riffle is determined by the cut and by which half each of the 52 output positions comes from, so it can produce at most $2^{52}$ different results. What is the smallest number of riffles that could possibly reach every ordering of the deck?`,
+          answer: { type: "number", int: true, value: () => Math.ceil((lfact(52) * LOG2E) / 52) },
+          hints: [
+            T`$k$ riffles produce at most $2^{52k}$ different results, and you need at least $52!$ of them.`,
+            T`So you need $52k \ge \log_2 52! \approx 225.6$.`,
+          ],
+          solution: () => T`$52k \ge 225.6$ needs $k \ge 4.34$, so at least $5$ riffles. That's a counting lower bound. Bayer and Diaconis showed that about $7$ riffles are needed for the deck to be close to uniform in total variation, with a sharp cutoff at $\tfrac32\log_2 n$.`,
+          takeaway: "Counting outcomes gives quick lower bounds on randomization.",
         },
       ],
     },
@@ -314,12 +354,15 @@ export default {
       id: "crossover",
       title: "When does exponential win?",
       level: 2,
-      prompt: () => T`$2^n$ grows faster than $n^{100}$, but for moderately large $n$ it is far smaller. Roughly where do they cross (the larger crossing point)? Give an integer; you're allowed to be off by a few.`,
+      prompt: () => T`$2^n$ grows faster than $n^{100}$, but for moderately large $n$ it is far smaller. Roughly where do they cross (the larger crossing point)? Give an integer. You're allowed to be off by a few.`,
       answer: { type: "number", approx: true, int: true, slack: 3, value: () => { let n = 3; while (2 ** n <= n ** 100 || n < 100) n++; return n; } },
-      hints: [T`Take $\log_2$: you need $n = 100\log_2 n$.`, T`Try $n = 1000$: $100\log_2 1000 \approx 997$.`],
-      solution: () => T`Taking logs, $2^n > n^{100}$ iff $n > 100\log_2 n$. At $n = 1000$, $100\log_2 1000 \approx 996.6$, so the crossing is just below $1000$, at $n = 997$. Before that, $n^{100}$ is larger by up to a factor of about $2^{573}$ (around $n = 144$).
+      hints: [
+        T`Take $\log_2$ of both. They cross where $n = 100\log_2 n$.`,
+        T`Try $n = 1000$, where $100\log_2 1000 \approx 997$.`,
+      ],
+      solution: () => T`Taking logs, $2^n > n^{100}$ exactly when $n > 100\log_2 n$. At $n = 1000$, $100\log_2 1000 \approx 996.6$, so the crossing is just below $1000$, at $n = 997$. Before that, $n^{100}$ is larger by up to a factor of about $2^{573}$, around $n = 144$.
 
-      For algorithms: an $O(2^n)$ algorithm beats an $O(n^{100})$ one for every $n$ you could ever run, which is why "polynomial = efficient" is a convention about scaling, not a statement about running times.`,
+      For algorithms, an $O(2^n)$ algorithm beats an $O(n^{100})$ one for every $n$ you could ever run. That's why "polynomial = efficient" is a convention about scaling, not a statement about running times.`,
       visual: (el) => curves(el, {
         x: { min: 2, max: 1200, label: "n" },
         y: { min: -650, max: 250, label: "log₂(2ⁿ / n¹⁰⁰) = n − 100 log₂ n" },
@@ -333,35 +376,14 @@ export default {
           title: "A barely exponential function",
           teaser: "Same question with a much gentler exponential.",
           level: 2,
-          prompt: () => T`Where (roughly) does $1.01^n$ overtake $n^2$ for good?`,
-          answer: { type: "choice", options: () => ["around 15", "around 150", "around 1,500", "around 15,000"], correct: () => 2, why: [T`$1.01^{15} \approx 1.16$, nowhere near $225$.`, T`$1.01^{150} \approx 4.4$ while $150^2 = 22{,}500$.`, null, T`It happens sooner: check $n\ln 1.01 \approx 0.01 n$ against $2\ln n$ at $n = 1500$.`] },
-          hints: [T`Take natural logs: $0.00995\,n$ versus $2\ln n$.`],
-          solution: () => T`$n\ln 1.01 = 2\ln n$ with $\ln 1.01 \approx 0.00995$: at $n = 1500$, $14.9$ versus $14.6$; at $n = 1400$, $13.9$ versus $14.5$. So the crossing is near $1460$. A base of $1 + \eps$ delays the crossover by roughly a factor $\frac1\eps\log\frac1\eps$.`,
+          prompt: () => T`Roughly where does $1.01^n$ overtake $n^2$ for good?`,
+          answer: { type: "choice", options: () => ["around 15", "around 150", "around 1,500", "around 15,000"], correct: () => 2, why: [T`$1.01^{15} \approx 1.16$, nowhere near $225$.`, T`$1.01^{150} \approx 4.4$ while $150^2 = 22{,}500$.`, null, T`It happens sooner. Check $n\ln 1.01 \approx 0.01 n$ against $2\ln n$ at $n = 1500$.`] },
+          hints: [
+            T`Take natural logs. You are comparing $0.00995\,n$ with $2\ln n$.`,
+            T`Try $n = 1000$ and $n = 2000$.`,
+          ],
+          solution: () => T`Solve $n\ln 1.01 = 2\ln n$ with $\ln 1.01 \approx 0.00995$. At $n = 1500$ the two sides are $14.9$ and $14.6$, and at $n = 1400$ they are $13.9$ and $14.5$. So the crossing is near $1460$. A base of $1 + \eps$ delays the crossover by roughly a factor $\frac1\eps\log\frac1\eps$.`,
           takeaway: T`$(1+\eps)^n$ beats $n^k$ only once $n \gtrsim \frac{k}{\eps}\log\frac{k}{\eps}$.`,
-        },
-      ],
-    },
-
-    {
-      id: "shuffle",
-      title: "How many bits in a shuffle?",
-      level: 1,
-      prompt: () => T`How many bits does it take to specify an ordering of a 52-card deck, i.e. what is $\log_2 52!$? Use Stirling; an answer within a couple of percent is fine.`,
-      answer: { type: "number", approx: true, tol: 0.02, value: () => lfact(52) * LOG2E, traps: [{ value: () => 52 * Math.log2(52), say: T`That's $\log_2 52^{52}$: the deck has $52!$ orderings, not $52^{52}$ (the $-n\log_2 e$ term matters).` }] },
-      hints: [T`$\log_2 n! \approx n\log_2 n - n\log_2 e$, with $\log_2 52 \approx 5.70$ and $\log_2 e \approx 1.44$.`],
-      solution: () => T`$52\log_2 52 - 52\log_2 e \approx 296.4 - 75.0 = 221.4$, and the $\tfrac12\log_2(2\pi\cdot 52) \approx 4.2$ correction gives $225.6$. The exact value is $\log_2 52! = ${N(lfact(52) * LOG2E, 5)}$. So a shuffle carries about 226 bits of entropy, and a 64-bit random seed can reach only a vanishing fraction of all orderings.`,
-      takeaway: T`$\log_2 n! \approx n\log_2 n - 1.44n$.`,
-      followups: [
-        {
-          id: "riffles",
-          title: "Counting riffle shuffles",
-          teaser: "How many riffle shuffles can possibly be enough?",
-          level: 2,
-          prompt: () => T`A riffle shuffle cuts the deck and interleaves the two halves. Each riffle is determined by the cut and by which half each of the 52 output positions comes from, so it can produce at most $2^{52}$ different results. What is the smallest number of riffles that could possibly reach every ordering of the deck?`,
-          answer: { type: "number", int: true, value: () => Math.ceil((lfact(52) * LOG2E) / 52) },
-          hints: [T`$k$ riffles produce at most $2^{52k}$ results; you need $2^{52k} \ge 52!$.`],
-          solution: () => T`$52k \ge 225.6$ needs $k \ge 4.34$, so at least $5$ riffles. That's a counting lower bound; Bayer and Diaconis showed that about $7$ riffles are needed for the deck to be close to uniform in total variation, with a sharp cutoff at $\tfrac32\log_2 n$.`,
-          takeaway: "Counting outcomes gives quick lower bounds on randomization.",
         },
       ],
     },
@@ -372,9 +394,12 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([100, 1000, 1e4]) }),
       prompt: (p) => T`You flip a fair coin $${N(p.n)}$ times. Estimate the probability of getting exactly $${N(p.n / 2)}$ heads. Use $\binom{2m}{m} \approx 4^m/\sqrt{\pi m}$.`,
-      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.exp(logChoose(p.n, p.n / 2) - p.n * Math.LN2), traps: [{ value: () => 0.5, say: "Exactly half is a single outcome among many; its probability shrinks with n." }] },
-      hints: [(p) => T`With $m = ${N(p.n / 2)}$: $\binom{2m}{m}/4^m \approx 1/\sqrt{\pi m}$.`],
-      solution: (p) => T`$\binom{2m}{m}2^{-2m} \approx \frac{1}{\sqrt{\pi m}} = \frac{1}{\sqrt{\pi\cdot ${N(p.n / 2)}}} \approx ${N(1 / Math.sqrt((Math.PI * p.n) / 2), 4)}$ (exact: $${N(Math.exp(logChoose(p.n, p.n / 2) - p.n * Math.LN2), 4)}$). Equivalently, it is the normal density at its peak, $\frac{1}{\sqrt{2\pi}\sigma}$ with $\sigma = \sqrt n/2$: the most likely outcome has probability $\Theta(1/\sqrt n)$ because about $\sqrt n$ outcomes share most of the mass.`,
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.exp(logChoose(p.n, p.n / 2) - p.n * Math.LN2), traps: [{ value: () => 0.5, say: "Exactly half is a single outcome among many, and its probability shrinks with n." }] },
+      hints: [
+        T`The probability of exactly $m$ heads in $2m$ flips is $\binom{2m}{m}/4^m$.`,
+        (p) => T`With $m = ${N(p.n / 2)}$, that is about $1/\sqrt{\pi m}$.`,
+      ],
+      solution: (p) => T`$\binom{2m}{m}2^{-2m} \approx \frac{1}{\sqrt{\pi m}} = \frac{1}{\sqrt{\pi\cdot ${N(p.n / 2)}}} \approx ${N(1 / Math.sqrt((Math.PI * p.n) / 2), 4)}$, and the exact value is $${N(Math.exp(logChoose(p.n, p.n / 2) - p.n * Math.LN2), 4)}$. Equivalently, it is the normal density at its peak, $\frac{1}{\sqrt{2\pi}\sigma}$ with $\sigma = \sqrt n/2$. The most likely outcome has probability $\Theta(1/\sqrt n)$ because about $\sqrt n$ outcomes share most of the mass.`,
       visual: (el, p) => {
         const s = Math.sqrt(p.n) / 2, peak = 1 / Math.sqrt((Math.PI * p.n) / 2);
         curves(el, {
@@ -389,12 +414,15 @@ export default {
         {
           id: "central-bits",
           title: "How big is the middle binomial?",
-          teaser: "In bits: how close is the middle binomial coefficient to 2^n?",
+          teaser: "In bits, how close is the middle binomial coefficient to 2^n?",
           level: 2,
           prompt: () => T`Estimate $\log_2\binom{1000}{500}$.`,
           answer: { type: "number", approx: true, tol: 0.003, value: () => logChoose(1000, 500) * LOG2E },
-          hints: [T`$\binom{1000}{500} \approx 2^{1000}/\sqrt{500\pi}$.`],
-          solution: () => T`$1000 - \tfrac12\log_2(500\pi) \approx 1000 - 5.36 = 994.6$. The single largest binomial coefficient holds all but about 5 of the 1000 bits of $2^{1000} = \sum_k\binom{1000}k$: it's a $1/\sqrt n$ fraction of the total, and a $\sqrt n$ factor is only $\tfrac12\log_2 n$ bits.`,
+          hints: [
+            T`$\binom{1000}{500} \approx 2^{1000}/\sqrt{500\pi}$.`,
+            T`$\log_2\sqrt{500\pi} = \tfrac12\log_2 1571$, and $2^{10} \approx 1000$.`,
+          ],
+          solution: () => T`$1000 - \tfrac12\log_2(500\pi) \approx 1000 - 5.36 = 994.6$. The single largest binomial coefficient holds all but about 5 of the 1000 bits of $2^{1000} = \sum_k\binom{1000}k$. It's a $1/\sqrt n$ fraction of the total, and a $\sqrt n$ factor is only $\tfrac12\log_2 n$ bits.`,
           takeaway: T`$\log_2\binom{n}{n/2} = n - \tfrac12\log_2 n - O(1)$.`,
         },
       ],
@@ -405,13 +433,16 @@ export default {
       title: "Stacking blocks over the edge",
       level: 2,
       gen: (r) => ({ over: r.pick([2, 3]) }),
-      prompt: (p) => T`Stacking identical blocks of length $1$ one per level, the best overhang with $n$ blocks is $\frac12 H_n$ (block $k$ from the top sticks out $\frac{1}{2k}$ beyond the one below). How many blocks do you need for an overhang of $${p.over}$ block lengths? Use $H_n \approx \ln n + 0.577$; being off by a couple is fine.`,
+      prompt: (p) => T`Stacking identical blocks of length $1$, one per level, the best overhang with $n$ blocks is $\frac12 H_n$ (block $k$ from the top sticks out $\frac{1}{2k}$ beyond the one below). How many blocks do you need for an overhang of $${p.over}$ block lengths? Use $H_n \approx \ln n + 0.577$. Being off by a couple is fine.`,
       answer: { type: "number", approx: true, int: true, slack: 2, value: (p) => { let n = 0, h = 0; while (h < 2 * p.over) { n++; h += 1 / n; } return n; } },
-      hints: [(p) => T`You need $H_n \ge ${2 * p.over}$, i.e. $\ln n \approx ${2 * p.over} - 0.577$.`],
+      hints: [
+        (p) => T`You need $H_n \ge ${2 * p.over}$, so $\ln n \approx ${2 * p.over} - 0.577 = ${N(2 * p.over - 0.577, 3)}$.`,
+        T`Exponentiate, using $e^3 \approx 20$, $e^5 \approx 148$ and $e^{0.42} \approx 1.5$.`,
+      ],
       solution: (p) => {
         let n = 0, h = 0;
         while (h < 2 * p.over) { n++; h += 1 / n; }
-        return T`$H_n \ge ${2 * p.over}$ needs $\ln n \ge ${2 * p.over} - 0.577 = ${N(2 * p.over - 0.5772, 4)}$, so $n \approx e^{${N(2 * p.over - 0.5772, 4)}} \approx ${N(Math.exp(2 * p.over - 0.5772), 3)}$; exactly, $n = ${n}$. The overhang grows only like $\tfrac12\ln n$: each extra block length of overhang costs a factor $e^2 \approx 7.4$ more blocks. (Allowing several blocks per level, Paterson and Zwick showed overhang $\Theta(n^{1/3})$ is possible.)`;
+        return T`$H_n \ge ${2 * p.over}$ needs $\ln n \ge ${2 * p.over} - 0.577 = ${N(2 * p.over - 0.5772, 4)}$, so $n \approx e^{${N(2 * p.over - 0.5772, 4)}} \approx ${N(Math.exp(2 * p.over - 0.5772), 3)}$, and exactly $n = ${n}$. The overhang grows only like $\tfrac12\ln n$, so each extra block length of overhang costs a factor $e^2 \approx 7.4$ more blocks. (Allowing several blocks per level, Paterson and Zwick showed overhang $\Theta(n^{1/3})$ is possible.)`;
       },
       visual: (el, p) => curves(el, {
         x: { min: 1, max: 1e5, log: true, label: "number of blocks n" },
@@ -419,7 +450,7 @@ export default {
         fns: [{ label: "H_n / 2", color: "var(--s1)", f: (n) => (Math.log(n) + 0.5772 + 1 / (2 * n)) / 2 }],
         marks: [{ type: "hline", y: p.over, label: `${p.over} block lengths`, color: "var(--s2)" }],
       }),
-      takeaway: T`$H_n = \ln n + 0.577$: $H_n \ge c$ needs $n \approx e^{c - 0.577}$.`,
+      takeaway: T`$H_n = \ln n + 0.577$, so $H_n \ge c$ needs $n \approx e^{c - 0.577}$.`,
       followups: [
         {
           id: "stack-ten",
@@ -428,9 +459,44 @@ export default {
           level: 1,
           prompt: () => T`With the harmonic stack, roughly how many blocks give an overhang of $10$ block lengths?`,
           answer: { type: "number", approx: true, tol: 0.02, value: () => Math.exp(20 - 0.5772156649) },
-          hints: [T`$H_n = 20$ means $\ln n \approx 19.42$.`],
+          hints: [
+            T`$H_n = 20$ means $\ln n \approx 19.42$.`,
+            T`$e^{19.42} = 10^{19.42/2.303} \approx 10^{8.4}$.`,
+          ],
           solution: () => T`$n \approx e^{19.42} \approx 2.7\times 10^8$, over a quarter of a billion blocks. Logarithmic growth means a modest target can require an absurd input.`,
-          takeaway: "Logarithmic growth: easy to start, hopeless to push.",
+          takeaway: "Logarithmic growth is easy to start and hopeless to push.",
+        },
+      ],
+    },
+
+    {
+      id: "logfact",
+      title: "Is (log n)! polynomial?",
+      level: 2,
+      prompt: () => T`How does $(\log_2 n)!$ grow?`,
+      answer: {
+        type: "choice",
+        options: () => ["Polylogarithmically", "Polynomially, like n^k for some fixed k", "Faster than every polynomial, but slower than 2^(n^ε)", "Exponentially"],
+        correct: () => 2,
+        why: [T`Its logarithm is about $\log n\cdot\log\log n$, which is much more than $O(\log\log n)$.`, T`Take $\log_2$. $\log_2((\log n)!) \approx \log n\cdot\log_2\log n$. Compare with $\log_2 n^k = k\log n$.`, null, T`Its logarithm is $\log n\log\log n$, far below $n^{\eps}$.`],
+      },
+      hints: [
+        T`Stirling gives $\log_2 m! \approx m\log_2 m$. Use it with $m = \log_2 n$.`,
+        T`So $\log_2\big((\log n)!\big) \approx \log n\cdot\log\log n$. Compare with $\log_2 n^k = k\log n$ and with $\log_2 2^{n^\eps} = n^\eps$.`,
+      ],
+      solution: () => T`With $m = \log_2 n$, $\log_2 m! \approx m\log_2 m = \log_2 n\cdot\log_2\log_2 n$, so $(\log n)! = n^{\Theta(\log\log n)}$. That is superpolynomial, but only barely (quasi-polynomial). By the same reasoning $(\log\log n)! = (\log n)^{\Theta(\log\log\log n)}$ is super-polylogarithmic but subpolynomial. Factorials of logs are a classic trap in "order these functions" exercises.`,
+      takeaway: T`$(\log n)! = n^{\Theta(\log\log n)}$ is superpolynomial.`,
+      followups: [
+        {
+          id: "logstar",
+          title: "The iterated logarithm",
+          teaser: "And the slowest-growing function people actually use?",
+          level: 1,
+          prompt: () => T`$\log^* n$ is the number of times $\log_2$ must be applied to $n$ before the result is at most $1$. What is $\log^*\big(2^{65536}\big)$?`,
+          answer: { type: "number", int: true, value: () => 5 },
+          hints: [T`Apply $\log_2$ repeatedly and count. The first step gives $\log_2 2^{65536} = 65536 = 2^{16}$.`],
+          solution: () => T`$2^{65536} \to 65536 \to 16 \to 4 \to 2 \to 1$ takes five applications. Since $2^{65536}$ dwarfs the number of atoms in the universe ($\approx 2^{266}$), $\log^* n \le 5$ for every input you'll ever see. Union–find with path compression runs in $O(\alpha(n))$ amortized, where the inverse Ackermann function $\alpha$ grows even slower than $\log^*$.`,
+          takeaway: T`$\log^* n \le 5$ for all practical $n$.`,
         },
       ],
     },

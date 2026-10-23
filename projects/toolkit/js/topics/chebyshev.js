@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=6062a1f3a54a";
-import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
-import { chart } from "../plot.js?v=6062a1f3a54a";
-import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
-import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
-import { pow10, fromLog10 } from "../viz/tails.js?v=6062a1f3a54a";
+import { binomTailGE, binomLogPmf } from "../num.js?v=bbec36ef6df4";
+import { fmtTex as N, fmt } from "../format.js?v=bbec36ef6df4";
+import { chart } from "../plot.js?v=bbec36ef6df4";
+import { curves, pairedBars } from "../viz/pics.js?v=bbec36ef6df4";
+import { controls, stats } from "../widgets.js?v=bbec36ef6df4";
+import { pow10, fromLog10 } from "../viz/tails.js?v=bbec36ef6df4";
 
 const T = String.raw;
 
@@ -17,30 +17,49 @@ export default {
   blurb: "Variance alone gives polynomial tails, and needs only pairwise independence. The second moment method proves things exist.",
   seeAlso: ["markov", "chernoff", "linearity"],
   learn: {
-    intro: T`Chebyshev's inequality is Markov applied to $(X - \mu)^2$: $\Pr[|X - \mu| \ge t] \le \Var[X]/t^2$. Its tails decay only like $1/t^2$, far weaker than Chernoff. Two things keep it indispensable.
+    intro: T`Chebyshev's inequality is Markov applied to $(X - \mu)^2$, which gives $\Pr[|X - \mu| \ge t] \le \Var[X]/t^2$. Its tails decay only like $1/t^2$, far more slowly than Chernoff's. Two things keep it indispensable.
 
-    First, the variance of a sum only involves **pairs** of summands, so Chebyshev works with pairwise-independent randomness, which can be generated from very few random bits (hash functions, small sample spaces). Chernoff needs full independence. Second, the **second moment method**: if $\Var[X] \ll \E[X]^2$ then $X$ is concentrated around its mean and in particular $X > 0$ with high probability. That is how thresholds in random graphs are proved.`,
+    First, the variance of a sum only involves **pairs** of summands. So Chebyshev works with pairwise-independent randomness, which can be generated from very few random bits (hash functions, small sample spaces), while Chernoff needs full independence. Second, there is the **second moment method**. If $\Var[X] \ll \E[X]^2$ then $X$ is concentrated around its mean, and in particular $X > 0$ with high probability. That is how thresholds in random graphs are proved.`,
     facts: [
-      { name: "Chebyshev", tex: T`$$\Pr\big[|X - \E[X]| \ge t\big] \le \frac{\Var[X]}{t^2}, \qquad \Pr\big[|X - \E[X]| \ge k\sigma\big] \le \frac1{k^2}$$`, when: "Any X with finite variance." },
+      { name: "Chebyshev", tex: T`$$\Pr\big[|X - \E[X]| \ge t\big] \le \frac{\Var[X]}{t^2}, \qquad \Pr\big[|X - \E[X]| \ge k\sigma\big] \le \frac1{k^2}$$`, when: "Holds for any X with finite variance." },
       { name: "Variance of a sum", tex: T`$$\Var\Big[\sum_i X_i\Big] = \sum_i \Var[X_i] + \sum_{i \ne j}\Cov[X_i, X_j]$$`, when: T`Pairwise independence makes every covariance $0$, so the variances simply add.` },
-      { name: "Second moment method", tex: T`$$\Pr[X = 0] \le \frac{\Var[X]}{\E[X]^2}, \qquad \Pr[X > 0] \ge \frac{\E[X]^2}{\E[X^2]}$$`, when: T`The first is Chebyshev with $t = \E[X]$; the second (stronger) is Cauchy–Schwarz, valid for $X \ge 0$.` },
+      { name: "Second moment method", tex: T`$$\Pr[X = 0] \le \frac{\Var[X]}{\E[X]^2}, \qquad \Pr[X > 0] \ge \frac{\E[X]^2}{\E[X^2]}$$`, when: T`The first is Chebyshev with $t = \E[X]$. The second is stronger, comes from Cauchy–Schwarz and needs $X \ge 0$.` },
       { name: "One-sided (Cantelli)", tex: T`$$\Pr[X - \mu \ge t] \le \frac{\sigma^2}{\sigma^2 + t^2}$$`, when: "Slightly better than Chebyshev when only one tail matters." },
     ],
     sections: [
       {
-        title: "Why only pairs matter",
-        body: T`$\Var[X] = \E[(X-\mu)^2]$, and squaring a sum produces only products of two terms: $(\sum_i Y_i)^2 = \sum_{i,j} Y_iY_j$. So the variance of a sum depends only on the joint distributions of pairs. If the $X_i$ are pairwise independent, $\Var[\sum X_i] = \sum \Var[X_i]$ exactly as for fully independent variables, and Chebyshev gives the same bound.
+        title: "A worked example, and how loose it is",
+        body: T`Flip $100$ fair coins and let $X$ be the number of heads. Then $\E[X] = 50$ and $\Var[X] = 100\cdot\tfrac14 = 25$, so $\sigma = 5$.
 
-        Chernoff, in contrast, uses $\E[e^{\lambda X}]$, which involves every moment and so all of the joint structure. With only pairwise independence the tail really can be as heavy as Chebyshev allows; the playground shows a construction where it is.`,
+        Chebyshev says $\Pr[|X - 50| \ge 10] \le 25/10^2 = 0.25$. The true probability is about $0.057$. Twenty heads away from the mean, Chebyshev gives $25/400 \approx 0.06$ while the truth is about $8\times 10^{-5}$.
+
+        So Chebyshev is off by a factor of four at two standard deviations and by a factor of almost a thousand at four. For sums of independent terms that is the price of using only the variance, and Chernoff closes the gap. The point of Chebyshev is that it still works when the terms are only pairwise independent, or when you can compute a variance but nothing else.`,
+      },
+      {
+        title: "The second moment method, step by step",
+        body: T`To prove that a random structure contains some pattern with high probability, go through four steps.
+        <ol>
+          <li>Let $X = \sum_\tau \one_\tau$ count copies of the pattern, one indicator per potential copy $\tau$.</li>
+          <li>Check that $\E[X] \to \infty$. If $\E[X] \to 0$, the first moment already shows there are no copies.</li>
+          <li>Expand $\Var[X] = \sum_{\tau, \tau'}\Cov[\one_\tau, \one_{\tau'}]$. Pairs of copies built from disjoint random choices are independent and contribute $0$.</li>
+          <li>Show the remaining overlapping pairs contribute $o(\E[X]^2)$. Then $\Pr[X = 0] \le \Var[X]/\E[X]^2 \to 0$.</li>
+        </ol>
+        Almost all of the work is step 3, counting the pairs of copies that overlap and how much they overlap. The triangle problem below goes through it for $G(n, p)$.`,
+      },
+      {
+        title: "Why only pairs matter",
+        body: T`$\Var[X] = \E[(X-\mu)^2]$, and squaring a sum produces only products of two terms, $(\sum_i Y_i)^2 = \sum_{i,j} Y_iY_j$. So the variance of a sum depends only on the joint distributions of pairs. If the $X_i$ are pairwise independent, $\Var[\sum X_i] = \sum \Var[X_i]$ exactly as for fully independent variables, and Chebyshev gives the same bound.
+
+        Chernoff, in contrast, uses $\E[e^{\lambda X}]$, which involves every moment and so all of the joint structure. With only pairwise independence the tail really can be as heavy as Chebyshev allows. The playground shows a construction where it is.`,
       },
       {
         title: "The median trick",
-        body: T`Chebyshev gives a constant failure probability, say $\le \tfrac14$, cheaply. To get failure $\delta$, don't push Chebyshev harder (that costs a factor $1/\delta$). Instead take $k = O(\log(1/\delta))$ independent estimates and output their median. The median is bad only if at least half the estimates are bad, which by Chernoff has probability $e^{-\Omega(k)}$. This "median of means" pattern is everywhere in streaming algorithms.`,
+        body: T`Chebyshev gives a constant failure probability cheaply, say at most $\tfrac14$. To get failure $\delta$, don't push Chebyshev harder, since that costs a factor $1/\delta$. Instead take $k = O(\log(1/\delta))$ independent estimates and output their median. The median is bad only if at least half the estimates are bad, which by Chernoff has probability $e^{-\Omega(k)}$. This "median of means" pattern is everywhere in streaming algorithms.`,
       },
     ],
     playground: {
-      title: "Pairwise independence: same variance, very different tails",
-      caption: T`Take $k$ uniform seed bits $s \in \{0,1\}^k$ and output the $n = 2^k - 1$ bits $b_a = \langle s, a\rangle \bmod 2$ for every nonzero $a$. These bits are uniform and pairwise independent, so their sum $S$ has the same mean $n/2$ and variance $n/4$ as $n$ independent coin flips. But $S = 2^{k-1}$ unless $s = 0$, when $S = 0$: the tail $\Pr[|S - n/2| \ge t]$ stays at $2^{-k} \approx 1/n$, which is exactly the size Chebyshev allows.`,
+      title: "Same variance, very different tails",
+      caption: T`Take $k$ uniform seed bits $s \in \{0,1\}^k$ and output the $n = 2^k - 1$ bits $b_a = \langle s, a\rangle \bmod 2$ for every nonzero $a$. These bits are uniform and pairwise independent, so their sum $S$ has the same mean $n/2$ and variance $n/4$ as $n$ independent coin flips. But $S = 2^{k-1}$ unless $s = 0$, when $S = 0$. So the tail $\Pr[|S - n/2| \ge t]$ stays at $2^{-k} \approx 1/n$, which is exactly the size Chebyshev allows.`,
       mount(el) {
         let k = 6;
         controls(el, [{ id: "k", type: "range", label: "seed bits k", min: 2, max: 12, value: k, fmt: (v) => `${v}  (n = ${2 ** v - 1})` }], (v) => { k = v.k; draw(); });
@@ -79,16 +98,16 @@ export default {
       },
     },
     thumbs: [
-      T`Chebyshev at $k$ standard deviations gives $1/k^2$; the truth for sums of independent terms is like $e^{-k^2/2}$. At $k = 3$: $0.11$ against $0.003$.`,
-      T`To show $X > 0$ w.h.p., show $\Var[X] = o(\E[X]^2)$. Usually the work is counting the pairs of events that overlap.`,
-      T`Sample size from Chebyshev is $\sigma^2/(\eps^2\delta)$; switching to median-of-means turns $1/\delta$ into $\log(1/\delta)$.`,
-      T`Pairwise-independent hash families (e.g. $h(x) = ax + b \bmod p$) use $O(\log n)$ random bits and support every Chebyshev argument.`,
+      T`Chebyshev at $k$ standard deviations gives $1/k^2$, while the truth for sums of independent terms is like $e^{-k^2/2}$. At $k = 3$ that is $0.11$ against $0.003$.`,
+      T`To show $X > 0$ with high probability, show $\Var[X] = o(\E[X]^2)$. Usually the work is counting the pairs of events that overlap.`,
+      T`The sample size from Chebyshev is $\sigma^2/(\eps^2\delta)$. Switching to median-of-means turns the $1/\delta$ into $\log(1/\delta)$.`,
+      T`Pairwise-independent hash families such as $h(x) = ax + b \bmod p$ use $O(\log n)$ random bits and support every Chebyshev argument.`,
     ],
     uses: [
-      T`<b>Random graph thresholds:</b> $G(n,p)$ contains a triangle w.h.p. iff $p \gg 1/n$ (first moment below, second moment above).`,
-      T`<b>Streaming:</b> AMS $F_2$ estimation uses 4-wise independent signs and Chebyshev, then the median trick.`,
-      T`<b>Derandomization:</b> pairwise-independent sample spaces of size $O(n)$ give deterministic algorithms (e.g. MAX-CUT, by trying every seed).`,
-      T`<b>Coupon collector concentration:</b> $\Var[T] < \tfrac{\pi^2}{6}n^2$, so $T = n\ln n \pm O(n)$ with constant probability.`,
+      T`<b>Random graph thresholds.</b> $G(n,p)$ contains a triangle with high probability exactly when $p \gg 1/n$, by the first moment below the threshold and the second moment above it.`,
+      T`<b>Streaming.</b> The AMS estimator for $F_2$ uses 4-wise independent signs and Chebyshev, then the median trick.`,
+      T`<b>Derandomization.</b> Pairwise-independent sample spaces of size $O(n)$ give deterministic algorithms (for MAX-CUT, by trying every seed).`,
+      T`<b>Coupon collector concentration.</b> $\Var[T] < \tfrac{\pi^2}{6}n^2$, so $T = n\ln n \pm O(n)$ with constant probability.`,
     ],
   },
 
@@ -100,11 +119,14 @@ export default {
       gen: (r) => ({ eps: r.pick([0.05, 0.02, 0.01]), delta: r.pick([0.05, 0.1]) }),
       prompt: (p) => T`You estimate the fraction $q$ of voters who support a proposal by asking $n$ uniformly random voters (with replacement) and reporting the sample fraction $\hat q$. Using Chebyshev's inequality and $\Var[\hat q] \le \frac{1}{4n}$, what is the smallest $n$ that guarantees $|\hat q - q| < ${p.eps}$ with probability at least $${1 - p.delta}$?`,
       answer: { type: "number", tol: 0.005, value: (p) => 1 / (4 * p.eps * p.eps * p.delta) },
-      hints: [T`$\Pr[|\hat q - q| \ge \eps] \le \frac{\Var[\hat q]}{\eps^2} \le \frac{1}{4n\eps^2}$.`, (p) => T`Set $\frac{1}{4n\eps^2} \le ${p.delta}$.`],
-      solution: (p) => T`$\hat q$ is an average of $n$ independent Bernoulli($q$) variables, so $\Var[\hat q] = q(1-q)/n \le 1/(4n)$. Chebyshev: $\Pr[|\hat q - q| \ge ${p.eps}] \le \frac{1}{4n\cdot ${p.eps}^2}$. For this to be at most $${p.delta}$:
+      hints: [
+        T`Chebyshev gives $\Pr[|\hat q - q| \ge \eps] \le \frac{\Var[\hat q]}{\eps^2} \le \frac{1}{4n\eps^2}$.`,
+        (p) => T`Require $\frac{1}{4n\cdot ${p.eps}^2} \le ${p.delta}$ and solve for $n$.`,
+      ],
+      solution: (p) => T`$\hat q$ is an average of $n$ independent Bernoulli($q$) variables, so $\Var[\hat q] = q(1-q)/n \le 1/(4n)$. Chebyshev gives $\Pr[|\hat q - q| \ge ${p.eps}] \le \frac{1}{4n\cdot ${p.eps}^2}$. For this to be at most $${p.delta}$ we need
       $$n \ge \frac{1}{4\cdot ${p.eps}^2 \cdot ${p.delta}} = ${N(1 / (4 * p.eps * p.eps * p.delta))}.$$
-      Notice what isn't in the formula: the population size. Polling $${N(1 / (4 * p.eps * p.eps * p.delta))}$ people works equally well for a town or a country.`,
-      takeaway: T`Chebyshev sample size: $\sigma^2/(\eps^2\delta)$.`,
+      The population size isn't in the formula. Polling $${N(1 / (4 * p.eps * p.eps * p.delta))}$ people works equally well for a town or a country.`,
+      takeaway: T`Chebyshev's sample size is $\sigma^2/(\eps^2\delta)$.`,
       followups: [
         {
           id: "polling-hoeffding",
@@ -113,9 +135,12 @@ export default {
           level: 1,
           prompt: (p) => T`Now use Hoeffding's inequality, $\Pr[|\hat q - q| \ge \eps] \le 2e^{-2n\eps^2}$. What is the smallest integer $n$ that guarantees $|\hat q - q| < ${p.eps}$ with probability at least $${1 - p.delta}$?`,
           answer: { type: "number", approx: true, int: true, slack: 1, value: (p) => Math.ceil(Math.log(2 / p.delta) / (2 * p.eps * p.eps)) },
-          hints: [(p) => T`Solve $2e^{-2n\cdot${p.eps}^2} \le ${p.delta}$: $n \ge \ln(2/${p.delta})/(2\cdot ${p.eps}^2)$.`],
-          solution: (p) => T`$n \ge \frac{\ln(2/${p.delta})}{2\cdot ${p.eps}^2} = ${N(Math.log(2 / p.delta) / (2 * p.eps * p.eps), 5)}$, so $n = ${Math.ceil(Math.log(2 / p.delta) / (2 * p.eps * p.eps))}$, against Chebyshev's $${N(1 / (4 * p.eps * p.eps * p.delta))}$. At $\delta = ${p.delta}$ the gain is a factor of about $${N(1 / (4 * p.eps * p.eps * p.delta) / (Math.log(2 / p.delta) / (2 * p.eps * p.eps)), 2)}$; the real difference shows at small $\delta$.`,
-          takeaway: T`Hoeffding sample size: $\ln(2/\delta)/(2\eps^2)$.`,
+          hints: [
+            (p) => T`Same target, different tail bound. Require $2e^{-2n\cdot${p.eps}^2} \le ${p.delta}$.`,
+            (p) => T`Take logs to get $n \ge \ln(2/${p.delta})/(2\cdot ${p.eps}^2)$.`,
+          ],
+          solution: (p) => T`$n \ge \frac{\ln(2/${p.delta})}{2\cdot ${p.eps}^2} = ${N(Math.log(2 / p.delta) / (2 * p.eps * p.eps), 5)}$, so $n = ${Math.ceil(Math.log(2 / p.delta) / (2 * p.eps * p.eps))}$, against Chebyshev's $${N(1 / (4 * p.eps * p.eps * p.delta))}$. At $\delta = ${p.delta}$ the gain is a factor of about $${N(1 / (4 * p.eps * p.eps * p.delta) / (Math.log(2 / p.delta) / (2 * p.eps * p.eps)), 2)}$. The real difference shows at small $\delta$.`,
+          takeaway: T`Hoeffding's sample size is $\ln(2/\delta)/(2\eps^2)$.`,
         },
         {
           id: "polling-tiny",
@@ -124,11 +149,15 @@ export default {
           level: 1,
           prompt: (p) => T`Keep $\eps = ${p.eps}$ but demand failure probability $\delta = 10^{-6}$. How many samples does the <b>Chebyshev</b> argument need?`,
           answer: { type: "number", tol: 0.005, value: (p) => 1 / (4 * p.eps * p.eps * 1e-6) },
+          hints: [
+            T`Chebyshev's requirement was $\frac{1}{4n\eps^2} \le \delta$. Only $\delta$ changes.`,
+            T`So $n \ge \frac{1}{4\eps^2\delta}$ with $\delta = 10^{-6}$. Chebyshev's sample size grows like $1/\delta$.`,
+          ],
           solution: (p) => {
             const ch = 1 / (4 * p.eps * p.eps * 1e-6), ho = Math.ceil(Math.log(2e6) / (2 * p.eps * p.eps));
-            return T`Chebyshev: $1/(4\eps^2\delta) = ${N(ch)}$. Hoeffding: $\ln(2\cdot 10^6)/(2\eps^2) = ${N(ho)}$, about $${N(ch / ho, 3)}$ times fewer.
+            return T`Chebyshev needs $1/(4\eps^2\delta) = ${N(ch)}$. Hoeffding needs $\ln(2\cdot 10^6)/(2\eps^2) = ${N(ho)}$, about $${N(ch / ho, 3)}$ times fewer.
 
-            Chebyshev pays $1/\delta$, Hoeffding pays $\ln(1/\delta)$. When you only have pairwise independence (and so only Chebyshev), the median trick recovers $\log(1/\delta)$: see the last problem.`;
+            Chebyshev pays $1/\delta$ and Hoeffding pays $\ln(1/\delta)$. When you only have pairwise independence, and so only Chebyshev, the median trick in the last problem recovers $\log(1/\delta)$.`;
           },
           visual: (el, p) => curves(el, {
             x: { min: 1e-8, max: 0.2, log: true, label: "failure probability δ" },
@@ -139,87 +168,7 @@ export default {
             ],
             marks: [{ type: "vline", x: 1e-6, label: "δ = 10⁻⁶", color: "var(--ink-3)", width: 1 }],
           }),
-          takeaway: T`$1/\delta$ versus $\log(1/\delta)$: the price of using only the second moment.`,
-        },
-      ],
-    },
-
-    {
-      id: "pairwise",
-      title: "Pairwise-independent coin flips",
-      level: 3,
-      gen: (r) => ({ k: r.pick([8, 10, 16, 20]) }),
-      prompt: (p) => T`Pick a uniformly random seed $s \in \{0,1\}^{${p.k}}$ and, for each of the $n = 2^{${p.k}} - 1$ nonzero vectors $a \in \{0,1\}^{${p.k}}$, output the bit $b_a = \langle s, a\rangle \bmod 2$. Each $b_a$ is a fair coin and any two are independent. What is the probability that all $n$ output bits are $0$?`,
-      answer: { type: "number", tol: 0.001, value: (p) => 2 ** -p.k, traps: [{ value: (p) => 2 ** -(2 ** p.k - 1), say: "That would be right for fully independent bits. These are only pairwise independent." }] },
-      hints: [T`For which seeds $s$ is $\langle s, a \rangle = 0$ for every nonzero $a$?`, T`If $s \ne 0$, how many $a$ have $\langle s, a\rangle = 1$?`],
-      solution: (p) => T`If $s \ne 0$, then $\langle s, a \rangle = 1$ for exactly half of all $a$ (it is a nonzero linear functional), so some output bit is $1$. Only $s = 0$ makes every bit $0$. So the probability is $2^{-${p.k}} \approx ${N(2 ** -p.k)}$, compared with $2^{-${2 ** p.k - 1}}$ for independent bits.
-
-      In fact the sum $S = \sum_a b_a$ takes only two values: $2^{${p.k - 1}}$ (when $s \ne 0$) and $0$. Pairwise independence fixes the mean and variance, $n/2$ and $n/4$, and nothing else.`,
-      takeaway: "Pairwise independence controls variance, not tails.",
-      followups: [
-        {
-          id: "pairwise-cheb",
-          title: "What Chebyshev predicts",
-          teaser: "Is Chebyshev's bound close to that?",
-          level: 2,
-          prompt: (p) => T`For the same $n = 2^{${p.k}} - 1$ bits, use Chebyshev to upper-bound $\Pr[S = 0] \le \Pr\big[|S - \tfrac n2| \ge \tfrac n2\big]$.`,
-          answer: { type: "number", tol: 0.002, value: (p) => 1 / (2 ** p.k - 1) },
-          hints: [T`$\Var[S] = n/4$ by pairwise independence; take $t = n/2$.`],
-          solution: (p) => T`$\Pr[|S - n/2| \ge n/2] \le \frac{n/4}{n^2/4} = \frac1n = \frac{1}{${2 ** p.k - 1}} \approx ${N(1 / (2 ** p.k - 1))}$, while the true probability is $2^{-${p.k}} = \frac{1}{n+1}$.
-
-          Chebyshev is essentially tight here. So no Chernoff-type bound can hold for pairwise-independent variables: this family of $n$ fair, pairwise-independent bits is all zero with probability $\Theta(1/n)$, not $2^{-n}$.`,
-          takeaway: "Chebyshev is the best you can do with only pairwise independence.",
-        },
-      ],
-    },
-
-    {
-      id: "coupon-tail",
-      title: "How late can the last coupon be?",
-      level: 2,
-      gen: (r) => ({ c: r.pick([3, 4, 5, 10]) }),
-      prompt: (p) => T`In the coupon collector problem with $n$ coupon types, the time $T$ to collect all of them has $\E[T] = nH_n$ and $\Var[T] \le \frac{\pi^2}{6}n^2$. Use Chebyshev to bound $\Pr[T \ge nH_n + ${p.c}n]$.`,
-      answer: { type: "number", approx: true, tol: 0.005, value: (p) => (Math.PI ** 2) / (6 * p.c * p.c) },
-      hints: [T`$T$ is a sum of independent geometric variables; you are given the variance bound, so this is one line.`],
-      solution: (p) => T`$\Pr[T - nH_n \ge ${p.c}n] \le \frac{\Var[T]}{(${p.c}n)^2} \le \frac{\pi^2 n^2/6}{${p.c * p.c}n^2} = \frac{\pi^2}{${6 * p.c * p.c}} \approx ${N((Math.PI ** 2) / (6 * p.c * p.c))}$.
-
-      Where the variance comes from: $T = \sum_{i=1}^n G_i$ with $G_i$ geometric with success probability $(n-i+1)/n$, so $\Var[G_i] \le (n/(n-i+1))^2$ and $\sum_i \Var[G_i] \le n^2\sum_j 1/j^2 < \frac{\pi^2}{6}n^2$. Most of the variance comes from the last few coupons.`,
-      takeaway: T`$T = n\ln n + O(n)$; Chebyshev gives a $1/c^2$ tail on the $O(n)$ part.`,
-      followups: [
-        {
-          id: "coupon-union",
-          title: "A union bound does better",
-          teaser: "A much cruder-looking argument gives a much better tail.",
-          level: 2,
-          prompt: (p) => T`Instead, bound $\Pr[T > n\ln n + ${p.c}n]$ by a union bound over coupon types: each type is missing after $m$ draws with probability $(1 - 1/n)^m \le e^{-m/n}$.`,
-          answer: { type: "number", tol: 0.005, value: (p) => Math.exp(-p.c) },
-          hints: [T`$\Pr[T > m] = \Pr[\text{some type missing after } m \text{ draws}] \le n\,e^{-m/n}$. Plug in $m = n\ln n + cn$.`],
-          solution: (p) => T`$\Pr[T > n\ln n + ${p.c}n] \le n\,e^{-(n\ln n + ${p.c}n)/n} = n\cdot\frac1n e^{-${p.c}} = e^{-${p.c}} \approx ${N(Math.exp(-p.c))}$, far below Chebyshev's $${N((Math.PI ** 2) / (6 * p.c * p.c))}$. (The two events differ by $\gamma n \approx 0.58n$ in the threshold, which only helps Chebyshev.)
-
-          The union bound wins because the events "type $i$ missing" are nearly independent and individually tiny; Chebyshev throws away everything except the variance.`,
-          takeaway: T`$\Pr[T > n\ln n + cn] \le e^{-c}$.`,
-        },
-        {
-          id: "coupon-gumbel",
-          title: "The exact limit",
-          teaser: "How close is that union bound to the truth?",
-          level: 3,
-          prompt: (p) => T`As $n \to \infty$, the number of missing types after $n\ln n + cn$ draws converges to a Poisson variable with mean $e^{-c}$. What is $\lim_{n\to\infty}\Pr[T > n\ln n + ${p.c}n]$?`,
-          answer: { type: "number", approx: true, tol: 0.002, value: (p) => 1 - Math.exp(-Math.exp(-p.c)) },
-          hints: [T`$T$ exceeds the threshold iff at least one type is missing, i.e. the Poisson count is nonzero.`],
-          solution: (p) => T`$\Pr[\Poi(e^{-${p.c}}) \ge 1] = 1 - \exp(-e^{-${p.c}}) \approx ${N(1 - Math.exp(-Math.exp(-p.c)))}$. This is the Gumbel distribution: $(T - n\ln n)/n$ converges to a standard Gumbel.
-
-          The union bound $e^{-${p.c}} = ${N(Math.exp(-p.c))}$ is within a factor $1 + O(e^{-c})$ of the truth. For tails of maxima (the last coupon, the longest run, the fullest bin), the union bound is usually almost exact, because the bad events are rare and nearly independent.`,
-          visual: (el) => curves(el, {
-            x: { min: 0.5, max: 10, label: "c" },
-            y: { min: 1e-5, max: 2, log: true, label: "Pr[T > n ln n + cn]" },
-            fns: [
-              { label: "Chebyshev π²/(6c²)", color: "var(--s5)", f: (c) => Math.PI ** 2 / (6 * c * c) },
-              { label: "union bound e^(−c)", color: "var(--s2)", f: (c) => Math.exp(-c) },
-              { label: "exact limit 1 − exp(−e^(−c))", color: "var(--s1)", dash: "5 4", f: (c) => 1 - Math.exp(-Math.exp(-c)) },
-            ],
-          }),
-          takeaway: "For the tail of a maximum, the union bound is often essentially exact.",
+          takeaway: T`$1/\delta$ versus $\log(1/\delta)$ is the price of using only the second moment.`,
         },
       ],
     },
@@ -227,13 +176,13 @@ export default {
     {
       id: "second-moment-perm",
       title: "A second-moment lower bound",
-      level: 2,
-      prompt: () => T`Let $X$ be the number of fixed points of a uniformly random permutation of $[n]$ (with $n \ge 2$). You know $\E[X] = 1$ and $\E[X^2] = 2$. What lower bound on $\Pr[X > 0]$ does the inequality $\Pr[X > 0] \ge \E[X]^2/\E[X^2]$ give?`,
+      level: 1,
+      prompt: () => T`Let $X$ be the number of fixed points of a uniformly random permutation of $[n]$, with $n \ge 2$. You know $\E[X] = 1$ and $\E[X^2] = 2$. What lower bound on $\Pr[X > 0]$ does the inequality $\Pr[X > 0] \ge \E[X]^2/\E[X^2]$ give?`,
       answer: { type: "number", tol: 0.001, value: () => 0.5, traps: [{ value: () => 0, say: T`That's what Chebyshev's form $\Pr[X = 0] \le \Var[X]/\E[X]^2 = 1$ gives. The Cauchy–Schwarz form is stronger.` }] },
-      hints: [T`Just plug in.`],
-      solution: () => T`$\E[X]^2/\E[X^2] = 1/2$. (The proof: $\E[X] = \E[X\one[X>0]] \le \sqrt{\E[X^2]\Pr[X>0]}$ by Cauchy–Schwarz.)
+      hints: [T`Plug $\E[X] = 1$ and $\E[X^2] = 2$ into $\E[X]^2/\E[X^2]$.`],
+      solution: () => T`$\E[X]^2/\E[X^2] = 1/2$. The inequality comes from Cauchy–Schwarz, since $\E[X] = \E[X\one[X>0]] \le \sqrt{\E[X^2]\Pr[X>0]}$.
 
-      The weaker Chebyshev form gives nothing here: $\Var[X]/\E[X]^2 = 1$. The Cauchy–Schwarz form is never worse, since $\E[X]^2/\E[X^2] = 1/(1 + \Var[X]/\E[X]^2)$.`,
+      The weaker Chebyshev form gives nothing here, because $\Var[X]/\E[X]^2 = 1$. The Cauchy–Schwarz form is never worse, since $\E[X]^2/\E[X^2] = 1/(1 + \Var[X]/\E[X]^2)$.`,
       takeaway: T`$\Pr[X > 0] \ge \E[X]^2/\E[X^2] = 1/(1 + \Var[X]/\E[X]^2)$.`,
       followups: [
         {
@@ -243,51 +192,12 @@ export default {
           level: 2,
           prompt: () => T`What is $\lim_{n\to\infty} \Pr[X > 0]$, the probability that a random permutation has at least one fixed point?`,
           answer: { type: "number", approx: true, tol: 0.002, value: () => 1 - 1 / Math.E },
-          hints: [T`Inclusion–exclusion, or: $X$ converges to $\Poi(1)$.`],
-          solution: () => T`$\Pr[X = 0] = \sum_{k=0}^n \frac{(-1)^k}{k!} \to e^{-1}$, so $\Pr[X > 0] \to 1 - 1/e \approx 0.632$. The second moment bound $0.5$ is in the right ballpark; it can never prove more than $\E[X]^2/\E[X^2]$, which is why it's a tool for showing $\Pr[X > 0] \to 1$ (when $\Var[X] = o(\E[X]^2)$), not for computing constants.`,
+          hints: [
+            T`By inclusion–exclusion, $\Pr[X = 0] = \sum_{k=0}^{n}\frac{(-1)^k}{k!}$.`,
+            T`That sum is the start of the series for $e^{-1}$. Take the complement.`,
+          ],
+          solution: () => T`$\Pr[X = 0] = \sum_{k=0}^n \frac{(-1)^k}{k!} \to e^{-1}$, so $\Pr[X > 0] \to 1 - 1/e \approx 0.632$. The second moment bound $0.5$ is in the right range. It can never prove more than $\E[X]^2/\E[X^2]$, which is why it's a tool for showing $\Pr[X > 0] \to 1$ (when $\Var[X] = o(\E[X]^2)$) rather than for computing constants.`,
           takeaway: "The second moment method is for 'with high probability', not for exact constants.",
-        },
-      ],
-    },
-
-    {
-      id: "triangles",
-      title: "Does a random graph contain a triangle?",
-      level: 3,
-      prompt: () => T`To show $G(n, p)$ contains a triangle with high probability, you bound $\Pr[X = 0] \le \Var[X]/\E[X]^2$, where $X = \sum_\tau \one_\tau$ counts triangles. Writing $\Var[X] = \sum_{\tau, \tau'}\Cov[\one_\tau, \one_{\tau'}]$, which pairs of triangles $(\tau, \tau')$ contribute nonzero covariance?`,
-      answer: {
-        type: "choice",
-        options: () => ["All pairs", "Pairs that share at least one vertex", "Pairs that share an edge (including τ = τ′)", "Only τ = τ′"],
-        correct: () => 2,
-        why: [T`Two triangles on disjoint edge sets depend on disjoint sets of independent coin flips.`, T`Sharing a vertex but no edge: the two triangles use disjoint edges, so their indicators are independent.`, null, T`Two triangles sharing an edge are positively correlated: knowing one is present makes the shared edge present.`],
-      },
-      hints: [T`Each indicator is a function of the three edges of its triangle, and different edges are independent.`],
-      solution: () => T`$\one_\tau$ depends only on $\tau$'s three edges. If $\tau$ and $\tau'$ share no edge, they're functions of disjoint sets of independent edges, so independent, even if they share a vertex. So
-      $$\Var[X] = \underbrace{\textstyle\sum_\tau (p^3 - p^6)}_{\tau = \tau'} + \underbrace{\textstyle\sum_{\tau \ne \tau' \text{ sharing an edge}}(p^5 - p^6)}_{3(n-3)\binom n3 \text{ ordered pairs}}.$$
-      Dividing by $\E[X]^2 = \binom n3^2p^6$: $\frac{\Var[X]}{\E[X]^2} \approx \frac{1}{\E[X]} + \frac{18}{n^2p}$. The whole second moment method is this kind of bookkeeping: count the dependent pairs.`,
-      takeaway: "Only overlapping structures contribute to the variance: count them.",
-      followups: [
-        {
-          id: "triangles-sparse",
-          title: "At the threshold",
-          teaser: "What does the bound give right at the threshold?",
-          level: 2,
-          gen: (r) => ({ c: r.pick([2, 3, 6]) }),
-          prompt: (p) => T`Take $p = ${p.c}/n$ with $n \to \infty$. Using $\frac{\Var[X]}{\E[X]^2} \approx \frac{1}{\E[X]} + \frac{18}{n^2p}$ and $\E[X] \to c^3/6$, what does the second moment method's bound on $\Pr[\text{no triangle}]$ tend to?`,
-          answer: { type: "number", tol: 0.002, value: (p) => 6 / p.c ** 3 },
-          hints: [T`With $p = c/n$, the second term is $\frac{18}{cn} \to 0$.`],
-          solution: (p) => T`$\frac{1}{c^3/6} = \frac{6}{${p.c ** 3}} \approx ${N(6 / p.c ** 3, 3)}$ (the second term vanishes). The truth is $e^{-c^3/6} \approx ${N(Math.exp(-(p.c ** 3) / 6), 3)}$ (the triangle count is approximately Poisson). So at $p = c/n$ the bound stays bounded away from $0$: right at the threshold the second moment can't prove a triangle exists, which is correct, since one exists only with constant probability. And for large $c$ it gives a polynomially small bound on what is really an exponentially small probability.`,
-          takeaway: "The second moment gives polynomial tails, never exponential ones.",
-        },
-        {
-          id: "triangles-regime",
-          title: "When does it prove existence?",
-          teaser: "For which edge probabilities does the argument work?",
-          level: 2,
-          prompt: () => T`For which edge probability does $\Var[X]/\E[X]^2 \to 0$, proving that $G(n,p)$ contains a triangle with high probability?`,
-          answer: { type: "choice", options: () => [T`$p = 1/n$`, T`$p = 100/n$`, T`$p = (\log n)/n$`, T`$p = n^{-3/2}$`], correct: () => 2, why: [T`$\E[X] \to 1/6$, so $1/\E[X]$ doesn't vanish.`, T`$\E[X] \to 100^3/6$: large but constant, so the bound stays at $6/100^3 > 0$.`, null, T`Then $\E[X] \to 0$, and by the first moment there's no triangle w.h.p.`] },
-          solution: () => T`The bound is $\approx \frac{6}{(np)^3} + \frac{18}{n^2p}$, which tends to $0$ exactly when $np \to \infty$. With $p = \frac{\log n}{n}$, $np = \log n \to \infty$. So $1/n$ is a sharp-ish threshold: $np \to 0$ gives no triangles (first moment), $np \to \infty$ gives triangles (second moment), and $np = c$ gives probability $1 - e^{-c^3/6}$ in between.`,
-          takeaway: T`Threshold for triangles: $p = \Theta(1/n)$.`,
         },
       ],
     },
@@ -299,7 +209,10 @@ export default {
       gen: (r) => ({ k: r.pick([3, 5]) }),
       prompt: (p) => T`An estimator is within $\eps$ of the truth with probability at least $3/4$ (from Chebyshev). You run $k = ${p.k}$ independent copies and output their median. Assuming each copy fails with probability exactly $1/4$, what is the probability that the median is not within $\eps$?`,
       answer: { type: "number", tol: 0.01, value: (p) => medianFail(p.k), traps: [{ value: (p) => 0.25 ** ((p.k + 1) / 2), say: "That's the chance that a particular half fails. Any majority of copies failing is enough." }] },
-      hints: [T`If more than half the estimates are within $\eps$, so is the median. So the median fails only if at least $(k+1)/2$ copies fail.`, (p) => T`That's $\Pr[\Bin(${p.k}, \tfrac14) \ge ${(p.k + 1) / 2}]$: add up the few terms, e.g. $\binom{${p.k}}{${(p.k + 1) / 2}}(\tfrac14)^{${(p.k + 1) / 2}}(\tfrac34)^{${(p.k - 1) / 2}}$ and so on.`],
+      hints: [
+        T`If more than half the estimates are within $\eps$, so is the median. So the median fails only if at least $(k+1)/2$ copies fail.`,
+        (p) => T`That's $\Pr[\Bin(${p.k}, \tfrac14) \ge ${(p.k + 1) / 2}]$. Add up the few terms, starting with $\binom{${p.k}}{${(p.k + 1) / 2}}(\tfrac14)^{${(p.k + 1) / 2}}(\tfrac34)^{${(p.k - 1) / 2}}$.`,
+      ],
       solution: (p) => T`The median is outside $[\theta - \eps, \theta + \eps]$ only if at least $${(p.k + 1) / 2}$ of the $${p.k}$ estimates are. So the failure probability is at most
       $$\Pr[\Bin(${p.k}, \tfrac14) \ge ${(p.k + 1) / 2}] = \sum_{j=${(p.k + 1) / 2}}^{${p.k}} \binom{${p.k}}{j}\left(\tfrac14\right)^j\left(\tfrac34\right)^{${p.k}-j} \approx ${N(medianFail(p.k))}.$$
       Each estimate only needed constant success probability, and the median boosts it exponentially in $k$.`,
@@ -316,7 +229,7 @@ export default {
           ],
         });
       },
-      takeaway: T`Median of $k$ constant-confidence estimates fails with probability $e^{-\Omega(k)}$.`,
+      takeaway: T`The median of $k$ constant-confidence estimates fails with probability $e^{-\Omega(k)}$.`,
       followups: [
         {
           id: "median-k",
@@ -325,13 +238,164 @@ export default {
           level: 2,
           prompt: () => T`Using Hoeffding, $\Pr[\Bin(k, \tfrac14) \ge \tfrac k2] \le e^{-2k(1/4)^2} = e^{-k/8}$. What is the smallest odd $k$ for which this guarantees failure probability at most $10^{-6}$?`,
           answer: { type: "number", approx: true, int: true, slack: 1, value: () => { const k = Math.ceil(8 * Math.log(1e6)); return k % 2 ? k : k + 1; } },
-          hints: [T`$k \ge 8\ln(10^6)$.`],
+          hints: [
+            T`You need $e^{-k/8} \le 10^{-6}$, which means $k \ge 8\ln(10^6)$.`,
+            T`$\ln(10^6) = 6\ln 10 \approx 13.8$. Then round up to an odd integer.`,
+          ],
           solution: () => {
             let k = 1;
             while (medianFail(k) > 1e-6) k += 2;
-            return T`$k \ge 8\ln 10^6 = ${N(8 * Math.log(1e6), 5)}$, so $k = 111$. The exact binomial needs fewer: the smallest odd $k$ with $\Pr[\Bin(k,\tfrac14) \ge (k+1)/2] \le 10^{-6}$ is $${k}$. Either way the cost is $O(\log(1/\delta))$ estimates, each needing only constant confidence. Chebyshev alone would have needed a single estimate with $10^6/4$ times more samples.`;
+            return T`$k \ge 8\ln 10^6 = ${N(8 * Math.log(1e6), 5)}$, so $k = 111$. The exact binomial needs fewer, and the smallest odd $k$ with $\Pr[\Bin(k,\tfrac14) \ge (k+1)/2] \le 10^{-6}$ is $${k}$. Either way the cost is $O(\log(1/\delta))$ estimates, each needing only constant confidence. Chebyshev alone would have needed a single estimate with $10^6/4$ times more samples.`;
           },
-          takeaway: T`Median-of-means: $O(\sigma^2\eps^{-2}\log(1/\delta))$ samples with only second moments.`,
+          takeaway: T`Median-of-means needs $O(\sigma^2\eps^{-2}\log(1/\delta))$ samples and only second moments.`,
+        },
+      ],
+    },
+
+    {
+      id: "coupon-tail",
+      title: "How late can the last coupon be?",
+      level: 2,
+      gen: (r) => ({ c: r.pick([3, 4, 5, 10]) }),
+      prompt: (p) => T`In the coupon collector problem with $n$ coupon types, the time $T$ to collect all of them has $\E[T] = nH_n$ and $\Var[T] \le \frac{\pi^2}{6}n^2$. Use Chebyshev to bound $\Pr[T \ge nH_n + ${p.c}n]$.`,
+      answer: { type: "number", approx: true, tol: 0.005, value: (p) => (Math.PI ** 2) / (6 * p.c * p.c) },
+      hints: [
+        (p) => T`This is Chebyshev with deviation $t = ${p.c}n$ above the mean.`,
+        (p) => T`$\frac{\Var[T]}{t^2} \le \frac{\pi^2 n^2/6}{(${p.c}n)^2}$. The $n^2$ cancels.`,
+      ],
+      solution: (p) => T`$\Pr[T - nH_n \ge ${p.c}n] \le \frac{\Var[T]}{(${p.c}n)^2} \le \frac{\pi^2 n^2/6}{${p.c * p.c}n^2} = \frac{\pi^2}{${6 * p.c * p.c}} \approx ${N((Math.PI ** 2) / (6 * p.c * p.c))}$.
+
+      The variance comes from writing $T = \sum_{i=1}^n G_i$, with $G_i$ geometric with success probability $(n-i+1)/n$. Then $\Var[G_i] \le (n/(n-i+1))^2$ and $\sum_i \Var[G_i] \le n^2\sum_j 1/j^2 < \frac{\pi^2}{6}n^2$. Most of the variance comes from the last few coupons.`,
+      takeaway: T`$T = n\ln n + O(n)$, and Chebyshev gives a $1/c^2$ tail on the $O(n)$ part.`,
+      followups: [
+        {
+          id: "coupon-union",
+          title: "A union bound does better",
+          teaser: "A much cruder-looking argument gives a much better tail.",
+          level: 2,
+          prompt: (p) => T`Instead, bound $\Pr[T > n\ln n + ${p.c}n]$ by a union bound over coupon types. Each type is missing after $m$ draws with probability $(1 - 1/n)^m \le e^{-m/n}$.`,
+          answer: { type: "number", tol: 0.005, value: (p) => Math.exp(-p.c) },
+          hints: [
+            T`$T > m$ means some type is still missing after $m$ draws. There are $n$ types to union over.`,
+            (p) => T`So $\Pr[T > m] \le n\,e^{-m/n}$. Plug in $m = n\ln n + ${p.c}n$.`,
+          ],
+          solution: (p) => T`$\Pr[T > n\ln n + ${p.c}n] \le n\,e^{-(n\ln n + ${p.c}n)/n} = n\cdot\frac1n e^{-${p.c}} = e^{-${p.c}} \approx ${N(Math.exp(-p.c))}$, far below Chebyshev's $${N((Math.PI ** 2) / (6 * p.c * p.c))}$. (The two thresholds differ by $\gamma n \approx 0.58n$, which only helps Chebyshev.)
+
+          The union bound wins because the events "type $i$ missing" are nearly independent and individually tiny, while Chebyshev throws away everything except the variance.`,
+          takeaway: T`$\Pr[T > n\ln n + cn] \le e^{-c}$.`,
+        },
+        {
+          id: "coupon-gumbel",
+          title: "The exact limit",
+          teaser: "How close is that union bound to the truth?",
+          level: 2,
+          prompt: (p) => T`As $n \to \infty$, the number of missing types after $n\ln n + cn$ draws converges to a Poisson variable with mean $e^{-c}$. What is $\lim_{n\to\infty}\Pr[T > n\ln n + ${p.c}n]$?`,
+          answer: { type: "number", approx: true, tol: 0.002, value: (p) => 1 - Math.exp(-Math.exp(-p.c)) },
+          hints: [
+            T`$T$ exceeds the threshold exactly when at least one type is missing, that is, when the Poisson count is nonzero.`,
+            T`$\Pr[\Poi(\lambda) = 0] = e^{-\lambda}$, here with $\lambda = e^{-c}$.`,
+          ],
+          solution: (p) => T`$\Pr[\Poi(e^{-${p.c}}) \ge 1] = 1 - \exp(-e^{-${p.c}}) \approx ${N(1 - Math.exp(-Math.exp(-p.c)))}$. This is the Gumbel distribution. $(T - n\ln n)/n$ converges to a standard Gumbel.
+
+          The union bound $e^{-${p.c}} = ${N(Math.exp(-p.c))}$ is within a factor $1 + O(e^{-c})$ of the truth. For tails of maxima (the last coupon, the longest run, the fullest bin) the union bound is usually almost exact, because the bad events are rare and nearly independent.`,
+          visual: (el) => curves(el, {
+            x: { min: 0.5, max: 10, label: "c" },
+            y: { min: 1e-5, max: 2, log: true, label: "Pr[T > n ln n + cn]" },
+            fns: [
+              { label: "Chebyshev π²/(6c²)", color: "var(--s5)", f: (c) => Math.PI ** 2 / (6 * c * c) },
+              { label: "union bound e^(−c)", color: "var(--s2)", f: (c) => Math.exp(-c) },
+              { label: "exact limit 1 − exp(−e^(−c))", color: "var(--s1)", dash: "5 4", f: (c) => 1 - Math.exp(-Math.exp(-c)) },
+            ],
+          }),
+          takeaway: "For the tail of a maximum, the union bound is often essentially exact.",
+        },
+      ],
+    },
+
+    {
+      id: "pairwise",
+      title: "Pairwise-independent coin flips",
+      level: 2,
+      gen: (r) => ({ k: r.pick([8, 10, 16, 20]) }),
+      prompt: (p) => T`Pick a uniformly random seed $s \in \{0,1\}^{${p.k}}$. For each of the $n = 2^{${p.k}} - 1$ nonzero vectors $a \in \{0,1\}^{${p.k}}$, output the bit $b_a = \langle s, a\rangle \bmod 2$. Each $b_a$ is a fair coin and any two are independent. What is the probability that all $n$ output bits are $0$?`,
+      answer: { type: "number", tol: 0.001, value: (p) => 2 ** -p.k, traps: [{ value: (p) => 2 ** -(2 ** p.k - 1), say: "That would be right for fully independent bits. These are only pairwise independent." }] },
+      hints: [
+        T`The output depends only on the seed. For which seeds $s$ is $\langle s, a \rangle = 0$ for every nonzero $a$?`,
+        T`If $s \ne 0$, then $a \mapsto \langle s, a\rangle$ is a nonzero linear function, so it equals $1$ on exactly half of all $a$.`,
+        T`So a nonzero seed always produces some $1$. Only one seed makes every bit $0$.`,
+      ],
+      solution: (p) => T`If $s \ne 0$, then $\langle s, a \rangle = 1$ for exactly half of all $a$ (it is a nonzero linear functional), so some output bit is $1$. Only $s = 0$ makes every bit $0$. So the probability is $2^{-${p.k}} \approx ${N(2 ** -p.k)}$, compared with $2^{-${2 ** p.k - 1}}$ for independent bits.
+
+      In fact the sum $S = \sum_a b_a$ takes only two values, $2^{${p.k - 1}}$ when $s \ne 0$ and $0$ when $s = 0$. Pairwise independence fixes the mean and variance, $n/2$ and $n/4$, and nothing else.`,
+      takeaway: "Pairwise independence controls variance, not tails.",
+      followups: [
+        {
+          id: "pairwise-cheb",
+          title: "What Chebyshev predicts",
+          teaser: "Is Chebyshev's bound close to that?",
+          level: 2,
+          prompt: (p) => T`For the same $n = 2^{${p.k}} - 1$ bits, use Chebyshev to upper-bound $\Pr[S = 0] \le \Pr\big[|S - \tfrac n2| \ge \tfrac n2\big]$.`,
+          answer: { type: "number", tol: 0.002, value: (p) => 1 / (2 ** p.k - 1) },
+          hints: [
+            T`Chebyshev says $\Pr[|S - \E[S]| \ge t] \le \Var[S]/t^2$. What are $\E[S]$ and $\Var[S]$?`,
+            T`Pairwise independence makes the variances add, so $\Var[S] = n/4$. Take $t = n/2$.`,
+          ],
+          solution: (p) => T`$\Pr[|S - n/2| \ge n/2] \le \frac{n/4}{n^2/4} = \frac1n = \frac{1}{${2 ** p.k - 1}} \approx ${N(1 / (2 ** p.k - 1))}$, while the true probability is $2^{-${p.k}} = \frac{1}{n+1}$.
+
+          Chebyshev is essentially tight here. So no Chernoff-type bound can hold for pairwise-independent variables. This family of $n$ fair, pairwise-independent bits is all zero with probability $\Theta(1/n)$, not $2^{-n}$.`,
+          takeaway: "Chebyshev is the best you can do with only pairwise independence.",
+        },
+      ],
+    },
+
+    {
+      id: "triangles",
+      title: "Does a random graph contain a triangle?",
+      level: 2,
+      prompt: () => T`To show $G(n, p)$ contains a triangle with high probability, you bound $\Pr[X = 0] \le \Var[X]/\E[X]^2$, where $X = \sum_\tau \one_\tau$ counts triangles. Writing $\Var[X] = \sum_{\tau, \tau'}\Cov[\one_\tau, \one_{\tau'}]$, which pairs of triangles $(\tau, \tau')$ contribute nonzero covariance?`,
+      answer: {
+        type: "choice",
+        options: () => ["All pairs", "Pairs that share at least one vertex", "Pairs that share an edge (including τ = τ′)", "Only τ = τ′"],
+        correct: () => 2,
+        why: [T`Two triangles on disjoint edge sets depend on disjoint sets of independent coin flips.`, T`Two triangles that share a vertex but no edge use disjoint edges, so their indicators are independent.`, null, T`Two triangles sharing an edge are positively correlated, since knowing one is present makes the shared edge present.`],
+      },
+      hints: [
+        T`Each indicator $\one_\tau$ is a function of the three edges of $\tau$, and different edges are independent.`,
+        T`Two triangles that share no edge depend on disjoint sets of edges. What does that make their covariance?`,
+      ],
+      solution: () => T`$\one_\tau$ depends only on $\tau$'s three edges. If $\tau$ and $\tau'$ share no edge, they're functions of disjoint sets of independent edges, so they are independent, even if they share a vertex. So
+      $$\Var[X] = \underbrace{\textstyle\sum_\tau (p^3 - p^6)}_{\tau = \tau'} + \underbrace{\textstyle\sum_{\tau \ne \tau' \text{ sharing an edge}}(p^5 - p^6)}_{3(n-3)\binom n3 \text{ ordered pairs}}.$$
+      Dividing by $\E[X]^2 = \binom n3^2p^6$ gives $\frac{\Var[X]}{\E[X]^2} \approx \frac{1}{\E[X]} + \frac{18}{n^2p}$. The whole second moment method is this kind of bookkeeping, counting the dependent pairs.`,
+      takeaway: "Only overlapping structures contribute to the variance, so count those.",
+      followups: [
+        {
+          id: "triangles-sparse",
+          title: "At the threshold",
+          teaser: "What does the bound give right at the threshold?",
+          level: 2,
+          gen: (r) => ({ c: r.pick([2, 3, 6]) }),
+          prompt: (p) => T`Take $p = ${p.c}/n$ with $n \to \infty$. Using $\frac{\Var[X]}{\E[X]^2} \approx \frac{1}{\E[X]} + \frac{18}{n^2p}$ and $\E[X] \to c^3/6$, what does the second moment method's bound on $\Pr[\text{no triangle}]$ tend to?`,
+          answer: { type: "number", tol: 0.002, value: (p) => 6 / p.c ** 3 },
+          hints: [
+            T`With $p = c/n$ the second term is $\frac{18}{n^2p} = \frac{18}{cn} \to 0$.`,
+            T`So only $\frac{1}{\E[X]}$ survives, with $\E[X] \to c^3/6$.`,
+          ],
+          solution: (p) => T`The second term vanishes, so the bound tends to $\frac{1}{c^3/6} = \frac{6}{${p.c ** 3}} \approx ${N(6 / p.c ** 3, 3)}$. The truth is $e^{-c^3/6} \approx ${N(Math.exp(-(p.c ** 3) / 6), 3)}$, since the triangle count is approximately Poisson. So at $p = c/n$ the bound stays away from $0$. Right at the threshold the second moment can't prove a triangle exists, which is correct, since one exists only with constant probability. For large $c$ it gives a polynomially small bound on what is really an exponentially small probability.`,
+          takeaway: "The second moment gives polynomial tails, never exponential ones.",
+        },
+        {
+          id: "triangles-regime",
+          title: "When does it prove existence?",
+          teaser: "For which edge probabilities does the argument work?",
+          level: 2,
+          prompt: () => T`For which edge probability does $\Var[X]/\E[X]^2 \to 0$, proving that $G(n,p)$ contains a triangle with high probability?`,
+          answer: { type: "choice", options: () => [T`$p = 1/n$`, T`$p = 100/n$`, T`$p = (\log n)/n$`, T`$p = n^{-3/2}$`], correct: () => 2, why: [T`$\E[X] \to 1/6$, so $1/\E[X]$ doesn't vanish.`, T`$\E[X] \to 100^3/6$ is large but constant, so the bound stays at $6/100^3 > 0$.`, null, T`Then $\E[X] \to 0$, and by the first moment there's no triangle with high probability.`] },
+          hints: [
+            T`The bound is about $\frac{6}{(np)^3} + \frac{18}{n^2p}$. Both terms must go to $0$.`,
+            T`The first term goes to $0$ only if $np \to \infty$. A constant times $1/n$ isn't enough.`,
+          ],
+          solution: () => T`The bound is about $\frac{6}{(np)^3} + \frac{18}{n^2p}$, which tends to $0$ exactly when $np \to \infty$. With $p = \frac{\log n}{n}$ we get $np = \log n \to \infty$. So $1/n$ is a sharp-ish threshold. $np \to 0$ gives no triangles (first moment), $np \to \infty$ gives triangles (second moment), and $np = c$ gives probability $1 - e^{-c^3/6}$ in between.`,
+          takeaway: T`The threshold for triangles is $p = \Theta(1/n)$.`,
         },
       ],
     },

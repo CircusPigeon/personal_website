@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
-import { chart } from "../plot.js?v=6062a1f3a54a";
-import { curves } from "../viz/pics.js?v=6062a1f3a54a";
-import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=bbec36ef6df4";
+import { chart } from "../plot.js?v=bbec36ef6df4";
+import { curves } from "../viz/pics.js?v=bbec36ef6df4";
+import { controls, stats, div } from "../widgets.js?v=bbec36ef6df4";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -18,29 +18,42 @@ export default {
   name: "Classic inequalities & tightness",
   short: "Inequalities",
   area: "asym",
-  blurb: "AM–GM, Cauchy–Schwarz, Hölder, Jensen and the triangle inequality, and the real skill: choosing the split that makes them tight.",
+  blurb: "AM–GM, Cauchy–Schwarz, Hölder, Jensen and the triangle inequality, and the real skill of choosing the split that makes them tight.",
   seeAlso: ["einequalities", "norms", "convex"],
   learn: {
-    intro: T`A handful of inequalities do most of the work in analysis-style proofs: **AM–GM**, **Cauchy–Schwarz**, **Hölder**, **Jensen** and the **triangle inequality**. Knowing them is easy; using them well is not. An inequality applied carelessly gives a true but weak bound. Applied well, it gives the exact optimum, and the way to tell is the **equality case**: AM–GM is tight when all the terms are equal, Cauchy–Schwarz when the vectors are parallel, Jensen when the variable is constant.
+    intro: T`A handful of inequalities do most of the work in analysis-style proofs. They are **AM–GM**, **Cauchy–Schwarz**, **Hölder**, **Jensen** and the **triangle inequality**. Knowing them is easy, and using them well is not. Applied carelessly, an inequality gives a true but weak bound. Applied well, it gives the exact optimum, and the way to tell is the **equality case**. AM–GM is tight when all the terms are equal, Cauchy–Schwarz when the vectors are parallel, and Jensen when the variable is constant.
 
-    So the method is: guess where the optimum is, then split or weight the expression so that the inequality's equality case happens exactly there. The problems here are all of that form.`,
+    So the method is to guess where the optimum is, then split or weight the expression so that the inequality's equality case happens exactly there. The problems here are all of that form.`,
     facts: [
-      { name: "AM–GM (weighted)", tex: T`$$\prod_i x_i^{w_i} \le \sum_i w_ix_i \qquad (x_i \ge 0,\ w_i \ge 0,\ \textstyle\sum w_i = 1)$$`, when: "Equality iff all x_i (with positive weight) are equal. It's Jensen for the concave log." },
-      { name: "Cauchy–Schwarz, and its Engel form", tex: T`$$\Big(\sum_i a_ib_i\Big)^2 \le \sum_i a_i^2\sum_i b_i^2, \qquad \sum_i\frac{a_i^2}{b_i} \ge \frac{(\sum_i a_i)^2}{\sum_i b_i}\ \ (b_i > 0)$$`, when: "Equality iff a ∥ b (resp. a_i/b_i constant)." },
-      { name: "Hölder", tex: T`$$\sum_i|a_ib_i| \le \|a\|_p\|b\|_q, \qquad \tfrac1p + \tfrac1q = 1$$`, when: T`Equality iff $|a_i|^p \propto |b_i|^q$. Cauchy–Schwarz is $p = q = 2$.` },
-      { name: "Jensen and power means", tex: T`$$f(\E[X]) \le \E[f(X)] \text{ for convex } f, \qquad \min \le \text{HM} \le \text{GM} \le \text{AM} \le \text{QM} \le \max$$`, when: "Power means M_p increase with p; all coincide iff the numbers are equal." },
-      { name: "Triangle inequality", tex: T`$$\big|d(x, y) - d(y, z)\big| \le d(x, z) \le d(x, y) + d(y, z)$$`, when: T`Squared distances are not a metric: $\|x - z\|^2 \le 2\|x - y\|^2 + 2\|y - z\|^2$ is the best you get.` },
+      { name: "AM–GM (weighted)", tex: T`$$\prod_i x_i^{w_i} \le \sum_i w_ix_i \qquad (x_i \ge 0,\ w_i \ge 0,\ \textstyle\sum w_i = 1)$$`, when: "Equality holds exactly when all the x_i with positive weight are equal. It is Jensen for the concave log." },
+      { name: "Cauchy–Schwarz, and its Engel form", tex: T`$$\Big(\sum_i a_ib_i\Big)^2 \le \sum_i a_i^2\sum_i b_i^2, \qquad \sum_i\frac{a_i^2}{b_i} \ge \frac{(\sum_i a_i)^2}{\sum_i b_i}\ \ (b_i > 0)$$`, when: "Equality holds when a and b are parallel, or for the Engel form when a_i/b_i is constant." },
+      { name: "Hölder", tex: T`$$\sum_i|a_ib_i| \le \|a\|_p\|b\|_q, \qquad \tfrac1p + \tfrac1q = 1$$`, when: T`Equality holds when $|a_i|^p \propto |b_i|^q$. Cauchy–Schwarz is the case $p = q = 2$.` },
+      { name: "Jensen and power means", tex: T`$$f(\E[X]) \le \E[f(X)] \text{ for convex } f, \qquad \min \le \text{HM} \le \text{GM} \le \text{AM} \le \text{QM} \le \max$$`, when: "The power means M_p increase with p, and they all coincide when the numbers are equal." },
+      { name: "Triangle inequality", tex: T`$$\big|d(x, y) - d(y, z)\big| \le d(x, z) \le d(x, y) + d(y, z)$$`, when: T`Squared distances are not a metric. The best you get is $\|x - z\|^2 \le 2\|x - y\|^2 + 2\|y - z\|^2$.` },
     ],
     sections: [
       {
         title: "How to split for AM–GM",
-        body: T`To minimize $x^2 + \frac{16}{x}$ for $x > 0$, plain AM–GM on two terms gives $x^2 + \frac{16}x \ge 2\sqrt{16x}$, which still depends on $x$: useless. Split instead so that the product is constant: $x^2 + \frac8x + \frac8x \ge 3\sqrt[3]{x^2\cdot\frac8x\cdot\frac8x} = 3\sqrt[3]{64} = 12$. Equality needs $x^2 = \frac8x$, i.e. $x = 2$, which is attainable, so $12$ is the minimum.
+        body: T`To minimize $x^2 + \frac{16}{x}$ for $x > 0$, plain AM–GM on two terms gives $x^2 + \frac{16}x \ge 2\sqrt{16x}$, which still depends on $x$ and so is useless. Split instead so that the product is constant, $x^2 + \frac8x + \frac8x \ge 3\sqrt[3]{x^2\cdot\frac8x\cdot\frac8x} = 3\sqrt[3]{64} = 12$. Equality needs $x^2 = \frac8x$, so $x = 2$, which is attainable, and $12$ is the minimum.
 
-        The two requirements: the product (or the right side) must be constant, and the equality case must be achievable under the constraints. If equality can't happen, the bound is valid but not the optimum.`,
+        There are two requirements. The product (or the right side) must be constant, and the equality case must be achievable under the constraints. If equality can't happen, the bound is valid but not the optimum.`,
+      },
+      {
+        title: "Worked example, the cheapest open box",
+        body: T`An open-top box has a square base of side $x$, height $h$ and volume $x^2h = 32$. Minimize the material, $x^2 + 4xh$.
+
+        <ol>
+          <li><b>Guess the shape of the optimum.</b> Both terms matter, so expect them to balance.</li>
+          <li><b>Split so the product is fixed.</b> Write $x^2 + 4xh = x^2 + 2xh + 2xh$. The product of the three terms is $4x^4h^2 = 4(x^2h)^2 = 4\cdot 32^2 = 4096$, a constant.</li>
+          <li><b>Apply AM–GM.</b> $x^2 + 2xh + 2xh \ge 3\sqrt[3]{4096} = 3\cdot 16 = 48$.</li>
+          <li><b>Check that equality can happen.</b> It needs $x^2 = 2xh$, so $x = 2h$. Then $x^2h = 4h^3 = 32$ gives $h = 2$ and $x = 4$, and $16 + 32 = 48$.</li>
+        </ol>
+
+        So the best box has a base twice as wide as it is tall, and uses $48$ units of material. No derivatives were needed, and the equality case told us the shape.`,
       },
       {
         title: "Cauchy–Schwarz as a projection",
-        body: T`$\max\{a^\top x : \|x\|_2 = 1\} = \|a\|_2$ at $x = a/\|a\|_2$. So "maximize a linear function on a sphere" and "minimize a quadratic on a hyperplane" are Cauchy–Schwarz problems, solved by pointing $x$ along $a$. The Engel form $\sum a_i^2/b_i \ge (\sum a_i)^2/\sum b_i$ is Cauchy–Schwarz with vectors $(a_i/\sqrt{b_i})$ and $(\sqrt{b_i})$: tight when $a_i/b_i$ is constant.`,
+        body: T`$\max\{a^\top x : \|x\|_2 = 1\} = \|a\|_2$, attained at $x = a/\|a\|_2$. So "maximize a linear function on a sphere" and "minimize a quadratic on a hyperplane" are Cauchy–Schwarz problems, solved by pointing $x$ along $a$. The Engel form $\sum a_i^2/b_i \ge (\sum a_i)^2/\sum b_i$ is Cauchy–Schwarz with the vectors $(a_i/\sqrt{b_i})$ and $(\sqrt{b_i})$, and it is tight when $a_i/b_i$ is constant.`,
       },
     ],
     playground: {
@@ -76,16 +89,16 @@ export default {
       },
     },
     thumbs: [
-      T`Find the equality case first: it tells you how to split terms (AM–GM) or which vector to pair with (Cauchy–Schwarz).`,
-      T`For AM–GM, arrange for the product of the terms to be constant; for Cauchy–Schwarz, arrange for one side to be the constraint.`,
-      T`If a bound you derived can't be attained under the constraints, it isn't the optimum: rebalance the split.`,
-      T`Squared distances satisfy only a relaxed triangle inequality (factor $2$), which matters for $k$-means and other squared-distance objectives.`,
+      T`Find the equality case first. It tells you how to split terms for AM–GM, or which vector to pair with for Cauchy–Schwarz.`,
+      T`For AM–GM, arrange for the product of the terms to be constant. For Cauchy–Schwarz, arrange for one side to be the constraint.`,
+      T`If a bound you derived can't be attained under the constraints, it isn't the optimum. Rebalance the split.`,
+      T`Squared distances satisfy only a relaxed triangle inequality (with a factor $2$), which matters for $k$-means and other squared-distance objectives.`,
     ],
     uses: [
-      T`<b>Collision probability:</b> $\sum_ip_i^2 \ge 1/n$ by Cauchy–Schwarz, the basis of birthday-type lower bounds and Rényi entropy.`,
-      T`<b>Extremal combinatorics:</b> Cauchy–Schwarz on degrees (Mantel, Kővári–Sós–Turán), on codegrees (counting 4-cycles).`,
-      T`<b>Approximation analysis:</b> AM–GM to compare products and sums, e.g. $(1 - 1/k)^k$-type bounds in greedy analyses.`,
-      T`<b>Metric embeddings and clustering:</b> triangle inequality arguments and their factor-2 relaxations for squared distances.`,
+      T`<b>Collision probability.</b> $\sum_ip_i^2 \ge 1/n$ by Cauchy–Schwarz, which is the basis of birthday-type lower bounds and of Rényi entropy.`,
+      T`<b>Extremal combinatorics.</b> Cauchy–Schwarz on degrees (Mantel, Kővári–Sós–Turán) and on codegrees (counting 4-cycles).`,
+      T`<b>Approximation analysis.</b> AM–GM compares products with sums, as in the $(1 - 1/k)^k$ bounds of greedy analyses.`,
+      T`<b>Metric embeddings and clustering.</b> Triangle inequality arguments, and their factor-2 relaxations for squared distances.`,
     ],
   },
 
@@ -97,8 +110,11 @@ export default {
       gen: (r) => ({ a: r.pick([4, 9, 16, 25]) }),
       prompt: (p) => T`What is the minimum of $x + \dfrac{${p.a}}{x}$ over $x > 0$?`,
       answer: { type: "number", tol: 0.001, value: (p) => 2 * Math.sqrt(p.a) },
-      hints: [T`AM–GM on the two terms: their product is constant.`],
-      solution: (p) => T`$x + \frac{${p.a}}{x} \ge 2\sqrt{x\cdot\frac{${p.a}}{x}} = ${2 * Math.sqrt(p.a)}$, with equality when $x = \frac{${p.a}}{x}$, i.e. $x = ${Math.sqrt(p.a)}$.`,
+      hints: [
+        T`Use AM–GM on the two terms. Their product is constant.`,
+        (p) => T`$x + \frac{${p.a}}{x} \ge 2\sqrt{x\cdot\frac{${p.a}}{x}}$. When is that tight?`,
+      ],
+      solution: (p) => T`$x + \frac{${p.a}}{x} \ge 2\sqrt{x\cdot\frac{${p.a}}{x}} = ${2 * Math.sqrt(p.a)}$, with equality when $x = \frac{${p.a}}{x}$, that is $x = ${Math.sqrt(p.a)}$.`,
       visual: (el, p) => curves(el, {
         x: { min: 0.3, max: 4 * Math.sqrt(p.a), label: "x" },
         y: { min: 0, max: 5 * Math.sqrt(p.a), label: `x + ${p.a}/x` },
@@ -113,24 +129,15 @@ export default {
           teaser: "Now the product of the two terms isn't constant.",
           level: 2,
           prompt: () => T`What is the minimum of $x^2 + \dfrac{16}{x}$ over $x > 0$?`,
-          answer: { type: "number", tol: 0.001, value: () => 12, traps: [{ value: () => 8, say: T`Check where equality would hold: two-term AM–GM gives $2\sqrt{16x}$, which isn't constant. Split $\frac{16}{x}$ into two equal pieces.` }] },
-          hints: [T`Write $\frac{16}{x} = \frac8x + \frac8x$ and use AM–GM on three terms.`],
-          solution: () => T`$x^2 + \frac8x + \frac8x \ge 3\sqrt[3]{x^2\cdot\frac{64}{x^2}} = 12$, with equality when $x^2 = \frac8x$, i.e. $x = 2$: and indeed $4 + 8 = 12$. The split was chosen so the product is constant (the powers of $x$ cancel) and the three terms can be equal.`,
+          answer: { type: "number", tol: 0.001, value: () => 12, traps: [{ value: () => 8, say: T`Check where equality would hold. Two-term AM–GM gives $2\sqrt{16x}$, which isn't constant. Split $\frac{16}{x}$ into two equal pieces.` }] },
+          hints: [
+            T`Write $\frac{16}{x} = \frac8x + \frac8x$ and use AM–GM on three terms.`,
+            T`$x^2 + \frac8x + \frac8x \ge 3\sqrt[3]{x^2\cdot\frac8x\cdot\frac8x}$, and the product inside the root no longer depends on $x$.`,
+          ],
+          solution: () => T`$x^2 + \frac8x + \frac8x \ge 3\sqrt[3]{x^2\cdot\frac{64}{x^2}} = 12$, with equality when $x^2 = \frac8x$, that is $x = 2$, and indeed $4 + 8 = 12$. The split was chosen so that the product is constant (the powers of $x$ cancel) and the three terms can be equal.`,
           takeaway: "Choose the split so the product is constant and equality is reachable.",
         },
       ],
-    },
-
-    {
-      id: "weighted",
-      title: "Maximize a product",
-      level: 2,
-      gen: (r) => ({ s: r.pick([3, 6, 9]) }),
-      prompt: (p) => T`For $x, y > 0$ with $x + y = ${p.s}$, what is the maximum of $x^2y$?`,
-      answer: { type: "number", tol: 0.001, value: (p) => (4 * p.s ** 3) / 27, traps: [{ value: (p) => (p.s / 2) ** 3, say: T`That's at $x = y$, which is optimal for $xy$, not $x^2y$.` }] },
-      hints: [T`Write $x + y = \frac x2 + \frac x2 + y$ and apply AM–GM to the three terms.`],
-      solution: (p) => T`$\frac{${p.s}}{3} = \frac{\frac x2 + \frac x2 + y}{3} \ge \sqrt[3]{\frac{x^2y}{4}}$, so $x^2y \le 4\left(\frac{${p.s}}{3}\right)^3 = ${N((4 * p.s ** 3) / 27)}$, with equality when $\frac x2 = y$: $x = ${(2 * p.s) / 3}$, $y = ${p.s / 3}$. The exponent of each variable tells you how many equal pieces to split it into.`,
-      takeaway: T`Maximize $x^ay^b$ on $x + y = s$: split $x$ into $a$ pieces and $y$ into $b$; optimum at $x : y = a : b$.`,
     },
 
     {
@@ -140,8 +147,11 @@ export default {
       gen: (r) => ({ R: r.pick([1, 2, 3]) }),
       prompt: (p) => T`What is the maximum of $3x + 4y$ over the circle $x^2 + y^2 = ${p.R * p.R}$?`,
       answer: { type: "number", tol: 0.001, value: (p) => 5 * p.R },
-      hints: [T`Cauchy–Schwarz: $3x + 4y \le \|(3,4)\|\cdot\|(x,y)\|$.`],
-      solution: (p) => T`$3x + 4y \le \sqrt{9 + 16}\cdot ${p.R} = ${5 * p.R}$, with equality at $(x, y) = ${p.R}\cdot(\tfrac35, \tfrac45)$, pointing along $(3, 4)$.`,
+      hints: [
+        T`By Cauchy–Schwarz, $3x + 4y \le \|(3,4)\|\cdot\|(x,y)\|$.`,
+        T`Equality holds when $(x, y)$ points in the same direction as $(3, 4)$, and $\|(3, 4)\| = 5$.`,
+      ],
+      solution: (p) => T`$3x + 4y \le \sqrt{9 + 16}\cdot ${p.R} = ${5 * p.R}$, with equality at $(x, y) = ${p.R}\cdot(\tfrac35, \tfrac45)$, which points along $(3, 4)$.`,
       takeaway: "A linear function on a sphere is maximized along its coefficient vector.",
       followups: [
         {
@@ -151,6 +161,7 @@ export default {
           level: 1,
           prompt: () => T`What is the maximum of $x + 2y + 2z$ over the unit sphere $x^2 + y^2 + z^2 = 1$?`,
           answer: { type: "number", tol: 0.001, value: () => 3 },
+          hints: [T`Use the same bound, $x + 2y + 2z \le \|(1, 2, 2)\|\cdot\|(x, y, z)\|$.`],
           solution: () => T`$\|(1, 2, 2)\| = \sqrt{1 + 4 + 4} = 3$, attained at $\tfrac13(1, 2, 2)$.`,
           takeaway: T`$\max_{\|x\|=1}a^\top x = \|a\|$.`,
         },
@@ -164,9 +175,12 @@ export default {
       gen: (r) => ({ k: r.pick([3, 4, 10]) }),
       prompt: (p) => T`For positive reals $a_1, \dots, a_{${p.k}}$, what is the minimum of $\Big(\sum_i a_i\Big)\Big(\sum_i \frac{1}{a_i}\Big)$?`,
       answer: { type: "number", tol: 0.001, value: (p) => p.k * p.k },
-      hints: [T`Cauchy–Schwarz with vectors $(\sqrt{a_i})$ and $(1/\sqrt{a_i})$.`],
-      solution: (p) => T`$\big(\sum_i\sqrt{a_i}\cdot\tfrac{1}{\sqrt{a_i}}\big)^2 \le \sum_i a_i\sum_i\frac1{a_i}$, and the left side is $${p.k}^2 = ${p.k * p.k}$. Equality when all $a_i$ are equal. Equivalently, AM $\ge$ HM.`,
-      takeaway: "AM ≥ HM: (Σa)(Σ1/a) ≥ n².",
+      hints: [
+        T`Use Cauchy–Schwarz with the vectors $(\sqrt{a_i})$ and $(1/\sqrt{a_i})$.`,
+        (p) => T`Their inner product is $\sum_i\sqrt{a_i}\cdot\frac{1}{\sqrt{a_i}} = ${p.k}$. Equality holds when all the $a_i$ are equal.`,
+      ],
+      solution: (p) => T`$\big(\sum_i\sqrt{a_i}\cdot\tfrac{1}{\sqrt{a_i}}\big)^2 \le \sum_i a_i\sum_i\frac1{a_i}$, and the left side is $${p.k}^2 = ${p.k * p.k}$. Equality holds when all the $a_i$ are equal. Equivalently, AM $\ge$ HM.`,
+      takeaway: "AM ≥ HM, so (Σa)(Σ1/a) ≥ n².",
       followups: [
         {
           id: "engel",
@@ -175,8 +189,11 @@ export default {
           level: 2,
           prompt: () => T`For $a, b, c > 0$ with $a + b + c = 1$, what is the minimum of $\dfrac1a + \dfrac4b + \dfrac9c$?`,
           answer: { type: "number", tol: 0.001, value: () => 36, traps: [{ value: () => 42, say: T`That's at $a = b = c = \tfrac13$. Equal values aren't optimal when the weights differ.` }] },
-          hints: [T`Engel form: $\frac{1^2}{a} + \frac{2^2}{b} + \frac{3^2}{c} \ge \frac{(1 + 2 + 3)^2}{a + b + c}$.`],
-          solution: () => T`$\frac{1^2}{a} + \frac{2^2}{b} + \frac{3^2}{c} \ge \frac{(1+2+3)^2}{a + b + c} = 36$, with equality when $\frac1a = \frac2b = \frac3c$, i.e. $(a, b, c) = (\tfrac16, \tfrac13, \tfrac12)$: check $6 + 12 + 18 = 36$. The optimum allocates more to the terms with bigger numerators, in proportion to the square roots of the weights.`,
+          hints: [
+            T`Use the Engel form, $\frac{1^2}{a} + \frac{2^2}{b} + \frac{3^2}{c} \ge \frac{(1 + 2 + 3)^2}{a + b + c}$.`,
+            T`Equality holds when $\frac1a = \frac2b = \frac3c$. Check that this is possible with $a + b + c = 1$.`,
+          ],
+          solution: () => T`$\frac{1^2}{a} + \frac{2^2}{b} + \frac{3^2}{c} \ge \frac{(1+2+3)^2}{a + b + c} = 36$, with equality when $\frac1a = \frac2b = \frac3c$, that is $(a, b, c) = (\tfrac16, \tfrac13, \tfrac12)$. Check that $6 + 12 + 18 = 36$. The optimum allocates more to the terms with bigger numerators, in proportion to the square roots of the weights.`,
           takeaway: T`$\sum\frac{w_i^2}{x_i} \ge \frac{(\sum w_i)^2}{\sum x_i}$, tight at $x_i \propto w_i$.`,
         },
       ],
@@ -189,8 +206,12 @@ export default {
       gen: (r) => r.pick([[3, 4], [2, 7], [5, 5]].map(([u, v]) => ({ u, v }))),
       prompt: (p) => T`In a metric space, $d(a, b) = ${p.u}$ and $d(b, c) = ${p.v}$. What is the largest possible value of $d(a, c)$?`,
       answer: { type: "number", tol: 0.001, value: (p) => p.u + p.v },
-      solution: (p) => T`$d(a,c) \le d(a,b) + d(b,c) = ${p.u + p.v}$, attained on a line with $b$ between $a$ and $c$. The reverse triangle inequality gives the other end: $d(a,c) \ge |${p.u} - ${p.v}| = ${Math.abs(p.u - p.v)}$, attained with $a$ and $c$ on the same side of $b$.`,
-      takeaway: T`$|d(a,b) - d(b,c)| \le d(a,c) \le d(a,b) + d(b,c)$, both ends tight on a line.`,
+      hints: [
+        T`The triangle inequality bounds $d(a, c)$ by $d(a, b) + d(b, c)$.`,
+        T`It is tight when $b$ lies on a shortest route from $a$ to $c$, for instance three points on a line with $b$ in the middle.`,
+      ],
+      solution: (p) => T`$d(a,c) \le d(a,b) + d(b,c) = ${p.u + p.v}$, attained on a line with $b$ between $a$ and $c$. The reverse triangle inequality gives the other end, $d(a,c) \ge |${p.u} - ${p.v}| = ${Math.abs(p.u - p.v)}$, attained with $a$ and $c$ on the same side of $b$.`,
+      takeaway: T`$|d(a,b) - d(b,c)| \le d(a,c) \le d(a,b) + d(b,c)$, and both ends are tight on a line.`,
       followups: [
         {
           id: "triangle-squared",
@@ -199,9 +220,12 @@ export default {
           level: 2,
           prompt: (p) => T`Now $D(x, y) = \|x - y\|^2$ for points in the plane, with $D(a, b) = ${p.u}$ and $D(b, c) = ${p.v}$. What is the largest possible $D(a, c)$?`,
           answer: { type: "number", tol: 0.002, value: (p) => (Math.sqrt(p.u) + Math.sqrt(p.v)) ** 2, traps: [{ value: (p) => p.u + p.v, say: "Squared distances don't obey the triangle inequality. Put the three points on a line." }] },
-          hints: [(p) => T`Actual distances are $\sqrt{${p.u}}$ and $\sqrt{${p.v}}$; put the points on a line.`],
+          hints: [
+            (p) => T`The actual distances are $\sqrt{${p.u}}$ and $\sqrt{${p.v}}$. Put the points on a line.`,
+            (p) => T`So $\|a - c\| \le \sqrt{${p.u}} + \sqrt{${p.v}}$, and $D(a,c)$ is at most the square of that.`,
+          ],
           solution: (p) => T`$\|a - c\| \le \sqrt{${p.u}} + \sqrt{${p.v}}$, so $D(a,c) \le (\sqrt{${p.u}} + \sqrt{${p.v}})^2 = ${p.u} + ${p.v} + 2\sqrt{${p.u * p.v}} = ${N((Math.sqrt(p.u) + Math.sqrt(p.v)) ** 2, 4)}$, more than $${p.u + p.v}$. In general $D(a,c) \le 2D(a,b) + 2D(b,c)$ (here $${2 * (p.u + p.v)}$), tight when $D(a,b) = D(b,c)$. This factor $2$ is why $k$-means analyses lose constants that $k$-median ones don't.`,
-          takeaway: "Squared distances: only a relaxed triangle inequality, with factor 2.",
+          takeaway: "Squared distances obey only a relaxed triangle inequality, with a factor 2.",
         },
       ],
     },
@@ -211,23 +235,45 @@ export default {
       title: "The least collision-prone distribution",
       level: 1,
       gen: (r) => ({ n: r.pick([6, 10, 365]) }),
-      prompt: (p) => T`A distribution $p$ on $${p.n}$ outcomes; two independent draws collide with probability $\sum_i p_i^2$. What is the smallest possible collision probability?`,
+      prompt: (p) => T`Take a distribution $p$ on $${p.n}$ outcomes. Two independent draws collide with probability $\sum_i p_i^2$. What is the smallest possible collision probability?`,
       answer: { type: "number", tol: 0.002, value: (p) => 1 / p.n },
-      hints: [T`Cauchy–Schwarz: $1 = \big(\sum_i p_i\cdot 1\big)^2 \le \sum_i p_i^2\cdot n$.`],
-      solution: (p) => T`$1 = (\sum_ip_i)^2 \le ${p.n}\sum_ip_i^2$, so $\sum_ip_i^2 \ge \frac1{${p.n}}$, with equality for the uniform distribution. Any non-uniformity raises the collision probability, which is why birthday collisions come <i>sooner</i> for real (non-uniform) birthday distributions.`,
-      takeaway: T`$\sum p_i^2 \ge 1/n$: uniform minimizes collisions.`,
+      hints: [
+        T`Cauchy–Schwarz with the all-ones vector gives $1 = \big(\sum_i p_i\cdot 1\big)^2 \le \sum_i p_i^2\cdot n$.`,
+        T`Equality needs $p$ to be proportional to $(1, \dots, 1)$, which is the uniform distribution.`,
+      ],
+      solution: (p) => T`$1 = (\sum_ip_i)^2 \le ${p.n}\sum_ip_i^2$, so $\sum_ip_i^2 \ge \frac1{${p.n}}$, with equality for the uniform distribution. Any non-uniformity raises the collision probability, which is why birthday collisions come <i>sooner</i> for real birthdays, which are not uniform.`,
+      takeaway: T`$\sum p_i^2 \ge 1/n$, so the uniform distribution minimizes collisions.`,
       followups: [
         {
           id: "collision-support",
           title: "Support from collisions",
-          teaser: "Turn it around: what does the collision probability say about the support?",
+          teaser: "Turn it around. What does the collision probability say about the support?",
           level: 1,
           prompt: () => T`A distribution has collision probability $\sum_i p_i^2 = 0.002$. At least how many outcomes have positive probability?`,
           answer: { type: "number", int: true, value: () => 500 },
-          solution: () => T`Apply the same inequality on the support $S$: $1 \le |S|\sum_ip_i^2 = 0.002|S|$, so $|S| \ge 500$. $\log_2(1/\sum p_i^2)$ is the collision (Rényi-2) entropy, here about $9$ bits, and it lower-bounds the support size in bits. Estimating $\sum p_i^2$ from samples (by counting collisions) is how you test whether a distribution is close to uniform with $O(\sqrt n)$ samples.`,
+          hints: [
+            T`If $p$ is supported on $s$ outcomes, the same argument gives $\sum_ip_i^2 \ge 1/s$.`,
+            T`So $s \ge 1/0.002$.`,
+          ],
+          solution: () => T`Apply the same inequality on the support $S$. Then $1 \le |S|\sum_ip_i^2 = 0.002|S|$, so $|S| \ge 500$. $\log_2(1/\sum p_i^2)$ is the collision (Rényi-2) entropy, here about $9$ bits, and it lower-bounds the support size in bits. Estimating $\sum p_i^2$ from samples by counting collisions is how you test whether a distribution is close to uniform with $O(\sqrt n)$ samples.`,
           takeaway: "Collision probability lower-bounds the support size.",
         },
       ],
+    },
+
+    {
+      id: "weighted",
+      title: "Maximize a product",
+      level: 2,
+      gen: (r) => ({ s: r.pick([3, 6, 9]) }),
+      prompt: (p) => T`For $x, y > 0$ with $x + y = ${p.s}$, what is the maximum of $x^2y$?`,
+      answer: { type: "number", tol: 0.001, value: (p) => (4 * p.s ** 3) / 27, traps: [{ value: (p) => (p.s / 2) ** 3, say: T`That's at $x = y$, which is optimal for $xy$, not $x^2y$.` }] },
+      hints: [
+        T`Write $x + y = \frac x2 + \frac x2 + y$ and apply AM–GM to the three terms.`,
+        (p) => T`That gives $\frac{${p.s}}{3} \ge \sqrt[3]{\frac{x^2y}{4}}$. Equality needs $\frac x2 = y$.`,
+      ],
+      solution: (p) => T`$\frac{${p.s}}{3} = \frac{\frac x2 + \frac x2 + y}{3} \ge \sqrt[3]{\frac{x^2y}{4}}$, so $x^2y \le 4\left(\frac{${p.s}}{3}\right)^3 = ${N((4 * p.s ** 3) / 27)}$, with equality when $\frac x2 = y$, that is $x = ${(2 * p.s) / 3}$ and $y = ${p.s / 3}$. The exponent of each variable tells you how many equal pieces to split it into.`,
+      takeaway: T`To maximize $x^ay^b$ on $x + y = s$, split $x$ into $a$ pieces and $y$ into $b$. The optimum has $x : y = a : b$.`,
     },
   ],
 };

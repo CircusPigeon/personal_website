@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=6062a1f3a54a";
-import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
-import { chart } from "../plot.js?v=6062a1f3a54a";
-import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
-import { controls, div } from "../widgets.js?v=6062a1f3a54a";
+import { lgamma, rng as makeRng } from "../num.js?v=bbec36ef6df4";
+import { fmtTex as N, fmt } from "../format.js?v=bbec36ef6df4";
+import { chart } from "../plot.js?v=bbec36ef6df4";
+import { curves, pairedBars } from "../viz/pics.js?v=bbec36ef6df4";
+import { controls, div } from "../widgets.js?v=bbec36ef6df4";
 
 const T = String.raw;
 
@@ -26,24 +26,45 @@ export default {
   learn: {
     intro: T`Pictures drawn in two or three dimensions mislead badly in dimension $d = 1000$. Almost all of a ball's volume is in a thin shell at its surface, and also in a thin slab around any equator. Two random directions are almost exactly perpendicular. A Gaussian vector has length $\sqrt d$ give or take a constant, so a cloud of Gaussian points looks like a thin spherical shell in which every pair is at nearly the same distance.
 
-    These are all **concentration of measure**: a sum of $d$ independent squared coordinates concentrates like a Chernoff bound. The payoff for algorithms is the Johnson–Lindenstrauss lemma: any $n$ points can be mapped into $O(\log n/\eps^2)$ dimensions with all pairwise distances preserved to within $1 \pm \eps$, by a random linear map.`,
+    These are all instances of **concentration of measure**. A sum of $d$ independent squared coordinates concentrates the way a Chernoff bound says. The payoff for algorithms is the Johnson–Lindenstrauss lemma. Any $n$ points can be mapped into $O(\log n/\eps^2)$ dimensions by a random linear map, with all pairwise distances preserved to within $1 \pm \eps$.`,
     facts: [
       { name: "Volume of the unit ball", tex: T`$$V_d = \frac{\pi^{d/2}}{\Gamma(d/2 + 1)} \to 0, \qquad \frac{\operatorname{vol}\{x : 1-\eps \le \|x\| \le 1\}}{V_d} = 1 - (1-\eps)^d \ge 1 - e^{-\eps d}$$`, when: T`$V_d$ peaks at $d = 5$ and then decays super-exponentially.` },
-      { name: "Gaussian vectors", tex: T`$$g \sim N(0, I_d):\quad \E\big[\|g\|^2\big] = d, \qquad \|g\| = \sqrt d \pm O(1)$$`, when: T`$\|g\|^2$ is $\chi^2_d$, a sum of $d$ independent terms, so it concentrates: $\Pr\big[|\|g\|^2 - d| \ge \eps d\big] \le 2e^{-\eps^2 d/8}$ for $\eps \le 1$.` },
-      { name: "Near-orthogonality", tex: T`$$u, v \text{ uniform on } S^{d-1}:\quad \E\big[\langle u,v\rangle\big] = 0,\ \ \Var\big[\langle u,v\rangle\big] = \frac1d, \qquad \Pr\big[|\langle u, v\rangle| \ge \eps\big] \le 2e^{-d\eps^2/2}$$`, when: T`So you can fit $e^{\Omega(\eps^2 d)}$ unit vectors with all pairwise $|\langle u,v\rangle| \le \eps$.` },
-      { name: "Johnson–Lindenstrauss", tex: T`$$k \ge \frac{4\ln n}{\eps^2/2 - \eps^3/3} \implies \exists\, f : \R^d \to \R^k \text{ with } (1-\eps)\|x-y\|^2 \le \|f(x)-f(y)\|^2 \le (1+\eps)\|x-y\|^2$$`, when: T`For all pairs among $n$ points; a random Gaussian matrix scaled by $1/\sqrt k$ works with high probability (Dasgupta–Gupta constants). $k$ does not depend on $d$.` },
+      { name: "Gaussian vectors", tex: T`$$g \sim N(0, I_d) \implies \E\big[\|g\|^2\big] = d, \qquad \|g\| = \sqrt d \pm O(1)$$`, when: T`$\|g\|^2$ is $\chi^2_d$, a sum of $d$ independent terms, so it concentrates. $\Pr\big[|\|g\|^2 - d| \ge \eps d\big] \le 2e^{-\eps^2 d/8}$ for $\eps \le 1$.` },
+      { name: "Near-orthogonality", tex: T`$$u, v \text{ uniform on } S^{d-1} \implies \E\big[\langle u,v\rangle\big] = 0,\ \ \Var\big[\langle u,v\rangle\big] = \frac1d, \qquad \Pr\big[|\langle u, v\rangle| \ge \eps\big] \le 2e^{-d\eps^2/2}$$`, when: T`So you can fit $e^{\Omega(\eps^2 d)}$ unit vectors with all pairwise $|\langle u,v\rangle| \le \eps$.` },
+      { name: "Johnson–Lindenstrauss", tex: T`$$k \ge \frac{4\ln n}{\eps^2/2 - \eps^3/3} \implies \exists\, f : \R^d \to \R^k \text{ with } (1-\eps)\|x-y\|^2 \le \|f(x)-f(y)\|^2 \le (1+\eps)\|x-y\|^2$$`, when: T`For all pairs among $n$ points. A random Gaussian matrix scaled by $1/\sqrt k$ works with high probability (these are the Dasgupta–Gupta constants), and $k$ does not depend on $d$.` },
     ],
     sections: [
       {
-        title: "Why random directions are orthogonal",
-        body: T`Fix $u$ (by symmetry) and take $v = g/\|g\|$ for a Gaussian $g$. Then $\langle u, v\rangle = g_1/\|g\|$. The numerator is $N(0,1)$ and the denominator is $\approx\sqrt d$, so the inner product is about $N(0, 1/d)$: of size $1/\sqrt d$, i.e. an angle within about $\frac{180°}{\pi\sqrt d}$ of $90°$.
+        title: "Worked example, a cloud of random points",
+        body: T`Draw $1000$ independent Gaussian points in $d = 10{,}000$ dimensions.
 
-        The same calculation is the heart of JL: for a fixed vector $x$ and a random Gaussian $k \times d$ matrix $A$, $\|Ax\|^2/\|x\|^2$ is $\chi^2_k$, concentrated within $1 \pm \eps$ except with probability $e^{-\Theta(\eps^2 k)}$. A union bound over the $\binom n2$ difference vectors needs $e^{-\Theta(\eps^2 k)} \ll n^{-2}$, i.e. $k = \Theta(\log n/\eps^2)$.`,
+        <ul>
+          <li>Each point has length $\sqrt d = 100$, give or take $0.7$.</li>
+          <li>Each pair is at distance $\sqrt{2d} \approx 141.4$, give or take about $1$.</li>
+          <li>Each pair of directions is at $90°$, give or take $\frac{180°}{\pi\sqrt d} \approx 0.57°$. Over all half-million pairs, the worst is still within about $2.5°$ of perpendicular.</li>
+        </ul>
+
+        So the nearest and the farthest neighbour of a point are at nearly the same distance, within about $5\%$ of each other. "Find the nearest point" is nearly meaningless for random data in high dimension, and it only makes sense when the data has low-dimensional structure. JL says $1000$ points need only about $\frac{4\ln 1000}{0.005 - 0.0003} \approx 5900$ dimensions to keep all distances within $10\%$, whatever $d$ was.`,
+      },
+      {
+        title: "Low-dimensional intuitions that fail",
+        body: T`<ul>
+          <li><b>"Most of a ball is near its centre."</b> In dimension $d$, the ball of half the radius holds a $2^{-d}$ fraction of the volume.</li>
+          <li><b>"A random point of a cube is near the centre."</b> Its distance from the centre concentrates around $\sqrt{d/3}$, and almost all the volume is out towards the corners.</li>
+          <li><b>"Only $d$ directions can be perpendicular."</b> Exactly perpendicular, yes. Nearly perpendicular, exponentially many.</li>
+          <li><b>"Random vectors point every which way relative to each other."</b> They are all nearly orthogonal.</li>
+        </ul>`,
+      },
+      {
+        title: "Why random directions are orthogonal",
+        body: T`Fix $u$ (by symmetry) and take $v = g/\|g\|$ for a Gaussian $g$. Then $\langle u, v\rangle = g_1/\|g\|$. The numerator is $N(0,1)$ and the denominator is about $\sqrt d$, so the inner product is about $N(0, 1/d)$. Its size is $1/\sqrt d$, which is an angle within about $\frac{180°}{\pi\sqrt d}$ of $90°$.
+
+        The same calculation is the heart of JL. For a fixed vector $x$ and a random Gaussian $k \times d$ matrix $A$, $\|Ax\|^2/\|x\|^2$ is $\chi^2_k$, concentrated within $1 \pm \eps$ except with probability $e^{-\Theta(\eps^2 k)}$. A union bound over the $\binom n2$ difference vectors needs $e^{-\Theta(\eps^2 k)} \ll n^{-2}$, so $k = \Theta(\log n/\eps^2)$.`,
       },
     ],
     playground: {
       title: "Random vectors as the dimension grows",
-      caption: T`Left: angles between 2,000 pairs of independent random Gaussian vectors. Right: lengths $\|g\|/\sqrt d$. As $d$ grows both histograms collapse: every angle is near $90°$, every length is near $\sqrt d$.`,
+      caption: T`On the left, angles between 2,000 pairs of independent random Gaussian vectors. On the right, the lengths $\|g\|/\sqrt d$. As $d$ grows both histograms collapse, so that every angle is near $90°$ and every length is near $\sqrt d$.`,
       mount(el) {
         const r = makeRng();
         let d = 3;
@@ -79,16 +100,16 @@ export default {
       },
     },
     thumbs: [
-      T`In high dimension, "random" means "generic": a random vector is nearly orthogonal to any fixed vector, and to any fixed low-dimensional subspace.`,
-      T`Typical sizes: a coordinate of a random unit vector is $\pm 1/\sqrt d$; an inner product of two is $\pm 1/\sqrt d$; the length of a Gaussian vector is $\sqrt d \pm 0.7$.`,
-      T`The number of almost-orthogonal directions is exponential in $d$, which is why so much fits into so few dimensions (JL, sketching, embeddings).`,
-      T`Volume arguments in high dimension are dominated by boundaries: $(1 - \eps)^d$ is tiny once $\eps \gg 1/d$.`,
+      T`In high dimension, "random" means "generic". A random vector is nearly orthogonal to any fixed vector, and to any fixed low-dimensional subspace.`,
+      T`Typical sizes are worth memorizing. A coordinate of a random unit vector is about $\pm 1/\sqrt d$, an inner product of two is about $\pm 1/\sqrt d$, and the length of a Gaussian vector is $\sqrt d \pm 0.7$.`,
+      T`The number of almost-orthogonal directions is exponential in $d$, which is why so much fits into so few dimensions in JL, sketching and embeddings.`,
+      T`Volume arguments in high dimension are dominated by boundaries, because $(1 - \eps)^d$ is tiny once $\eps \gg 1/d$.`,
     ],
     uses: [
-      T`<b>Dimension reduction:</b> JL for nearest neighbour search, clustering, and fast least squares (sketch-and-solve).`,
-      T`<b>Lower bounds:</b> packing arguments with $e^{\Omega(d)}$ nearly orthogonal vectors (coding theory, compressed sensing, communication complexity).`,
-      T`<b>Learning theory:</b> margins and random projections; the curse of dimensionality for nonparametric methods.`,
-      T`<b>Approximation algorithms:</b> Goemans–Williamson's random hyperplane rounding of SDP vectors.`,
+      T`<b>Dimension reduction.</b> JL for nearest neighbour search, clustering, and fast least squares (sketch-and-solve).`,
+      T`<b>Lower bounds.</b> Packing arguments with $e^{\Omega(d)}$ nearly orthogonal vectors in coding theory, compressed sensing and communication complexity.`,
+      T`<b>Learning theory.</b> Margins and random projections, and the curse of dimensionality for nonparametric methods.`,
+      T`<b>Approximation algorithms.</b> Goemans and Williamson's random hyperplane rounding of SDP vectors.`,
     ],
   },
 
@@ -100,8 +121,11 @@ export default {
       gen: (r) => ({ d: r.pick([10, 100, 1000]), eps: r.pick([0.01, 0.05]) }),
       prompt: (p) => T`In dimension $d = ${p.d}$, what fraction of the volume of the unit ball lies within distance $${p.eps}$ of its surface?`,
       answer: { type: "number", approx: true, tol: 0.002, value: (p) => 1 - Math.pow(1 - p.eps, p.d) },
-      hints: [T`The ball of radius $1 - \eps$ has volume $(1-\eps)^d$ times that of the unit ball.`],
-      solution: (p) => T`Volume scales like the $d$-th power of the radius, so the inner ball of radius $${1 - p.eps}$ holds a fraction $${1 - p.eps}^{${p.d}} = ${N(Math.pow(1 - p.eps, p.d), 4)}$, and the shell holds $${N(1 - Math.pow(1 - p.eps, p.d), 4)}$. ${p.d >= 100 ? "Essentially all of the ball is peel." : "Even in 10 dimensions a thin shell holds a noticeable share."} Once $\eps d \gg 1$ the shell is everything: $1 - (1-\eps)^d \ge 1 - e^{-\eps d}$.`,
+      hints: [
+        T`Volume scales like the $d$-th power of the radius. The ball of radius $1 - \eps$ has $(1-\eps)^d$ times the volume of the unit ball.`,
+        (p) => T`So the shell holds the rest, $1 - (1 - ${p.eps})^{${p.d}}$. You can use $(1 - \eps)^d \approx e^{-\eps d}$.`,
+      ],
+      solution: (p) => T`Volume scales like the $d$-th power of the radius, so the inner ball of radius $${1 - p.eps}$ holds a fraction $${1 - p.eps}^{${p.d}} = ${N(Math.pow(1 - p.eps, p.d), 4)}$, and the shell holds $${N(1 - Math.pow(1 - p.eps, p.d), 4)}$. ${p.d >= 100 ? "Essentially all of the ball is peel." : "Even in 10 dimensions a thin shell holds a noticeable share."} Once $\eps d \gg 1$ the shell is everything, since $1 - (1-\eps)^d \ge 1 - e^{-\eps d}$.`,
       visual: (el, p) => curves(el, {
         x: { min: 1, max: 3000, log: true, label: "dimension d" },
         y: { min: 0, max: 1.02, label: `fraction of the ball within ${p.eps} of the surface` },
@@ -116,104 +140,39 @@ export default {
           teaser: "How much of the cube does its inscribed ball fill?",
           level: 2,
           gen: (r) => ({ d: r.pick([10, 20]) }),
-          prompt: (p) => T`What fraction of the cube $[-1, 1]^{${p.d}}$ is occupied by the unit ball inside it? (In 2D it's $\pi/4 \approx 79\%$, in 3D about $52\%$.)`,
+          prompt: (p) => T`What fraction of the cube $[-1, 1]^{${p.d}}$ is occupied by the unit ball inside it? In 2D it's $\pi/4 \approx 79\%$, and in 3D about $52\%$.`,
           answer: {
             type: "choice",
             options: (p) => (p.d === 10 ? ["about 40%", "about 10%", "about 0.25%", T`about $10^{-8}$`] : ["about 10%", "about 1%", T`about $10^{-4}$`, T`about $2\times 10^{-8}$`]),
             correct: (p) => (p.d === 10 ? 2 : 3),
-            why: [T`Much smaller: $V_d = \pi^{d/2}/(d/2)!$ while the cube's volume is $2^d$.`, T`Still too big: compare $\pi^{d/2}/(d/2)!$ with $2^d$.`, null, null],
+            why: [T`Much smaller. $V_d = \pi^{d/2}/(d/2)!$ while the cube's volume is $2^d$.`, T`Still too big. Compare $\pi^{d/2}/(d/2)!$ with $2^d$.`, null, null],
           },
-          hints: [(p) => T`$V_{${p.d}} = \pi^{${p.d / 2}}/${p.d / 2}!$ (with $\pi^5 \approx 306$), and the cube has volume $2^{${p.d}}$.`],
-          solution: (p) => T`$V_{${p.d}} = \pi^{${p.d / 2}}/${p.d / 2}! \approx ${N(ballVol(p.d), 4)}$, and the cube has volume $2^{${p.d}} = ${N(2 ** p.d)}$, so the ball fills $${N(ballVol(p.d) / 2 ** p.d, 3)}$ of it. In 2D it's $\pi/4 \approx 79\%$, in 3D $52\%$. In high dimension nearly all of the cube's volume is out in the corners, at distance up to $\sqrt d$ from the centre.`,
+          hints: [
+            (p) => T`The ball has volume $V_{${p.d}} = \pi^{${p.d / 2}}/${p.d / 2}!$, and the cube has volume $2^{${p.d}}$.`,
+            (p) => (p.d === 10 ? T`$\pi^5 \approx 306$, $5! = 120$ and $2^{10} = 1024$.` : T`$\pi^{10} \approx 9.4\times 10^4$, $10! \approx 3.6\times 10^6$ and $2^{20} \approx 10^6$.`),
+          ],
+          solution: (p) => T`$V_{${p.d}} = \pi^{${p.d / 2}}/${p.d / 2}! \approx ${N(ballVol(p.d), 4)}$, and the cube has volume $2^{${p.d}} = ${N(2 ** p.d)}$, so the ball fills $${N(ballVol(p.d) / 2 ** p.d, 3)}$ of it. In 2D it's $\pi/4 \approx 79\%$, and in 3D $52\%$. In high dimension nearly all of the cube's volume is out in the corners, at distance up to $\sqrt d$ from the centre.`,
           takeaway: "Cubes are mostly corners.",
         },
         {
           id: "center-ball",
           title: "The ball that pokes out of its box",
-          teaser: "A classic: a ball that escapes the box built around it.",
-          level: 3,
-          prompt: () => T`In the cube $[-1,1]^d$, place $2^d$ balls of radius $\tfrac12$, one in each orthant, centred at $(\pm\tfrac12, \dots, \pm\tfrac12)$; each touches its neighbours and the cube's faces. Now put a ball at the origin just touching all of them. What is the smallest $d$ for which this central ball sticks out of the cube?`,
+          teaser: "A classic, with a ball that escapes the box built around it.",
+          level: 2,
+          prompt: () => T`In the cube $[-1,1]^d$, place $2^d$ balls of radius $\tfrac12$, one in each orthant, centred at $(\pm\tfrac12, \dots, \pm\tfrac12)$. Each touches its neighbours and the cube's faces. Now put a ball at the origin just touching all of them. What is the smallest $d$ for which this central ball sticks out of the cube?`,
           answer: { type: "number", int: true, value: () => 10 },
-          hints: [T`The distance from the origin to a corner ball's centre is $\sqrt{d}/2$.`, T`The central ball has radius $\sqrt d/2 - 1/2$. When does that exceed $1$?`],
-          solution: () => T`The central ball's radius is $\frac{\sqrt d}{2} - \frac12$. It reaches the cube's faces when this equals $1$, i.e. $\sqrt d = 3$, $d = 9$, and pokes out for $d \ge 10$. In 2D the central circle has radius $0.21$; in dimension $100$ it has radius $4.5$, four and a half times the cube's half-width, even though it is "surrounded" by the corner balls. The corner balls hug the corners, and the corners are far away.`,
+          hints: [
+            T`The distance from the origin to a corner ball's centre is $\sqrt{d \cdot (1/2)^2} = \sqrt{d}/2$.`,
+            T`So the central ball has radius $\sqrt d/2 - 1/2$. It sticks out once that exceeds $1$, the cube's half-width.`,
+          ],
+          solution: () => T`The central ball's radius is $\frac{\sqrt d}{2} - \frac12$. It reaches the cube's faces when this equals $1$, that is at $\sqrt d = 3$ or $d = 9$, and it pokes out for $d \ge 10$. In 2D the central circle has radius $0.21$. In dimension $100$ it has radius $4.5$, four and a half times the cube's half-width, even though it is "surrounded" by the corner balls. The corner balls hug the corners, and the corners are far away.`,
           visual: (el) => curves(el, {
             x: { min: 1, max: 30, int: true, label: "dimension d" },
             y: { min: 0, max: 2.5, label: "radius" },
             fns: [{ label: "central ball radius √d/2 − 1/2", color: "var(--s1)", f: (d) => Math.sqrt(d) / 2 - 0.5 }],
             marks: [{ type: "hline", y: 1, label: "the cube's half-width", color: "var(--s2)" }, { type: "vline", x: 9, label: "d = 9", color: "var(--ink-3)", width: 1 }],
           }),
-          takeaway: T`Distances to corners grow like $\sqrt d$; low-dimensional pictures badly underestimate them.`,
-        },
-      ],
-    },
-
-    {
-      id: "orthogonal",
-      title: "Two random directions",
-      level: 2,
-      gen: (r) => ({ d: r.pick([100, 1e4, 1e6]) }),
-      prompt: (p) => T`Two independent uniformly random unit vectors in $\R^{${N(p.d)}}$. The angle between them is close to $90°$. What is its standard deviation, in degrees? (Use $\langle u,v \rangle \approx N(0, 1/d)$.)`,
-      answer: { type: "number", approx: true, tol: 0.03, value: (p) => 180 / Math.PI / Math.sqrt(p.d) },
-      hints: [T`Near $90°$, $\theta \approx 90° - \frac{180}{\pi}\langle u,v\rangle$.`],
-      solution: (p) => T`$\langle u,v\rangle$ has standard deviation $1/\sqrt d = ${N(1 / Math.sqrt(p.d), 3)}$, and $\arccos(x) \approx \frac\pi2 - x$, so the angle's standard deviation is $\frac{180}{\pi\sqrt d} \approx ${N(180 / Math.PI / Math.sqrt(p.d), 3)}°$. In $${N(p.d)}$ dimensions, two random directions are perpendicular to within ${p.d >= 1e4 ? "a fraction of a degree" : "a few degrees"}.`,
-      check: (p, r) => {
-        const d = Math.min(p.d, 400);
-        const xs = [];
-        for (let t = 0; t < 3000; t++) {
-          let uu = 0, vv = 0, uv = 0;
-          for (let i = 0; i < d; i++) { const a = r.normal(), b = r.normal(); uu += a * a; vv += b * b; uv += a * b; }
-          xs.push((Math.acos(uv / Math.sqrt(uu * vv)) * 180) / Math.PI);
-        }
-        const m = xs.reduce((a, b) => a + b, 0) / xs.length;
-        const sd = Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
-        return { value: (sd * Math.sqrt(d)) / Math.sqrt(p.d), tol: 0.05 };
-      },
-      takeaway: T`Random unit vectors: $\langle u,v\rangle = \pm 1/\sqrt d$.`,
-      followups: [
-        {
-          id: "many-orthogonal",
-          title: "How many nearly perpendicular directions?",
-          teaser: "How many directions can be pairwise almost perpendicular?",
-          level: 3,
-          prompt: () => T`In $\R^{10{,}000}$, you pick $N$ random unit vectors. Using $\Pr[|\langle u,v\rangle| \ge 0.1] \le 2e^{-d(0.1)^2/2}$ and a union bound over pairs, roughly how large can $N$ be while all pairs still have $|\langle u, v\rangle| < 0.1$ with good probability?`,
-          answer: {
-            type: "choice",
-            options: () => ["About 10,000, the dimension", "About a million", "Tens of billions", T`About $10^{100}$`],
-            correct: () => 2,
-            why: [T`Exactly orthogonal vectors are limited to $d$; nearly orthogonal ones are not.`, T`Do the union bound: $N^2 e^{-50} < 1$.`, null, T`Do the union bound: $N^2 e^{-50} < 1$.`],
-          },
-          hints: [T`You need about $N^2 e^{-d\eps^2/2} < 1$, with $d\eps^2/2 = 50$.`],
-          solution: () => T`$N^2\cdot e^{-50} \lesssim 1$ gives $N \approx e^{25} \approx 7\times 10^{10}$. Only $10^4$ vectors can be exactly orthogonal, but tens of billions can be orthogonal to within $\cos^{-1}(0.1) \approx 84°$. This exponential packing is what makes JL, sparse recovery and many lower bounds work.`,
-          takeaway: T`$e^{\Theta(\eps^2 d)}$ directions are pairwise $\eps$-orthogonal.`,
-        },
-      ],
-    },
-
-    {
-      id: "jl",
-      title: "How many dimensions do you need?",
-      level: 2,
-      gen: (r) => ({ n: r.pick([1e4, 1e6, 1e9]), eps: r.pick([0.1, 0.2]) }),
-      prompt: (p) => T`You have $n = ${N(p.n)}$ points in $\R^{d}$ with $d$ huge. With the Johnson–Lindenstrauss bound $k \ge \frac{4\ln n}{\eps^2/2 - \eps^3/3}$, how many dimensions $k$ suffice to preserve every pairwise squared distance to within a factor $1 \pm ${p.eps}$?`,
-      answer: { type: "number", approx: true, tol: 0.01, value: (p) => jlK(p.n, p.eps) },
-      hints: [(p) => T`$\ln n = ${N(Math.log(p.n), 4)}$.`],
-      solution: (p) => T`$k \ge \frac{4\cdot ${N(Math.log(p.n), 4)}}{${p.eps}^2/2 - ${p.eps}^3/3} = ${N(jlK(p.n, p.eps))}$. For ${N(p.n)} points that's a big saving if they started in, say, a million dimensions, and none if they started in 100: JL is about the number of points, not the ambient dimension. The $1/\eps^2$ dependence is tight (Larsen–Nelson), so the bound is far from free for small $\eps$.`,
-      takeaway: T`JL: $k = O(\log n/\eps^2)$, independent of $d$.`,
-      followups: [
-        {
-          id: "jl-d",
-          title: "Does the original dimension matter?",
-          teaser: "What happens if the points started in a trillion dimensions?",
-          level: 1,
-          prompt: (p) => T`If the same $${N(p.n)}$ points had started in $\R^{10^{12}}$ instead, the required $k$ would`,
-          answer: {
-            type: "choice",
-            options: () => ["be unchanged", T`grow like $\log d$`, T`grow like $\sqrt d$`, T`grow linearly in $d$`],
-            correct: () => 0,
-            why: [null, T`Look at the bound: $d$ doesn't appear in it.`, T`Look at the bound: $d$ doesn't appear in it.`, T`Look at the bound: $d$ doesn't appear in it.`],
-          },
-          solution: () => T`Unchanged. The proof only looks at the $\binom n2$ difference vectors: each is a single direction, and a random projection preserves the length of any single vector with probability $1 - e^{-\Theta(\eps^2 k)}$, whatever $d$ is. The $n$ points span at most an $n$-dimensional subspace anyway.`,
-          takeaway: "JL depends on the number of points, never on the ambient dimension.",
+          takeaway: T`Distances to corners grow like $\sqrt d$, and low-dimensional pictures badly underestimate them.`,
         },
       ],
     },
@@ -226,12 +185,15 @@ export default {
       prompt: (p) => T`Let $g \sim N(0, I_d)$ with $d = ${N(p.d)}$. Its length $\|g\|$ is close to $\sqrt d = ${N(Math.sqrt(p.d))}$. What is the standard deviation of $\|g\|$?`,
       answer: {
         type: "number", approx: true, tol: 0.01, value: (p) => normSD(p.d),
-        traps: [{ value: (p) => Math.sqrt(2 * p.d), say: T`That's the standard deviation of $\|g\|^2$. You want $\|g\|$ itself.` }, { value: () => 1, say: "Close, but compute it: it's the delta method applied to the square root." }],
+        traps: [{ value: (p) => Math.sqrt(2 * p.d), say: T`That's the standard deviation of $\|g\|^2$. You want $\|g\|$ itself.` }, { value: () => 1, say: "Close, but compute it with the delta method applied to the square root." }],
       },
-      hints: [T`$\Var[\|g\|^2] = 2d$ (a sum of $d$ independent $\chi^2_1$ terms, each with variance $2$).`, T`Delta method: if $Y = \|g\|^2 \approx d$, then $\sqrt Y \approx \sqrt d + \frac{Y - d}{2\sqrt d}$.`],
-      solution: (p) => T`$\|g\|^2$ has mean $d$ and variance $2d$. By the delta method, $\|g\| \approx \sqrt d + \frac{\|g\|^2 - d}{2\sqrt d}$, whose standard deviation is $\frac{\sqrt{2d}}{2\sqrt d} = \frac{1}{\sqrt 2} \approx 0.707$. (Exactly: $${N(normSD(p.d), 5)}$.)
+      hints: [
+        T`$\|g\|^2$ is a sum of $d$ independent $\chi^2_1$ terms, each with variance $2$, so $\Var[\|g\|^2] = 2d$.`,
+        T`Use the delta method. If $Y = \|g\|^2 \approx d$, then $\sqrt Y \approx \sqrt d + \frac{Y - d}{2\sqrt d}$, so the standard deviation gets divided by $2\sqrt d$.`,
+      ],
+      solution: (p) => T`$\|g\|^2$ has mean $d$ and variance $2d$. By the delta method, $\|g\| \approx \sqrt d + \frac{\|g\|^2 - d}{2\sqrt d}$, whose standard deviation is $\frac{\sqrt{2d}}{2\sqrt d} = \frac{1}{\sqrt 2} \approx 0.707$. The exact value is $${N(normSD(p.d), 5)}$.
 
-      The length's spread doesn't grow with $d$ at all: a Gaussian vector in a million dimensions has length $1000 \pm 0.7$. Gaussian space is a thin shell.`,
+      The length's spread doesn't grow with $d$ at all. A Gaussian vector in a million dimensions has length $1000 \pm 0.7$, so Gaussian space is a thin shell.`,
       check: (p, r) => {
         const d = Math.min(p.d, 400);
         const xs = [];
@@ -263,9 +225,96 @@ export default {
           level: 1,
           prompt: () => T`For two independent $g, h \sim N(0, I_d)$ with $d$ large, what does the ratio $\|g - h\|/\|g\|$ concentrate around?`,
           answer: { type: "number", approx: true, tol: 0.005, value: () => Math.SQRT2 },
-          hints: [T`$g - h \sim N(0, 2I_d)$.`],
-          solution: () => T`$g - h \sim N(0, 2I_d)$, so $\|g - h\| \approx \sqrt{2d}$ while $\|g\| \approx \sqrt d$: the ratio tends to $\sqrt 2 \approx 1.414$. Two random points on a thin shell of radius $\sqrt d$ that are orthogonal as vectors are at distance $\sqrt 2$ times the radius. Every pair in a random Gaussian cloud is at nearly the same distance, which is why nearest-neighbour search in high dimension is hard without structure.`,
+          hints: [
+            T`$g - h$ is Gaussian with covariance $2I_d$.`,
+            T`So $\|g - h\| \approx \sqrt{2d}$, while $\|g\| \approx \sqrt d$.`,
+          ],
+          solution: () => T`$g - h \sim N(0, 2I_d)$, so $\|g - h\| \approx \sqrt{2d}$ while $\|g\| \approx \sqrt d$, and the ratio tends to $\sqrt 2 \approx 1.414$. Two random points on a thin shell of radius $\sqrt d$ are orthogonal as vectors, so they are at distance $\sqrt 2$ times the radius. Every pair in a random Gaussian cloud is at nearly the same distance, which is why nearest-neighbour search in high dimension is hard without structure.`,
           takeaway: "In a random high-dimensional cloud, all pairwise distances are nearly equal.",
+        },
+      ],
+    },
+
+    {
+      id: "orthogonal",
+      title: "Two random directions",
+      level: 2,
+      gen: (r) => ({ d: r.pick([100, 1e4, 1e6]) }),
+      prompt: (p) => T`Take two independent uniformly random unit vectors in $\R^{${N(p.d)}}$. The angle between them is close to $90°$. What is its standard deviation, in degrees? Use $\langle u,v \rangle \approx N(0, 1/d)$.`,
+      answer: { type: "number", approx: true, tol: 0.03, value: (p) => 180 / Math.PI / Math.sqrt(p.d) },
+      hints: [
+        (p) => T`The inner product has standard deviation $1/\sqrt d = ${N(1 / Math.sqrt(p.d), 3)}$.`,
+        T`Near $90°$, $\arccos(x) \approx \frac\pi2 - x$, so the angle in degrees is about $90° - \frac{180}{\pi}\langle u,v\rangle$.`,
+      ],
+      solution: (p) => T`$\langle u,v\rangle$ has standard deviation $1/\sqrt d = ${N(1 / Math.sqrt(p.d), 3)}$, and $\arccos(x) \approx \frac\pi2 - x$, so the angle's standard deviation is $\frac{180}{\pi\sqrt d} \approx ${N(180 / Math.PI / Math.sqrt(p.d), 3)}°$. In $${N(p.d)}$ dimensions, two random directions are perpendicular to within ${p.d >= 1e4 ? "a fraction of a degree" : "a few degrees"}.`,
+      check: (p, r) => {
+        const d = Math.min(p.d, 400);
+        const xs = [];
+        for (let t = 0; t < 3000; t++) {
+          let uu = 0, vv = 0, uv = 0;
+          for (let i = 0; i < d; i++) { const a = r.normal(), b = r.normal(); uu += a * a; vv += b * b; uv += a * b; }
+          xs.push((Math.acos(uv / Math.sqrt(uu * vv)) * 180) / Math.PI);
+        }
+        const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+        const sd = Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
+        return { value: (sd * Math.sqrt(d)) / Math.sqrt(p.d), tol: 0.05 };
+      },
+      takeaway: T`Random unit vectors have $\langle u,v\rangle = \pm 1/\sqrt d$.`,
+      followups: [
+        {
+          id: "many-orthogonal",
+          title: "How many nearly perpendicular directions?",
+          teaser: "How many directions can be pairwise almost perpendicular?",
+          level: 2,
+          prompt: () => T`In $\R^{10{,}000}$, you pick $N$ random unit vectors. Using $\Pr[|\langle u,v\rangle| \ge 0.1] \le 2e^{-d(0.1)^2/2}$ and a union bound over pairs, roughly how large can $N$ be while all pairs still have $|\langle u, v\rangle| < 0.1$ with good probability?`,
+          answer: {
+            type: "choice",
+            options: () => ["About 10,000, the dimension", "About a million", "Tens of billions", T`About $10^{100}$`],
+            correct: () => 2,
+            why: [T`Exactly orthogonal vectors are limited to $d$, but nearly orthogonal ones are not.`, T`Do the union bound. You need $N^2 e^{-50} < 1$.`, null, T`Do the union bound. You need $N^2 e^{-50} < 1$.`],
+          },
+          hints: [
+            T`There are about $N^2/2$ pairs, each bad with probability about $e^{-d\eps^2/2} = e^{-50}$. You need $N^2 e^{-50} \lesssim 1$.`,
+            T`That gives $N \approx e^{25}$. Convert to a power of ten using $\ln 10 \approx 2.3$.`,
+          ],
+          solution: () => T`$N^2\cdot e^{-50} \lesssim 1$ gives $N \approx e^{25} \approx 7\times 10^{10}$. Only $10^4$ vectors can be exactly orthogonal, but tens of billions can be orthogonal to within $\cos^{-1}(0.1) \approx 84°$. This exponential packing is what makes JL, sparse recovery and many lower bounds work.`,
+          takeaway: T`$e^{\Theta(\eps^2 d)}$ directions can be pairwise $\eps$-orthogonal.`,
+        },
+      ],
+    },
+
+    {
+      id: "jl",
+      title: "How many dimensions do you need?",
+      level: 2,
+      gen: (r) => ({ n: r.pick([1e4, 1e6, 1e9]), eps: r.pick([0.1, 0.2]) }),
+      prompt: (p) => T`You have $n = ${N(p.n)}$ points in $\R^{d}$ with $d$ huge. With the Johnson–Lindenstrauss bound $k \ge \frac{4\ln n}{\eps^2/2 - \eps^3/3}$, how many dimensions $k$ suffice to preserve every pairwise squared distance to within a factor $1 \pm ${p.eps}$?`,
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => jlK(p.n, p.eps) },
+      hints: [
+        (p) => T`$\ln n = ${N(Math.log(p.n), 4)}$.`,
+        (p) => T`The denominator is $${p.eps}^2/2 - ${p.eps}^3/3 = ${N(p.eps * p.eps / 2 - p.eps ** 3 / 3, 4)}$.`,
+      ],
+      solution: (p) => T`$k \ge \frac{4\cdot ${N(Math.log(p.n), 4)}}{${p.eps}^2/2 - ${p.eps}^3/3} = ${N(jlK(p.n, p.eps))}$. For ${N(p.n)} points that's a big saving if they started in, say, a million dimensions, and none if they started in 100. JL is about the number of points, not the ambient dimension. The $1/\eps^2$ dependence is tight (Larsen and Nelson), so the bound is far from free for small $\eps$.`,
+      takeaway: T`JL needs $k = O(\log n/\eps^2)$ dimensions, independent of $d$.`,
+      followups: [
+        {
+          id: "jl-d",
+          title: "Does the original dimension matter?",
+          teaser: "What happens if the points started in a trillion dimensions?",
+          level: 1,
+          prompt: (p) => T`If the same $${N(p.n)}$ points had started in $\R^{10^{12}}$ instead, the required $k$ would`,
+          answer: {
+            type: "choice",
+            options: () => ["be unchanged", T`grow like $\log d$`, T`grow like $\sqrt d$`, T`grow linearly in $d$`],
+            correct: () => 0,
+            why: [null, T`Look at the bound. $d$ doesn't appear in it.`, T`Look at the bound. $d$ doesn't appear in it.`, T`Look at the bound. $d$ doesn't appear in it.`],
+          },
+          hints: [
+            T`Look at the bound. Which quantities does $k$ depend on?`,
+            T`The proof only looks at the $\binom n2$ difference vectors, one direction each.`,
+          ],
+          solution: () => T`Unchanged. The proof only looks at the $\binom n2$ difference vectors. Each is a single direction, and a random projection preserves the length of any single vector with probability $1 - e^{-\Theta(\eps^2 k)}$, whatever $d$ is. The $n$ points span at most an $n$-dimensional subspace anyway.`,
+          takeaway: "JL depends on the number of points, never on the ambient dimension.",
         },
       ],
     },
