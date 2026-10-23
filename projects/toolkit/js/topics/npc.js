@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=d4f0b3a368e8";
-import { controls, stats, div } from "../widgets.js?v=d4f0b3a368e8";
-import { drawGraph } from "../viz/graphs.js?v=d4f0b3a368e8";
+import { rng as makeRng } from "../num.js?v=0daf00d67874";
+import { controls, stats, div } from "../widgets.js?v=0daf00d67874";
+import { drawGraph } from "../viz/graphs.js?v=0daf00d67874";
 
 const T = String.raw;
 

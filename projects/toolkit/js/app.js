@@ -1,25 +1,21 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=d4f0b3a368e8";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=d4f0b3a368e8";
-import { tex, escapeHtml } from "./tex.js?v=d4f0b3a368e8";
-import { store, progress } from "./store.js?v=d4f0b3a368e8";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=0daf00d67874";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=0daf00d67874";
+import { tex, escapeHtml } from "./tex.js?v=0daf00d67874";
+import { store, progress } from "./store.js?v=0daf00d67874";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
 let set = null; // the running practice set
 
 const ICONS = {
-  auto: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
-  light: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>',
-  dark: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
   arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
 };
 
 // ------------------------------------------------------------ boot
 
 async function boot() {
-  wireTheme();
   const k = document.getElementById("katex-js");
   if (!window.katex && k) {
     await new Promise((res) => {
@@ -30,26 +26,6 @@ async function boot() {
   }
   window.addEventListener("hashchange", route);
   route();
-}
-
-function wireTheme() {
-  const btn = document.getElementById("theme-btn");
-  const order = ["auto", "light", "dark"];
-  let mode = store.get("theme", "auto");
-  const apply = () => {
-    if (mode === "auto") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = mode;
-    btn.innerHTML = ICONS[mode];
-    const label = { auto: "Theme follows the system", light: "Light theme", dark: "Dark theme" }[mode];
-    btn.title = label;
-    btn.setAttribute("aria-label", `${label}. Click to change.`);
-  };
-  btn.addEventListener("click", () => {
-    mode = order[(order.indexOf(mode) + 1) % order.length];
-    store.set("theme", mode);
-    apply();
-  });
-  apply();
 }
 
 // ------------------------------------------------------------ routing
@@ -110,9 +86,10 @@ function renderHome() {
       <p class="eyebrow">Problems for theory students</p>
       <h1>The tools that papers use without comment, learned by using them.</h1>
       <p>Concentration bounds, distributions and their limits, estimation, asymptotics, random walks and spectra,
-      Fourier analysis, online learning and information theory. Each topic has a short explainer with an interactive
-      plot, then problems that make you use it. Most problems end in follow-ups that show something you would
-      only notice by working examples.</p>
+      Fourier analysis from Boolean functions to the FFT, information theory, online learning and sketching,
+      linear and semidefinite programming, and complexity from decidability and NP-completeness to PCP.
+      Each topic has a short explainer with a worked example and an interactive plot, then problems that make
+      you use it. Most problems end in follow-ups that show something you would only notice by working examples.</p>
       <div class="hero-actions">
         <a class="btn primary big" href="#/practice">Mixed practice ${ICONS.arrow}</a>
         <a class="btn ghost big" href="#/t/chernoff">Start with Chernoff</a>
