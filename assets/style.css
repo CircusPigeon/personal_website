@@ -190,16 +190,10 @@ footer {
     align-items: center;
 }
 
-/* Beside it, just as faint: the Ballpark, Hardness and Toolkit logos (and
-   BREAKOWT's, in the left corner), drawn in the same white so they read as
-   more marks in the grid. The footer is the only place these pages are
-   linked from. */
-/* BREAKOWT sits alone in the opposite corner. */
-.footer-doodles-left {
-    right: auto;
-    left: 0.6rem;
-}
-
+/* Around it, just as faint, the BREAKOWT, Ballpark, Hardness and Toolkit
+   logos (BREAKOWT first, then 20 squared, then the rest), drawn in the same
+   white so they read as more marks in the grid. The footer is the only place
+   these pages are linked from. */
 .footer-doodle svg {
     display: block;
     width: 0.95rem;
