@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=b17bf302f8b5";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=b17bf302f8b5";
-import { tex, escapeHtml } from "./tex.js?v=b17bf302f8b5";
-import { store, progress } from "./store.js?v=b17bf302f8b5";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=d4f0b3a368e8";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=d4f0b3a368e8";
+import { tex, escapeHtml } from "./tex.js?v=d4f0b3a368e8";
+import { store, progress } from "./store.js?v=d4f0b3a368e8";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -243,7 +243,7 @@ function renderSetup() {
   const sel = new Set(store.get("sel", TOPICS.map((t) => t.id)).filter((id) => byId[id]));
   // Tricky problems are opt-in. (A new key, so earlier saved choices don't keep them on.)
   const levels = new Set(store.get("levels.v2", [1, 2]));
-  let len = store.get("len", 5);
+  let len = store.get("len", 5); // null while the box is empty or invalid
   screen.innerHTML = `
     <section class="card setup">
       <p class="eyebrow">Mixed practice</p>
@@ -264,7 +264,13 @@ function renderSetup() {
       </div>
       <div class="setup-row">
         <div class="setup-row-head"><h3>Length</h3></div>
-        <div class="segs" id="len">${[5, 10, 20].map((n) => `<button type="button" data-n="${n}" class="${n === len ? "on" : ""}">${n} problems</button>`).join("")}</div>
+        <div class="len-pick">
+          <button type="button" class="len-step" data-step="-1" aria-label="One fewer">−</button>
+          <input type="number" id="len" min="1" step="1" inputmode="numeric" value="${len}" aria-label="Number of problems">
+          <button type="button" class="len-step" data-step="1" aria-label="One more">+</button>
+          <span class="len-unit">problems</span>
+          <button type="button" class="link-btn" id="lenAll">All that match</button>
+        </div>
       </div>
       <div class="setup-foot">
         <span class="setup-count" id="count"></span>
@@ -281,15 +287,16 @@ function renderSetup() {
       b.classList.toggle("on", levels.has(+b.dataset.l));
       b.setAttribute("aria-pressed", levels.has(+b.dataset.l));
     });
-    screen.querySelectorAll("[data-n]").forEach((b) => b.classList.toggle("on", +b.dataset.n === len));
     const n = pool().length;
-    document.getElementById("count").textContent = n
-      ? `${n} problem${n === 1 ? "" : "s"} match · a set of ${Math.min(n, len)}`
-      : "Pick at least one topic and one difficulty.";
-    document.getElementById("start").disabled = n === 0;
+    document.getElementById("count").textContent = !n
+      ? "Pick at least one topic and one difficulty."
+      : !len
+        ? "Enter how many problems you want."
+        : `${n} problem${n === 1 ? "" : "s"} match · a set of ${Math.min(n, len)}${len > n ? `, since only ${n} match` : ""}`;
+    document.getElementById("start").disabled = n === 0 || !len;
     store.set("sel", [...sel]);
     store.set("levels.v2", [...levels]);
-    store.set("len", len);
+    if (len) store.set("len", len);
   };
   screen.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {
     const id = b.dataset.t;
@@ -307,7 +314,16 @@ function renderSetup() {
     if (levels.has(l)) levels.delete(l); else levels.add(l);
     paint();
   }));
-  screen.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => { len = +b.dataset.n; paint(); }));
+  const lenBox = document.getElementById("len");
+  const setLen = (v) => { len = v; lenBox.value = v; paint(); };
+  lenBox.addEventListener("input", () => {
+    const v = Number(lenBox.value);
+    len = Number.isInteger(v) && v >= 1 ? v : null;
+    paint();
+  });
+  lenBox.addEventListener("keydown", (e) => { if (e.key === "Enter" && !document.getElementById("start").disabled) document.getElementById("start").click(); });
+  screen.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => setLen(Math.max(1, (len || 0) + +b.dataset.step))));
+  document.getElementById("lenAll").addEventListener("click", () => setLen(Math.max(1, pool().length)));
   document.getElementById("all").addEventListener("click", () => { TOPICS.forEach((t) => sel.add(t.id)); paint(); });
   document.getElementById("none").addEventListener("click", () => { sel.clear(); paint(); });
   document.getElementById("start").addEventListener("click", () => startSet([...sel], [...levels], len, { title: "Mixed practice" }));

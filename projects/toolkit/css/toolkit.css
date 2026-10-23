@@ -273,6 +273,20 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; line-height: 
 .area-chips .area-name:hover { color: var(--ink); }
 .setup-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; flex-wrap: wrap; }
 .setup-count { color: var(--ink-3); font-size: 0.85rem; }
+.len-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.len-pick input {
+  width: 4.6em; padding: 7px 8px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--card-2); color: var(--ink); font: inherit; font-weight: 600; text-align: center;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.len-pick input::-webkit-inner-spin-button, .len-pick input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.len-pick input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+.len-step {
+  width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card-2);
+  color: var(--ink); font-size: 1.1rem; line-height: 1; cursor: pointer;
+}
+.len-step:hover { border-color: var(--ink-3); }
+.len-unit { color: var(--ink-2); font-size: 0.92rem; margin-right: 6px; }
 
 .segs { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); gap: 2px; }
 .segs button {
