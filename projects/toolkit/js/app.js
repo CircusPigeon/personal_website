@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=1c393a4001c2";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=1c393a4001c2";
-import { tex, escapeHtml } from "./tex.js?v=1c393a4001c2";
-import { store, progress } from "./store.js?v=1c393a4001c2";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=b17bf302f8b5";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=b17bf302f8b5";
+import { tex, escapeHtml } from "./tex.js?v=b17bf302f8b5";
+import { store, progress } from "./store.js?v=b17bf302f8b5";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -40,7 +40,7 @@ function wireTheme() {
     if (mode === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = mode;
     btn.innerHTML = ICONS[mode];
-    const label = { auto: "Theme: follows the system", light: "Theme: light", dark: "Theme: dark" }[mode];
+    const label = { auto: "Theme follows the system", light: "Light theme", dark: "Dark theme" }[mode];
     btn.title = label;
     btn.setAttribute("aria-label", `${label}. Click to change.`);
   };
@@ -181,7 +181,7 @@ function renderTopic(t, tab) {
         <a class="btn primary" href="#/go/${t.id}">Work through them ${ICONS.arrow}</a>
         <a class="btn ghost" href="#/t/${t.id}/problems">Pick one</a>
       </div>
-      ${t.seeAlso?.length ? `<div class="see-also">See also: ${t.seeAlso.filter((id) => byId[id]).map((id) => `<a href="#/t/${id}">${tex(byId[id].name)}</a>`).join(" · ")}</div>` : ""}
+      ${t.seeAlso?.length ? `<div class="see-also">See also ${t.seeAlso.filter((id) => byId[id]).map((id) => `<a href="#/t/${id}">${tex(byId[id].name)}</a>`).join(" · ")}</div>` : ""}
     </div>`;
   if (L.playground) {
     try {
@@ -196,7 +196,7 @@ function renderProblemList(t, body) {
   const prog = progress();
   body.innerHTML = `
     <div class="prob-list-head">
-      <p>Green: solved first try. Amber: solved with hints or retries. Grey: solution shown.</p>
+      <p>Green means solved on the first try, amber means solved with hints or retries, and grey means the solution was shown.</p>
       <a class="btn primary small" href="#/go/${t.id}">Work through all ${ICONS.arrow}</a>
     </div>
     <div class="prob-list">${t.problems.map((pr) => `
@@ -415,7 +415,7 @@ function renderSummary() {
     <section class="card summary">
       <p class="eyebrow">${escapeHtml(set.title || "Practice")}</p>
       <div><span class="big">${solved}</span> <span class="of">/ ${n} first try</span></div>
-      <p class="muted">${hinted ? `${hinted} more with hints or retries. ` : ""}Revisit any of them below; follow-ups stay available on each problem's page.</p>
+      <p class="muted">${hinted ? `${hinted} more with hints or retries. ` : ""}Revisit any of them below. Follow-ups stay available on each problem's page.</p>
       <ul class="recap">${set.items.map((it, k) => `
         <li>${statusIcon(set.results[k])}<span><a href="#/t/${it.t.id}/p/${it.pr.id}">${tex(it.pr.title)}</a><br><span class="rt">${tex(it.t.name)}</span></span>${levelDots(it.pr.level || 2)}</li>`).join("")}
       </ul>

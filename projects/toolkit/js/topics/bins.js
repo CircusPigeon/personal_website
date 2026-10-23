@@ -1,8 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=1c393a4001c2";
-import { fmtTex as N, fmt } from "../format.js?v=1c393a4001c2";
-import { chart } from "../plot.js?v=1c393a4001c2";
-import { curves, pairedBars } from "../viz/pics.js?v=1c393a4001c2";
-import { controls, stats } from "../widgets.js?v=1c393a4001c2";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=b17bf302f8b5";
+import { fmtTex as N, fmt } from "../format.js?v=b17bf302f8b5";
+import { chart } from "../plot.js?v=b17bf302f8b5";
+import { curves, pairedBars } from "../viz/pics.js?v=b17bf302f8b5";
+import { controls, stats } from "../widgets.js?v=b17bf302f8b5";
+import { pow10, fromLog10 } from "../viz/tails.js?v=b17bf302f8b5";
 
 const T = String.raw;
 
@@ -88,6 +89,18 @@ export default {
         body: T`A given bin gets at least $k$ balls with probability about $\Pr[\Poi(1) \ge k] \approx \frac{1}{e\,k!}$. By the union bound, some bin gets $k$ balls with probability at most $n/k!$, which is small once $k! \gg n$. That means $k\ln k \gtrsim \ln n$, so $k \approx \ln n/\ln\ln n$. Conversely, near that $k$ the expected number of bins with load $k$ is large, and a second moment argument (or Poissonization) shows one exists.
 
         It grows very slowly. For $n = 10^6$ the maximum load is usually $9$ or $10$, and for $n = 10^{12}$ only about $14$.`,
+      },
+      {
+        title: "The power of two choices",
+        body: T`Let each ball look at two uniformly random bins and go into the less loaded one. The maximum load drops from about $\frac{\ln n}{\ln\ln n}$ to $\log_2\ln n + O(1)$. At $n = 10^6$ that is $4$ instead of $9$, and at $n = 10^{12}$ it is $5$ instead of $14$.
+
+        <b>Why it works.</b> Let $\beta_i$ be the fraction of bins with load at least $i$. A ball can only land at height $i + 1$ if <i>both</i> of its choices already have load at least $i$, which happens with probability $\beta_i^2$. There are $n$ balls, so about $n\beta_i^2$ of them land that high, and $\beta_{i+1} \lesssim \beta_i^2$. With one choice the same count gives $\beta_{i+1} \lesssim \beta_i/(i+1)$, which only shrinks the fractions by a factorial. Squaring at every level makes them doubly exponentially small instead. Since there are only $n$ balls, $\beta_2 \le \tfrac12$, so $\beta_i \le 2^{-2^{i-2}}$, and that drops below $1/n$ once $2^{i-2} > \log_2 n$, that is at $i \approx \log_2\log_2 n$. Turning this sketch into a proof is the layered induction of Azar, Broder, Karlin and Upfal, which needs a Chernoff bound at each level because $\beta_i$ is random.
+
+        <b>More choices help less.</b> With $d$ choices, $\beta_{i+1} \lesssim \beta_i^d$ and the maximum is $\frac{\ln\ln n}{\ln d} + O(1)$. Going from one choice to two is an exponential improvement, while going from two to four only halves the $\ln\ln n$ term. Vöcking showed that splitting the bins into $d$ groups, taking one choice from each group and breaking ties toward the leftmost group does better still, with maximum $\frac{\ln\ln n}{d\ln\phi_d} + O(1)$, where $\phi_2 \approx 1.618$ is the golden ratio.
+
+        <b>Many more balls than bins.</b> With $m \gg n$ balls and one choice, the fullest bin sits about $\sqrt{2(m/n)\ln n}$ above the average, a gap that keeps growing with $m$. With two choices the gap stays $\log_2\ln n + O(1)$ however many balls there are (Berenbrink, Czumaj, Steger and Vöcking). The second choice keeps correcting imbalance as it arises.
+
+        <b>Where it's used.</b> Load balancers that send each request to the less busy of two random servers, two-choice hashing with chains of length $O(\log\log n)$, and cuckoo hashing, which goes further by moving keys between their two cells so that every lookup takes at most two probes.`,
       },
       {
         title: "Why the union bound is often nearly exact",
@@ -468,6 +481,140 @@ export default {
           ],
           solution: () => T`$10^6\cdot\Pr[\Bin(10^6, 10^{-6}) \ge 10] \approx 10^6\cdot ${N(binomTailGE(1e6, 1e-6, 10), 3)} \approx ${N(1e6 * binomTailGE(1e6, 1e-6, 10), 3)}$. By Markov (the union bound), the probability that the maximum is at least $10$ is at most this, about $11\%$. The Poisson approximation says $1 - e^{-0.111} \approx 10.5\%$, so the union bound is almost exact in the tail.`,
           takeaway: T`$\Pr[\max \ge k] \le n\Pr[\text{one bin} \ge k]$, and in the tail this is nearly an equality.`,
+        },
+      ],
+    },
+
+    {
+      id: "twochoice",
+      title: "Squaring the tail",
+      level: 2,
+      prompt: () => T`In the two-choice process, a ball lands at height $i+1$ only if both of its bins already hold at least $i$ balls. So if a fraction $\beta$ of the bins have load at least $i$, only about $\beta^2$ of them reach load $i + 1$. Start from $\beta = \tfrac12$ and square once per level. After how many levels does $\beta$ first drop below $10^{-6}$?`,
+      answer: { type: "number", int: true, value: () => 5 },
+      hints: [
+        T`Write $\beta$ as a power of $2$. After $k$ squarings, $\beta = 2^{-2^k}$.`,
+        T`You need $2^{2^k} > 10^6 \approx 2^{20}$, so $2^k > 20$.`,
+      ],
+      solution: () => T`The values are $\tfrac14, \tfrac1{16}, \tfrac1{256}, \tfrac{1}{65536} \approx 1.5\times 10^{-5}$, and then $2^{-32} \approx 2.3\times 10^{-10}$. So it takes $5$ levels. In general it takes about $\log_2\log_2 n$ levels to get below $1/n$, because the exponent doubles at each level. With one choice the fraction only shrinks by a factor of about $i$ at level $i$, which takes $\frac{\ln n}{\ln\ln n}$ levels.
+
+      The chart shows both tails in a simulation of $10^5$ balls in $10^5$ bins. The one-choice tail bends down gently, and the two-choice tail falls off a cliff.`,
+      visual: (el) => {
+        const r = makeRng(4), n = 100000;
+        const one = new Int32Array(n), two = new Int32Array(n);
+        for (let b = 0; b < n; b++) {
+          one[(r() * n) | 0]++;
+          const j = (r() * n) | 0, k = (r() * n) | 0;
+          two[two[k] < two[j] ? k : j]++;
+        }
+        const tail = (loads) => {
+          const mx = Math.max(...loads), out = [];
+          for (let i = 1; i <= mx; i++) { let c = 0; for (const l of loads) if (l >= i) c++; out.push([i, Math.log10(c / n)]); }
+          return out;
+        };
+        chart(el, {
+          height: 240,
+          x: { min: 0.5, max: 9.5, int: true, label: "load i", name: "load" },
+          y: { min: -5.3, max: 0.2, label: "fraction of bins with load at least i", ticks: [0, -1, -2, -3, -4, -5], fmt: (v) => pow10(Math.round(v)), tipFmt: fromLog10 },
+          series: [
+            { label: "one choice", color: "var(--s2)", width: 2.5, data: tail(one) },
+            { label: "two choices", color: "var(--s1)", width: 2.5, data: tail(two) },
+          ],
+        });
+      },
+      takeaway: T`Two choices square the tail at every level, so the maximum load is $\log_2\ln n + O(1)$.`,
+      followups: [
+        {
+          id: "twochoice-trillion",
+          title: "A trillion bins",
+          teaser: "How much worse is it with a million times more bins?",
+          level: 1,
+          prompt: () => T`Now $n = 10^{12}$. Starting again from $\beta = \tfrac12$ and squaring once per level, after how many levels does $\beta$ first drop below $10^{-12}$?`,
+          answer: { type: "number", int: true, value: () => 6 },
+          hints: [
+            T`$10^{12} \approx 2^{40}$, so now you need $2^k > 40$.`,
+          ],
+          solution: () => T`$2^{-32} \approx 2.3\times 10^{-10}$ is not yet below $10^{-12}$, but $2^{-64} \approx 5\times 10^{-20}$ is, so it takes $6$ levels, one more than for a million bins. Squaring $n$ doubles $\log_2 n$, and the exponent doubles at every level, so squaring the number of bins adds exactly one level. With one choice, the fullest bin goes from about $9$ balls at a million bins to about $14$ at a trillion.`,
+          takeaway: "Squaring the number of bins adds one to the two-choice maximum load.",
+        },
+        {
+          id: "twochoice-d",
+          title: "More than two choices",
+          teaser: "If two choices are good, are four much better?",
+          level: 2,
+          prompt: () => T`With $d$ choices, a ball reaches height $i + 1$ only if all $d$ of its bins have load at least $i$, so the tail goes from $\beta$ to about $\beta^d$ per level. Compared with two choices, four choices`,
+          answer: {
+            type: "choice",
+            options: () => ["halve the whole maximum load", T`halve the $\log\log n$ term of the maximum load`, "make the maximum load bounded by a constant", "don't help at all"],
+            correct: () => 1,
+            why: [T`Only the $\log\log n$ term depends on $d$. The additive constant doesn't shrink.`, null, T`With $d$ choices the maximum still grows like $\frac{\ln\ln n}{\ln d}$.`, T`They do help, just much less than the first extra choice did.`],
+          },
+          hints: [
+            T`After $k$ levels, $\beta \approx 2^{-d^k}$. You need $d^k \approx \log_2 n$.`,
+            T`So $k \approx \log_d\log_2 n = \frac{\ln\log_2 n}{\ln d}$. Compare $d = 2$ with $d = 4$, using $\ln 4 = 2\ln 2$.`,
+          ],
+          solution: () => T`With $d$ choices it takes about $\frac{\ln\ln n}{\ln d}$ levels, and $\ln 4 = 2\ln 2$, so four choices halve that term. Going from one choice to two changed $\frac{\ln n}{\ln\ln n}$ into $\frac{\ln\ln n}{\ln 2}$, an exponential improvement. Going from two to four is only a factor of $2$ on an already tiny term. That's why real systems almost always use exactly two choices, since each extra choice costs a probe.`,
+          takeaway: T`$d$ choices give maximum load $\frac{\ln\ln n}{\ln d} + O(1)$, and the second choice does almost all the work.`,
+        },
+        {
+          id: "twochoice-heavy",
+          title: "Many more balls than bins",
+          teaser: "Does the advantage survive when the bins are heavily loaded?",
+          level: 2,
+          prompt: () => T`Now throw $m = 1000n$ balls into $n$ bins, with two choices per ball. As $m$ grows with $n$ fixed, how far above the average $m/n$ is the fullest bin?`,
+          answer: {
+            type: "choice",
+            options: () => [T`about $\sqrt{(m/n)\ln n}$, growing with $m$`, T`about $\log_2\ln n$, whatever $m$ is`, T`about $\tfrac12(m/n)$`, T`exactly $0$, since the loads even out`],
+            correct: () => 1,
+            why: [T`That's the gap with one choice. The second choice keeps correcting imbalance.`, null, T`That would be a constant fraction of all the balls.`, T`Randomness always leaves some imbalance.`],
+          },
+          hints: [
+            T`With one choice, a bin's load is $\Bin(m, 1/n)$, which spreads out like $\sqrt{m/n}$, so the gap grows with $m$.`,
+            T`With two choices, a bin that has fallen behind is the one that gets picked. Can the gap keep growing?`,
+          ],
+          solution: () => T`With two choices the gap between the fullest bin and the average stays $\log_2\ln n + O(1)$ no matter how many balls are thrown (Berenbrink, Czumaj, Steger and Vöcking). With one choice it is about $\sqrt{2(m/n)\ln n}$, which for $m = 1000n$ and $n = 10^6$ is about $166$ balls. The second choice acts like a restoring force. Whenever a bin falls behind, it gets picked more often and catches up.`,
+          takeaway: "With two choices the imbalance stays log log n, however heavily loaded the bins are.",
+        },
+      ],
+    },
+
+    {
+      id: "cuckoo",
+      title: "Cuckoo hashing",
+      level: 2,
+      gen: (r) => ({ c: r.pick([5, 6, 8]) }),
+      prompt: (p) => T`Cuckoo hashing gives each key two possible cells and stores it in one of them, moving other keys to their other cell when needed. Draw a graph whose vertices are the cells, with one edge per key joining its two cells. One connected piece of this graph has $${p.c}$ cells. At most how many keys whose cells lie in this piece can be stored at once?`,
+      answer: { type: "number", int: true, value: (p) => p.c },
+      hints: [
+        T`Each key must sit in one of its two cells, and each cell holds at most one key. So you are picking one endpoint of every edge, with no vertex picked twice.`,
+        T`A piece with $c$ vertices can't absorb more than $c$ edges. Can it always absorb exactly $c$?`,
+      ],
+      solution: (p) => T`At most $${p.c}$, since each stored key uses up a cell. And $${p.c}$ keys do fit when the piece has exactly one cycle. Point the edges of the cycle the same way around it and every other edge away from the cycle, and each cell receives exactly one key. So an insertion fails exactly when some piece ends up with more keys than cells, that is with two cycles.`,
+      takeaway: "Cuckoo hashing succeeds exactly when every component of the cuckoo graph has at most as many keys as cells.",
+      followups: [
+        {
+          id: "cuckoo-lookup",
+          title: "The payoff",
+          teaser: "Why bother moving keys around?",
+          level: 1,
+          prompt: () => T`How many cells does a lookup in cuckoo hashing check in the worst case?`,
+          answer: { type: "choice", options: () => ["1", "2", T`$O(\log\log n)$`, T`$O(\log n)$`], correct: () => 1, why: [T`The key might be in either of its two cells.`, null, T`That's two-choice hashing with chains. Cuckoo hashing does better.`, T`That's the longest chain with plain chaining.`] },
+          hints: [T`Where can a key possibly be stored?`],
+          solution: () => T`Every key sits in one of its two cells, so a lookup checks two cells and stops. That's a worst-case guarantee, not an average. Insertions do the extra work, moving keys along a path in the cuckoo graph, and take $O(1)$ expected time while the table is below its load threshold.`,
+          takeaway: "Cuckoo hashing moves the work from lookups to insertions.",
+        },
+        {
+          id: "cuckoo-load",
+          title: "How full can it get?",
+          teaser: "When do two-cycle components start to appear?",
+          level: 2,
+          prompt: () => T`The table has $2m$ cells in total (two tables of $m$ cells each), and the keys' cells are random. Roughly how many keys can cuckoo hashing hold before failures become likely?`,
+          answer: { type: "choice", options: () => [T`about $m/2$, a quarter of the cells`, T`about $m$, half of the cells`, T`about $2m$, all of the cells`, T`about $m\log m$`], correct: () => 1, why: [T`It can go further than that before components with two cycles appear.`, null, T`Well before that, the cuckoo graph has components with more keys than cells.`, T`There are only $2m$ cells.`] },
+          hints: [
+            T`The cuckoo graph is a random graph on $2m$ vertices with one edge per key. Components with two cycles appear once a giant component forms.`,
+            T`A random graph gets a giant component when its average degree passes $1$, and here the average degree is $2\cdot(\text{keys})/(2m)$.`,
+          ],
+          solution: () => T`With $n$ keys the average degree is $n/m$, and the giant component, full of cycles, appears at $n \approx m$. Below $(1 - \eps)m$ keys every component has at most one cycle with high probability, so all insertions succeed. So plain cuckoo hashing fills only half its cells. Giving each key more choices, or letting each cell hold a few keys, pushes the usable load above $90\%$.`,
+          takeaway: "Two-choice cuckoo hashing works up to about half full, the random-graph giant-component threshold.",
         },
       ],
     },

@@ -31,6 +31,7 @@ export const MACROS = {
   "\\sgn": "\\operatorname{sgn}",
   "\\Maj": "\\operatorname{Maj}",
   "\\Th": "\\Theta",
+  "\\cls": "\\mathsf{#1}",
 };
 
 let engine = null;     // katex, once loaded (window.katex in the page, the npm module in tools/)

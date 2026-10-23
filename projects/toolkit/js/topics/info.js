@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=1c393a4001c2";
-import { fmtTex as N, fmt } from "../format.js?v=1c393a4001c2";
-import { chart } from "../plot.js?v=1c393a4001c2";
-import { curves, pairedBars } from "../viz/pics.js?v=1c393a4001c2";
-import { controls, stats, div } from "../widgets.js?v=1c393a4001c2";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=b17bf302f8b5";
+import { fmtTex as N, fmt } from "../format.js?v=b17bf302f8b5";
+import { chart } from "../plot.js?v=b17bf302f8b5";
+import { curves, pairedBars } from "../viz/pics.js?v=b17bf302f8b5";
+import { controls, stats, div } from "../widgets.js?v=b17bf302f8b5";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -23,7 +23,7 @@ export default {
   id: "info",
   name: "Entropy & information",
   short: "Information",
-  area: "four",
+  area: "info",
   blurb: "Entropy counts bits. It lower-bounds compression, comparisons and weighings, and estimates binomial coefficients.",
   seeAlso: ["fourier", "chernoff", "bayes"],
   learn: {

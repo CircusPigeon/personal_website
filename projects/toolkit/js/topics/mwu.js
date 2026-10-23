@@ -1,11 +1,31 @@
-import { rng as makeRng } from "../num.js?v=1c393a4001c2";
-import { fmtTex as N, fmt } from "../format.js?v=1c393a4001c2";
-import { chart } from "../plot.js?v=1c393a4001c2";
-import { curves, pairedBars } from "../viz/pics.js?v=1c393a4001c2";
-import { controls, stats, div } from "../widgets.js?v=1c393a4001c2";
+import { rng as makeRng } from "../num.js?v=b17bf302f8b5";
+import { fmt } from "../format.js?v=b17bf302f8b5";
+import { chart } from "../plot.js?v=b17bf302f8b5";
+import { curves } from "../viz/pics.js?v=b17bf302f8b5";
+import { controls, stats } from "../widgets.js?v=b17bf302f8b5";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
+const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
+const frac = (l) => (l === 0 ? "1" : `\\tfrac1{${2 ** l}}`);
+
+// Rock, paper, scissors where a win with rock pays 2. Row player's payoffs.
+const RPS = [[0, -1, 2], [1, 0, -1], [-2, 1, 0]];
+function hedgePlay(eta, Tn, every) {
+  let w1 = [1, 1.3, 0.7], w2 = [0.8, 1, 1.2];
+  const sum = [0, 0, 0], cur = [], avg = [];
+  const norm = (w) => { const s = w[0] + w[1] + w[2]; return w.map((x) => x / s); };
+  for (let t = 1; t <= Tn; t++) {
+    const p1 = norm(w1), p2 = norm(w2);
+    for (let i = 0; i < 3; i++) sum[i] += p1[i];
+    if (every && t % every === 0) { cur.push([t, p1[1]]); avg.push([t, sum[1] / t]); }
+    const u1 = RPS.map((row) => row[0] * p2[0] + row[1] * p2[1] + row[2] * p2[2]);
+    const u2 = [0, 1, 2].map((j) => -(p1[0] * RPS[0][j] + p1[1] * RPS[1][j] + p1[2] * RPS[2][j]));
+    w1 = norm(w1.map((x, i) => x * Math.exp(eta * u1[i])));
+    w2 = norm(w2.map((x, j) => x * Math.exp(eta * u2[j])));
+  }
+  return { avg: sum.map((x) => x / Tn), cur, avgPath: avg };
+}
 
 export default {
   id: "mwu",
@@ -15,26 +35,51 @@ export default {
   blurb: "Keep a weight per expert, shrink it exponentially with its losses, and do almost as well as the best expert in hindsight.",
   seeAlso: ["bayes", "info", "einequalities"],
   learn: {
-    intro: T`Every day you must follow the advice of one of $N$ experts, or a random mix of them, and afterwards you see how badly each one did. Nothing is assumed about the losses: they may be chosen by an adversary. The goal is low **regret**: your total loss minus the best single expert's total loss, in hindsight.
+    intro: T`Every day you follow the advice of one of $N$ experts, or a random mix of them, and afterwards you see how badly each one did. Nothing is assumed about where the losses come from, and they may even be chosen by an adversary who knows your algorithm. The goal is low **regret**, your total loss minus the total loss of the best single expert in hindsight.
 
-    The **multiplicative weights** method (Hedge) keeps a weight $w_i$ per expert, follows expert $i$ with probability proportional to $w_i$, and after each round multiplies $w_i$ by $e^{-\eta\,\ell_i}$. Its regret after $T$ rounds is at most $\sqrt{(T/2)\ln N}$: per round, the regret vanishes, and the dependence on the number of experts is only logarithmic. The same update solves zero-sum games, approximates LPs and packing problems, and underlies boosting.`,
+    The **multiplicative weights** method, also called Hedge, keeps a weight $w_i$ per expert and follows expert $i$ with probability proportional to $w_i$. After each round it multiplies $w_i$ by $e^{-\eta\,\ell_i}$, where $\ell_i \in [0, 1]$ is that expert's loss. With a well-chosen learning rate $\eta$, its regret after $T$ rounds is at most $\sqrt{(T/2)\ln N}$. So the regret per round goes to $0$, and the price of having many experts is only logarithmic.
+
+    The same update rule shows up all over algorithms. It finds approximate equilibria of zero-sum games, approximately solves packing and covering linear programs, and is the core of boosting.`,
     facts: [
-      { name: "Hedge", tex: T`$$w_i^{(t+1)} = w_i^{(t)}e^{-\eta\ell_i^{(t)}}, \qquad p^{(t)} = \frac{w^{(t)}}{\sum_jw_j^{(t)}}$$`, when: T`Losses $\ell_i^{(t)} \in [0, 1]$ revealed after you commit to $p^{(t)}$.` },
-      { name: "Regret bound", tex: T`$$\sum_t\langle p^{(t)}, \ell^{(t)}\rangle - \min_i\sum_t\ell_i^{(t)} \le \frac{\ln N}{\eta} + \frac{\eta T}{8} = \sqrt{\tfrac T2\ln N} \ \text{ at } \eta = \sqrt{\tfrac{8\ln N}{T}}$$`, when: T`Optimal up to constants: $\Omega(\sqrt{T\ln N})$ is necessary.` },
-      { name: "Halving and weighted majority", tex: T`$$\text{perfect expert: } \le \log_2 N \text{ mistakes}, \qquad \text{WM } (\beta = \tfrac12):\ M \le 2.41\,(m + \log_2 N)$$`, when: T`Deterministic algorithms predicting binary outcomes; $m$ = mistakes of the best expert.` },
-      { name: "Games", tex: T`$$\text{both players run Hedge} \implies \text{average strategies form an } \eps\text{-equilibrium after } O\Big(\frac{\ln N}{\eps^2}\Big) \text{ rounds}$$`, when: "And so von Neumann's minimax theorem follows from the existence of no-regret algorithms." },
+      { name: "Hedge", tex: T`$$w_i^{(t+1)} = w_i^{(t)}e^{-\eta\ell_i^{(t)}}, \qquad p^{(t)} = \frac{w^{(t)}}{\sum_jw_j^{(t)}}$$`, when: T`Losses $\ell_i^{(t)} \in [0, 1]$ are revealed after you commit to the mix $p^{(t)}$. With $\eta = \ln 2$, a loss of $1$ halves the weight.` },
+      { name: "Regret bound", tex: T`$$\sum_t\langle p^{(t)}, \ell^{(t)}\rangle - \min_i\sum_t\ell_i^{(t)} \le \frac{\ln N}{\eta} + \frac{\eta T}{8} = \sqrt{\tfrac T2\ln N} \ \text{ at } \eta = \sqrt{\tfrac{8\ln N}{T}}$$`, when: T`This is optimal up to the constant. Any algorithm has regret $\Omega(\sqrt{T\ln N})$ against some sequence of losses.` },
+      { name: "Halving and weighted majority", tex: T`$$\text{a perfect expert exists} \implies \le \log_2 N \text{ mistakes}, \qquad \text{WM}:\ M \le 2.41\,(m + \log_2 N)$$`, when: T`For deterministic algorithms predicting yes or no outcomes. Here $m$ is the number of mistakes of the best expert, and weighted majority halves the weight of each expert that errs.` },
+      { name: "Games", tex: T`$$\text{both players run Hedge} \implies \text{average strategies form an } \eps\text{-equilibrium after } O\Big(\frac{\ln N}{\eps^2}\Big) \text{ rounds}$$`, when: "This gives a proof of von Neumann's minimax theorem from the existence of no-regret algorithms." },
     ],
     sections: [
       {
-        title: "Why it works: the potential argument",
-        body: T`Let $W_t = \sum_iw_i^{(t)}$. Each round, $W_{t+1} = W_t\cdot\E_{i\sim p^{(t)}}\big[e^{-\eta\ell_i}\big] \le W_t\cdot e^{-\eta\langle p, \ell\rangle + \eta^2/8}$ (Hoeffding's lemma). So $\ln W_{T+1} \le \ln N - \eta\cdot(\text{your loss}) + \eta^2T/8$. On the other hand $W_{T+1} \ge w_{i^*}^{(T+1)} = e^{-\eta L^*}$ for the best expert. Comparing the two bounds gives $\text{your loss} - L^* \le \frac{\ln N}{\eta} + \frac{\eta T}{8}$.
-
-        Two forces: a large $\eta$ moves quickly onto good experts (small $\frac{\ln N}{\eta}$) but overreacts to noise (large $\frac{\eta T}{8}$). Balancing them gives $\sqrt T$.`,
+        title: "Why it works, the potential argument",
+        body: T`Track the total weight $W_t = \sum_iw_i^{(t)}$, starting from $W_1 = N$.
+        <ul>
+          <li><b>It shrinks when you do badly.</b> Each round $W_{t+1} = W_t\,\E_{i\sim p^{(t)}}\big[e^{-\eta\ell_i}\big] \le W_t\,e^{-\eta\langle p^{(t)}, \ell^{(t)}\rangle + \eta^2/8}$, by Hoeffding's lemma. Over $T$ rounds, $\ln W_{T+1} \le \ln N - \eta\,L_{\text{you}} + \eta^2T/8$.</li>
+          <li><b>It can't shrink below the best expert.</b> $W_{T+1} \ge w_{i^*}^{(T+1)} = e^{-\eta L^*}$, where $L^*$ is the best expert's total loss.</li>
+        </ul>
+        Putting the two together gives $L_{\text{you}} - L^* \le \frac{\ln N}{\eta} + \frac{\eta T}{8}$. The two terms pull in opposite directions. A large $\eta$ moves quickly onto good experts, making $\frac{\ln N}{\eta}$ small, but overreacts to noise, making $\frac{\eta T}{8}$ large. Balancing them gives the $\sqrt T$ rate.`,
+      },
+      {
+        title: "Worked example, three experts and four rounds",
+        body: T`Take $\eta = \ln 2$, so a loss of $1$ halves an expert's weight. Start with weights $(1, 1, 1)$.
+        <ul>
+          <li><b>Round 1</b>, losses $(0, 1, 1)$. You play $p = (\tfrac13, \tfrac13, \tfrac13)$ and lose $\tfrac23$ in expectation. The weights become $(1, \tfrac12, \tfrac12)$.</li>
+          <li><b>Round 2</b>, losses $(1, 0, 1)$. You play $p = (\tfrac12, \tfrac14, \tfrac14)$ and lose $\tfrac34$. The weights become $(\tfrac12, \tfrac12, \tfrac14)$.</li>
+          <li><b>Round 3</b>, losses $(0, 0, 1)$. You play $p = (\tfrac25, \tfrac25, \tfrac15)$ and lose $\tfrac15$. The weights become $(\tfrac12, \tfrac12, \tfrac18)$.</li>
+          <li><b>Round 4</b>, losses $(0, 1, 0)$. You play $p = (\tfrac49, \tfrac49, \tfrac19)$ and lose $\tfrac49$.</li>
+        </ul>
+        Your total is $\tfrac23 + \tfrac34 + \tfrac15 + \tfrac49 \approx 2.06$, and the best expert, the first, lost $1$. The regret is about $1.06$, under the bound $\frac{\ln 3}{\ln 2} + \frac{4\ln 2}{8} \approx 1.93$. Expert 3, which lost three times, ends up with only $\tfrac19$ of the probability.`,
+      },
+      {
+        title: "Slips to watch for",
+        body: T`<ul>
+          <li><b>Losses must be bounded.</b> The bound assumes $\ell_i \in [0, 1]$. If losses lie in $[0, B]$, rescale, and the regret picks up a factor of $B$.</li>
+          <li><b>The comparison is a fixed expert.</b> Regret compares you with the best single expert over the whole run. If the best expert changes over time, you need variants like fixed share.</li>
+          <li><b>Randomness is essential.</b> A deterministic algorithm can be forced to err every round, and then it can't beat twice the best expert's mistakes.</li>
+          <li><b>$\eta$ depends on $T$.</b> The optimal $\eta = \sqrt{8\ln N/T}$ needs the horizon. If you don't know it, restart with doubling guesses or use $\eta_t \propto 1/\sqrt t$.</li>
+        </ul>`,
       },
     ],
     playground: {
       title: "Hedge in action",
-      caption: T`$N$ experts with random losses; one is slightly better than the rest. In "shifting" mode the best expert becomes the worst halfway through. Top: the probability Hedge puts on each expert over time. Bottom: cumulative regret against the bound $\sqrt{(t/2)\ln N}$. Try a tiny $\eta$ (slow to learn) and a huge one (jumps on noise, and can't recover after the shift).`,
+      caption: T`$N$ experts get random losses, and expert 1 is slightly better than the rest. In shifting mode it becomes the worst halfway through. The top chart shows the probability Hedge puts on each expert over time, and the bottom one its regret against the bound $\sqrt{(t/2)\ln N}$. Try a tiny $\eta$, which learns slowly, and a huge one, which jumps on noise and takes a long time to recover after the shift.`,
       mount(el) {
         let n = 5, eta = 0.05, mode = "stochastic", seed = 1;
         const ui = controls(el, [
@@ -92,41 +137,66 @@ export default {
       },
     },
     thumbs: [
-      T`Regret $\sqrt{T\ln N}$: average regret per round $\sqrt{\ln N/T} \to 0$, and a million experts cost only $\ln 10^6 \approx 14$ "units".`,
-      T`$\eta$ trades learning speed against stability: $\eta \approx \sqrt{\ln N/T}$. Unknown $T$? The doubling trick costs a constant factor.`,
-      T`Multiplicative weights = Bayesian updating with likelihood $e^{-\eta\cdot\text{loss}}$; the analysis only uses $\ln W$ as a potential.`,
-      T`To solve an optimization problem with MWU, make the "experts" the constraints and let an oracle respond to the current weighted combination.`,
+      T`Regret $\sqrt{T\ln N}$ means average regret $\sqrt{\ln N/T} \to 0$, and a million experts only put $\ln 10^6 \approx 14$ under the square root.`,
+      T`$\eta$ trades learning speed against stability, and the right size is about $\sqrt{\ln N/T}$. If $T$ is unknown, the doubling trick costs only a constant factor.`,
+      T`Multiplicative weights is Bayesian updating with likelihood $e^{-\eta\cdot\text{loss}}$. The analysis only needs $\ln W$ as a potential.`,
+      T`To solve an optimization problem with multiplicative weights, make the constraints the experts and let an oracle respond to the current weighted combination of them.`,
     ],
     uses: [
-      T`<b>Zero-sum games and LPs:</b> approximate equilibria and approximate solutions to packing/covering LPs (Plotkin–Shmoys–Tardos, Arora–Hazan–Kale).`,
-      T`<b>Boosting:</b> AdaBoost reweights training examples multiplicatively.`,
-      T`<b>Max flow:</b> electrical-flow-based algorithms (Christiano et al.) use MWU over edges.`,
-      T`<b>Learning theory:</b> online learning, bandits (Exp3), and the online-to-batch conversion.`,
+      T`<b>Zero-sum games and linear programs.</b> Approximate equilibria, and approximate solutions to packing and covering LPs (Plotkin, Shmoys and Tardos, and Arora, Hazan and Kale).`,
+      T`<b>Boosting.</b> AdaBoost reweights the training examples multiplicatively, putting more weight on the ones the current classifiers get wrong.`,
+      T`<b>Maximum flow.</b> Electrical-flow algorithms (Christiano, Kelner, Mądry, Spielman and Teng) use multiplicative weights over the edges.`,
+      T`<b>Online learning.</b> Bandit algorithms like Exp3, online convex optimization, and converting online learners to batch learners.`,
     ],
   },
 
   problems: [
     {
+      id: "probs",
+      title: "Weights after a few rounds",
+      level: 1,
+      gen: (r) => r.pick([{ L: [0, 1, 2], top: 4, bot: 7 }, { L: [0, 0, 1], top: 2, bot: 5 }, { L: [0, 1, 1, 2], top: 4, bot: 9 }, { L: [1, 2, 3], top: 4, bot: 7 }]),
+      prompt: (p) => T`Hedge runs with $\eta = \ln 2$, so each unit of loss halves an expert's weight. After some rounds the $${p.L.length}$ experts have total losses $(${p.L.join(", ")})$. What probability does Hedge put on expert 1?`,
+      answer: { type: "number", value: (p) => p.top / p.bot, traps: [{ value: (p) => 1 / p.L.length, say: "That's the starting probability. Weights shrink with losses." }] },
+      hints: [T`Expert $i$ has weight $2^{-L_i}$.`, (p) => T`The weights are $${p.L.map(frac).join(", ")}$. Divide expert 1's by their sum.`],
+      solution: (p) => T`The weights are $2^{-L_i}$, which are $${p.L.map(frac).join(", ")}$. Expert 1 gets $\tfrac{${p.top}}{${p.bot}} \approx ${fmt(p.top / p.bot, 3)}$ of the total. Only the differences in loss matter, since adding the same loss to everyone scales all the weights equally.`,
+      takeaway: "Hedge's probabilities are proportional to e^(−η × total loss).",
+      followups: [
+        {
+          id: "probs-eta",
+          title: "A more aggressive learner",
+          teaser: "Triple the punishment.",
+          level: 1,
+          prompt: () => T`Now take $\eta = \ln 3$, so each unit of loss divides the weight by $3$. With total losses $(0, 1, 2)$, what probability goes on expert 1?`,
+          answer: { type: "number", value: () => 9 / 13, traps: [{ value: () => 4 / 7, say: "That's η = ln 2. With η = ln 3 the weights are 1, 1/3 and 1/9." }] },
+          hints: [T`The weights are $1, \tfrac13, \tfrac19$.`],
+          solution: () => T`The weights are $1, \tfrac13, \tfrac19$, which add up to $\tfrac{13}9$, so expert 1 gets $\tfrac9{13} \approx 0.692$, up from $\tfrac47 \approx 0.571$ with $\eta = \ln 2$. A larger $\eta$ commits to the leader faster, which helps when the leader really is best and hurts when its lead is luck.`,
+          takeaway: "A larger learning rate concentrates the weights faster.",
+        },
+      ],
+    },
+
+    {
       id: "halving",
       title: "One perfect expert",
       level: 1,
-      gen: (r) => ({ N: r.pick([1024, 1000, 1e6]) }),
-      prompt: (p) => T`You predict a yes/no outcome each day using $${N(p.N)}$ experts, one of whom is never wrong (you don't know which). Predict with the majority of the experts that haven't erred yet. What is the maximum number of mistakes you can make?`,
-      answer: { type: "number", int: true, value: (p) => Math.floor(Math.log2(p.N)) },
-      hints: [T`Each time you're wrong, what happens to the number of consistent experts?`],
-      solution: (p) => T`When the majority is wrong, at least half of the consistent experts are eliminated. Starting from $${N(p.N)}$ and never dropping below $1$ (the perfect expert survives), that can happen at most $\lfloor\log_2 ${N(p.N)}\rfloor = ${Math.floor(Math.log2(p.N))}$ times.`,
-      takeaway: T`Halving: $\log_2 N$ mistakes if some expert is perfect.`,
+      gen: (r) => ({ e: r.pick([6, 10, 20]) }),
+      prompt: (p) => T`You predict a yes or no outcome each day using $N = ${comma(2 ** p.e)}$ experts, one of whom is never wrong, though you don't know which. Each day you predict with the majority of the experts that haven't erred yet. At most how many mistakes can you make?`,
+      answer: { type: "number", int: true, value: (p) => p.e, traps: [{ value: (p) => 2 ** p.e - 1, say: "Each of your mistakes eliminates at least half of the remaining experts, not just one." }] },
+      hints: [T`When the majority is wrong, what happens to the number of consistent experts?`],
+      solution: (p) => T`When the majority is wrong, at least half of the consistent experts are eliminated. The pool starts at $2^{${p.e}}$ and never drops below $1$, since the perfect expert survives, so this happens at most $${p.e}$ times.`,
+      takeaway: "The halving algorithm makes at most log₂ N mistakes if some expert is perfect.",
       followups: [
         {
           id: "halving-random",
           title: "Following a random expert",
           teaser: "Can randomness beat log₂ N?",
           level: 2,
-          prompt: (p) => T`Instead, each day follow a uniformly random consistent expert. Against any sequence of outcomes, the expected number of mistakes is at most about`,
-          answer: { type: "choice", options: (p) => [T`$\log_2 N \approx ${N(Math.log2(p.N), 3)}$`, T`$\ln N \approx ${N(Math.log(p.N), 3)}$`, T`$\sqrt N$`, T`$N/2$`], correct: () => 1, why: [T`You can do better than $\log_2 N$ by randomizing.`, null, "Far too many: each mistake shrinks the pool in expectation.", "Far too many."] },
-          hints: [T`If a fraction $f$ of the consistent experts are wrong today, you err with probability $f$ and the pool shrinks by a factor $(1 - f)$. Use $f \le -\ln(1-f)$.`],
-          solution: (p) => T`Expected mistakes $= \sum_t f_t \le \sum_t -\ln(1 - f_t) = \ln\frac{N}{\text{final pool}} \le \ln N \approx ${N(Math.log(p.N), 3)}$, a factor $\ln 2 \approx 0.69$ better than halving. (The exact worst case is $H_N - 1$.) Randomization helps because the adversary can no longer force a mistake: it can only make the pool shrink in proportion to your error probability.`,
-          takeaway: T`Randomized: $\ln N$ expected mistakes, versus $\log_2 N$ deterministic.`,
+          prompt: () => T`Instead, each day follow a uniformly random consistent expert. Against any sequence of outcomes, the expected number of mistakes is at most about`,
+          answer: { type: "choice", options: (p) => [T`$\log_2 N = ${p.e}$`, T`$\ln N \approx ${fmt(p.e * Math.LN2, 3)}$`, T`$\sqrt N$`, T`$N/2$`], correct: () => 1, why: [T`Randomizing does better than $\log_2 N$.`, null, "Far too many. Each mistake shrinks the pool in expectation.", "Far too many."] },
+          hints: [T`If a fraction $f$ of the consistent experts are wrong today, you err with probability $f$ and the pool shrinks by a factor of $1 - f$. Use $f \le -\ln(1 - f)$.`],
+          solution: (p) => T`The expected number of mistakes is $\sum_t f_t \le \sum_t -\ln(1 - f_t) = \ln\frac{N}{\text{final pool}} \le \ln N \approx ${fmt(p.e * Math.LN2, 3)}$, a factor of $\ln 2 \approx 0.69$ better than halving. Randomization helps because the adversary can no longer force a mistake. It can only make the pool shrink in proportion to your chance of erring.`,
+          takeaway: "Randomized, ln N expected mistakes. Deterministic, log₂ N.",
         },
       ],
     },
@@ -134,12 +204,12 @@ export default {
     {
       id: "regret",
       title: "Tuning Hedge",
-      level: 2,
-      gen: (r) => ({ N: r.pick([100, 1000]), T: r.pick([1e4, 1e6]) }),
-      prompt: (p) => T`You run Hedge with $N = ${N(p.N)}$ experts for $T = ${N(p.T)}$ rounds, losses in $[0,1]$, with the optimal $\eta$. What is the regret bound $\sqrt{(T/2)\ln N}$?`,
-      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.sqrt((p.T / 2) * Math.log(p.N)) },
-      hints: [(p) => T`$\ln ${N(p.N)} \approx ${N(Math.log(p.N), 3)}$.`],
-      solution: (p) => T`$\sqrt{${N(p.T / 2)}\cdot ${N(Math.log(p.N), 4)}} \approx ${N(Math.sqrt((p.T / 2) * Math.log(p.N)), 4)}$, which is $${N(Math.sqrt((p.T / 2) * Math.log(p.N)) / p.T, 3)}$ per round. Squaring $N$ only multiplies the regret by $\sqrt2$; multiplying $T$ by $100$ divides the per-round regret by $10$.`,
+      level: 1,
+      gen: (r) => r.pick([{ N: 3000, L: 8, T: 10000 }, { N: 3000, L: 8, T: 1000000 }, { N: 400, L: 6, T: 30000 }, { N: 400, L: 6, T: 120000 }]),
+      prompt: (p) => T`You run Hedge with $N = ${comma(p.N)}$ experts, so $\ln N \approx ${p.L}$, for $T = ${comma(p.T)}$ rounds, with losses in $[0, 1]$ and the best $\eta$. What is the regret bound $\sqrt{(T/2)\ln N}$?`,
+      answer: { type: "number", approx: true, value: (p) => Math.sqrt((p.T / 2) * p.L), traps: [{ value: (p) => (p.T / 2) * p.L, say: "Don't forget the square root." }] },
+      hints: [(p) => T`$(T/2)\ln N \approx ${comma((p.T / 2) * p.L)}$.`],
+      solution: (p) => T`$\sqrt{${comma((p.T / 2) * p.L)}} = ${comma(Math.sqrt((p.T / 2) * p.L))}$, which is $${fmt(Math.sqrt((p.T / 2) * p.L) / p.T, 3)}$ per round. Over many rounds you lose almost exactly what the best expert loses.`,
       visual: (el, p) => curves(el, {
         x: { min: 100, max: 1e7, log: true, label: "rounds T" },
         y: { min: 0, max: 0.3, label: "regret bound per round, √(ln N / 2T)" },
@@ -149,29 +219,40 @@ export default {
         ],
         marks: [{ type: "point", x: p.T, y: Math.sqrt(Math.log(p.N) / (2 * p.T)), color: "var(--s1)" }],
       }),
-      takeaway: T`Regret $\sqrt{(T/2)\ln N}$: logarithmic in $N$, $\sqrt T$ in time.`,
+      takeaway: "Hedge's regret is √((T/2) ln N), logarithmic in N and √T in time.",
       followups: [
         {
           id: "eta",
           title: "The learning rate",
-          teaser: "What learning rate achieves that?",
-          level: 2,
-          prompt: (p) => T`What learning rate $\eta$ minimizes $\frac{\ln N}{\eta} + \frac{\eta T}{8}$ for these $N$ and $T$?`,
-          answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.sqrt((8 * Math.log(p.N)) / p.T) },
-          hints: [T`Set the derivative to zero: $\frac{\ln N}{\eta^2} = \frac T8$.`],
-          solution: (p) => T`$\eta = \sqrt{8\ln N/T} = ${N(Math.sqrt((8 * Math.log(p.N)) / p.T), 3)}$. At the optimum the two terms are equal, each $\sqrt{(T/8)\ln N}$, summing to $\sqrt{(T/2)\ln N}$. A small $\eta$ means "don't trust one round much", appropriate when there are many rounds to average over.`,
-          takeaway: T`$\eta^* = \sqrt{8\ln N/T}$: balance the two terms.`,
+          teaser: "Which learning rate achieves that?",
+          level: 1,
+          prompt: () => T`What learning rate $\eta$ minimizes $\frac{\ln N}{\eta} + \frac{\eta T}{8}$ for these $N$ and $T$?`,
+          answer: { type: "number", approx: true, value: (p) => Math.sqrt((8 * p.L) / p.T) },
+          hints: [T`Set the derivative to zero, $\frac{\ln N}{\eta^2} = \frac T8$.`],
+          solution: (p) => T`$\eta = \sqrt{8\ln N/T} = \sqrt{${8 * p.L}/${comma(p.T)}} = ${fmt(Math.sqrt((8 * p.L) / p.T), 3)}$. At the optimum the two terms are equal, each $\sqrt{(T/8)\ln N}$, and they add up to $\sqrt{(T/2)\ln N}$. A small $\eta$ means trusting each round only a little, which is right when there are many rounds to average over.`,
+          takeaway: "The best η is √(8 ln N / T), where the two terms balance.",
+        },
+        {
+          id: "regret-square",
+          title: "Many more experts",
+          teaser: "Square the number of experts.",
+          level: 1,
+          prompt: (p) => T`If you had $N^2 = ${comma(p.N * p.N)}$ experts instead, by what factor would the regret bound grow?`,
+          answer: { type: "number", value: () => Math.SQRT2, traps: [{ value: () => 2, say: "ln N doubles, but it sits under a square root." }] },
+          hints: [T`$\ln(N^2) = 2\ln N$, and the bound has $\sqrt{\ln N}$ in it.`],
+          solution: () => T`$\ln N^2 = 2\ln N$, and the bound grows like $\sqrt{\ln N}$, so it goes up by $\sqrt2 \approx 1.41$. Going from a thousand experts to a million costs less than half again as much regret.`,
+          takeaway: "Squaring the number of experts multiplies the regret by only √2.",
         },
         {
           id: "doubling",
           title: "Not knowing T",
           teaser: "What if you don't know T in advance?",
-          level: 3,
-          prompt: () => T`If $T$ is unknown, restart Hedge at times $1, 2, 4, 8, \dots$, tuning $\eta$ for each epoch's length. Epoch $j$ has length $2^j$ and regret at most $c\sqrt{2^j}$. By what constant factor does the total regret bound exceed $c\sqrt T$ (in the worst case over $T$)?`,
-          answer: { type: "number", approx: true, tol: 0.01, value: () => Math.SQRT2 / (Math.SQRT2 - 1) },
-          hints: [T`$\sum_{j=0}^{J}\sqrt{2^j}$ is geometric with ratio $\sqrt 2$; compare with $\sqrt{2^J}$.`],
-          solution: () => T`$\sum_{j \le J}2^{j/2} = \frac{2^{(J+1)/2} - 1}{\sqrt2 - 1} < \frac{\sqrt2}{\sqrt2 - 1}2^{J/2}$, and $T \ge 2^J$, so the factor is $\frac{\sqrt2}{\sqrt2 - 1} \approx 3.41$. A geometric series is dominated by its last term, so restarting costs only a constant. (Anytime versions with $\eta_t \propto 1/\sqrt t$ avoid restarts altogether.)`,
-          takeaway: "The doubling trick: unknown horizon for a constant factor.",
+          level: 2,
+          prompt: () => T`If $T$ is unknown, restart Hedge at times $1, 2, 4, 8, \dots$, tuning $\eta$ for each epoch's length. Epoch $j$ has length $2^j$ and regret at most $c\sqrt{2^j}$. By what constant factor can the total exceed $c\sqrt T$, in the worst case over $T$?`,
+          answer: { type: "number", approx: true, value: () => Math.SQRT2 / (Math.SQRT2 - 1) },
+          hints: [T`$\sum_{j=0}^{J}\sqrt{2^j}$ is a geometric series with ratio $\sqrt 2$. Compare it with its last term $\sqrt{2^J}$.`, T`$T$ is at least $2^J$ once epoch $J$ has started.`],
+          solution: () => T`$\sum_{j \le J}2^{j/2} = \frac{2^{(J+1)/2} - 1}{\sqrt2 - 1} < \frac{\sqrt2}{\sqrt2 - 1}2^{J/2}$, and $T \ge 2^J$, so the factor is $\frac{\sqrt2}{\sqrt2 - 1} \approx 3.41$. A geometric series is dominated by its last term, so restarting only costs a constant. Versions with $\eta_t \propto 1/\sqrt t$ avoid restarts altogether.`,
+          takeaway: "The doubling trick handles an unknown horizon for a constant factor.",
         },
       ],
     },
@@ -180,22 +261,23 @@ export default {
       id: "wm",
       title: "Deterministic weighted majority",
       level: 2,
-      gen: (r) => ({ m: r.pick([10, 20, 50]), N: r.pick([64, 1024]) }),
-      prompt: (p) => T`Weighted majority (halve the weight of every expert that errs; predict with the weighted majority) makes at most $2.41(m + \log_2 N)$ mistakes, where $m$ is the best expert's number of mistakes. With $N = ${p.N}$ experts and the best making $m = ${p.m}$ mistakes, what does this bound give?`,
-      answer: { type: "number", approx: true, tol: 0.01, value: (p) => (p.m + Math.log2(p.N)) / Math.log2(4 / 3) },
-      hints: [(p) => T`$\log_2 ${p.N} = ${Math.log2(p.N)}$.`],
-      solution: (p) => T`$2.41\,(${p.m} + ${Math.log2(p.N)}) \approx ${N((p.m + Math.log2(p.N)) / Math.log2(4 / 3), 4)}$. (The constant is $1/\log_2\frac43$: each mistake shrinks the total weight to at most $\frac34$, while the best expert keeps weight $2^{-m}$.) Note the factor $2.41$ in front of $m$: deterministic algorithms can't do much better.`,
-      takeaway: T`WM: $O(m + \log N)$ mistakes, but with a constant factor on $m$.`,
+      gen: (r) => r.pick([{ m: 10, e: 6 }, { m: 20, e: 10 }, { m: 50, e: 10 }, { m: 34, e: 6 }]),
+      prompt: (p) => T`Weighted majority halves the weight of every expert that errs and predicts with the weighted majority. It makes at most $2.41\,(m + \log_2 N)$ mistakes, where $m$ is the best expert's number of mistakes. With $N = ${comma(2 ** p.e)}$ experts and the best making $m = ${p.m}$ mistakes, what does the bound give?`,
+      answer: { type: "number", approx: true, value: (p) => 2.41 * (p.m + p.e) },
+      hints: [(p) => T`$\log_2 ${2 ** p.e} = ${p.e}$.`],
+      solution: (p) => T`$2.41\,(${p.m} + ${p.e}) = 2.41 \cdot ${p.m + p.e} \approx ${fmt(2.41 * (p.m + p.e), 3)}$. The constant is $1/\log_2\frac43$, because each mistake shrinks the total weight to at most $\frac34$ of what it was, while the best expert keeps weight $2^{-m}$. The factor $2.41$ in front of $m$ is the price of being deterministic.`,
+      takeaway: "Weighted majority makes O(m + log N) mistakes, with a constant factor on m.",
       followups: [
         {
           id: "wm-lower",
           title: "Why deterministic can't match the best",
           teaser: "Can a deterministic algorithm get within m + o(m)?",
           level: 2,
-          prompt: () => T`Two experts: one always predicts 0, the other always 1. An adversary sees your (deterministic) prediction and makes it wrong every day. After $T$ days, what's the ratio of your mistakes to the better expert's, at least?`,
-          answer: { type: "number", tol: 0.001, value: () => 2 },
-          solution: () => T`You make $T$ mistakes. The two experts' mistakes sum to $T$ (exactly one is right each day), so the better one has at most $T/2$. Ratio $2$: no deterministic algorithm gets below $2m$. Randomized Hedge gets $m + O(\sqrt{m\ln N} + \ln N)$, because the adversary can't predict a coin flip.`,
-          takeaway: "Deterministic: factor 2 is unavoidable. Randomization removes it.",
+          prompt: () => T`There are two experts, one always predicting $0$ and the other always $1$. An adversary sees your deterministic prediction and makes it wrong every day. After $T$ days, at least what is the ratio of your mistakes to the better expert's?`,
+          answer: { type: "number", value: () => 2 },
+          hints: [T`Exactly one expert is right each day. How many mistakes do they make together?`],
+          solution: () => T`You make $T$ mistakes. The two experts' mistakes add up to $T$, since exactly one is right each day, so the better one has at most $T/2$. The ratio is at least $2$, so no deterministic algorithm can beat $2m$. Randomized Hedge gets $m + O(\sqrt{m\ln N} + \ln N)$, because the adversary can't predict a coin flip.`,
+          takeaway: "Deterministic algorithms can't beat a factor of 2. Randomization removes it.",
         },
       ],
     },
@@ -203,39 +285,25 @@ export default {
     {
       id: "game",
       title: "Rock, paper, scissors with a bonus",
-      level: 3,
-      prompt: () => T`Rock-paper-scissors, except that winning with rock pays $2$ instead of $1$ (other wins pay $1$, losses cost the same as the opponent's win, ties pay $0$). Both players play the equilibrium. How often does each player throw rock?`,
-      answer: { type: "number", tol: 0.003, value: () => 0.25, traps: [{ value: () => 1 / 3, say: "That's ordinary RPS. The bonus changes the equilibrium, and not in the obvious direction." }] },
-      hints: [T`In equilibrium the opponent must be indifferent between rock, paper and scissors, given your mix $(r, p, s)$.`, T`Opponent's payoffs: rock gets $2s - p$, paper gets $r - s$, scissors gets $p - 2r$. Set them equal, with $r + p + s = 1$.`],
-      solution: () => T`The game is symmetric, so its value is $0$ and the indifference conditions read $2s - p = r - s = p - 2r = 0$. Hence $r = s$ and $p = 2r$, giving $(r, p, s) = (\tfrac14, \tfrac12, \tfrac14)$.
+      level: 2,
+      prompt: () => T`Play rock, paper, scissors, except that winning with rock pays $2$ instead of $1$. Other wins pay $1$, the loser pays what the winner gets, and ties pay $0$. Both players play the equilibrium. How often does each player throw rock?`,
+      answer: { type: "number", value: () => 0.25, traps: [{ value: () => 1 / 3, say: "That's ordinary rock, paper, scissors. The bonus changes the equilibrium, and not in the obvious direction." }] },
+      hints: [T`In equilibrium your mix $(r, p, s)$ must leave the opponent indifferent between rock, paper and scissors.`, T`Against your mix, the opponent's rock earns $2s - p$, paper earns $r - s$ and scissors earns $p - 2r$. Set them equal, with $r + p + s = 1$.`],
+      solution: () => T`The game is symmetric, so its value is $0$, and the indifference conditions become $2s - p = r - s = p - 2r = 0$. So $r = s$ and $p = 2r$, which gives $(r, p, s) = (\tfrac14, \tfrac12, \tfrac14)$.
 
-      Rock is played <i>less</i> than in ordinary RPS even though its wins pay double. Scissors has become dangerous (it loses $2$ to rock), so it's played less, which means rock's bonus is rarely collected; meanwhile paper, which beats rock, becomes the most common throw. Equilibrium mixes are pinned down by the opponent's indifference, not by which move "pays most". (Two Hedge players playing each other repeatedly have time-averaged strategies converging to this point.)`,
-      // two Hedge players with full-information payoffs; the time average of the row player's mix
-      check: () => {
-        const A = [[0, -1, 2], [1, 0, -1], [-2, 1, 0]];
-        let w1 = [1, 1.3, 0.7], w2 = [0.8, 1, 1.2];
-        const avg = [0, 0, 0], eta = 0.02, Tn = 40000;
-        const norm = (w) => { const s = w[0] + w[1] + w[2]; return w.map((x) => x / s); };
-        for (let t = 0; t < Tn; t++) {
-          const p1 = norm(w1), p2 = norm(w2);
-          for (let i = 0; i < 3; i++) avg[i] += p1[i] / Tn;
-          const u1 = A.map((row) => row[0] * p2[0] + row[1] * p2[1] + row[2] * p2[2]);
-          const u2 = [0, 1, 2].map((j) => -(p1[0] * A[0][j] + p1[1] * A[1][j] + p1[2] * A[2][j]));
-          w1 = norm(w1.map((x, i) => x * Math.exp(eta * u1[i])));
-          w2 = norm(w2.map((x, j) => x * Math.exp(eta * u2[j])));
-        }
-        return { value: avg[0], abs: 0.01 };
-      },
+      Rock is played <i>less</i> than in ordinary rock, paper, scissors, even though its wins pay double. Scissors has become risky, since it loses $2$ to rock, so it's played less, and then rock's bonus is rarely collected. Meanwhile paper, which beats rock, becomes the most common throw. Equilibrium mixes are pinned down by the opponent's indifference, not by which move pays most. Two Hedge players facing each other have time-averaged strategies that converge to this point.`,
+      check: () => ({ value: hedgePlay(0.02, 40000, 0).avg[0], abs: 0.01 }),
       takeaway: "Equilibrium probabilities make the opponent indifferent.",
       followups: [
         {
           id: "game-value",
           title: "The value of the game",
           teaser: "The game is symmetric. Is it fair?",
-          level: 2,
-          prompt: () => T`What is the value of this game (the expected payoff to a player when both play the equilibrium)?`,
+          level: 1,
+          prompt: () => T`What is the value of this game, the expected payoff to a player when both play the equilibrium?`,
           answer: { type: "number", abs: 1e-6, value: () => 0 },
-          solution: () => T`$0$. The game is symmetric (both players face the same rules), so by symmetry neither can have an advantage: if the value were $v > 0$ for one player it would be $v$ for the other too, but the payoffs sum to zero. The bonus changes <i>how</i> to play, not who wins.`,
+          hints: [T`Both players face the same rules, and the payoffs add to zero.`],
+          solution: () => T`$0$. Both players face the same rules, so if the value were $v$ for one player it would be $v$ for the other too, and the payoffs add to zero, so $v = 0$. The bonus changes how to play, not who wins.`,
           takeaway: "Symmetric zero-sum games have value 0.",
         },
         {
@@ -243,32 +311,21 @@ export default {
           title: "Learning dynamics",
           teaser: "What do two learners converge to?",
           level: 2,
-          prompt: () => T`Two players each run Hedge against the other, repeatedly. What converges to the equilibrium?`,
-          answer: { type: "choice", options: () => ["The current (last) strategies", "The time-averaged strategies", "Nothing: they cycle forever and so do their averages", "Only the realized payoffs"], correct: () => 1, why: [T`In zero-sum games Hedge's iterates typically cycle around the equilibrium (in fact spiral outward).`, null, T`The averages do converge: that's what the regret bound gives.`, T`The averaged strategies converge too.`] },
-          solution: () => T`If both players have regret $o(T)$, the pair of time-averaged strategies is an $\eps$-equilibrium with $\eps = $ (sum of average regrets) $\to 0$. The last iterates, by contrast, orbit or spiral away from the equilibrium in games like RPS; getting last-iterate convergence needs "optimistic" variants of the update. This no-regret argument is also a proof of von Neumann's minimax theorem.`,
+          prompt: () => T`Two players each run Hedge against the other, over and over. What converges to the equilibrium?`,
+          answer: { type: "choice", options: () => ["The current strategies", "The time-averaged strategies", "Nothing, both the strategies and their averages cycle forever", "Only the realized payoffs"], correct: () => 1, why: [T`In zero-sum games Hedge's current strategies typically cycle around the equilibrium, and in fact spiral outward.`, null, T`The averages do converge. That's what the regret bound gives.`, T`The averaged strategies converge too.`] },
+          hints: [T`If both players have small regret, how does the average play compare with a best response?`],
+          solution: () => T`If both players have regret $o(T)$, the pair of time-averaged strategies is an $\eps$-equilibrium, with $\eps$ equal to the sum of the average regrets, which goes to $0$. The current strategies, by contrast, orbit or spiral away from the equilibrium in games like rock, paper, scissors. Getting the last strategies to converge needs optimistic variants of the update. This argument is also a proof of von Neumann's minimax theorem.`,
           visual: (el) => {
-            const A = [[0, -1, 2], [1, 0, -1], [-2, 1, 0]];
-            let w1 = [1, 1.3, 0.7], w2 = [0.8, 1, 1.2];
-            const avg = [0, 0, 0], it = [], av = [], eta = 0.05, Tn = 3000;
-            const norm = (w) => { const s = w[0] + w[1] + w[2]; return w.map((x) => x / s); };
-            for (let t = 1; t <= Tn; t++) {
-              const p1 = norm(w1), p2 = norm(w2);
-              for (let i = 0; i < 3; i++) avg[i] += p1[i];
-              if (t % 10 === 0) { it.push([t, p1[1]]); av.push([t, avg[1] / t]); }
-              const u1 = A.map((row) => row[0] * p2[0] + row[1] * p2[1] + row[2] * p2[2]);
-              const u2 = [0, 1, 2].map((j) => -(p1[0] * A[0][j] + p1[1] * A[1][j] + p1[2] * A[2][j]));
-              w1 = norm(w1.map((x, i) => x * Math.exp(eta * u1[i])));
-              w2 = norm(w2.map((x, j) => x * Math.exp(eta * u2[j])));
-            }
+            const { cur, avgPath } = hedgePlay(0.05, 3000, 10);
             chart(el, {
               height: 230,
-              x: { min: 0, max: Tn, label: "round", name: "round" },
+              x: { min: 0, max: 3000, label: "round", name: "round" },
               y: { min: 0, max: 1, label: "row player's probability of paper" },
-              series: [{ label: "current strategy", color: "var(--s2)", width: 1.2, data: it }, { label: "time average", color: "var(--s1)", width: 2.5, data: av }],
+              series: [{ label: "current strategy", color: "var(--s2)", width: 1.2, data: cur }, { label: "time average", color: "var(--s1)", width: 2.5, data: avgPath }],
               marks: [{ type: "hline", y: 0.5, label: "equilibrium 1/2", color: "var(--ink-3)", width: 1 }],
             });
           },
-          takeaway: "No-regret dynamics: averages converge to equilibrium, iterates need not.",
+          takeaway: "With no-regret learners, the averages converge to equilibrium, and the current strategies need not.",
         },
       ],
     },

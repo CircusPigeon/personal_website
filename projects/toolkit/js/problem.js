@@ -5,15 +5,15 @@
 // A problem is a plain object (see js/topics/*.js):
 //   { id, title, level, gen(r, parent), prompt(p), figure(el, p),
 //     answer: { type: "number", value(p), tol, abs, int, slack, approx, unit, note, traps: [{ value(p), say }] }
-//           | { type: "choice", options(p), correct(p), why: [..] },
+//           | { type: "choice", options(p), correct(p), why: [..] or why(p) => [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=1c393a4001c2";
-import { evaluate } from "./expr.js?v=1c393a4001c2";
-import { fmt } from "./format.js?v=1c393a4001c2";
-import { rng } from "./num.js?v=1c393a4001c2";
-import { record } from "./store.js?v=1c393a4001c2";
-import { isRight, isClose } from "./grade.js?v=1c393a4001c2";
+import { tex, escapeHtml } from "./tex.js?v=b17bf302f8b5";
+import { evaluate } from "./expr.js?v=b17bf302f8b5";
+import { fmt } from "./format.js?v=b17bf302f8b5";
+import { rng } from "./num.js?v=b17bf302f8b5";
+import { record } from "./store.js?v=b17bf302f8b5";
+import { isRight, isClose } from "./grade.js?v=b17bf302f8b5";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };
@@ -91,7 +91,7 @@ export function mountProblem(host, opts) {
   if (factsBtn) factsBtn.addEventListener("click", () => {
     const peek = $(".peek");
     if (!peek.innerHTML) {
-      peek.innerHTML = `<div class="peek-head">Key facts: ${tex(topic.name)} <a href="#/t/${topic.id}">explainer</a></div>` + topic.learn.facts.map((f) => `
+      peek.innerHTML = `<div class="peek-head">Key facts for ${tex(topic.name)} <a href="#/t/${topic.id}">explainer</a></div>` + topic.learn.facts.map((f) => `
         <div class="peek-fact">${f.name ? `<div class="fact-name">${tex(f.name)}</div>` : ""}<div class="fact-tex">${tex(f.tex)}</div>${f.when ? `<div class="fact-when">${tex(f.when)}</div>` : ""}</div>`).join("");
     }
     peek.hidden = !peek.hidden;
@@ -174,7 +174,7 @@ export function mountProblem(host, opts) {
     if (done) return;
     const ev = evaluate(input.value);
     if (ev.error === "") { input.focus(); return; }
-    if (ev.error) { say("wrong", `I can't read that: ${escapeHtml(ev.error)}.`); return; }
+    if (ev.error) { say("wrong", `I can't read that (${escapeHtml(ev.error)}).`); return; }
     const v = ev.value;
     if (isRight(ans, v, p, input.value)) {
       field.classList.add("right");
@@ -206,7 +206,8 @@ export function mountProblem(host, opts) {
     btn.classList.add("wrong");
     btn.disabled = true;
     shake();
-    const why = ans.why && ans.why[i];
+    const whys = typeof ans.why === "function" ? ans.why(p) : ans.why;
+    const why = whys && whys[i];
     say("wrong", why ? `<b>Not quite.</b> ${val(why, p)}` : "<b>Not quite.</b> Try another.");
   }
 
@@ -232,7 +233,7 @@ export function mountProblem(host, opts) {
     const shown = showAnswer(ans, p);
     const sol = document.createElement("section");
     sol.className = "solution in";
-    sol.innerHTML = `<h3>Solution${shown ? `<span class="ans">Answer: ${shown}</span>` : ""}</h3>
+    sol.innerHTML = `<h3>Solution${shown ? `<span class="ans">The answer is ${shown}</span>` : ""}</h3>
       <div class="sol-body">${rich(problem.solution(p))}</div>
       ${problem.visual ? '<div class="visual"></div>' : ""}
       ${problem.takeaway ? `<div class="takeaway"><b>Takeaway.</b> ${tex(val(problem.takeaway, p))}</div>` : ""}`;

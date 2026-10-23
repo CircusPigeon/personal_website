@@ -1,0 +1,247 @@
+import { rng as makeRng } from "../num.js?v=b17bf302f8b5";
+import { fmt } from "../format.js?v=b17bf302f8b5";
+import { chart } from "../plot.js?v=b17bf302f8b5";
+import { controls, stats, div } from "../widgets.js?v=b17bf302f8b5";
+
+const T = String.raw;
+
+export default {
+  id: "pcp",
+  name: "PCP & hardness of approximation",
+  short: "PCP",
+  area: "cplx",
+  blurb: "Proofs that can be checked by reading a few random bits, and why that makes approximating MAX-3SAT, clique and many other problems hard.",
+  seeAlso: ["npc", "spacetime", "linearity"],
+  learn: {
+    intro: T`A **probabilistically checkable proof** system for $L$ is a verifier that gets the input $x$ and random access to a proof string $\pi$. It flips $r(n)$ random coins, uses them to choose $q(n)$ positions of $\pi$, reads only those bits, and accepts or rejects. If $x \in L$, some proof makes it accept with probability $1$. If $x \notin L$, every proof makes it accept with probability at most $\tfrac12$.
+
+    The **PCP theorem** says $\cls{NP} = \cls{PCP}(O(\log n), O(1))$. Every $\cls{NP}$ statement has a proof, of polynomial length, that can be checked by reading a constant number of its bits. The proof has to be written in a special, very redundant encoding, so that any error in the claim spreads to a constant fraction of the proof.
+
+    The equivalent form is about approximation. There is a constant $\eps > 0$ such that it is $\cls{NP}$-hard to tell a satisfiable $3$CNF from one where every assignment violates at least an $\eps$ fraction of the clauses. That **gap** is the starting point for showing that many optimization problems can't be approximated better than some ratio unless $\cls{P} = \cls{NP}$.`,
+    facts: [
+      { name: "The PCP theorem", tex: T`$$\cls{NP} = \cls{PCP}\big(O(\log n),\, O(1)\big)$$`, when: "Logarithmically many random bits pick a constant number of proof positions. Completeness 1, soundness 1/2." },
+      { name: "Gap form", tex: T`$$\text{GAP-3SAT}_{1,\,1-\eps}\ \text{is } \cls{NP}\text{-hard}$$`, when: "Distinguishing satisfiable formulas from those where every assignment fails an ε fraction of clauses is NP-hard. So MAX-3SAT has no PTAS unless P = NP." },
+      { name: "Random assignments", tex: T`$$\E\big[\#\text{satisfied clauses}\big] = \tfrac78 m$$`, when: "For m clauses with exactly 3 distinct literals each. Each clause fails only when all three literals are false, with probability 1/8." },
+      { name: "Håstad's optimal bounds", tex: T`$$\text{MAX-3SAT} \text{ beyond } \tfrac78 + \eps, \qquad \text{MAX-3LIN} \text{ beyond } \tfrac12 + \eps \quad \text{are } \cls{NP}\text{-hard}$$`, when: "A random assignment already achieves 7/8 and 1/2, so these trivial algorithms are the best possible." },
+      { name: "Repetition", tex: T`$$\Pr\big[\text{accept a false claim in } k \text{ independent runs}\big] \le s^k$$`, when: "For a verifier with soundness s. The random bits and queries grow by a factor of k, and k = O(1) keeps both in range." },
+    ],
+    sections: [
+      {
+        title: "What the theorem says",
+        body: T`An ordinary $\cls{NP}$ proof, like a satisfying assignment, can't be spot-checked. An assignment that satisfies all clauses but one looks perfect almost everywhere. The PCP theorem says you can rewrite any proof in a redundant form where a single false claim forces errors almost everywhere, so a few random reads catch it.
+
+        Counting what the verifier can see explains the parameters. With $r = O(\log n)$ random bits there are $2^r = \poly(n)$ random strings, and each reads $q = O(1)$ positions, so only polynomially many proof positions matter. That's why the proofs are polynomially long. And going over all $2^r$ random strings in polynomial time turns the verifier into a list of constraints, one per random string, each on $q$ bits. A false claim violates at least half of them, which is the gap.`,
+      },
+      {
+        title: "Worked example, the 7/8 algorithm",
+        body: T`Take $m = 80$ clauses, each with exactly $3$ literals on distinct variables. Set every variable to True or False by a fair coin flip.
+        <ul>
+          <li>A clause is false only when all three literals are false, which has probability $\big(\tfrac12\big)^3 = \tfrac18$.</li>
+          <li>By linearity of expectation, $\E[\#\text{satisfied}] = 80 \cdot \tfrac78 = 70$.</li>
+          <li>A random variable is at least its mean with positive probability, so some assignment satisfies at least $70$ clauses.</li>
+        </ul>
+        The method of conditional expectations finds one deterministically. Fix the variables one at a time, each time picking the value that keeps the conditional expectation at least $70$. Since the optimum is at most $80$, this is a $\tfrac78$-approximation. Håstad's theorem says no polynomial-time algorithm can guarantee $\tfrac78 + \eps$ of the optimum, unless $\cls{P} = \cls{NP}$.`,
+      },
+      {
+        title: "Slips to watch for",
+        body: T`<ul>
+          <li><b>The proof has to be encoded.</b> The verifier reads a constant number of bits of a specially built proof, not of an ordinary certificate like a satisfying assignment.</li>
+          <li><b>The random bits matter.</b> With $\poly(n)$ random bits instead of $O(\log n)$ the class becomes $\cls{NEXP}$. The $\log n$ is what keeps the proof polynomially long.</li>
+          <li><b>$\tfrac78$ needs exactly three literals.</b> Clauses with fewer literals are satisfied less often by a random assignment, $\tfrac34$ for two and $\tfrac12$ for one.</li>
+          <li><b>Hardness of approximation needs gaps.</b> An ordinary reduction maps yes to yes and no to no. To rule out approximation, the no-instances must be far from yes.</li>
+        </ul>`,
+      },
+    ],
+    playground: {
+      title: "Spot-checking a proof",
+      caption: T`A verifier checks $k$ random clauses of a $3$CNF against a claimed assignment, and accepts if all of them are satisfied. A satisfying assignment always passes. If every assignment violates at least an $\eps$ fraction of clauses, which is the situation the PCP theorem creates, the best cheating proof passes with probability $(1 - \eps)^k$. The dots are simulated runs. Without the gap, an assignment that fails only one clause in a million would pass almost every time.`,
+      mount(el) {
+        const r = makeRng();
+        let eps = 0.1, k = 10;
+        controls(el, [
+          { id: "eps", type: "range", label: "gap ε", min: 0.01, max: 0.5, step: 0.01, value: eps, fmt: (v) => fmt(v, 2) },
+          { id: "k", type: "range", label: "checks k", min: 1, max: 60, value: k },
+        ], (v) => { eps = v.eps; k = v.k; draw(); });
+        const ch = chart(div(el, ""), { height: 230, x: { min: 0, max: 60, label: "number of clauses checked", int: true }, y: { min: 0, max: 1 }, series: [] });
+        const st = stats(el, [{ id: "acc", label: "Pass probability (1 − ε)^k" }, { id: "sim", label: "Simulated, 2000 runs" }, { id: "need", label: "Checks for pass ≤ 1/100" }]);
+        function draw() {
+          const curve = (e) => Array.from({ length: 61 }, (_, j) => [j, (1 - e) ** j]);
+          const sims = [];
+          for (let j = 0; j <= 60; j += 5) {
+            let pass = 0;
+            for (let t = 0; t < 400; t++) { let ok = true; for (let i = 0; i < j && ok; i++) ok = r() >= eps; if (ok) pass++; }
+            sims.push([j, pass / 400]);
+          }
+          let pass = 0;
+          for (let t = 0; t < 2000; t++) { let ok = true; for (let i = 0; i < k && ok; i++) ok = r() >= eps; if (ok) pass++; }
+          ch.update({
+            series: [
+              { label: "a satisfying assignment", color: "var(--good)", type: "line", data: [[0, 1], [60, 1]] },
+              { label: `best cheating proof, ε = ${fmt(eps, 2)}`, color: "var(--s2)", type: "line", data: curve(eps) },
+              { label: "no gap, ε = 10⁻⁶", color: "var(--ink-3)", type: "line", dash: "5 4", data: curve(1e-6) },
+              { label: "simulated", color: "var(--s2)", type: "dots", data: sims, nolegend: true },
+            ],
+            marks: [{ type: "vline", x: k, color: "var(--ink-3)", dash: "3 3" }],
+          });
+          st.update({ acc: fmt((1 - eps) ** k, 3), sim: fmt(pass / 2000, 3), need: String(Math.ceil(Math.log(100) / -Math.log(1 - eps))) });
+        }
+        draw();
+      },
+    },
+    thumbs: [
+      T`To show a problem is hard to approximate, find a reduction that maps satisfiable formulas to instances with a large optimum and far-from-satisfiable formulas to instances with a small one.`,
+      T`A random assignment is the baseline. It gets $\tfrac78$ for $3$SAT, $\tfrac12$ for MAX-CUT and $\tfrac12$ for MAX-3LIN, and for $3$SAT and $3$LIN that is optimal.`,
+      T`Repeating a verifier $k$ times takes soundness $s$ to $s^k$. Parallel repetition does the same for two-prover games, but the proof is much harder.`,
+      T`The PCP theorem is the reason "constant-factor approximation" is a meaningful dividing line between problems.`,
+    ],
+    uses: [
+      T`<b>Approximation limits.</b> Clique can't be approximated within $n^{1 - \eps}$, set cover within $(1 - \eps)\ln n$, and vertex cover within $1.36$, unless $\cls{P} = \cls{NP}$.`,
+      T`<b>The Unique Games Conjecture.</b> If it holds, the Goemans–Williamson $0.878$ algorithm for MAX-CUT and the factor $2$ for vertex cover are optimal.`,
+      T`<b>Succinct arguments in cryptography.</b> PCPs and their interactive cousins are behind proof systems where a verifier checks a long computation by reading very little.`,
+      T`<b>Property testing.</b> Local tests like linearity testing are the building blocks of PCPs, and they are useful on their own.`,
+    ],
+  },
+
+  problems: [
+    {
+      id: "random3sat",
+      title: "A random assignment",
+      level: 1,
+      gen: (r) => ({ m: r.pick([40, 80, 160, 240]) }),
+      prompt: (p) => T`A $3$CNF has $${p.m}$ clauses, each with $3$ literals on distinct variables. Each variable is set True or False by a fair coin flip. What is the expected number of satisfied clauses?`,
+      answer: {
+        type: "number", value: (p) => (7 * p.m) / 8,
+        traps: [
+          { value: (p) => p.m / 8, say: "That's the expected number of unsatisfied clauses." },
+          { value: (p) => p.m / 2, say: "A clause is satisfied unless all three of its literals are false." },
+        ],
+      },
+      hints: [T`When is a clause with three literals false?`, T`Use linearity of expectation over the clauses.`],
+      solution: (p) => T`A clause fails only when all three literals are false, with probability $\tfrac18$, so it is satisfied with probability $\tfrac78$. By linearity, $\E[\#\text{satisfied}] = \tfrac78 \cdot ${p.m} = ${(7 * p.m) / 8}$. Independence between clauses isn't needed.`,
+      takeaway: "A random assignment satisfies 7/8 of the clauses in expectation.",
+      check: (p, r) => {
+        let tot = 0;
+        for (let t = 0; t < 2000; t++) for (let c = 0; c < p.m; c++) tot += r() < 0.5 || r() < 0.5 || r() < 0.5 ? 1 : 0;
+        return { value: tot / 2000 };
+      },
+      followups: [
+        {
+          id: "random3sat-exists",
+          title: "Does a good assignment exist?",
+          teaser: "From an average to a guarantee.",
+          level: 1,
+          prompt: (p) => T`What can you conclude about the best assignment for this formula?`,
+          answer: {
+            type: "choice",
+            options: (p) => [T`Some assignment satisfies at least $${(7 * p.m) / 8}$ clauses`, T`Every assignment satisfies at least $${(7 * p.m) / 8}$ clauses`, T`The formula is satisfiable`, "Nothing, an average says nothing about the best case"],
+            correct: () => 0,
+            why: [null, "Some assignments can do much worse. The bound is only on the average.", "The formula might be unsatisfiable. For example, the 8 clauses with every sign pattern on the same 3 variables can't all hold.", "A random variable can't always be below its mean."],
+          },
+          hints: [T`Can a random variable be below its expectation with probability $1$?`],
+          solution: (p) => T`Some assignment satisfies at least $${(7 * p.m) / 8}$ clauses, since a random variable is at least its mean with positive probability. This is the probabilistic method. Every $3$CNF with exactly $3$ literals per clause and fewer than $8$ clauses is therefore satisfiable.`,
+          takeaway: "Some outcome is at least the average. That's the probabilistic method.",
+        },
+        {
+          id: "random3sat-two",
+          title: "Two literals per clause",
+          teaser: "Shorter clauses, a worse baseline.",
+          level: 1,
+          prompt: (p) => T`If instead each of the $${p.m}$ clauses had exactly $2$ literals on distinct variables, what would the expected number of satisfied clauses be?`,
+          answer: { type: "number", value: (p) => (3 * p.m) / 4, traps: [{ value: (p) => (7 * p.m) / 8, say: "With two literals, a clause fails with probability 1/4." }] },
+          hints: [T`A $2$-literal clause fails with probability $\big(\tfrac12\big)^2$.`],
+          solution: (p) => T`Each clause fails with probability $\tfrac14$, so the expectation is $\tfrac34 \cdot ${p.m} = ${(3 * p.m) / 4}$. With $k$ literals it is $(1 - 2^{-k})m$.`,
+          takeaway: "A k-literal clause is satisfied by a random assignment with probability 1 − 2^−k.",
+        },
+      ],
+    },
+
+    {
+      id: "repeat",
+      title: "Run the verifier again",
+      level: 1,
+      gen: (r) => r.pick([{ s: 2, target: 1000, k: 10 }, { s: 4, target: 1000, k: 5 }, { s: 2, target: 1000000, k: 20 }, { s: 8, target: 1000000, k: 7 }]),
+      prompt: (p) => T`A verifier accepts a false claim with probability at most $\tfrac1{${p.s}}$, whatever the proof. You run it $k$ times with independent coins and accept only if every run accepts. What is the smallest $k$ that brings the chance of accepting a false claim below $\tfrac1{${p.target.toLocaleString("en-US").replace(/,/g, "{,}")}}$?`,
+      answer: {
+        type: "number", int: true, value: (p) => p.k,
+        traps: [{ value: (p) => p.target / p.s, say: "The error shrinks by a factor of the base with each run, so k is a logarithm." }],
+      },
+      hints: [(p) => T`After $k$ runs the chance is at most $${p.s}^{-k}$.`, T`$2^{10} = 1024$.`],
+      solution: (p) => T`After $k$ runs a false claim survives with probability at most $${p.s}^{-k}$. You need $${p.s}^k > ${p.target.toLocaleString("en-US").replace(/,/g, "{,}")}$, and the smallest such $k$ is $${p.k}$, since $${p.s}^{${p.k}} = ${(p.s ** p.k).toLocaleString("en-US").replace(/,/g, "{,}")}$ while $${p.s}^{${p.k - 1}} = ${(p.s ** (p.k - 1)).toLocaleString("en-US").replace(/,/g, "{,}")}$ is too small. The number of queries grows by the same factor $${p.k}$, still a constant.`,
+      takeaway: "Independent repetition multiplies soundness errors, so k runs give s^k.",
+      followups: [
+        {
+          id: "repeat-coins",
+          title: "The cost in random bits",
+          teaser: "Independent runs need fresh coins.",
+          level: 2,
+          prompt: (p) => T`Each run uses $2\log_2 n$ random bits. The combined verifier of $${p.k}$ independent runs has $n^d$ possible random strings. What is $d$?`,
+          answer: { type: "number", int: true, value: (p) => 2 * p.k, traps: [{ value: () => 2, say: "The runs use independent coins, so the bits add up." }] },
+          hints: [(p) => T`$${p.k}$ runs use $${p.k} \cdot 2\log_2 n$ random bits in all.`],
+          solution: (p) => T`The runs use $${2 * p.k}\log_2 n$ random bits, so there are $2^{${2 * p.k}\log_2 n} = n^{${2 * p.k}}$ random strings. That's still a polynomial, because $${p.k}$ is a constant. Repeating $\Theta(\log n)$ times would make it $n^{\Theta(\log n)}$, which is why amplification beyond constants needs smarter tricks like expander walks.`,
+          takeaway: "Constant repetition keeps the randomness logarithmic and the proof polynomial.",
+        },
+      ],
+    },
+
+    {
+      id: "positions",
+      title: "How long can the proof be?",
+      level: 2,
+      gen: (r) => r.pick([{ n: 100, c: 2 }, { n: 1000, c: 2 }, { n: 100, c: 3 }, { n: 1000, c: 3 }]),
+      prompt: (p) => T`A PCP verifier for inputs of length $n = ${p.n}$ uses $${p.c}\log_2 n$ random bits and reads $3$ positions of the proof for each random string. At most how many positions of the proof can it ever read?`,
+      answer: {
+        type: "number", value: (p) => 3 * p.n ** p.c,
+        traps: [{ value: (p) => p.n ** p.c, say: "That's the number of random strings. Each one reads three positions." }],
+      },
+      hints: [(p) => T`There are $2^{${p.c}\log_2 n} = n^{${p.c}}$ random strings.`],
+      solution: (p) => T`There are $2^{${p.c}\log_2 n} = n^{${p.c}} = 10^{${p.c * Math.log10(p.n)}}$ random strings, each reading $3$ positions, so at most $3 \cdot 10^{${p.c * Math.log10(p.n)}}$ positions matter. The rest of the proof is never read and can be dropped, so the proof only needs length $3n^{${p.c}}$, a polynomial.`,
+      takeaway: "O(log n) random bits means only polynomially many proof positions are ever read.",
+    },
+
+    {
+      id: "gap",
+      title: "What the gap rules out",
+      level: 2,
+      prompt: () => T`It is $\cls{NP}$-hard to tell satisfiable $3$CNFs from those where every assignment satisfies at most $99\%$ of the clauses. What does that imply?`,
+      answer: {
+        type: "choice",
+        options: () => [T`No polynomial-time algorithm always finds an assignment satisfying $99.5\%$ of the optimum, unless $\cls{P} = \cls{NP}$`, T`No polynomial-time algorithm satisfies $\tfrac78$ of the clauses`, T`Every $3$CNF has an assignment satisfying $99\%$ of its clauses`, T`MAX-3SAT can't be solved exactly in polynomial time, but approximations are easy`],
+        correct: () => 0,
+        why: [null, "The random assignment does that in expectation, and conditional expectations do it deterministically.", "Some formulas are much worse, and the statement doesn't say otherwise.", "It also rules out good approximations, not only exact solutions."],
+      },
+      hints: [T`Run a $99.5\%$-approximation on a satisfiable formula and on a far-from-satisfiable one. What does it output in each case?`],
+      solution: () => T`On a satisfiable formula, a $99.5\%$-approximation satisfies at least $99.5\%$ of the clauses. On a formula where every assignment satisfies at most $99\%$, it can't exceed $99\%$. So comparing its output with $99.5\%$ tells the two cases apart, which is $\cls{NP}$-hard. The gap in the hard problem becomes the ratio that can't be achieved.`,
+      takeaway: "A hard gap between 1 and 1 − ε rules out approximation ratios above 1 − ε.",
+    },
+
+    {
+      id: "maxcut",
+      title: "Cutting half the edges",
+      level: 1,
+      gen: (r) => ({ m: r.pick([30, 60, 90, 120]) }),
+      prompt: (p) => T`Put each vertex of a graph with $${p.m}$ edges on a random side of a cut, by a fair coin flip. What is the expected number of edges that cross the cut?`,
+      answer: { type: "number", value: (p) => p.m / 2, traps: [{ value: (p) => p.m / 4, say: "An edge crosses when its endpoints land on different sides, which happens with probability 1/2." }] },
+      hints: [T`An edge crosses exactly when its two endpoints get different coin flips.`],
+      solution: (p) => T`Each edge crosses with probability $\tfrac12$, so the expectation is $\tfrac12 \cdot ${p.m} = ${p.m / 2}$. Since the best cut has at most $${p.m}$ edges, this is a $\tfrac12$-approximation. Goemans and Williamson improved it to about $0.878$ with semidefinite programming, and under the Unique Games Conjecture that is optimal.`,
+      takeaway: "A random cut gets half the edges. Semidefinite programming gets 0.878.",
+      check: (p, r) => {
+        let tot = 0;
+        for (let t = 0; t < 4000; t++) for (let e = 0; e < p.m; e++) tot += (r() < 0.5) !== (r() < 0.5) ? 1 : 0;
+        return { value: tot / 4000 };
+      },
+      followups: [
+        {
+          id: "maxcut-triangle",
+          title: "The best cut of a triangle",
+          teaser: "Sometimes you can't cut everything.",
+          level: 1,
+          prompt: () => T`What fraction of a triangle's $3$ edges does its best cut contain?`,
+          answer: { type: "number", value: () => 2 / 3, traps: [{ value: () => 1, say: "Two of the three vertices are always on the same side." }] },
+          hints: [T`With two sides and three vertices, two vertices share a side.`],
+          solution: () => T`Two of the three vertices share a side, so at least one edge is uncut, and putting one vertex alone cuts the other two. The best cut is $\tfrac23$ of the edges. Odd cycles are what keep the maximum cut below all of the edges.`,
+          takeaway: "Only bipartite graphs can have every edge cut.",
+        },
+      ],
+    },
+  ],
+};
