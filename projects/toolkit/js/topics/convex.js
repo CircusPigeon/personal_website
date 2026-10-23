@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
+import { rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -208,7 +208,7 @@ export default {
       level: 2,
       gen: (r) => ({ kappa: r.pick([100, 1000, 10000]) }),
       prompt: (p) => T`Gradient descent on a function with condition number $\kappa = L/\mu = ${N(p.kappa)}$ reduces $f - f^*$ by a factor $(1 - 1/\kappa)$ per step. About how many steps does it take to reduce it by a factor of $10^6$?`,
-      answer: { type: "number", tol: 0.01, value: (p) => p.kappa * Math.log(1e6) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => p.kappa * Math.log(1e6) },
       hints: [T`$(1 - 1/\kappa)^t \approx e^{-t/\kappa}$, and $\ln 10^6 \approx 13.8$.`],
       solution: (p) => T`$e^{-t/\kappa} = 10^{-6}$ needs $t = \kappa\ln 10^6 \approx ${N(p.kappa * Math.log(1e6))}$ steps. Linear convergence ("exponentially fast"), but with the condition number in front.`,
       visual: (el, p) => curves(el, {
@@ -228,7 +228,7 @@ export default {
           teaser: "What does Nesterov's acceleration buy?",
           level: 1,
           prompt: (p) => T`Accelerated gradient descent needs about $\sqrt\kappa\ln(1/\eps)$ steps. How many for the same $\kappa = ${N(p.kappa)}$ and factor $10^6$?`,
-          answer: { type: "number", tol: 0.01, value: (p) => Math.sqrt(p.kappa) * Math.log(1e6) },
+          answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.sqrt(p.kappa) * Math.log(1e6) },
           solution: (p) => T`$\sqrt{${N(p.kappa)}}\cdot 13.8 \approx ${N(Math.sqrt(p.kappa) * Math.log(1e6))}$, a factor $\sqrt\kappa = ${N(Math.sqrt(p.kappa))}$ fewer. No method using only gradients can beat $\Omega(\sqrt\kappa\ln(1/\eps))$ in general (Nemirovski–Yudin), so acceleration is optimal.`,
           takeaway: T`Acceleration: $\sqrt\kappa$ instead of $\kappa$, and that's optimal.`,
         },

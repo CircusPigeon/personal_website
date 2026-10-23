@@ -1,8 +1,8 @@
-import { choose } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls } from "../widgets.js?v=2441fd3f9d58";
+import { choose } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -142,7 +142,7 @@ export default {
           teaser: "As the budget grows, how fast can the guaranteed failure probability fall?",
           level: 2,
           prompt: () => T`Treat $k$ as continuous. For a budget $B \gg T$, the best guarantee $\min_k (kT/B)^k$ behaves like $e^{-cB/T}$. What is $c$?`,
-          answer: { type: "number", tol: 0.005, value: () => 1 / Math.E },
+          answer: { type: "number", approx: true, tol: 0.005, value: () => 1 / Math.E },
           hints: [T`Write $x = kT/B$; minimize $x^{xB/T}$, i.e. minimize $x\ln x$.`],
           solution: () => T`With $x = kT/B$, the bound is $\exp\big(\tfrac{B}{T}\, x\ln x\big)$. The function $x\ln x$ is minimized at $x = 1/e$, where it equals $-1/e$. So the bound is $e^{-B/(eT)}$ and $c = 1/e \approx 0.368$.
 
@@ -263,7 +263,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([100, 1000, 10000]), s: r.pick([0.5, 0.9, 0.99]) }),
       prompt: (p) => T`You hash $n = ${N(p.n)}$ keys into $m$ buckets with a universal hash family ($\Pr[h(x) = h(y)] \le 1/m$ for $x \ne y$). Using Markov's inequality on the number of colliding pairs, how large must $m$ be to guarantee there are no collisions with probability at least $${p.s}$?`,
-      answer: { type: "number", tol: 0.01, value: (p) => choose(p.n, 2) / (1 - p.s) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => choose(p.n, 2) / (1 - p.s) },
       hints: [T`Let $C$ be the number of colliding pairs. Then $\E[C] \le \binom n2/m$.`, (p) => T`No collision means $C = 0$. Markov: $\Pr[C \ge 1] \le \E[C]$. You need that to be at most $${N(1 - p.s, 3)}$.`],
       solution: (p) => T`$\E[C] \le \binom{${p.n}}{2}/m$ and $\Pr[C \ge 1] \le \E[C]$. Requiring $\binom{${p.n}}{2}/m \le ${N(1 - p.s, 3)}$ gives
       $$m \ge \frac{${N(choose(p.n, 2))}}{${N(1 - p.s, 3)}} = ${N(choose(p.n, 2) / (1 - p.s))}.$$

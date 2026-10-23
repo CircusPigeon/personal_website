@@ -118,6 +118,8 @@ body {
 
 button, input, select { font: inherit; color: inherit; }
 a { color: var(--accent); text-underline-offset: 3px; }
+/* Wide display formulas scroll inside their own box instead of widening the page. */
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 code { font-size: 0.88em; background: var(--card-2); border: 1px solid var(--line); padding: 0 5px; border-radius: 5px; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
 
@@ -125,7 +127,11 @@ code { font-size: 0.88em; background: var(--card-2); border: 1px solid var(--lin
 
 /* ------------------------------------------------------------ top bar */
 
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 12px; }
+.topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 0 12px; }
+.brand-col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+/* Same link, place and size as the other projects' "back to site". */
+.back { font-size: 0.9rem; text-decoration: none; }
+.back:hover { text-decoration: underline; }
 .brand {
   display: flex; align-items: center; gap: 10px;
   font-family: var(--display); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em;
@@ -284,8 +290,8 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; line-height: 
 .learn-intro p { margin: 0 0 10px; }
 .learn h2 { font-size: 1.2rem; margin: 0 0 10px; }
 
-.facts { display: grid; gap: 10px; }
-.fact { padding: 14px 18px; border-left: 4px solid var(--c, var(--accent)); }
+.facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.fact { min-width: 0; padding: 14px 18px; border-left: 4px solid var(--c, var(--accent)); }
 .fact-name { font-family: var(--display); font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
 .fact-tex { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .fact-tex .katex-display { margin: 6px 0; }
@@ -371,9 +377,19 @@ details.sec > .sec-body { padding: 0 18px 16px; line-height: 1.65; }
 }
 .pmeta .spacer { flex: 1; }
 .ptitle { font-size: clamp(1.25rem, 3.4vw, 1.55rem); margin: 0 0 10px; }
+.peek {
+  margin: 4px 0 14px; padding: 12px 14px; border-radius: 14px;
+  background: var(--card-2); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--accent));
+  display: grid; gap: 10px; font-size: 0.92rem; animation: enter 0.25s ease;
+}
+.peek[hidden] { display: none; }
+.peek-head { font-family: var(--display); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); display: flex; gap: 10px; align-items: baseline; }
+.peek-head a { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.peek-fact .fact-tex .katex-display { margin: 4px 0; }
+.peek-fact .fact-when { font-size: 0.85rem; }
 .prompt { font-size: 1.04rem; line-height: 1.65; }
 .prompt p { margin: 0 0 10px; }
-.prompt .katex-display { margin: 10px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.prompt .katex-display { margin: 10px 0; }
 .figure { margin: 12px 0 4px; }
 
 .answer { margin-top: 18px; }
@@ -441,7 +457,6 @@ details.sec > .sec-body { padding: 0 18px 16px; line-height: 1.65; }
 .solution h3 { font-size: 1rem; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
 .solution h3 .ans { margin-left: auto; font-family: var(--display); font-weight: 700; font-size: 0.95rem; color: var(--ink-2); }
 .solution p { margin: 0 0 10px; }
-.solution .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .solution .visual { margin: 14px 0 6px; padding: 14px 16px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
 .takeaway {
   margin-top: 14px; padding: 12px 16px; border-radius: 12px;
@@ -558,7 +573,9 @@ details.sec > .sec-body { padding: 0 18px 16px; line-height: 1.65; }
 
 @media (max-width: 640px) {
   #app { padding: 0 14px 32px; }
-  .topbar { padding-top: 12px; }
+  .topbar { padding-top: 10px; gap: 8px; }
+  .katex-display > .katex { font-size: 1.08em; }
+  .back { font-size: 0.85rem; }
   .top-nav a { padding: 6px 9px; }
   .pcard { padding: 18px 16px 20px; }
   .setup { padding: 18px 16px; }

@@ -1,8 +1,8 @@
-import { symEigen, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
+import { symEigen, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -278,7 +278,7 @@ export default {
           teaser: "How far apart are the two norms at n = 10,000?",
           level: 1,
           prompt: () => T`For $n = 10{,}000$, about what is $\|A\|_2/\|A\|_F$?`,
-          answer: { type: "number", tol: 0.05, value: () => 2 / 100 },
+          answer: { type: "number", approx: true, tol: 0.05, value: () => 2 / 100 },
           solution: () => T`$\frac{2\sqrt n}{n} = \frac{2}{100} = 0.02$. The stable rank $\|A\|_F^2/\|A\|_2^2 \approx n/4 = 2500$: the matrix has energy in thousands of directions. Contrast a low-rank signal plus noise, where the signal's singular values stand out above $2\sqrt n$, which is how spectral methods find planted structure.`,
           takeaway: T`Noise has operator norm $\approx 2\sqrt n$: signals above that threshold are detectable spectrally.`,
         },

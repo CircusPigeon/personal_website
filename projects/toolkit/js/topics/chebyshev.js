@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats } from "../widgets.js?v=2441fd3f9d58";
-import { pow10, fromLog10 } from "../viz/tails.js?v=2441fd3f9d58";
+import { binomTailGE, binomLogPmf } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
+import { pow10, fromLog10 } from "../viz/tails.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -112,7 +112,7 @@ export default {
           teaser: "Chebyshev used only the variance. What does independence buy?",
           level: 1,
           prompt: (p) => T`Now use Hoeffding's inequality, $\Pr[|\hat q - q| \ge \eps] \le 2e^{-2n\eps^2}$. What is the smallest integer $n$ that guarantees $|\hat q - q| < ${p.eps}$ with probability at least $${1 - p.delta}$?`,
-          answer: { type: "number", int: true, slack: 1, value: (p) => Math.ceil(Math.log(2 / p.delta) / (2 * p.eps * p.eps)) },
+          answer: { type: "number", approx: true, int: true, slack: 1, value: (p) => Math.ceil(Math.log(2 / p.delta) / (2 * p.eps * p.eps)) },
           hints: [(p) => T`Solve $2e^{-2n\cdot${p.eps}^2} \le ${p.delta}$: $n \ge \ln(2/${p.delta})/(2\cdot ${p.eps}^2)$.`],
           solution: (p) => T`$n \ge \frac{\ln(2/${p.delta})}{2\cdot ${p.eps}^2} = ${N(Math.log(2 / p.delta) / (2 * p.eps * p.eps), 5)}$, so $n = ${Math.ceil(Math.log(2 / p.delta) / (2 * p.eps * p.eps))}$, against Chebyshev's $${N(1 / (4 * p.eps * p.eps * p.delta))}$. At $\delta = ${p.delta}$ the gain is a factor of about $${N(1 / (4 * p.eps * p.eps * p.delta) / (Math.log(2 / p.delta) / (2 * p.eps * p.eps)), 2)}$; the real difference shows at small $\delta$.`,
           takeaway: T`Hoeffding sample size: $\ln(2/\delta)/(2\eps^2)$.`,
@@ -179,7 +179,7 @@ export default {
       level: 2,
       gen: (r) => ({ c: r.pick([3, 4, 5, 10]) }),
       prompt: (p) => T`In the coupon collector problem with $n$ coupon types, the time $T$ to collect all of them has $\E[T] = nH_n$ and $\Var[T] \le \frac{\pi^2}{6}n^2$. Use Chebyshev to bound $\Pr[T \ge nH_n + ${p.c}n]$.`,
-      answer: { type: "number", tol: 0.005, value: (p) => (Math.PI ** 2) / (6 * p.c * p.c) },
+      answer: { type: "number", approx: true, tol: 0.005, value: (p) => (Math.PI ** 2) / (6 * p.c * p.c) },
       hints: [T`$T$ is a sum of independent geometric variables; you are given the variance bound, so this is one line.`],
       solution: (p) => T`$\Pr[T - nH_n \ge ${p.c}n] \le \frac{\Var[T]}{(${p.c}n)^2} \le \frac{\pi^2 n^2/6}{${p.c * p.c}n^2} = \frac{\pi^2}{${6 * p.c * p.c}} \approx ${N((Math.PI ** 2) / (6 * p.c * p.c))}$.
 
@@ -205,7 +205,7 @@ export default {
           teaser: "How close is that union bound to the truth?",
           level: 3,
           prompt: (p) => T`As $n \to \infty$, the number of missing types after $n\ln n + cn$ draws converges to a Poisson variable with mean $e^{-c}$. What is $\lim_{n\to\infty}\Pr[T > n\ln n + ${p.c}n]$?`,
-          answer: { type: "number", tol: 0.002, value: (p) => 1 - Math.exp(-Math.exp(-p.c)) },
+          answer: { type: "number", approx: true, tol: 0.002, value: (p) => 1 - Math.exp(-Math.exp(-p.c)) },
           hints: [T`$T$ exceeds the threshold iff at least one type is missing, i.e. the Poisson count is nonzero.`],
           solution: (p) => T`$\Pr[\Poi(e^{-${p.c}}) \ge 1] = 1 - \exp(-e^{-${p.c}}) \approx ${N(1 - Math.exp(-Math.exp(-p.c)))}$. This is the Gumbel distribution: $(T - n\ln n)/n$ converges to a standard Gumbel.
 
@@ -242,7 +242,7 @@ export default {
           teaser: "How far is 1/2 from the truth?",
           level: 2,
           prompt: () => T`What is $\lim_{n\to\infty} \Pr[X > 0]$, the probability that a random permutation has at least one fixed point?`,
-          answer: { type: "number", tol: 0.002, value: () => 1 - 1 / Math.E },
+          answer: { type: "number", approx: true, tol: 0.002, value: () => 1 - 1 / Math.E },
           hints: [T`Inclusion–exclusion, or: $X$ converges to $\Poi(1)$.`],
           solution: () => T`$\Pr[X = 0] = \sum_{k=0}^n \frac{(-1)^k}{k!} \to e^{-1}$, so $\Pr[X > 0] \to 1 - 1/e \approx 0.632$. The second moment bound $0.5$ is in the right ballpark; it can never prove more than $\E[X]^2/\E[X^2]$, which is why it's a tool for showing $\Pr[X > 0] \to 1$ (when $\Var[X] = o(\E[X]^2)$), not for computing constants.`,
           takeaway: "The second moment method is for 'with high probability', not for exact constants.",
@@ -324,7 +324,7 @@ export default {
           teaser: "How many copies do you need for one-in-a-million failure?",
           level: 2,
           prompt: () => T`Using Hoeffding, $\Pr[\Bin(k, \tfrac14) \ge \tfrac k2] \le e^{-2k(1/4)^2} = e^{-k/8}$. What is the smallest odd $k$ for which this guarantees failure probability at most $10^{-6}$?`,
-          answer: { type: "number", int: true, slack: 1, value: () => { const k = Math.ceil(8 * Math.log(1e6)); return k % 2 ? k : k + 1; } },
+          answer: { type: "number", approx: true, int: true, slack: 1, value: () => { const k = Math.ceil(8 * Math.log(1e6)); return k % 2 ? k : k + 1; } },
           hints: [T`$k \ge 8\ln(10^6)$.`],
           solution: () => {
             let k = 1;

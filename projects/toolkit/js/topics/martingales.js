@@ -1,8 +1,8 @@
-import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
+import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -213,7 +213,7 @@ export default {
           teaser: "What a small house edge does to those odds.",
           level: 2,
           prompt: (p) => T`Now each bet is on red at an American roulette wheel: you win with probability $p = 18/38$. Starting with $${p.k}$ chips and stopping at $0$ or $${p.N}$, what is the probability of reaching $${p.N}$?`,
-          answer: { type: "number", tol: 0.005, value: (p) => ruinWin(p.k, p.N, 18 / 38) },
+          answer: { type: "number", approx: true, tol: 0.005, value: (p) => ruinWin(p.k, p.N, 18 / 38) },
           hints: [T`$(q/p)^{S_t}$ is a martingale, with $q/p = 20/18$.`, T`Optional stopping: $(q/p)^k = \Pr[\text{win}](q/p)^N + (1 - \Pr[\text{win}])\cdot 1$.`],
           solution: (p) => T`With $\rho = q/p = 10/9$, $\rho^{S_t}$ is a martingale, so $\rho^{${p.k}} = \Pr[\text{win}]\,\rho^{${p.N}} + (1 - \Pr[\text{win}])$ and
           $$\Pr[\text{win}] = \frac{\rho^{${p.k}} - 1}{\rho^{${p.N}} - 1} \approx ${N(ruinWin(p.k, p.N, 18 / 38))},$$
@@ -331,7 +331,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([1e4, 1e6]) }),
       prompt: (p) => T`Throw $n = ${N(p.n)}$ balls into $${N(p.n)}$ bins and let $Z$ be the number of empty bins. Moving one ball changes $Z$ by at most $1$. Using McDiarmid's inequality, find the $\lambda$ for which $\Pr[|Z - \E[Z]| \ge \lambda] \le 0.01$.`,
-      answer: { type: "number", tol: 0.005, value: (p) => Math.sqrt((p.n * Math.log(200)) / 2) },
+      answer: { type: "number", approx: true, tol: 0.005, value: (p) => Math.sqrt((p.n * Math.log(200)) / 2) },
       hints: [T`McDiarmid with $c_i = 1$ for each of the $n$ balls: $2\exp(-2\lambda^2/n)$.`],
       solution: (p) => T`$Z$ is a function of the $n$ independent ball positions with bounded differences $c_i = 1$, so $\Pr[|Z - \E[Z]| \ge \lambda] \le 2e^{-2\lambda^2/n}$. Setting this to $0.01$: $\lambda = \sqrt{n\ln(200)/2} \approx ${N(Math.sqrt((p.n * Math.log(200)) / 2), 4)}$.
 

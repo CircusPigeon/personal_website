@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats } from "../widgets.js?v=2441fd3f9d58";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -233,7 +233,7 @@ export default {
           teaser: "What if it grows by a fixed amount instead?",
           level: 2,
           prompt: () => T`Instead, the array grows by $1000$ slots each time it fills. About how many element copies does it make in total over $10^6$ insertions?`,
-          answer: { type: "number", tol: 0.01, value: () => (1000 * 999 * 1000) / 2 },
+          answer: { type: "number", approx: true, tol: 0.01, value: () => (1000 * 999 * 1000) / 2 },
           hints: [T`Resizes happen at sizes $1000, 2000, \dots$, copying that many elements each time.`],
           solution: () => T`$1000 + 2000 + \dots + 999{,}000 = 1000\cdot\frac{999\cdot 1000}{2} \approx 5\times 10^8$, i.e. $\Theta(n^2/c)$: $500$ copies per insertion on average, against $2$ for doubling.`,
           takeaway: "Arithmetic growth is quadratic total work; geometric growth is linear.",

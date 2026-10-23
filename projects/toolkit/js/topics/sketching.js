@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats } from "../widgets.js?v=2441fd3f9d58";
+import { rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 const bloomFP = (b, k) => Math.pow(1 - Math.exp(-k / b), k);
@@ -96,7 +96,7 @@ export default {
       level: 2,
       gen: (r) => r.pick([[10, 7], [8, 6], [16, 11], [10, 3]].map(([b, k]) => ({ b, k }))),
       prompt: (p) => T`A Bloom filter uses $${p.b}$ bits per stored item and $k = ${p.k}$ hash functions. What is its false-positive probability, approximately? (Type an expression.)`,
-      answer: { type: "number", tol: 0.02, value: (p) => bloomFP(p.b, p.k) },
+      answer: { type: "number", approx: true, tol: 0.02, value: (p) => bloomFP(p.b, p.k) },
       hints: [(p) => T`A given bit is still $0$ with probability $\approx e^{-kn/m} = e^{-${p.k}/${p.b}}$.`, T`A false positive needs all $k$ probed bits to be $1$.`],
       solution: (p) => T`$\big(1 - e^{-${p.k}/${p.b}}\big)^{${p.k}} \approx ${N(bloomFP(p.b, p.k), 3)}$. ${p.k === Math.round(p.b * Math.LN2) ? "This k is (rounded) optimal." : T`The optimum would be $k \approx ${N(p.b * Math.LN2, 3)}$, giving $${N(bloomFP(p.b, Math.round(p.b * Math.LN2)), 3)}$.`} The filter never gives false negatives; all of its error is one-sided.`,
       check: (p, r) => {
@@ -115,7 +115,7 @@ export default {
           teaser: "How many hash functions should you use?",
           level: 2,
           prompt: (p) => T`With $${p.b}$ bits per item, which $k$ minimizes $(1 - e^{-k/${p.b}})^k$? Give the real-valued optimum.`,
-          answer: { type: "number", tol: 0.01, value: (p) => p.b * Math.LN2 },
+          answer: { type: "number", approx: true, tol: 0.01, value: (p) => p.b * Math.LN2 },
           hints: [T`Write $q = e^{-k/b}$ (the fraction of zero bits). Then the log of the FP rate is $-b\ln q\cdot\ln(1-q)$, symmetric in $q \leftrightarrow 1-q$.`],
           solution: (p) => T`With $q = e^{-k/b}$, $\ln\text{FP} = k\ln(1 - q) = -b\ln q\,\ln(1-q)$, which is symmetric under $q \leftrightarrow 1 - q$ and so extremal at $q = \tfrac12$: half the bits set. Then $k = b\ln 2 = ${N(p.b * Math.LN2, 4)}$, and the FP rate is $2^{-k} = 2^{-b\ln 2} \approx 0.6185^{b}$.`,
           takeaway: "Optimal Bloom filter: half the bits set, k = (m/n) ln 2.",
@@ -126,7 +126,7 @@ export default {
           teaser: "How many bits per item for a 1% false-positive rate?",
           level: 2,
           prompt: () => T`With the optimal $k$, how many bits per item does a Bloom filter need for a false-positive rate of $1\%$?`,
-          answer: { type: "number", tol: 0.01, value: () => Math.log2(100) / Math.LN2 },
+          answer: { type: "number", approx: true, tol: 0.01, value: () => Math.log2(100) / Math.LN2 },
           hints: [T`At the optimum, FP $= 2^{-k}$ with $k = b\ln 2$. Solve $2^{-b\ln 2} = 0.01$.`],
           solution: () => T`$b\ln 2 = \log_2 100 \approx 6.64$, so $b \approx 9.59$ bits per item (with $k = 7$ hash functions). Each factor of $10$ in accuracy costs $\log_2 10/\ln 2 \approx 4.8$ more bits per item. The information-theoretic minimum is $\log_2(1/\eps) \approx 6.64$: Bloom filters are within a factor $1/\ln 2 \approx 1.44$ of optimal.`,
           visual: (el) => curves(el, {
@@ -149,7 +149,7 @@ export default {
       level: 2,
       gen: (r) => ({ v: r.pick([0.0002, 0.001, 0.00005]) }),
       prompt: (p) => T`You hash every item of a stream to a uniform value in $[0,1]$ (repeats of an item hash to the same value) and remember only the smallest hash seen: $${p.v}$. Using $\E[\min] = \frac{1}{d+1}$ for $d$ distinct items, estimate $d$.`,
-      answer: { type: "number", tol: 0.01, value: (p) => 1 / p.v - 1 },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => 1 / p.v - 1 },
       solution: (p) => T`Solve $\frac{1}{d+1} = ${p.v}$: $\hat d = \frac{1}{${p.v}} - 1 = ${N(1 / p.v - 1)}$. Repeats don't matter (same hash), which is what makes this a <i>distinct</i>-count estimator, using one number of memory. The catch is accuracy: the minimum of $d$ uniforms is roughly $\Expo(d)$-distributed, so a single estimate is off by a constant factor with constant probability.`,
       visual: (el) => {
         const r = makeRng(4), d = 10000, M = 6000, bins = new Array(32).fill(0);
@@ -174,7 +174,7 @@ export default {
           level: 2,
           gen: (r, p) => ({ ...p, k: r.pick([100, 400]), vk: r.pick([0.02, 0.05]) }),
           prompt: (p) => T`Instead, keep the $k = ${p.k}$ smallest distinct hash values. The $${p.k}$-th smallest is $${p.vk}$. Using $\hat d = \frac{k-1}{v_{(k)}}$, estimate $d$.`,
-          answer: { type: "number", tol: 0.01, value: (p) => (p.k - 1) / p.vk },
+          answer: { type: "number", approx: true, tol: 0.01, value: (p) => (p.k - 1) / p.vk },
           solution: (p) => T`$\hat d = \frac{${p.k - 1}}{${p.vk}} = ${N((p.k - 1) / p.vk)}$. The $k$-th smallest of $d$ uniforms concentrates around $k/d$ with relative standard deviation about $1/\sqrt k$, so keeping $${p.k}$ values gives roughly $${N(100 / Math.sqrt(p.k), 2)}\%$ error. (HyperLogLog gets similar accuracy keeping only small registers instead of full hash values.)`,
           takeaway: T`$k$ hashes of memory: relative error $\approx 1/\sqrt k$.`,
         },
@@ -258,7 +258,7 @@ export default {
       level: 2,
       gen: (r) => r.pick([[0.001, 0.01], [0.01, 0.001], [0.0001, 0.05]].map(([eps, delta]) => ({ eps, delta }))),
       prompt: (p) => T`A count-min sketch with width $\lceil e/\eps\rceil$ and depth $\lceil\ln(1/\delta)\rceil$ overestimates any item's count by at most $\eps\cdot(\text{stream length})$ with probability $1 - \delta$. How many counters does it use for $\eps = ${p.eps}$ and $\delta = ${p.delta}$?`,
-      answer: { type: "number", tol: 0.01, value: (p) => Math.ceil(Math.E / p.eps) * Math.ceil(Math.log(1 / p.delta)) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.ceil(Math.E / p.eps) * Math.ceil(Math.log(1 / p.delta)) },
       hints: [(p) => T`$e/\eps = ${N(Math.E / p.eps, 5)}$ and $\ln(1/\delta) = ${N(Math.log(1 / p.delta), 3)}$.`],
       solution: (p) => {
         const w = Math.ceil(Math.E / p.eps), d = Math.ceil(Math.log(1 / p.delta));

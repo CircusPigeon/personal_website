@@ -1,8 +1,8 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats } from "../widgets.js?v=2441fd3f9d58";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -197,7 +197,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([10, 20, 50, 100, 1000]) }),
       prompt: (p) => T`You interview $${p.n}$ candidates in uniformly random order and hire a candidate whenever they are better than everyone interviewed so far (the first candidate is always hired). What is the expected number of hires?`,
-      answer: { type: "number", value: (p) => harmonic(p.n), tol: 0.005, traps: [{ value: (p) => Math.log(p.n), say: T`$\ln n$ is the leading term, but the exact answer is a finite sum. Write it out.` }] },
+      answer: { type: "number", approx: true, value: (p) => harmonic(p.n), tol: 0.005, traps: [{ value: (p) => Math.log(p.n), say: T`$\ln n$ is the leading term, but the exact answer is a finite sum. Write it out.` }] },
       hints: [T`Candidate $i$ is hired iff they are the best of the first $i$.`, T`By symmetry, each of the first $i$ candidates is equally likely to be the best of them.`],
       solution: (p) => T`Candidate $i$ is hired iff they are best among the first $i$, which has probability $1/i$. So
       $$\E[\text{hires}] = \sum_{i=1}^{${p.n}} \frac1i = H_{${p.n}} \approx ${N(harmonic(p.n), 5)}.$$
@@ -221,7 +221,7 @@ export default {
           level: 2,
           gen: (r, p) => ({ n: p.n % 2 ? p.n + 1 : p.n }),
           prompt: (p) => T`With $${p.n}$ candidates, what is the expected number of hires among candidates $${p.n / 2 + 1}, \dots, ${p.n}$, the second half?`,
-          answer: { type: "number", value: (p) => harmonic(p.n) - harmonic(p.n / 2), tol: 0.005 },
+          answer: { type: "number", approx: true, value: (p) => harmonic(p.n) - harmonic(p.n / 2), tol: 0.005 },
           hints: [T`Same indicators, summed over the second half only.`],
           solution: (p) => T`$$\sum_{i=${p.n / 2 + 1}}^{${p.n}} \frac1i = H_{${p.n}} - H_{${p.n / 2}} \approx ${N(harmonic(p.n) - harmonic(p.n / 2), 4)} \xrightarrow{n\to\infty} \ln 2 \approx 0.693.$$
           However many candidates there are, you expect fewer than one hire in the second half, and the second half contains a hire with probability exactly $\tfrac12$: it does iff the overall best candidate is there.`,
@@ -282,7 +282,7 @@ export default {
           teaser: "Sum over all pairs to get the expected number of comparisons.",
           level: 3,
           prompt: (p) => T`Sum over all pairs: what is the expected total number of comparisons made by randomized quicksort on $n = ${p.n}$ keys?`,
-          answer: { type: "number", tol: 0.005, value: (p) => 2 * (p.n + 1) * harmonic(p.n) - 4 * p.n },
+          answer: { type: "number", approx: true, tol: 0.005, value: (p) => 2 * (p.n + 1) * harmonic(p.n) - 4 * p.n },
           hints: [T`$\sum_{i<j} \frac{2}{j-i+1}$: group the pairs by $d = j - i$. There are $n - d$ pairs at distance $d$.`, T`The result simplifies to $2(n+1)H_n - 4n$.`],
           solution: (p) => T`$$\E[C] = \sum_{d=1}^{n-1} (n-d)\frac{2}{d+1} = 2(n+1)H_n - 4n = ${N(2 * (p.n + 1) * harmonic(p.n) - 4 * p.n, 5)}.$$
           (Substitute $k = d+1$: $\sum_{k=2}^{n} \frac{2(n+1-k)}{k} = 2(n+1)(H_n - 1) - 2(n-1)$.) The leading term is $2n\ln n \approx 1.386\, n\log_2 n$.`,
@@ -385,7 +385,7 @@ export default {
       level: 1,
       gen: (r) => r.pick([{ k: 6, n: 6 }, { k: 6, n: 10 }, { k: 20, n: 20 }, { k: 12, n: 8 }, { k: 365, n: 365 }]),
       prompt: (p) => T`${p.k === 365 ? "There are $365$ people in a room, with independent uniformly random birthdays among $365$ days." : T`You roll a fair $${p.k}$-sided die $${p.n}$ times.`} What is the expected number of distinct ${p.k === 365 ? "birthdays" : "faces"} that appear?`,
-      answer: { type: "number", tol: 0.002, value: (p) => p.k * (1 - Math.pow(1 - 1 / p.k, p.n)) },
+      answer: { type: "number", approx: true, tol: 0.002, value: (p) => p.k * (1 - Math.pow(1 - 1 / p.k, p.n)) },
       hints: [T`Use one indicator per face (or day): "face $j$ appears at least once".`],
       solution: (p) => {
         const v = p.k * (1 - Math.pow(1 - 1 / p.k, p.n));
@@ -410,7 +410,7 @@ export default {
           teaser: "Flip it around: how many days have no birthday at all?",
           level: 1,
           prompt: () => T`$365$ people with independent uniform birthdays. What is the expected number of days of the year on which nobody has a birthday?`,
-          answer: { type: "number", tol: 0.002, value: () => 365 * Math.pow(364 / 365, 365) },
+          answer: { type: "number", approx: true, tol: 0.002, value: () => 365 * Math.pow(364 / 365, 365) },
           solution: () => T`$365\,(364/365)^{365} \approx ${N(365 * Math.pow(364 / 365, 365), 5)}$, close to $365/e \approx 134.3$. More than a third of the year is uncelebrated, even though there are as many people as days.`,
           visual: (el) => curves(el, {
             x: { min: 0, max: 1500, label: "people m" },

@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=2441fd3f9d58";
+import { symEigen } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -206,7 +206,7 @@ export default {
       level: 3,
       gen: (r) => ({ n: r.pick([50, 100, 1000]) }),
       prompt: (p) => T`For the cycle $C_{${N(p.n)}}$ (2-regular, so $\mathcal L = L/2$), $\lambda_2(\mathcal L) = 1 - \cos\frac{2\pi}{n}$. Estimate it.`,
-      answer: { type: "number", tol: 0.01, value: (p) => 1 - Math.cos((2 * Math.PI) / p.n) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => 1 - Math.cos((2 * Math.PI) / p.n) },
       hints: [T`$1 - \cos\theta \approx \theta^2/2$ for small $\theta$, and $\pi^2 \approx 9.87$.`],
       solution: (p) => T`$1 - \cos\frac{2\pi}{n} \approx \frac{2\pi^2}{n^2} = \frac{19.74}{${N(p.n * p.n)}} \approx ${N(1 - Math.cos((2 * Math.PI) / p.n), 3)}$. The cycle's conductance is $\phi = 2/n$ (cut it into two arcs: $2$ edges, volume $n$). So $\lambda_2 \approx \frac{\pi^2}{2}\phi^2$: the cycle sits at the square-root end of Cheeger's inequality, $\phi \le \sqrt{2\lambda_2}$.`,
       takeaway: T`$\lambda_2(C_n) = \Theta(1/n^2)$ while $\phi = \Theta(1/n)$: Cheeger's $\sqrt{\ }$ is needed.`,
@@ -241,7 +241,7 @@ export default {
           teaser: "Put a number on the cycle.",
           level: 2,
           prompt: () => T`The lazy walk on $C_{100}$ has transition matrix $\frac12(I + P)$, with second eigenvalue $\frac12(1 + \cos\frac{2\pi}{100})$. Its relaxation time is $1/(1 - \text{that})$. Estimate it.`,
-          answer: { type: "number", tol: 0.02, value: () => 1 / (0.5 * (1 - Math.cos((2 * Math.PI) / 100))) },
+          answer: { type: "number", approx: true, tol: 0.02, value: () => 1 / (0.5 * (1 - Math.cos((2 * Math.PI) / 100))) },
           hints: [T`$1 - \tfrac12(1 + \cos\theta) = \tfrac12(1 - \cos\theta) \approx \theta^2/4$.`],
           solution: () => T`The gap is $\tfrac12(1 - \cos\tfrac{2\pi}{100}) \approx \frac{\pi^2}{n^2}$, so the relaxation time is about $n^2/\pi^2 \approx ${N(1 / (0.5 * (1 - Math.cos((2 * Math.PI) / 100))), 4)}$ steps. After a few multiples of that (no $\log n$ needed for the cycle), the walk's position is nearly uniform: thousands of steps for $100$ vertices, while a hypercube with $128$ vertices has relaxation time $7$.`,
           takeaway: T`Cycle: relaxation time $\approx n^2/\pi^2$.`,

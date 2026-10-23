@@ -1,8 +1,8 @@
-import { harmonic, normalTail, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
+import { harmonic, normalTail, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -304,7 +304,7 @@ export default {
           teaser: "And the last failure?",
           level: 2,
           prompt: (p) => T`What is the expected time until all three servers have failed?`,
-          answer: { type: "number", tol: 0.002, value: (p) => expMax(p.means) },
+          answer: { type: "number", approx: true, tol: 0.002, value: (p) => expMax(p.means) },
           hints: [T`$\max = \sum_i X_i - \sum_{i<j}\min(X_i, X_j) + \min(X_1, X_2, X_3)$ (inclusion–exclusion for max and min).`],
           solution: (p) => {
             const m = p.means, r = m.map((x) => 1 / x);
@@ -346,7 +346,7 @@ export default {
           teaser: "Same question for exponential samples.",
           level: 2,
           prompt: () => T`Now draw $10^6$ independent $\Expo(1)$ samples. What is the expected value of the largest?`,
-          answer: { type: "number", tol: 0.002, value: () => harmonic(1e6), traps: [{ value: () => Math.log(1e6), say: T`$\ln n$ is the leading term; the exact expectation has a constant more.` }] },
+          answer: { type: "number", approx: true, tol: 0.002, value: () => harmonic(1e6), traps: [{ value: () => Math.log(1e6), say: T`$\ln n$ is the leading term; the exact expectation has a constant more.` }] },
           hints: [T`Sort the samples. The smallest is $\Expo(n)$; after it, by memorylessness, the rest start afresh.`],
           solution: () => T`The gaps between consecutive order statistics are independent, $\Expo(n), \Expo(n-1), \dots, \Expo(1)$, so $\E[\max] = \frac1n + \frac1{n-1} + \dots + 1 = H_n \approx ${N(harmonic(1e6), 5)}$.
 

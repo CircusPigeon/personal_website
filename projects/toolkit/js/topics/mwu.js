@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
+import { rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
@@ -137,7 +137,7 @@ export default {
       level: 2,
       gen: (r) => ({ N: r.pick([100, 1000]), T: r.pick([1e4, 1e6]) }),
       prompt: (p) => T`You run Hedge with $N = ${N(p.N)}$ experts for $T = ${N(p.T)}$ rounds, losses in $[0,1]$, with the optimal $\eta$. What is the regret bound $\sqrt{(T/2)\ln N}$?`,
-      answer: { type: "number", tol: 0.01, value: (p) => Math.sqrt((p.T / 2) * Math.log(p.N)) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.sqrt((p.T / 2) * Math.log(p.N)) },
       hints: [(p) => T`$\ln ${N(p.N)} \approx ${N(Math.log(p.N), 3)}$.`],
       solution: (p) => T`$\sqrt{${N(p.T / 2)}\cdot ${N(Math.log(p.N), 4)}} \approx ${N(Math.sqrt((p.T / 2) * Math.log(p.N)), 4)}$, which is $${N(Math.sqrt((p.T / 2) * Math.log(p.N)) / p.T, 3)}$ per round. Squaring $N$ only multiplies the regret by $\sqrt2$; multiplying $T$ by $100$ divides the per-round regret by $10$.`,
       visual: (el, p) => curves(el, {
@@ -157,7 +157,7 @@ export default {
           teaser: "What learning rate achieves that?",
           level: 2,
           prompt: (p) => T`What learning rate $\eta$ minimizes $\frac{\ln N}{\eta} + \frac{\eta T}{8}$ for these $N$ and $T$?`,
-          answer: { type: "number", tol: 0.01, value: (p) => Math.sqrt((8 * Math.log(p.N)) / p.T) },
+          answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.sqrt((8 * Math.log(p.N)) / p.T) },
           hints: [T`Set the derivative to zero: $\frac{\ln N}{\eta^2} = \frac T8$.`],
           solution: (p) => T`$\eta = \sqrt{8\ln N/T} = ${N(Math.sqrt((8 * Math.log(p.N)) / p.T), 3)}$. At the optimum the two terms are equal, each $\sqrt{(T/8)\ln N}$, summing to $\sqrt{(T/2)\ln N}$. A small $\eta$ means "don't trust one round much", appropriate when there are many rounds to average over.`,
           takeaway: T`$\eta^* = \sqrt{8\ln N/T}$: balance the two terms.`,
@@ -168,7 +168,7 @@ export default {
           teaser: "What if you don't know T in advance?",
           level: 3,
           prompt: () => T`If $T$ is unknown, restart Hedge at times $1, 2, 4, 8, \dots$, tuning $\eta$ for each epoch's length. Epoch $j$ has length $2^j$ and regret at most $c\sqrt{2^j}$. By what constant factor does the total regret bound exceed $c\sqrt T$ (in the worst case over $T$)?`,
-          answer: { type: "number", tol: 0.01, value: () => Math.SQRT2 / (Math.SQRT2 - 1) },
+          answer: { type: "number", approx: true, tol: 0.01, value: () => Math.SQRT2 / (Math.SQRT2 - 1) },
           hints: [T`$\sum_{j=0}^{J}\sqrt{2^j}$ is geometric with ratio $\sqrt 2$; compare with $\sqrt{2^J}$.`],
           solution: () => T`$\sum_{j \le J}2^{j/2} = \frac{2^{(J+1)/2} - 1}{\sqrt2 - 1} < \frac{\sqrt2}{\sqrt2 - 1}2^{J/2}$, and $T \ge 2^J$, so the factor is $\frac{\sqrt2}{\sqrt2 - 1} \approx 3.41$. A geometric series is dominated by its last term, so restarting costs only a constant. (Anytime versions with $\eta_t \propto 1/\sqrt t$ avoid restarts altogether.)`,
           takeaway: "The doubling trick: unknown horizon for a constant factor.",
@@ -182,7 +182,7 @@ export default {
       level: 2,
       gen: (r) => ({ m: r.pick([10, 20, 50]), N: r.pick([64, 1024]) }),
       prompt: (p) => T`Weighted majority (halve the weight of every expert that errs; predict with the weighted majority) makes at most $2.41(m + \log_2 N)$ mistakes, where $m$ is the best expert's number of mistakes. With $N = ${p.N}$ experts and the best making $m = ${p.m}$ mistakes, what does this bound give?`,
-      answer: { type: "number", tol: 0.01, value: (p) => (p.m + Math.log2(p.N)) / Math.log2(4 / 3) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => (p.m + Math.log2(p.N)) / Math.log2(4 / 3) },
       hints: [(p) => T`$\log_2 ${p.N} = ${Math.log2(p.N)}$.`],
       solution: (p) => T`$2.41\,(${p.m} + ${Math.log2(p.N)}) \approx ${N((p.m + Math.log2(p.N)) / Math.log2(4 / 3), 4)}$. (The constant is $1/\log_2\frac43$: each mistake shrinks the total weight to at most $\frac34$, while the best expert keeps weight $2^{-m}$.) Note the factor $2.41$ in front of $m$: deterministic algorithms can't do much better.`,
       takeaway: T`WM: $O(m + \log N)$ mistakes, but with a constant factor on $m$.`,

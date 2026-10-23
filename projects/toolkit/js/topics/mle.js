@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -230,7 +230,7 @@ export default {
           level: 2,
           gen: (r) => r.pick([[100, 5], [200, 4], [1000, 10], [50, 1]].map(([k, c]) => ({ k, c }))),
           prompt: (p) => T`You can sample uniformly (with replacement) from an unknown set of size $N$. You draw $${p.k}$ samples and see $${p.c}$ colliding pair${p.c === 1 ? "" : "s"} (pairs of draws that are the same element). Estimate $N$ by matching the expected number of colliding pairs.`,
-          answer: { type: "number", tol: 0.01, value: (p) => choose(p.k, 2) / p.c },
+          answer: { type: "number", approx: true, tol: 0.01, value: (p) => choose(p.k, 2) / p.c },
           hints: [T`Each of the $\binom k2$ pairs collides with probability $1/N$.`],
           solution: (p) => T`$\E[\text{colliding pairs}] = \binom{${p.k}}{2}/N$, so $\hat N = \binom{${p.k}}{2}/${p.c} = ${N(choose(p.k, 2) / p.c)}$. With $k$ samples you can estimate set sizes up to about $k^2$: this is the birthday paradox run backwards, and it's how you estimate support size, the number of distinct web pages, or a hash's output range with only $\sqrt N$ samples.`,
           takeaway: T`Collision counting estimates $N$ from $O(\sqrt N)$ samples.`,
@@ -296,7 +296,7 @@ export default {
       level: 2,
       gen: (r) => r.pick([[400, 240], [1000, 300], [100, 70], [2500, 1300]].map(([n, k]) => ({ n, k }))),
       prompt: (p) => T`A coin lands heads $${p.k}$ times in $${p.n}$ flips. The MLE is $\hat p = ${N(p.k / p.n, 3)}$. Using the Fisher information, what is its approximate standard error?`,
-      answer: { type: "number", tol: 0.01, value: (p) => Math.sqrt(((p.k / p.n) * (1 - p.k / p.n)) / p.n), traps: [{ value: (p) => ((p.k / p.n) * (1 - p.k / p.n)) / p.n, say: "That's the variance. Take the square root." }] },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.sqrt(((p.k / p.n) * (1 - p.k / p.n)) / p.n), traps: [{ value: (p) => ((p.k / p.n) * (1 - p.k / p.n)) / p.n, say: "That's the variance. Take the square root." }] },
       hints: [T`For one Bernoulli flip, $I(p) = \frac{1}{p(1-p)}$; for $n$ flips it is $n$ times that.`],
       solution: (p) => {
         const ph = p.k / p.n, se = Math.sqrt((ph * (1 - ph)) / p.n);
@@ -320,7 +320,7 @@ export default {
           teaser: "How many flips for a standard error of 0.01?",
           level: 1,
           prompt: (p) => T`If the coin's bias is about $${N(p.k / p.n, 3)}$, how many flips do you need for a standard error of $0.01$?`,
-          answer: { type: "number", tol: 0.01, value: (p) => ((p.k / p.n) * (1 - p.k / p.n)) / 1e-4 },
+          answer: { type: "number", approx: true, tol: 0.01, value: (p) => ((p.k / p.n) * (1 - p.k / p.n)) / 1e-4 },
           solution: (p) => T`$n = \hat p(1-\hat p)/0.01^2 = ${N(((p.k / p.n) * (1 - p.k / p.n)) / 1e-4)}$. The worst case $p = \tfrac12$ needs $2500$; polls quoting a "margin of error of $\pm 3\%$" (about $2\,$SE) use roughly $1000$ people.`,
           takeaway: "Each extra decimal of precision costs 100 times the data.",
         },
@@ -337,7 +337,7 @@ export default {
         return { xs };
       },
       prompt: (p) => T`The number of emails you receive per hour is Poisson with unknown rate $\lambda$. Over five hours you got $${p.xs.join(", ")}$ emails. What is the maximum likelihood estimate of the probability of an hour with no emails, $e^{-\lambda}$?`,
-      answer: { type: "number", tol: 0.005, value: (p) => Math.exp(-mean(p.xs)), traps: [{ value: (p) => p.xs.filter((x) => x === 0).length / 5, say: "That's the observed fraction of empty hours, a different (and noisier) estimator." }] },
+      answer: { type: "number", approx: true, tol: 0.005, value: (p) => Math.exp(-mean(p.xs)), traps: [{ value: (p) => p.xs.filter((x) => x === 0).length / 5, say: "That's the observed fraction of empty hours, a different (and noisier) estimator." }] },
       hints: [T`The MLE of $\lambda$ is $\bar x$. Then use invariance.`],
       solution: (p) => T`$\hat\lambda = \bar x = ${N(mean(p.xs), 3)}$, and by invariance the MLE of $e^{-\lambda}$ is $e^{-\hat\lambda} = ${N(Math.exp(-mean(p.xs)), 4)}$. It uses all the data, not just how many hours happened to be empty.`,
       takeaway: "Invariance: estimate the parameter, then plug it in.",
@@ -348,7 +348,7 @@ export default {
           teaser: "Is it unbiased? And if not, what is?",
           level: 3,
           prompt: (p) => T`$e^{-\hat\lambda}$ is biased. The unbiased estimator of $e^{-\lambda}$ that uses the total count $S = \sum x_i$ is $\left(1 - \frac1n\right)^S$ with $n = 5$. Evaluate it for the data $${p.xs.join(", ")}$.`,
-          answer: { type: "number", tol: 0.005, value: (p) => Math.pow(0.8, sum(p.xs)) },
+          answer: { type: "number", approx: true, tol: 0.005, value: (p) => Math.pow(0.8, sum(p.xs)) },
           hints: [T`$S \sim \Poi(n\lambda)$; check $\E\big[(1 - 1/n)^S\big] = e^{-n\lambda}e^{n\lambda(1 - 1/n)} = e^{-\lambda}$.`],
           solution: (p) => T`$0.8^{${sum(p.xs)}} = ${N(Math.pow(0.8, sum(p.xs)), 4)}$, against the MLE $${N(Math.exp(-mean(p.xs)), 4)}$. It's unbiased because $\E[z^S] = e^{n\lambda(z-1)}$ for $S \sim \Poi(n\lambda)$, and $z = 1 - 1/n$ makes this $e^{-\lambda}$.
 

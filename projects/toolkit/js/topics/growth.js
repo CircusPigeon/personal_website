@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { div } from "../widgets.js?v=2441fd3f9d58";
+import { harmonic, lfact, logChoose } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -315,7 +315,7 @@ export default {
       title: "When does exponential win?",
       level: 2,
       prompt: () => T`$2^n$ grows faster than $n^{100}$, but for moderately large $n$ it is far smaller. Roughly where do they cross (the larger crossing point)? Give an integer; you're allowed to be off by a few.`,
-      answer: { type: "number", int: true, slack: 3, value: () => { let n = 3; while (2 ** n <= n ** 100 || n < 100) n++; return n; } },
+      answer: { type: "number", approx: true, int: true, slack: 3, value: () => { let n = 3; while (2 ** n <= n ** 100 || n < 100) n++; return n; } },
       hints: [T`Take $\log_2$: you need $n = 100\log_2 n$.`, T`Try $n = 1000$: $100\log_2 1000 \approx 997$.`],
       solution: () => T`Taking logs, $2^n > n^{100}$ iff $n > 100\log_2 n$. At $n = 1000$, $100\log_2 1000 \approx 996.6$, so the crossing is just below $1000$, at $n = 997$. Before that, $n^{100}$ is larger by up to a factor of about $2^{573}$ (around $n = 144$).
 
@@ -347,7 +347,7 @@ export default {
       title: "How many bits in a shuffle?",
       level: 1,
       prompt: () => T`How many bits does it take to specify an ordering of a 52-card deck, i.e. what is $\log_2 52!$? Use Stirling; an answer within a couple of percent is fine.`,
-      answer: { type: "number", tol: 0.02, value: () => lfact(52) * LOG2E, traps: [{ value: () => 52 * Math.log2(52), say: T`That's $\log_2 52^{52}$: the deck has $52!$ orderings, not $52^{52}$ (the $-n\log_2 e$ term matters).` }] },
+      answer: { type: "number", approx: true, tol: 0.02, value: () => lfact(52) * LOG2E, traps: [{ value: () => 52 * Math.log2(52), say: T`That's $\log_2 52^{52}$: the deck has $52!$ orderings, not $52^{52}$ (the $-n\log_2 e$ term matters).` }] },
       hints: [T`$\log_2 n! \approx n\log_2 n - n\log_2 e$, with $\log_2 52 \approx 5.70$ and $\log_2 e \approx 1.44$.`],
       solution: () => T`$52\log_2 52 - 52\log_2 e \approx 296.4 - 75.0 = 221.4$, and the $\tfrac12\log_2(2\pi\cdot 52) \approx 4.2$ correction gives $225.6$. The exact value is $\log_2 52! = ${N(lfact(52) * LOG2E, 5)}$. So a shuffle carries about 226 bits of entropy, and a 64-bit random seed can reach only a vanishing fraction of all orderings.`,
       takeaway: T`$\log_2 n! \approx n\log_2 n - 1.44n$.`,
@@ -372,7 +372,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([100, 1000, 1e4]) }),
       prompt: (p) => T`You flip a fair coin $${N(p.n)}$ times. Estimate the probability of getting exactly $${N(p.n / 2)}$ heads. Use $\binom{2m}{m} \approx 4^m/\sqrt{\pi m}$.`,
-      answer: { type: "number", tol: 0.01, value: (p) => Math.exp(logChoose(p.n, p.n / 2) - p.n * Math.LN2), traps: [{ value: () => 0.5, say: "Exactly half is a single outcome among many; its probability shrinks with n." }] },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.exp(logChoose(p.n, p.n / 2) - p.n * Math.LN2), traps: [{ value: () => 0.5, say: "Exactly half is a single outcome among many; its probability shrinks with n." }] },
       hints: [(p) => T`With $m = ${N(p.n / 2)}$: $\binom{2m}{m}/4^m \approx 1/\sqrt{\pi m}$.`],
       solution: (p) => T`$\binom{2m}{m}2^{-2m} \approx \frac{1}{\sqrt{\pi m}} = \frac{1}{\sqrt{\pi\cdot ${N(p.n / 2)}}} \approx ${N(1 / Math.sqrt((Math.PI * p.n) / 2), 4)}$ (exact: $${N(Math.exp(logChoose(p.n, p.n / 2) - p.n * Math.LN2), 4)}$). Equivalently, it is the normal density at its peak, $\frac{1}{\sqrt{2\pi}\sigma}$ with $\sigma = \sqrt n/2$: the most likely outcome has probability $\Theta(1/\sqrt n)$ because about $\sqrt n$ outcomes share most of the mass.`,
       visual: (el, p) => {
@@ -392,7 +392,7 @@ export default {
           teaser: "In bits: how close is the middle binomial coefficient to 2^n?",
           level: 2,
           prompt: () => T`Estimate $\log_2\binom{1000}{500}$.`,
-          answer: { type: "number", tol: 0.003, value: () => logChoose(1000, 500) * LOG2E },
+          answer: { type: "number", approx: true, tol: 0.003, value: () => logChoose(1000, 500) * LOG2E },
           hints: [T`$\binom{1000}{500} \approx 2^{1000}/\sqrt{500\pi}$.`],
           solution: () => T`$1000 - \tfrac12\log_2(500\pi) \approx 1000 - 5.36 = 994.6$. The single largest binomial coefficient holds all but about 5 of the 1000 bits of $2^{1000} = \sum_k\binom{1000}k$: it's a $1/\sqrt n$ fraction of the total, and a $\sqrt n$ factor is only $\tfrac12\log_2 n$ bits.`,
           takeaway: T`$\log_2\binom{n}{n/2} = n - \tfrac12\log_2 n - O(1)$.`,
@@ -406,7 +406,7 @@ export default {
       level: 2,
       gen: (r) => ({ over: r.pick([2, 3]) }),
       prompt: (p) => T`Stacking identical blocks of length $1$ one per level, the best overhang with $n$ blocks is $\frac12 H_n$ (block $k$ from the top sticks out $\frac{1}{2k}$ beyond the one below). How many blocks do you need for an overhang of $${p.over}$ block lengths? Use $H_n \approx \ln n + 0.577$; being off by a couple is fine.`,
-      answer: { type: "number", int: true, slack: 2, value: (p) => { let n = 0, h = 0; while (h < 2 * p.over) { n++; h += 1 / n; } return n; } },
+      answer: { type: "number", approx: true, int: true, slack: 2, value: (p) => { let n = 0, h = 0; while (h < 2 * p.over) { n++; h += 1 / n; } return n; } },
       hints: [(p) => T`You need $H_n \ge ${2 * p.over}$, i.e. $\ln n \approx ${2 * p.over} - 0.577$.`],
       solution: (p) => {
         let n = 0, h = 0;
@@ -427,7 +427,7 @@ export default {
           teaser: "And an overhang of 10 block lengths?",
           level: 1,
           prompt: () => T`With the harmonic stack, roughly how many blocks give an overhang of $10$ block lengths?`,
-          answer: { type: "number", tol: 0.02, value: () => Math.exp(20 - 0.5772156649) },
+          answer: { type: "number", approx: true, tol: 0.02, value: () => Math.exp(20 - 0.5772156649) },
           hints: [T`$H_n = 20$ means $\ln n \approx 19.42$.`],
           solution: () => T`$n \approx e^{19.42} \approx 2.7\times 10^8$, over a quarter of a billion blocks. Logarithmic growth means a modest target can require an absurd input.`,
           takeaway: "Logarithmic growth: easy to start, hopeless to push.",

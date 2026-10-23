@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=2441fd3f9d58";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=2441fd3f9d58";
-import { tex, escapeHtml } from "./tex.js?v=2441fd3f9d58";
-import { store, progress } from "./store.js?v=2441fd3f9d58";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=6062a1f3a54a";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=6062a1f3a54a";
+import { tex, escapeHtml } from "./tex.js?v=6062a1f3a54a";
+import { store, progress } from "./store.js?v=6062a1f3a54a";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -241,7 +241,8 @@ const LEVEL_NAMES = [[1, "Warm-up"], [2, "Standard"], [3, "Tricky"]];
 function renderSetup() {
   setTitle("Practice");
   const sel = new Set(store.get("sel", TOPICS.map((t) => t.id)).filter((id) => byId[id]));
-  const levels = new Set(store.get("levels", [1, 2, 3]));
+  // Tricky problems are opt-in. (A new key, so earlier saved choices don't keep them on.)
+  const levels = new Set(store.get("levels.v2", [1, 2]));
   let len = store.get("len", 5);
   screen.innerHTML = `
     <section class="card setup">
@@ -258,7 +259,7 @@ function renderSetup() {
         }).join("")}</div>
       </div>
       <div class="setup-row">
-        <div class="setup-row-head"><h3>Difficulty</h3></div>
+        <div class="setup-row-head"><h3>Difficulty</h3><span class="setup-count">Tricky problems are off unless you turn them on.</span></div>
         <div class="chips" id="levels">${LEVEL_NAMES.map(([l, n]) => `<button type="button" class="chip${levels.has(l) ? " on" : ""}" data-l="${l}" aria-pressed="${levels.has(l)}">${n}</button>`).join("")}</div>
       </div>
       <div class="setup-row">
@@ -287,7 +288,7 @@ function renderSetup() {
       : "Pick at least one topic and one difficulty.";
     document.getElementById("start").disabled = n === 0;
     store.set("sel", [...sel]);
-    store.set("levels", [...levels]);
+    store.set("levels.v2", [...levels]);
     store.set("len", len);
   };
   screen.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {

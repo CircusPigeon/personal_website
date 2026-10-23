@@ -1,9 +1,9 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div, animate } from "../widgets.js?v=2441fd3f9d58";
-import { GRAPHS, drawGraph } from "../viz/graphs.js?v=2441fd3f9d58";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div, animate } from "../widgets.js?v=6062a1f3a54a";
+import { GRAPHS, drawGraph } from "../viz/graphs.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -293,7 +293,7 @@ export default {
           teaser: "And the complete graph?",
           level: 1,
           prompt: (p) => T`What is the expected cover time of the complete graph $K_{${p.n}}$ (each step goes to a uniformly random <i>other</i> vertex), starting from a vertex?`,
-          answer: { type: "number", tol: 0.002, value: (p) => (p.n - 1) * harmonic(p.n - 1) },
+          answer: { type: "number", approx: true, tol: 0.002, value: (p) => (p.n - 1) * harmonic(p.n - 1) },
           hints: [T`It's a coupon collector over the $n - 1$ other vertices, except a step can't stay put.`],
           solution: (p) => T`With $j$ of the other $n-1$ vertices still unvisited, each step hits a new one with probability $\frac{j}{n-1}$. So the cover time is $(n-1)H_{n-1} = ${N((p.n - 1) * harmonic(p.n - 1), 4)}$: coupon collecting. The complete graph covers in $\Theta(n\log n)$, the cycle in $\Theta(n^2)$, the lollipop in $\Theta(n^3)$.`,
           takeaway: "Cover times range from n log n (complete) to n³ (lollipop).",
@@ -363,7 +363,7 @@ export default {
           teaser: "How long to return to an even split?",
           level: 2,
           prompt: (p) => T`Now consider only the number of balls in urn A. Starting from an even split ($${p.N0 / 2}$ and $${p.N0 / 2}$), what is the expected time to return to an even split? Use the approximation $\binom{N}{N/2} \approx 2^N/\sqrt{\pi N/2}$.`,
-          answer: { type: "number", tol: 0.03, value: (p) => 2 ** p.N0 / choose(p.N0, p.N0 / 2) },
+          answer: { type: "number", approx: true, tol: 0.03, value: (p) => 2 ** p.N0 / choose(p.N0, p.N0 / 2) },
           hints: [T`The count in urn A is a Markov chain whose stationary distribution is $\Bin(N, \tfrac12)$.`],
           solution: (p) => T`The stationary probability of an even split is $\binom{N}{N/2}2^{-N} \approx \sqrt{2/(\pi N)}$, so the expected return time is about $\sqrt{\pi N/2} \approx ${N(Math.sqrt((Math.PI * p.N0) / 2), 3)}$ (exactly $2^{${p.N0}}/\binom{${p.N0}}{${p.N0 / 2}} = ${N(2 ** p.N0 / choose(p.N0, p.N0 / 2), 4)}$). Equilibrium states come back quickly; the all-in-one-urn state essentially never does. That's the second law of thermodynamics as a statement about stationary probabilities.`,
           takeaway: "Return times measure how typical a state is.",

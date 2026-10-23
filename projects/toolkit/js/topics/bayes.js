@@ -1,8 +1,8 @@
-import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats } from "../widgets.js?v=2441fd3f9d58";
+import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -261,7 +261,7 @@ export default {
       level: 1,
       gen: (r) => r.pick([[9, 5], [99, 7], [1023, 10], [15, 4]].map(([m, k]) => ({ m, k }))),
       prompt: (p) => T`A bag has one two-headed coin and $${p.m}$ fair coins. You draw a coin at random, flip it $${p.k}$ times and get $${p.k}$ heads. What is the probability you drew the two-headed coin?`,
-      answer: { type: "number", tol: 0.005, value: (p) => 2 ** p.k / (2 ** p.k + p.m) },
+      answer: { type: "number", approx: true, tol: 0.005, value: (p) => 2 ** p.k / (2 ** p.k + p.m) },
       hints: [T`Prior odds $1 : ${"m"}$. Likelihood ratio of $k$ heads: $1 : 2^{-k}$.`],
       solution: (p) => T`Prior odds $1 : ${p.m}$; the likelihood ratio of $${p.k}$ heads is $1/2^{-${p.k}} = ${2 ** p.k}$. Posterior odds $${2 ** p.k} : ${p.m}$, so the probability is $\frac{${2 ** p.k}}{${2 ** p.k + p.m}} = ${N(2 ** p.k / (2 ** p.k + p.m), 4)}$. Each head doubles the odds; you need about $\log_2 ${p.m + 1}$ heads just to get to even odds.`,
       visual: (el, p) => curves(el, {
@@ -278,7 +278,7 @@ export default {
           teaser: "What's the chance the next flip is heads too?",
           level: 1,
           prompt: (p) => T`After those $${p.k}$ heads, what is the probability that the next flip is heads?`,
-          answer: { type: "number", tol: 0.005, value: (p) => { const q = 2 ** p.k / (2 ** p.k + p.m); return q + (1 - q) / 2; } },
+          answer: { type: "number", approx: true, tol: 0.005, value: (p) => { const q = 2 ** p.k / (2 ** p.k + p.m); return q + (1 - q) / 2; } },
           solution: (p) => {
             const q = 2 ** p.k / (2 ** p.k + p.m);
             return T`Average over the two hypotheses with their posterior weights: $${N(q, 4)}\cdot 1 + ${N(1 - q, 4)}\cdot\tfrac12 = ${N(q + (1 - q) / 2, 4)}$. Predictions are posterior-weighted averages of each hypothesis's prediction.`;
@@ -346,7 +346,7 @@ export default {
       level: 3,
       gen: (r) => r.pick([[100, 60], [100, 55], [400, 240], [50, 30]].map(([n, k]) => ({ n, k }))),
       prompt: (p) => T`A coin is either fair or has $\Pr[\text{heads}] = 0.6$. In $${p.n}$ flips you see $${p.k}$ heads. What is the likelihood ratio $\frac{\Pr[\text{data} \mid p = 0.6]}{\Pr[\text{data} \mid p = 0.5]}$? (Type an expression; the arithmetic isn't the point.)`,
-      answer: { type: "number", tol: 0.01, value: (p) => Math.pow(1.2, p.k) * Math.pow(0.8, p.n - p.k) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.pow(1.2, p.k) * Math.pow(0.8, p.n - p.k) },
       hints: [T`Each head contributes a factor $0.6/0.5$, each tail $0.4/0.5$. The binomial coefficients cancel.`],
       solution: (p) => {
         const lr = Math.pow(1.2, p.k) * Math.pow(0.8, p.n - p.k);

@@ -1,8 +1,8 @@
-import { walsh, popcount, logChoose } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
+import { walsh, popcount, logChoose } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -203,7 +203,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([3, 10, 20]), d: r.pick([0.1, 0.05]) }),
       prompt: (p) => T`Pick $x$ uniformly and let $y$ flip each bit of $x$ independently with probability $\delta = ${p.d}$. For parity on $n = ${p.n}$ bits, $f(x) = x_1x_2\cdots x_n$, what is $\Pr[f(x) \ne f(y)]$?`,
-      answer: { type: "number", tol: 0.003, value: (p) => 0.5 - 0.5 * Math.pow(1 - 2 * p.d, p.n), traps: [{ value: (p) => p.n * p.d, say: T`That's the expected number of flipped bits (and a union bound). Parity changes iff an <i>odd</i> number of bits flip.` }] },
+      answer: { type: "number", approx: true, tol: 0.003, value: (p) => 0.5 - 0.5 * Math.pow(1 - 2 * p.d, p.n), traps: [{ value: (p) => p.n * p.d, say: T`That's the expected number of flipped bits (and a union bound). Parity changes iff an <i>odd</i> number of bits flip.` }] },
       hints: [T`$f(x)f(y) = \prod_i x_iy_i$, and each $x_iy_i$ is $-1$ with probability $\delta$, independently.`],
       solution: (p) => T`$\E[f(x)f(y)] = \prod_i\E[x_iy_i] = (1 - 2\delta)^n$, so $\Pr[f(x) \ne f(y)] = \frac{1 - (1-2\delta)^n}{2} = ${N(0.5 - 0.5 * Math.pow(1 - 2 * p.d, p.n), 4)}$. As $n$ grows this tends to $\tfrac12$: a little noise completely scrambles a high-degree parity. In Fourier terms, all the weight sits at level $n$, damped by $(1 - 2\delta)^n$.`,
       takeaway: T`Level-$k$ weight is damped by $(1-2\delta)^k$; parity on $n$ bits is maximally noise-sensitive.`,
@@ -238,7 +238,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([101, 1001, 10001]) }),
       prompt: (p) => T`In majority on $n = ${N(p.n)}$ voters (random $\pm1$ votes), a voter is pivotal if flipping their vote changes the outcome. What is the probability that voter $1$ is pivotal, approximately?`,
-      answer: { type: "number", tol: 0.01, value: (p) => majInf(p.n) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => majInf(p.n) },
       hints: [T`Voter $1$ is pivotal iff the other $n - 1$ votes split exactly evenly.`, T`$\binom{2m}{m}2^{-2m} \approx \frac{1}{\sqrt{\pi m}}$.`],
       solution: (p) => T`$\Pr[\text{the other } ${N(p.n - 1)} \text{ split evenly}] = \binom{${N(p.n - 1)}}{${N((p.n - 1) / 2)}}2^{-${N(p.n - 1)}} \approx \sqrt{\frac{2}{\pi n}} \approx ${N(majInf(p.n), 3)}$. Each voter's influence is $\Theta(1/\sqrt n)$ and the total influence is $\Theta(\sqrt n)$: about $\sqrt{2n/\pi} \approx ${N(Math.sqrt((2 * p.n) / Math.PI), 3)}$ here, the maximum possible for any monotone function.`,
       visual: (el, p) => curves(el, {

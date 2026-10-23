@@ -1,31 +1,31 @@
 // Every topic, grouped into areas. A topic module exports
 // { id, name, short, area, blurb, seeAlso, learn: { intro, facts, sections, playground, thumbs, uses }, problems }.
 
-import linearity from "./linearity.js?v=2441fd3f9d58";
-import markov from "./markov.js?v=2441fd3f9d58";
-import chebyshev from "./chebyshev.js?v=2441fd3f9d58";
-import chernoff from "./chernoff.js?v=2441fd3f9d58";
-import bins from "./bins.js?v=2441fd3f9d58";
-import martingales from "./martingales.js?v=2441fd3f9d58";
-import distributions from "./distributions.js?v=2441fd3f9d58";
-import poisson from "./poisson.js?v=2441fd3f9d58";
-import highdim from "./highdim.js?v=2441fd3f9d58";
-import mle from "./mle.js?v=2441fd3f9d58";
-import bayes from "./bayes.js?v=2441fd3f9d58";
-import growth from "./growth.js?v=2441fd3f9d58";
-import sums from "./sums.js?v=2441fd3f9d58";
-import einequalities from "./einequalities.js?v=2441fd3f9d58";
-import ineq from "./ineq.js?v=2441fd3f9d58";
-import walks from "./walks.js?v=2441fd3f9d58";
-import spectral from "./spectral.js?v=2441fd3f9d58";
-import fourier from "./fourier.js?v=2441fd3f9d58";
-import info from "./info.js?v=2441fd3f9d58";
-import tv from "./tv.js?v=2441fd3f9d58";
-import mwu from "./mwu.js?v=2441fd3f9d58";
-import sketching from "./sketching.js?v=2441fd3f9d58";
-import norms from "./norms.js?v=2441fd3f9d58";
-import lp from "./lp.js?v=2441fd3f9d58";
-import convex from "./convex.js?v=2441fd3f9d58";
+import linearity from "./linearity.js?v=6062a1f3a54a";
+import markov from "./markov.js?v=6062a1f3a54a";
+import chebyshev from "./chebyshev.js?v=6062a1f3a54a";
+import chernoff from "./chernoff.js?v=6062a1f3a54a";
+import bins from "./bins.js?v=6062a1f3a54a";
+import martingales from "./martingales.js?v=6062a1f3a54a";
+import distributions from "./distributions.js?v=6062a1f3a54a";
+import poisson from "./poisson.js?v=6062a1f3a54a";
+import highdim from "./highdim.js?v=6062a1f3a54a";
+import mle from "./mle.js?v=6062a1f3a54a";
+import bayes from "./bayes.js?v=6062a1f3a54a";
+import growth from "./growth.js?v=6062a1f3a54a";
+import sums from "./sums.js?v=6062a1f3a54a";
+import einequalities from "./einequalities.js?v=6062a1f3a54a";
+import ineq from "./ineq.js?v=6062a1f3a54a";
+import walks from "./walks.js?v=6062a1f3a54a";
+import spectral from "./spectral.js?v=6062a1f3a54a";
+import fourier from "./fourier.js?v=6062a1f3a54a";
+import info from "./info.js?v=6062a1f3a54a";
+import tv from "./tv.js?v=6062a1f3a54a";
+import mwu from "./mwu.js?v=6062a1f3a54a";
+import sketching from "./sketching.js?v=6062a1f3a54a";
+import norms from "./norms.js?v=6062a1f3a54a";
+import lp from "./lp.js?v=6062a1f3a54a";
+import convex from "./convex.js?v=6062a1f3a54a";
 
 export const AREAS = [
   { id: "prob", name: "Probability & concentration" },

@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=2441fd3f9d58";
-import { stats } from "../widgets.js?v=2441fd3f9d58";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=6062a1f3a54a";
+import { stats } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -98,7 +98,7 @@ export default {
       },
       prompt: (p) => T`You flip a fair coin $n = ${p.n}$ times. Use Hoeffding's inequality to bound the probability of seeing at least $${p.k}$ heads.`,
       answer: {
-        type: "number",
+        type: "number", approx: true,
         value: (p) => Math.exp((-2 * (p.k - p.n / 2) ** 2) / p.n),
         tol: 0.01,
         traps: [
@@ -175,6 +175,8 @@ export default {
           title: "Two standard deviations out",
           teaser: "What about deviations of only a couple of standard deviations?",
           level: 2,
+          // n = 100 or 400, so that two standard deviations is a whole number of heads
+          gen: (r, p) => ({ ...p, n: p.n === 200 ? r.pick([100, 400]) : p.n }),
           prompt: (p) => T`Now take a small deviation: $\Pr[X \ge ${p.n / 2 + Math.sqrt(p.n)}]$ for $n = ${p.n}$ fair flips, which is $2$ standard deviations above the mean. Which estimate is closest to the exact probability?`,
           answer: {
             type: "choice",
@@ -208,7 +210,7 @@ export default {
       gen: (r) => ({ pc: r.pick([2 / 3, 3 / 4]), d: r.pick([6, 9]) }),
       prompt: (p) => T`A randomized algorithm for a decision problem answers correctly with probability $${p.pc === 2 / 3 ? "2/3" : "3/4"}$, independently on each run. You run it $k$ times ($k$ odd) and output the majority answer. Using Hoeffding's inequality, what is the smallest odd $k$ that guarantees error probability at most $10^{-${p.d}}$?`,
       answer: {
-        type: "number",
+        type: "number", approx: true,
         int: true,
         slack: 1,
         value: (p) => smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * (p.pc - 0.5) ** 2)),
@@ -285,7 +287,7 @@ export default {
           level: 2,
           gen: (r, p) => ({ ...p, eps: r.pick([0.01, 0.02, 0.05]) }),
           prompt: (p) => T`Suppose instead the algorithm is correct with probability $\tfrac12 + ${p.eps}$. With the same Hoeffding argument, what is the smallest odd $k$ that guarantees error at most $10^{-${p.d}}$?`,
-          answer: { type: "number", int: true, slack: 1, value: (p) => smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * p.eps * p.eps)) },
+          answer: { type: "number", approx: true, int: true, slack: 1, value: (p) => smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * p.eps * p.eps)) },
           hints: [(p) => T`Same calculation with advantage $\gamma = ${p.eps}$: $k \ge \ln(10^{${p.d}})/(2\gamma^2)$.`],
           solution: (p) => T`$k \ge ${p.d}\ln 10 / (2\cdot ${p.eps}^2) = ${N(Math.log(10 ** p.d) / (2 * p.eps * p.eps), 6)}$, so $k = ${smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * p.eps * p.eps))}$.
 
@@ -302,7 +304,7 @@ export default {
       gen: (r) => ({ m: r.pick([10, 20, 50]), mu: r.pick([100, 200]) }),
       prompt: (p) => T`$${p.m * p.mu}$ jobs are assigned to $${p.m}$ servers independently and uniformly at random, so each server expects $\mu = ${p.mu}$ jobs. Using $\Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2\mu/3}$ and a union bound over the servers, find the smallest load $L$ for which you can conclude $\Pr[\text{some server gets at least } L \text{ jobs}] \le 1\%$.`,
       answer: {
-        type: "number", int: true, slack: 1,
+        type: "number", approx: true, int: true, slack: 1,
         value: (p) => Math.ceil((1 + Math.sqrt((3 * Math.log(100 * p.m)) / p.mu)) * p.mu),
       },
       hints: [
@@ -354,7 +356,7 @@ export default {
           teaser: "With enough jobs, every server is close to average. How many is enough?",
           level: 2,
           prompt: (p) => T`Keep $${p.m}$ servers. Using the same bound and union bound, how large must the per-server mean $\mu$ be before you can guarantee that, with probability at least $99\%$, every server is within $10\%$ above average (i.e. $\delta = 0.1$)? Give the smallest integer $\mu$.`,
-          answer: { type: "number", int: true, slack: 1, value: (p) => Math.ceil((3 * Math.log(100 * p.m)) / 0.01) },
+          answer: { type: "number", approx: true, int: true, slack: 1, value: (p) => Math.ceil((3 * Math.log(100 * p.m)) / 0.01) },
           hints: [(p) => T`Solve $${p.m} e^{-(0.1)^2\mu/3} \le 0.01$ for $\mu$.`],
           solution: (p) => T`$\mu \ge 3\ln(${100 * p.m})/0.01 = ${N((3 * Math.log(100 * p.m)) / 0.01, 5)}$, so $\mu = ${Math.ceil((3 * Math.log(100 * p.m)) / 0.01)}$ jobs per server, or about $${N(p.m * Math.ceil((3 * Math.log(100 * p.m)) / 0.01))}$ jobs in total.
 
@@ -389,7 +391,7 @@ export default {
       gen: (r) => r.pick([{ mu: 1, R: 8 }, { mu: 2, R: 12 }, { mu: 2, R: 16 }, { mu: 3, R: 18 }]),
       prompt: (p) => T`The number $X$ of requests a server gets in one millisecond is a sum of many independent Bernoulli variables, with $\E[X] = ${p.mu}$. Bound $\Pr[X \ge ${p.R}]$ using the full Chernoff bound $\left(\frac{e^\delta}{(1+\delta)^{1+\delta}}\right)^{\mu}$.`,
       answer: {
-        type: "number", tol: 0.01, value: (p) => fullChernoff(p.mu, p.R),
+        type: "number", approx: true, tol: 0.01, value: (p) => fullChernoff(p.mu, p.R),
         traps: [
           { value: (p) => Math.pow(2, -p.R), say: (p) => T`That's the crude form $2^{-R}$ (valid since $R \ge 6\mu$). The full bound is smaller.` },
           { value: (p) => Math.exp(-((p.R / p.mu - 1) ** 2) * p.mu / 3), say: (p) => T`That's $e^{-\delta^2\mu/3}$, which only holds for $\delta \le 1$. Here $\delta = ${p.R / p.mu - 1}$ and it isn't even true: the actual probability is about $${N(poissonTailGE(p.mu, p.R), 2)}$, larger than this.` },
@@ -464,7 +466,7 @@ export default {
       gen: (r) => ({ s: r.pick([390, 400, 410]) }),
       prompt: (p) => T`You roll $100$ fair six-sided dice. Each die lies in $[1, 6]$. Use Hoeffding's inequality to bound the probability that the total is at least $${p.s}$.`,
       answer: {
-        type: "number", tol: 0.01, value: (p) => Math.exp((-2 * (p.s - 350) ** 2) / (100 * 25)),
+        type: "number", approx: true, tol: 0.01, value: (p) => Math.exp((-2 * (p.s - 350) ** 2) / (100 * 25)),
         traps: [{ value: (p) => Math.exp((-2 * (p.s - 350) ** 2) / 100), say: T`Each die has range $b - a = 5$, so the denominator is $\sum (b_i - a_i)^2 = 100 \cdot 25$.` }],
       },
       hints: [T`Hoeffding for $X_i \in [a_i, b_i]$: $\Pr[S - \E[S] \ge t] \le \exp\big(-2t^2/\sum_i (b_i - a_i)^2\big)$.`, T`$\E[S] = 350$ and each range is $5$.`],

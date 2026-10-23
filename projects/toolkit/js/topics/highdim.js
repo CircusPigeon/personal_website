@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, div } from "../widgets.js?v=2441fd3f9d58";
+import { lgamma, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -99,7 +99,7 @@ export default {
       level: 1,
       gen: (r) => ({ d: r.pick([10, 100, 1000]), eps: r.pick([0.01, 0.05]) }),
       prompt: (p) => T`In dimension $d = ${p.d}$, what fraction of the volume of the unit ball lies within distance $${p.eps}$ of its surface?`,
-      answer: { type: "number", tol: 0.002, value: (p) => 1 - Math.pow(1 - p.eps, p.d) },
+      answer: { type: "number", approx: true, tol: 0.002, value: (p) => 1 - Math.pow(1 - p.eps, p.d) },
       hints: [T`The ball of radius $1 - \eps$ has volume $(1-\eps)^d$ times that of the unit ball.`],
       solution: (p) => T`Volume scales like the $d$-th power of the radius, so the inner ball of radius $${1 - p.eps}$ holds a fraction $${1 - p.eps}^{${p.d}} = ${N(Math.pow(1 - p.eps, p.d), 4)}$, and the shell holds $${N(1 - Math.pow(1 - p.eps, p.d), 4)}$. ${p.d >= 100 ? "Essentially all of the ball is peel." : "Even in 10 dimensions a thin shell holds a noticeable share."} Once $\eps d \gg 1$ the shell is everything: $1 - (1-\eps)^d \ge 1 - e^{-\eps d}$.`,
       visual: (el, p) => curves(el, {
@@ -153,7 +153,7 @@ export default {
       level: 2,
       gen: (r) => ({ d: r.pick([100, 1e4, 1e6]) }),
       prompt: (p) => T`Two independent uniformly random unit vectors in $\R^{${N(p.d)}}$. The angle between them is close to $90°$. What is its standard deviation, in degrees? (Use $\langle u,v \rangle \approx N(0, 1/d)$.)`,
-      answer: { type: "number", tol: 0.03, value: (p) => 180 / Math.PI / Math.sqrt(p.d) },
+      answer: { type: "number", approx: true, tol: 0.03, value: (p) => 180 / Math.PI / Math.sqrt(p.d) },
       hints: [T`Near $90°$, $\theta \approx 90° - \frac{180}{\pi}\langle u,v\rangle$.`],
       solution: (p) => T`$\langle u,v\rangle$ has standard deviation $1/\sqrt d = ${N(1 / Math.sqrt(p.d), 3)}$, and $\arccos(x) \approx \frac\pi2 - x$, so the angle's standard deviation is $\frac{180}{\pi\sqrt d} \approx ${N(180 / Math.PI / Math.sqrt(p.d), 3)}°$. In $${N(p.d)}$ dimensions, two random directions are perpendicular to within ${p.d >= 1e4 ? "a fraction of a degree" : "a few degrees"}.`,
       check: (p, r) => {
@@ -195,7 +195,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([1e4, 1e6, 1e9]), eps: r.pick([0.1, 0.2]) }),
       prompt: (p) => T`You have $n = ${N(p.n)}$ points in $\R^{d}$ with $d$ huge. With the Johnson–Lindenstrauss bound $k \ge \frac{4\ln n}{\eps^2/2 - \eps^3/3}$, how many dimensions $k$ suffice to preserve every pairwise squared distance to within a factor $1 \pm ${p.eps}$?`,
-      answer: { type: "number", tol: 0.01, value: (p) => jlK(p.n, p.eps) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => jlK(p.n, p.eps) },
       hints: [(p) => T`$\ln n = ${N(Math.log(p.n), 4)}$.`],
       solution: (p) => T`$k \ge \frac{4\cdot ${N(Math.log(p.n), 4)}}{${p.eps}^2/2 - ${p.eps}^3/3} = ${N(jlK(p.n, p.eps))}$. For ${N(p.n)} points that's a big saving if they started in, say, a million dimensions, and none if they started in 100: JL is about the number of points, not the ambient dimension. The $1/\eps^2$ dependence is tight (Larsen–Nelson), so the bound is far from free for small $\eps$.`,
       takeaway: T`JL: $k = O(\log n/\eps^2)$, independent of $d$.`,
@@ -225,7 +225,7 @@ export default {
       gen: (r) => ({ d: r.pick([100, 1e4, 1e6]) }),
       prompt: (p) => T`Let $g \sim N(0, I_d)$ with $d = ${N(p.d)}$. Its length $\|g\|$ is close to $\sqrt d = ${N(Math.sqrt(p.d))}$. What is the standard deviation of $\|g\|$?`,
       answer: {
-        type: "number", tol: 0.01, value: (p) => normSD(p.d),
+        type: "number", approx: true, tol: 0.01, value: (p) => normSD(p.d),
         traps: [{ value: (p) => Math.sqrt(2 * p.d), say: T`That's the standard deviation of $\|g\|^2$. You want $\|g\|$ itself.` }, { value: () => 1, say: "Close, but compute it: it's the delta method applied to the square root." }],
       },
       hints: [T`$\Var[\|g\|^2] = 2d$ (a sum of $d$ independent $\chi^2_1$ terms, each with variance $2$).`, T`Delta method: if $Y = \|g\|^2 \approx d$, then $\sqrt Y \approx \sqrt d + \frac{Y - d}{2\sqrt d}$.`],
@@ -262,7 +262,7 @@ export default {
           teaser: "And the distance between two such vectors?",
           level: 1,
           prompt: () => T`For two independent $g, h \sim N(0, I_d)$ with $d$ large, what does the ratio $\|g - h\|/\|g\|$ concentrate around?`,
-          answer: { type: "number", tol: 0.005, value: () => Math.SQRT2 },
+          answer: { type: "number", approx: true, tol: 0.005, value: () => Math.SQRT2 },
           hints: [T`$g - h \sim N(0, 2I_d)$.`],
           solution: () => T`$g - h \sim N(0, 2I_d)$, so $\|g - h\| \approx \sqrt{2d}$ while $\|g\| \approx \sqrt d$: the ratio tends to $\sqrt 2 \approx 1.414$. Two random points on a thin shell of radius $\sqrt d$ that are orthogonal as vectors are at distance $\sqrt 2$ times the radius. Every pair in a random Gaussian cloud is at nearly the same distance, which is why nearest-neighbour search in high dimension is hard without structure.`,
           takeaway: "In a random high-dimensional cloud, all pairwise distances are nearly equal.",

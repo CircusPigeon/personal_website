@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats, div } from "../widgets.js?v=2441fd3f9d58";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -162,7 +162,7 @@ export default {
           teaser: "Now a source where Huffman struggles.",
           level: 2,
           prompt: () => T`A coin lands heads with probability $0.9$. What is its entropy in bits per flip? (Any symbol-by-symbol prefix code needs $1$ bit per flip.)`,
-          answer: { type: "number", tol: 0.005, value: () => h2(0.9) },
+          answer: { type: "number", approx: true, tol: 0.005, value: () => h2(0.9) },
           hints: [T`$h(0.1) = 0.1\log_2 10 + 0.9\log_2\frac{1}{0.9}$, with $\log_2 10 \approx 3.32$ and $\log_2\frac1{0.9} \approx 0.152$.`],
           solution: () => T`$h(0.9) = 0.1\cdot 3.32 + 0.9\cdot 0.152 \approx 0.469$ bits. A per-symbol code wastes more than half its bits because each codeword must be at least $1$ bit long.`,
           takeaway: "Per-symbol codes can't beat 1 bit per symbol, however predictable the source.",
@@ -185,7 +185,7 @@ export default {
       title: "Naming a subset",
       level: 2,
       prompt: () => T`How many bits does it take to specify a $10$-element subset of $\{1, \dots, 1000\}$? That is, estimate $\log_2\binom{1000}{10}$. (Hint: $\binom{n}{k} \approx \frac{n^k}{k!}$ for $k \ll n$, and $10! \approx 3.6\times 10^6 \approx 2^{21.8}$.)`,
-      answer: { type: "number", tol: 0.01, value: () => logChoose(1000, 10) * LOG2E, traps: [{ value: () => 10 * Math.log2(1000), say: T`That's for an ordered list of $10$ elements (with repetition allowed). A set doesn't record order: subtract $\log_2 10!$.` }] },
+      answer: { type: "number", approx: true, tol: 0.01, value: () => logChoose(1000, 10) * LOG2E, traps: [{ value: () => 10 * Math.log2(1000), say: T`That's for an ordered list of $10$ elements (with repetition allowed). A set doesn't record order: subtract $\log_2 10!$.` }] },
       solution: () => T`$\log_2\frac{1000^{10}}{10!} \approx 99.7 - 21.8 = 77.9$; exactly $${N(logChoose(1000, 10) * LOG2E, 4)}$. Listing the elements costs $10\log_2 1000 \approx 99.7$ bits, so forgetting the order saves $\log_2 10! \approx 22$ bits. In general $\log_2\binom nk \approx k\log_2\frac nk + k\log_2 e$.`,
       takeaway: T`$\log_2\binom nk \approx k\log_2(en/k)$ for small $k$.`,
       followups: [
@@ -195,7 +195,7 @@ export default {
           teaser: "Compare with the binary-entropy estimate.",
           level: 2,
           prompt: () => T`The estimate $\log_2\binom{n}{k} \approx n\,h(k/n)$ with $h(0.01) \approx 0.0808$ gives what for $n = 1000$, $k = 10$?`,
-          answer: { type: "number", tol: 0.005, value: () => 1000 * h2(0.01) },
+          answer: { type: "number", approx: true, tol: 0.005, value: () => 1000 * h2(0.01) },
           solution: () => T`$1000\cdot h(0.01) \approx ${N(1000 * h2(0.01), 4)}$ bits, about $3$ more than the truth. The entropy estimate is an upper bound, off by $\tfrac12\log_2(2\pi n\alpha(1-\alpha)) \approx \tfrac12\log_2 62 \approx 3$ bits. Fine for exponents, not for exact bit counts.`,
           takeaway: T`$\binom{n}{\alpha n} = 2^{nh(\alpha)}/\Theta(\sqrt n)$.`,
         },
@@ -207,7 +207,7 @@ export default {
       title: "A noisy channel",
       level: 2,
       prompt: () => T`A binary symmetric channel flips each transmitted bit independently with probability $0.11$. Its capacity is $1 - h(0.11)$ bits per use, and $h(0.11) \approx 0.5$. About how many channel uses does it take to reliably send $1000$ bits of information?`,
-      answer: { type: "number", tol: 0.02, value: () => 1000 / (1 - h2(0.11)) },
+      answer: { type: "number", approx: true, tol: 0.02, value: () => 1000 / (1 - h2(0.11)) },
       solution: () => T`Capacity $\approx 0.5$ bits per use, so about $2000$ uses, i.e. rate $\tfrac12$. Shannon: any rate below capacity is achievable with error probability going to $0$ (with long codes), and no rate above it is. Contrast with repetition codes, whose rate $1/k$ must go to $0$ to drive the error to $0$: good codes get vanishing error at a fixed positive rate.`,
       takeaway: "Capacity 1 − h(p): the best rate for reliable communication.",
       followups: [

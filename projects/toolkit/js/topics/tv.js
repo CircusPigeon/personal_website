@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats } from "../widgets.js?v=2441fd3f9d58";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -201,7 +201,7 @@ export default {
           teaser: "Make the 1/ε² precise with the Hellinger affinity.",
           level: 3,
           prompt: (p) => T`The Bhattacharyya coefficient of the two coins is $BC = \sqrt{\tfrac12(\tfrac12 + \eps)} + \sqrt{\tfrac12(\tfrac12 - \eps)} \approx 1 - \eps^2/2$, and for $n$ independent flips it is $BC^n$. For $\eps = ${p.eps}$, about how many flips until $BC^n = \tfrac12$?`,
-          answer: { type: "number", tol: 0.02, value: (p) => Math.log(2) / -Math.log(bcBern(0.5, 0.5 + p.eps)) },
+          answer: { type: "number", approx: true, tol: 0.02, value: (p) => Math.log(2) / -Math.log(bcBern(0.5, 0.5 + p.eps)) },
           hints: [T`$BC^n \approx e^{-n\eps^2/2}$. Solve $e^{-n\eps^2/2} = \tfrac12$.`],
           solution: (p) => T`$n \approx \frac{2\ln 2}{\eps^2} = ${N((2 * Math.LN2) / (p.eps * p.eps))}$. Since $1 - BC^n \le \TV \le \sqrt{1 - BC^{2n}}$, at that point $\TV$ is between $0.5$ and $0.87$: a constant. Hellinger's product rule turns the one-sample quantity $\eps^2/2$ into the $n$-sample answer with no further work.`,
           visual: (el, p) => curves(el, {
@@ -236,7 +236,7 @@ export default {
           level: 3,
           gen: (r, p) => ({ ...p, q: r.pick([0.1, 0.05]) }),
           prompt: (p) => T`What is $\TV(\Ber(${p.q}), \Poi(${p.q}))$? (Le Cam's bound for sums of Bernoullis comes from adding these up.)`,
-          answer: { type: "number", tol: 0.01, value: (p) => p.q * (1 - Math.exp(-p.q)) },
+          answer: { type: "number", approx: true, tol: 0.01, value: (p) => p.q * (1 - Math.exp(-p.q)) },
           hints: [T`Compare the two pmfs at $0$, at $1$, and on $\{2, 3, \dots\}$. It simplifies to $p(1 - e^{-p})$.`],
           solution: (p) => T`At $0$: $1 - p$ vs $e^{-p}$ (Poisson larger by $e^{-p} - 1 + p$). At $1$: $p$ vs $pe^{-p}$ (Bernoulli larger by $p(1 - e^{-p})$). Beyond: Poisson has $1 - e^{-p} - pe^{-p}$, Bernoulli $0$. The total excess of the Bernoulli is $p(1 - e^{-p}) = ${N(p.q * (1 - Math.exp(-p.q)), 3)} \le p^2$. Couple each $\Ber(p_i)$ with a $\Poi(p_i)$ to disagree with probability at most $p_i^2$; then the sums disagree with probability at most $\sum_i p_i^2$, which is Le Cam's theorem.`,
           takeaway: T`Couple coordinatewise, then union bound: $\TV(\sum\Ber(p_i), \Poi(\sum p_i)) \le \sum p_i^2$.`,
@@ -310,9 +310,10 @@ export default {
       id: "xor-lemma",
       title: "Slightly biased bits",
       level: 3,
-      gen: (r) => r.pick([[100, 0.01], [400, 0.01], [100, 0.02]].map(([n, d]) => ({ n, d }))),
+      // 4δ²n stays small, so the hint's (1 + x)^n - 1 ≈ nx is accurate
+      gen: (r) => r.pick([[100, 0.01], [25, 0.02], [400, 0.005], [36, 0.025]].map(([n, d]) => ({ n, d }))),
       prompt: (p) => T`Each of $n = ${p.n}$ independent bits is $1$ with probability $\tfrac12 + ${p.d}$. In $\pm1$ notation each bit has bias $\E[(-1)^{x_i}] = -2\delta$, so the parity of a set $S$ has bias $(-2\delta)^{|S|}$. Use the Fourier bound $\TV(\mu, U) \le \tfrac12\big(\sum_{S\ne\emptyset}\hat\mu(S)^2\big)^{1/2}$ to bound the distance from uniform.`,
-      answer: { type: "number", tol: 0.02, value: (p) => 0.5 * Math.sqrt(Math.pow(1 + 4 * p.d * p.d, p.n) - 1) },
+      answer: { type: "number", approx: true, tol: 0.02, value: (p) => 0.5 * Math.sqrt(Math.pow(1 + 4 * p.d * p.d, p.n) - 1) },
       hints: [T`$\sum_{S}\prod_{i\in S}a = (1 + a)^n$, so $\sum_{S\ne\emptyset}(4\delta^2)^{|S|} = (1 + 4\delta^2)^n - 1$.`, T`For small $x$, $(1 + x)^n - 1 \approx nx$.`],
       solution: (p) => {
         const s = Math.pow(1 + 4 * p.d * p.d, p.n) - 1;

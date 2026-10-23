@@ -1,8 +1,8 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats } from "../widgets.js?v=2441fd3f9d58";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -156,7 +156,7 @@ export default {
       gen: (r) => ({ bits: r.pick([32, 40, 48]) }),
       prompt: (p) => T`A system assigns each new object a uniformly random $${p.bits}$-bit ID. Roughly how many objects can it create before the probability that two share an ID reaches $1/2$? Use $\Pr[\text{no collision among } k] \approx e^{-k^2/(2N)}$ with $N = 2^{${p.bits}}$.`,
       answer: {
-        type: "number", tol: 0.02, value: (p) => birthdayK(p.bits, 0.5),
+        type: "number", approx: true, tol: 0.02, value: (p) => birthdayK(p.bits, 0.5),
         traps: [
           { value: (p) => Math.pow(2, p.bits / 2), say: T`Right order of magnitude ($\sqrt N$), but solve for the constant: $e^{-k^2/2N} = 1/2$.`, tol: 0.03 },
           { value: (p) => Math.pow(2, p.bits - 1), say: T`That's how many you'd need for a collision with one <i>fixed</i> ID. Any pair counts.` },
@@ -180,7 +180,7 @@ export default {
           teaser: "What if you can only tolerate a one-in-a-million chance of collision?",
           level: 1,
           prompt: (p) => T`Same $${p.bits}$-bit IDs. How many objects can you create while keeping the collision probability at most $10^{-6}$?`,
-          answer: { type: "number", tol: 0.02, value: (p) => birthdayK(p.bits, 1e-6) },
+          answer: { type: "number", approx: true, tol: 0.02, value: (p) => birthdayK(p.bits, 1e-6) },
           hints: [T`For small $p$, $1 - e^{-x} \approx x$, so you need $k^2/(2N) \approx 10^{-6}$.`],
           solution: (p) => T`$k \approx \sqrt{2N\cdot 10^{-6}} = \sqrt{2\cdot 2^{${p.bits}}\cdot 10^{-6}} \approx ${N(birthdayK(p.bits, 1e-6), 3)}$, which is $\sqrt{10^{-6}/\ln 2} \approx 1/833$ of the 50% point. The collision probability grows quadratically in $k$, so asking for a $500{,}000$ times smaller risk shrinks capacity by only about $833$. ${p.bits <= 32 ? "With 32-bit IDs that is under a hundred objects." : ""}`,
           takeaway: T`Collision probability $\approx k^2/(2N)$ for small $k$: quadratic in the number of items.`,
@@ -205,7 +205,7 @@ export default {
       level: 1,
       gen: (r) => ({ k: r.pick([6, 8, 12, 20]) }),
       prompt: (p) => T`You roll a fair $${p.k}$-sided die until every face has appeared at least once. What is the expected number of rolls?`,
-      answer: { type: "number", tol: 0.005, value: (p) => p.k * harmonic(p.k), traps: [{ value: (p) => p.k * Math.log(p.k), say: T`$n\ln n$ is the leading term. For small $n$ use the exact $nH_n$.` }] },
+      answer: { type: "number", approx: true, tol: 0.005, value: (p) => p.k * harmonic(p.k), traps: [{ value: (p) => p.k * Math.log(p.k), say: T`$n\ln n$ is the leading term. For small $n$ use the exact $nH_n$.` }] },
       hints: [T`Split the time into phases: phase $i$ lasts while you have seen exactly $i - 1$ distinct faces.`, (p) => T`In phase $i$ each roll is new with probability $\frac{${p.k} - i + 1}{${p.k}}$, so the phase lasts a geometric number of rolls with mean $\frac{${p.k}}{${p.k} - i + 1}$.`],
       solution: (p) => T`$$\E[T] = \sum_{i=1}^{${p.k}} \frac{${p.k}}{${p.k} - i + 1} = ${p.k}\Big(1 + \tfrac12 + \dots + \tfrac1{${p.k}}\Big) = ${p.k}H_{${p.k}} \approx ${N(p.k * harmonic(p.k), 4)}.$$
       The phases get longer and longer: the first new face takes $1$ roll, the last takes $${p.k}$ on average.`,
@@ -233,7 +233,7 @@ export default {
           teaser: "Which half of the collection costs more?",
           level: 1,
           prompt: () => T`Now there are $100$ coupon types. What is the expected number of draws needed to go from $50$ distinct coupons to all $100$?`,
-          answer: { type: "number", tol: 0.005, value: () => 100 * harmonic(50) },
+          answer: { type: "number", approx: true, tol: 0.005, value: () => 100 * harmonic(50) },
           hints: [T`Only the last 50 phases: $\sum_{j=1}^{50} 100/j$.`],
           solution: () => T`$100\,H_{50} \approx ${N(100 * harmonic(50), 4)}$, while the first $50$ coupons take $100(H_{100} - H_{50}) \approx ${N(100 * (harmonic(100) - harmonic(50)), 4)}$ draws. The second half costs about $6.5$ times the first. In general the first half costs $\approx n\ln 2$ and the second $\approx n\ln(n/2)$.`,
           takeaway: "Almost all of coupon collecting is waiting for the last few coupons.",
@@ -262,7 +262,7 @@ export default {
       level: 1,
       gen: (r) => ({ n: r.pick([100, 1000, 10000]) }),
       prompt: (p) => T`You hash $${N(p.n)}$ keys into $${N(p.n)}$ buckets with an ideal random hash function. What fraction of the buckets do you expect to be empty?`,
-      answer: { type: "number", tol: 0.002, value: (p) => Math.pow(1 - 1 / p.n, p.n) },
+      answer: { type: "number", approx: true, tol: 0.002, value: (p) => Math.pow(1 - 1 / p.n, p.n) },
       hints: [T`A given bucket is missed by one key with probability $1 - 1/n$.`],
       solution: (p) => T`Each bucket is empty with probability $(1 - 1/${N(p.n)})^{${N(p.n)}} \approx ${N(Math.pow(1 - 1 / p.n, p.n), 4)}$, so by linearity that's the expected fraction. As $n$ grows it tends to $1/e \approx 0.3679$.`,
       check: (p, r) => {
@@ -283,7 +283,7 @@ export default {
           teaser: "And how many buckets hold two or more keys?",
           level: 1,
           prompt: (p) => T`With the same $${N(p.n)}$ keys and buckets, what fraction of buckets do you expect to hold at least $2$ keys?`,
-          answer: { type: "number", tol: 0.003, value: (p) => 1 - Math.pow(1 - 1 / p.n, p.n) - Math.pow(1 - 1 / p.n, p.n - 1) },
+          answer: { type: "number", approx: true, tol: 0.003, value: (p) => 1 - Math.pow(1 - 1 / p.n, p.n) - Math.pow(1 - 1 / p.n, p.n - 1) },
           hints: [T`$\Pr[\text{exactly one key}] = n\cdot\frac1n(1 - \frac1n)^{n-1}$.`],
           solution: (p) => T`$1 - \Pr[0] - \Pr[1] = 1 - (1-\tfrac1n)^n - (1-\tfrac1n)^{n-1} \approx ${N(1 - Math.pow(1 - 1 / p.n, p.n) - Math.pow(1 - 1 / p.n, p.n - 1), 4)} \to 1 - 2/e \approx 0.264$. A bucket's load is approximately $\Poi(1)$: empty $37\%$, one key $37\%$, two or more $26\%$.`,
           takeaway: T`Bucket loads are approximately $\Poi(m/n)$.`,
@@ -294,7 +294,7 @@ export default {
           teaser: "How many keys until you expect no empty bucket at all?",
           level: 2,
           prompt: (p) => T`Still $${N(p.n)}$ buckets. How many keys $m$ do you need before the expected number of empty buckets drops below $1$?`,
-          answer: { type: "number", tol: 0.002, value: (p) => Math.log(p.n) / -Math.log(1 - 1 / p.n) },
+          answer: { type: "number", approx: true, tol: 0.002, value: (p) => Math.log(p.n) / -Math.log(1 - 1 / p.n) },
           hints: [T`Solve $n(1 - 1/n)^m = 1$ for $m$.`],
           solution: (p) => T`$m = \frac{\ln n}{-\ln(1 - 1/n)} \approx n\ln n = ${N(Math.log(p.n) / -Math.log(1 - 1 / p.n))}$. This is the coupon-collector threshold again: the expected number of empty buckets is $\approx ne^{-m/n}$, which crosses $1$ at $m = n\ln n$, and $\Pr[\text{some empty}] \le ne^{-m/n}$ by the union bound.`,
           takeaway: T`Covering all $n$ bins takes $n\ln n$ balls: occupancy and coupon collecting are the same question.`,
@@ -356,7 +356,7 @@ export default {
           teaser: "How many bins have ten or more balls, on average?",
           level: 2,
           prompt: () => T`With one choice again: a bin's load is about $\Poi(1)$, and $\Pr[\Poi(1) \ge 10] \approx 1.11\times 10^{-7}$. What is the expected number of bins (out of $10^6$) that receive at least $10$ balls?`,
-          answer: { type: "number", tol: 0.02, value: () => 1e6 * binomTailGE(1e6, 1e-6, 10) },
+          answer: { type: "number", approx: true, tol: 0.02, value: () => 1e6 * binomTailGE(1e6, 1e-6, 10) },
           hints: [T`Linearity over the $10^6$ bins.`],
           solution: () => T`$10^6\cdot\Pr[\Bin(10^6, 10^{-6}) \ge 10] \approx 10^6\cdot ${N(binomTailGE(1e6, 1e-6, 10), 3)} \approx ${N(1e6 * binomTailGE(1e6, 1e-6, 10), 3)}$. By Markov (the union bound), the probability that the maximum is at least $10$ is at most this, about $11\%$; the Poisson approximation says $1 - e^{-0.111} \approx 10.5\%$. The union bound is almost exact in the tail.`,
           takeaway: T`$\Pr[\max \ge k] \le n\Pr[\text{one bin} \ge k]$, and in the tail this is nearly equality.`,

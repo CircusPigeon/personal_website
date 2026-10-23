@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { pow10, fromLog10 } from "../viz/tails.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, div } from "../widgets.js?v=2441fd3f9d58";
+import { choose, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { pow10, fromLog10 } from "../viz/tails.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, div } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -99,7 +99,7 @@ export default {
       level: 1,
       gen: (r) => ({ p: r.pick([0.01, 0.001]), d: r.pick([6, 9]) }),
       prompt: (p) => T`A $${p.p}$ fraction of inputs are "witnesses" (say, for compositeness). How many independent uniform samples guarantee that you find a witness with probability at least $1 - 10^{-${p.d}}$? Use $1 - p \le e^{-p}$.`,
-      answer: { type: "number", tol: 0.01, value: (p) => Math.log(10 ** p.d) / p.p },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.log(10 ** p.d) / p.p },
       hints: [T`All $k$ samples miss with probability $(1 - p)^k \le e^{-pk}$.`, (p) => T`Solve $e^{-${p.p}k} = 10^{-${p.d}}$, and use $\ln 10 \approx 2.30$.`],
       solution: (p) => T`$(1-p)^k \le e^{-pk} \le 10^{-${p.d}}$ once $k \ge \frac{${p.d}\ln 10}{${p.p}} \approx ${N(Math.log(10 ** p.d) / p.p)}$. The pattern is $\frac1p\ln\frac1\delta$: inversely proportional to the density, logarithmic in the confidence.`,
       takeaway: T`$\frac1p\ln\frac1\delta$ samples to hit a $p$-dense set w.p. $1 - \delta$.`,
@@ -123,7 +123,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([50, 100, 1000]) }),
       prompt: (p) => T`One run of Karger's random-contraction algorithm on an $n$-vertex graph returns a particular minimum cut with probability at least $1/\binom n2$. For $n = ${p.n}$, how many independent runs make the probability of never finding it at most $1/n$?`,
-      answer: { type: "number", tol: 0.01, value: (p) => choose(p.n, 2) * Math.log(p.n) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => choose(p.n, 2) * Math.log(p.n) },
       hints: [T`$(1 - 1/\binom n2)^k \le e^{-k/\binom n2}$.`],
       solution: (p) => T`$e^{-k/\binom n2} \le 1/n$ needs $k \ge \binom{n}{2}\ln n = ${N(choose(p.n, 2))}\cdot ${N(Math.log(p.n), 4)} \approx ${N(choose(p.n, 2) * Math.log(p.n))}$. Each run takes $O(n^2)$ time, so $O(n^4\log n)$ overall; Karger–Stein's recursive version brings this to $O(n^2\log^3 n)$ by sharing the early contractions, which are the ones unlikely to go wrong.`,
       takeaway: T`Success probability $p$ per run: $\frac1p\ln\frac1\delta$ runs.`,
@@ -147,7 +147,7 @@ export default {
       title: "The secretary problem",
       level: 2,
       prompt: () => T`$n$ candidates arrive in random order; you see their relative ranks and must hire or reject each on the spot. Strategy: reject the first $r$ candidates, then hire the first one better than all of them. With $r = xn$, the success probability is about $x\ln(1/x)$ for large $n$. What is the best possible success probability as $n \to \infty$?`,
-      answer: { type: "number", tol: 0.003, value: () => 1 / Math.E },
+      answer: { type: "number", approx: true, tol: 0.003, value: () => 1 / Math.E },
       hints: [T`Maximize $f(x) = -x\ln x$: set $f'(x) = -\ln x - 1 = 0$.`],
       solution: () => T`$f'(x) = -\ln x - 1 = 0$ at $x = 1/e$, where $f(1/e) = 1/e \approx 0.368$. So: skip the first $37\%$, then take the next record. Where $x\ln(1/x)$ comes from: the rule succeeds if the best candidate is at position $i > r$ and the best of the first $i - 1$ is among the first $r$, which has probability $\frac1n\sum_{i>r}\frac{r}{i-1} \approx x\int_x^1\frac{dt}{t}$.`,
       takeaway: T`Skip $n/e$, then take the next best-so-far: success $\to 1/e$.`,
@@ -187,7 +187,7 @@ export default {
           teaser: "Put numbers on it.",
           level: 2,
           prompt: () => T`Starting from wealth $1$, after $100$ rounds what is the median wealth? (The median run has $50$ ups and $50$ downs.)`,
-          answer: { type: "number", tol: 0.01, value: () => Math.pow(0.9, 50) },
+          answer: { type: "number", approx: true, tol: 0.01, value: () => Math.pow(0.9, 50) },
           solution: () => T`$1.5^{50}\cdot 0.6^{50} = 0.9^{50} \approx ${N(Math.pow(0.9, 50), 3)}$, while the mean is $1.05^{100} \approx ${N(Math.pow(1.05, 100), 4)}$. A factor of about $25{,}000$ between mean and median.`,
           visual: (el) => {
             const r = makeRng(5), series = [];

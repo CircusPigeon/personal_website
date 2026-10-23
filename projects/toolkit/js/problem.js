@@ -4,15 +4,16 @@
 //
 // A problem is a plain object (see js/topics/*.js):
 //   { id, title, level, gen(r, parent), prompt(p), figure(el, p),
-//     answer: { type: "number", value(p), tol, abs, int, unit, note, traps: [{ value(p), say }] }
+//     answer: { type: "number", value(p), tol, abs, int, slack, approx, unit, note, traps: [{ value(p), say }] }
 //           | { type: "choice", options(p), correct(p), why: [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=2441fd3f9d58";
-import { evaluate } from "./expr.js?v=2441fd3f9d58";
-import { fmt } from "./format.js?v=2441fd3f9d58";
-import { rng } from "./num.js?v=2441fd3f9d58";
-import { record } from "./store.js?v=2441fd3f9d58";
+import { tex, escapeHtml } from "./tex.js?v=6062a1f3a54a";
+import { evaluate } from "./expr.js?v=6062a1f3a54a";
+import { fmt } from "./format.js?v=6062a1f3a54a";
+import { rng } from "./num.js?v=6062a1f3a54a";
+import { record } from "./store.js?v=6062a1f3a54a";
+import { isRight, isClose } from "./grade.js?v=6062a1f3a54a";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };
@@ -34,19 +35,6 @@ export function levelDots(level) {
 export function statusIcon(status) {
   const check = '<svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>';
   return `<span class="status ${status || ""}">${status ? check : ""}</span>`;
-}
-
-function isRight(ans, v, p) {
-  const target = ans.value(p);
-  if (ans.int) return Math.abs(v - target) <= (ans.slack || 0) + 1e-9 && Math.abs(v - Math.round(v)) < 1e-9;
-  const tol = Math.max(ans.abs || 0, (ans.tol ?? 0.01) * Math.abs(target));
-  return Math.abs(v - target) <= tol + 1e-12;
-}
-function isClose(ans, v, p) {
-  const target = ans.value(p);
-  if (ans.int) return Math.abs(v - target) <= Math.max(2, 0.05 * Math.abs(target));
-  const tol = Math.max(ans.abs || 0, (ans.tol ?? 0.01) * Math.abs(target));
-  return Math.abs(v - target) <= Math.max(10 * tol, 0.1 * Math.abs(target));
 }
 
 export function showAnswer(ans, p) {
@@ -73,8 +61,10 @@ export function mountProblem(host, opts) {
       ${isFu ? `<span class="fu-label">Follow-up ${opts.chain.index + 1} of ${fuTotal}</span>` : `<a class="pill" href="#/t/${topic.id}">${escapeHtml(topic.name)}</a>`}
       ${levelDots(problem.level || 2)}
       <span class="spacer"></span>
+      ${topic.learn?.facts?.length ? '<button type="button" class="link-btn" data-act="facts" aria-expanded="false" title="The topic\'s key formulas (doesn\'t count as a hint)">Key facts</button>' : ""}
       ${!isFu && problem.gen && opts.onReroll ? '<button type="button" class="link-btn" data-act="reroll" title="Same problem, new numbers">New numbers</button>' : ""}
     </div>
+    <div class="peek" hidden></div>
     <h2 class="ptitle">${tex(problem.title)}</h2>
     <div class="prompt">${rich(problem.prompt(p))}</div>
     ${problem.figure ? '<div class="figure"></div>' : ""}
@@ -96,6 +86,18 @@ export function mountProblem(host, opts) {
   if (problem.figure) safe(() => problem.figure($(".figure"), p));
   const reroll = $('[data-act="reroll"]');
   if (reroll) reroll.addEventListener("click", () => opts.onReroll());
+  // A formula sheet: the topic's key facts, on demand. Not counted as a hint.
+  const factsBtn = $('[data-act="facts"]');
+  if (factsBtn) factsBtn.addEventListener("click", () => {
+    const peek = $(".peek");
+    if (!peek.innerHTML) {
+      peek.innerHTML = `<div class="peek-head">Key facts: ${tex(topic.name)} <a href="#/t/${topic.id}">explainer</a></div>` + topic.learn.facts.map((f) => `
+        <div class="peek-fact">${f.name ? `<div class="fact-name">${tex(f.name)}</div>` : ""}<div class="fact-tex">${tex(f.tex)}</div>${f.when ? `<div class="fact-when">${tex(f.when)}</div>` : ""}</div>`).join("");
+    }
+    peek.hidden = !peek.hidden;
+    factsBtn.setAttribute("aria-expanded", String(!peek.hidden));
+    factsBtn.textContent = peek.hidden ? "Key facts" : "Hide key facts";
+  });
 
   let attempts = 0, hintsUsed = 0, done = false;
   const hints = (problem.hints || []).map((hh) => val(hh, p));
@@ -174,7 +176,7 @@ export function mountProblem(host, opts) {
     if (ev.error === "") { input.focus(); return; }
     if (ev.error) { say("wrong", `I can't read that: ${escapeHtml(ev.error)}.`); return; }
     const v = ev.value;
-    if (isRight(ans, v, p)) {
+    if (isRight(ans, v, p, input.value)) {
       field.classList.add("right");
       say("right", `<b>Correct.</b> ${ans.int ? "" : `The answer is ${showAnswer(ans, p)}.`}`);
       finish(attempts === 0 && hintsUsed === 0 ? "solved" : "hinted");

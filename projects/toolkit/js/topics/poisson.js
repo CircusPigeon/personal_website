@@ -1,8 +1,8 @@
-import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=2441fd3f9d58";
-import { fmtTex as N, fmt } from "../format.js?v=2441fd3f9d58";
-import { chart } from "../plot.js?v=2441fd3f9d58";
-import { curves, pairedBars } from "../viz/pics.js?v=2441fd3f9d58";
-import { controls, stats } from "../widgets.js?v=2441fd3f9d58";
+import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=6062a1f3a54a";
+import { fmtTex as N, fmt } from "../format.js?v=6062a1f3a54a";
+import { chart } from "../plot.js?v=6062a1f3a54a";
+import { curves, pairedBars } from "../viz/pics.js?v=6062a1f3a54a";
+import { controls, stats } from "../widgets.js?v=6062a1f3a54a";
 
 const T = String.raw;
 
@@ -90,7 +90,7 @@ export default {
       level: 1,
       gen: (r) => ({ c: r.pick([1000, 2000, 3000]) }),
       prompt: (p) => T`A page has $${N(p.c)}$ characters, and each is mistyped independently with probability $1/1000$. What is the probability that the page has no typos?`,
-      answer: { type: "number", tol: 0.01, value: (p) => Math.pow(0.999, p.c) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.pow(0.999, p.c) },
       hints: [(p) => T`The number of typos is $\Bin(${p.c}, 1/1000)$, with mean $\lambda = ${p.c / 1000}$.`, (p) => T`Use the Poisson approximation, or compute $(1 - 1/1000)^{${p.c}}$ directly.`],
       solution: (p) => T`The count is $\Bin(${p.c}, 0.001) \approx \Poi(${p.c / 1000})$, so $\Pr[0] \approx e^{-${p.c / 1000}} = ${N(Math.exp(-p.c / 1000), 4)}$. The exact value is $0.999^{${p.c}} = ${N(Math.pow(0.999, p.c), 4)}$: the two agree to about $\lambda^2/(2n) = ${N((p.c / 1000) ** 2 / (2 * p.c), 2)}$ in relative terms.`,
       takeaway: T`$(1 - \lambda/n)^n \approx e^{-\lambda}$.`,
@@ -101,7 +101,7 @@ export default {
           teaser: "And how likely is a really bad page?",
           level: 1,
           prompt: (p) => T`For the same page, what is the probability of at least $3$ typos? Use the Poisson approximation.`,
-          answer: { type: "number", tol: 0.01, value: (p) => { const l = p.c / 1000; return 1 - Math.exp(-l) * (1 + l + (l * l) / 2); } },
+          answer: { type: "number", approx: true, tol: 0.01, value: (p) => { const l = p.c / 1000; return 1 - Math.exp(-l) * (1 + l + (l * l) / 2); } },
           hints: [T`$1 - \Pr[0] - \Pr[1] - \Pr[2]$, with $\Pr[k] = e^{-\lambda}\lambda^k/k!$.`],
           solution: (p) => {
             const l = p.c / 1000;
@@ -168,7 +168,7 @@ export default {
       level: 3,
       gen: (r) => ({ c: r.pick([1, 1.5, 2, 3]) }),
       prompt: (p) => T`In $G(n, p)$ with $p = ${p.c}/n$ and $n$ very large, what is the limiting probability that the graph contains no triangle?`,
-      answer: { type: "number", tol: 0.01, value: (p) => Math.exp(-(p.c ** 3) / 6) },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.exp(-(p.c ** 3) / 6) },
       hints: [T`Compute the expected number of triangles as $n \to \infty$.`, T`The number of triangles is approximately Poisson.`],
       solution: (p) => T`$\E[X] = \binom n3 p^3 \to \frac{c^3}{6} = ${N(p.c ** 3 / 6, 4)}$. Two triangles are dependent only if they share an edge, and the expected number of such pairs is $O(n^4p^5) = O(1/n)$, so the triangles are nearly independent and $X \to \Poi(c^3/6)$. Hence
       $$\Pr[\text{triangle-free}] \to e^{-c^3/6} = ${N(Math.exp(-(p.c ** 3) / 6), 4)}.$$`,
@@ -193,7 +193,7 @@ export default {
           teaser: "Where is it fifty-fifty?",
           level: 2,
           prompt: () => T`For which $c$ is $G(n, c/n)$ triangle-free with probability $1/2$ in the limit?`,
-          answer: { type: "number", tol: 0.003, value: () => Math.cbrt(6 * Math.LN2) },
+          answer: { type: "number", approx: true, tol: 0.003, value: () => Math.cbrt(6 * Math.LN2) },
           solution: () => T`$e^{-c^3/6} = \tfrac12 \iff c = (6\ln 2)^{1/3} \approx ${N(Math.cbrt(6 * Math.LN2), 4)}$: about $0.8$ triangles expected at the halfway point. Contrast with connectivity, where the threshold is at $p \approx \ln n/n$: subgraph thresholds are at $p = n^{-1/m}$ for the subgraph's density $m$, and triangles have $m = 1$.`,
           visual: (el) => curves(el, {
             x: { min: 0, max: 3, label: "c (edge probability c/n)" },
@@ -254,8 +254,7 @@ export default {
       gen: (r) => ({ n: r.pick([23, 30, 40]) }),
       prompt: (p) => T`$${p.n}$ people have independent uniform birthdays among $365$ days. Approximate the probability that no two share a birthday by treating the number of coinciding pairs as Poisson.`,
       answer: {
-        type: "number", tol: 0.01, value: (p) => Math.exp(-choose(p.n, 2) / 365),
-        traps: [{ value: (p) => { let s = 1; for (let i = 0; i < p.n; i++) s *= 1 - i / 365; return s; }, say: "That's the exact product. The question asks for the Poisson approximation (they're close; compare them in the solution)." }],
+        type: "number", approx: true, tol: 0.01, value: (p) => Math.exp(-choose(p.n, 2) / 365),
       },
       hints: [T`The number of coinciding pairs has mean $\binom n2/365$.`],
       solution: (p) => {
@@ -282,7 +281,7 @@ export default {
           teaser: "The version people think they're answering.",
           level: 1,
           prompt: () => T`How many <b>other</b> people do you need before the probability that at least one of them shares <i>your</i> birthday reaches $1/2$?`,
-          answer: { type: "number", int: true, value: () => Math.ceil(Math.log(2) / -Math.log(364 / 365)) },
+          answer: { type: "number", approx: true, int: true, value: () => Math.ceil(Math.log(2) / -Math.log(364 / 365)) },
           hints: [T`Each other person misses your birthday with probability $364/365$, independently.`],
           solution: () => T`Need $1 - (364/365)^m \ge \tfrac12$, so $m \ge \ln 2/\ln(365/364) = ${N(Math.log(2) / -Math.log(364 / 365), 5)}$: $m = 253$. Twenty-three people give $253$ pairs; matching your birthday needs $253$ <i>other people</i>. The birthday paradox is about counting pairs, not people.`,
           takeaway: "Collisions among k items: ~k² pairs. Collisions with one fixed item: only k chances.",
