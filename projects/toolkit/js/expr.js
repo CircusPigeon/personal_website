@@ -1,7 +1,7 @@
 // Answers are typed as expressions: "1/e", "exp(-12.5)", "C(100,50)/2^100",
 // "52*H(52)", "1 - (5/6)^6", "37%". This parses and evaluates them.
 
-import { factorial, choose, harmonic, gamma } from "./num.js?v=bbec36ef6df4";
+import { factorial, choose, harmonic, gamma } from "./num.js?v=1c393a4001c2";
 
 const FUNCS = {
   exp: Math.exp, ln: Math.log, log: Math.log, log2: Math.log2, lg: Math.log2, log10: Math.log10,
