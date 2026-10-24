@@ -8,12 +8,12 @@
 //           | { type: "choice", options(p), correct(p), why: [..] or why(p) => [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=8fe7d67b74d8";
-import { evaluate } from "./expr.js?v=8fe7d67b74d8";
-import { fmt } from "./format.js?v=8fe7d67b74d8";
-import { rng } from "./num.js?v=8fe7d67b74d8";
-import { record } from "./store.js?v=8fe7d67b74d8";
-import { isRight, isClose } from "./grade.js?v=8fe7d67b74d8";
+import { tex, escapeHtml } from "./tex.js?v=cdeb9a6009d0";
+import { evaluate } from "./expr.js?v=cdeb9a6009d0";
+import { fmt } from "./format.js?v=cdeb9a6009d0";
+import { rng } from "./num.js?v=cdeb9a6009d0";
+import { record } from "./store.js?v=cdeb9a6009d0";
+import { isRight, isClose } from "./grade.js?v=cdeb9a6009d0";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };
@@ -195,9 +195,13 @@ export function mountProblem(host, opts) {
       const tv = t.value(p);
       return Number.isFinite(tv) && Math.abs(v - tv) <= Math.max(1e-12, (t.tol ?? 0.01) * Math.abs(tv)) && !isRight(ans, tv, p);
     });
+    // Say which way to go instead of echoing the number back. "Much" when off by a factor of 10.
+    const target = ans.value(p);
+    const way = target > v ? "larger" : "smaller";
+    const far = v !== 0 && target !== 0 && Math.sign(v) === Math.sign(target) && Math.max(v / target, target / v) >= 10;
     if (trap) say("close", `<b>Not this one.</b> ${val(trap.say, p)}`);
-    else if (isClose(ans, v, p)) say("close", `<b>Close</b>, but not within tolerance (you have ${fmt(v, 4)}). ${ans.int ? "It's an exact integer." : "Check a constant or a rounding step."}`);
-    else say("wrong", `<b>Not quite</b> (you have ${fmt(v, 4)}).${attempts >= 2 && hintsUsed < hints.length ? " A hint might help." : ""}`);
+    else if (isClose(ans, v, p)) say("close", `<b>Close</b>, but the answer is a little ${way}. ${ans.int ? "It's an exact integer." : "Check a constant or a rounding step."}`);
+    else say("wrong", `<b>Not quite.</b> The answer is ${far ? "much " : ""}${way}.${attempts >= 2 && hintsUsed < hints.length ? " A hint might help." : ""}`);
   }
 
   function pick(i, btn) {
