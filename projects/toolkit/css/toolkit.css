@@ -106,6 +106,8 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 /* punctuation that follows inline math, set inside it so it can't wrap to its own line */
 .katex .tp { font-family: var(--body); font-size: 0.8264em; font-style: normal; font-weight: inherit; }
+/* set by js/fitmath.js on inline formulas that fit their column */
+.katex.nw, .katex .nwc { white-space: nowrap; }
 code { font-size: 0.88em; background: var(--card-2); border: 1px solid var(--line); padding: 0 5px; border-radius: 5px; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
 
@@ -360,7 +362,13 @@ details.sec > .sec-body { padding: 0 18px 16px; line-height: 1.65; }
 .pdots { display: flex; gap: 6px; }
 /* long sets: one thin segment per problem, so any length fits on one line */
 .pdots.bar { flex: 1 1 160px; gap: 2px; min-width: 0; }
-.pdots.bar .pdot { flex: 1 1 0; width: auto; min-width: 2px; height: 7px; border-radius: 3px; }
+.pdots.bar .pdot { flex: 1 1 0; width: auto; min-width: 0; height: 7px; border-radius: 3px; }
+/* very long sets: segments touch, so the bar is one strip however many problems there are */
+.pdots.dense { gap: 0; height: 7px; border-radius: 4px; overflow: hidden; background: var(--track); }
+.pdots.dense .pdot { border-radius: 0; box-shadow: none; }
+.pdots.dense .pdot.current { flex: 0 0 5px; }
+.pdots.dense .pdot.current:not(.solved, .hinted, .revealed) { background: var(--accent); }
+.pdots.dense .pdot.skipped { background: color-mix(in srgb, var(--ink-3) 45%, var(--track)); }
 .pdot { width: 11px; height: 11px; border-radius: 50%; background: var(--track); }
 .pdot.current { background: transparent; box-shadow: inset 0 0 0 2.5px var(--accent); }
 .pdot.solved { background: var(--good); }

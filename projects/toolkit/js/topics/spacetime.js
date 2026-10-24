@@ -1,4 +1,4 @@
-import { controls, stats, div, animate } from "../widgets.js?v=9d583993a722";
+import { controls, stats, div, animate } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -22,7 +22,7 @@ export default {
     facts: [
       { name: "Savitch", tex: T`$$\cls{NSPACE}(s) \subseteq \cls{SPACE}(s^2) \quad (s \ge \log n), \qquad \cls{NPSPACE} = \cls{PSPACE}$$`, when: "Recursively check for a path of length L by trying every midpoint and checking both halves. The recursion has depth O(s) and each frame stores O(s) bits." },
       { name: "Counting configurations", tex: T`$$\#\text{configs} \le |Q| \cdot n \cdot s \cdot |\Gamma|^{s} = 2^{O(s)} \implies \cls{NSPACE}(s) \subseteq \cls{TIME}\big(2^{O(s)}\big)$$`, when: T`For $s \ge \log n$. The factors are the state, the input head, the work head and the work tape. With $s = O(\log n)$ this gives $\cls{NL} \subseteq \cls{P}$.` },
-      { name: "Hierarchy theorems", tex: T`$$\cls{SPACE}(o(s)) \subsetneq \cls{SPACE}(s), \qquad \cls{TIME}(t) \subsetneq \cls{TIME}(t\log^2 t)$$`, when: "For space-constructible s and time-constructible t. So L ≠ PSPACE and P ≠ EXP." },
+      { name: "Hierarchy theorems", tex: T`$$\cls{SPACE}(o(s)) \subsetneq \cls{SPACE}(s), \qquad \cls{TIME}(t) \subsetneq \cls{TIME}(t\log^2 t)$$`, when: T`For space-constructible $s$ and time-constructible $t$. So $\cls{L} \ne \cls{PSPACE}$ and $\cls{P} \ne \cls{EXP}$.` },
       { name: "Immerman–Szelepcsényi", tex: T`$$\cls{NSPACE}(s) = \cls{coNSPACE}(s) \quad (s \ge \log n), \qquad \cls{NL} = \cls{coNL}$$`, when: "Non-reachability has short certificates that a log-space machine can check, by counting the vertices reachable in i steps for each i." },
       { name: "Baker–Gill–Solovay", tex: T`$$\exists A:\ \cls{P}^A = \cls{NP}^A, \qquad \exists B:\ \cls{P}^B \ne \cls{NP}^B$$`, when: "Any proof that relativizes, meaning it still works with an oracle attached, can't resolve P versus NP." },
     ],
@@ -154,7 +154,7 @@ export default {
       },
       hints: [T`How many times can you halve $N$ before you reach $1$?`],
       solution: (p) => T`Each level halves $L$, so the depth is $\log_2 N = ${LOG[p.N]}$. Only one chain of calls is alive at a time, so only $${LOG[p.N]}$ or so frames are on the stack at once.`,
-      takeaway: "Savitch's recursion has depth log₂ of the path length.",
+      takeaway: T`Savitch's recursion has depth $\log_2$ of the path length.`,
       followups: [
         {
           id: "savitch-space",
@@ -168,7 +168,7 @@ export default {
           },
           hints: [(p) => T`One frame is $4 \times ${LOG[p.N]} = ${4 * LOG[p.N]}$ bits.`],
           solution: (p) => T`$${LOG[p.N]}$ frames of $4 \cdot ${LOG[p.N]} = ${4 * LOG[p.N]}$ bits is $${4 * LOG[p.N] ** 2}$ bits. In general it is $O(\log^2 N)$, which is why directed reachability is in $\cls{SPACE}(\log^2 n)$.`,
-          takeaway: "Depth O(log N) times O(log N) bits per frame gives O(log² N) space.",
+          takeaway: T`Depth $O(\log N)$ times $O(\log N)$ bits per frame gives $O(\log^2 N)$ space.`,
         },
         {
           id: "savitch-time",
@@ -184,7 +184,7 @@ export default {
           },
           hints: [T`Write $T(L) = 2N \cdot T(L/2)$. How many levels are there?`],
           solution: () => T`$T(L) = 2N \cdot T(L/2)$ with $\log_2 N$ levels gives $(2N)^{\log_2 N} = N^{O(\log N)}$, which is quasi-polynomial and not polynomial. Breadth-first search takes linear time but linear space. Savitch trades time for space, and no algorithm is known that gets polynomial time and $O(\log^2 N)$ space together.`,
-          takeaway: "Savitch saves space by recomputing, and pays N^O(log N) time for it.",
+          takeaway: T`Savitch saves space by recomputing, and pays $N^{O(\log N)}$ time for it.`,
         },
       ],
     },
@@ -203,7 +203,7 @@ export default {
       },
       hints: [T`Multiply the number of states, head positions and tape contents.`, T`$8 = 2^3$ and $16 = 2^4$.`],
       solution: () => T`$8 \cdot 16 \cdot 2^{16} = 2^{3 + 4 + 16} = 2^{23} = 8{,}388{,}608$. The tape contents dominate, which is why the count is $2^{O(s)}$ for space $s$.`,
-      takeaway: "Space s allows 2^O(s) configurations.",
+      takeaway: T`Space $s$ allows $2^{O(s)}$ configurations.`,
       followups: [
         {
           id: "configs-loop",
@@ -213,13 +213,13 @@ export default {
           prompt: () => T`This machine is deterministic and has run for $2^{23} + 1$ steps without halting. What can you conclude?`,
           answer: {
             type: "choice",
-            options: () => ["It will never halt", "It will halt within another 2²³ steps", "Nothing, it might still halt", "It has used more than 16 tape cells"],
+            options: () => ["It will never halt", T`It will halt within another $2^{23}$ steps`, "Nothing, it might still halt", "It has used more than 16 tape cells"],
             correct: () => 0,
             why: [null, "Once a configuration repeats, the run cycles forever.", "Some configuration has repeated, and a deterministic machine then repeats forever.", "It was assumed to stay within 16 cells, and that is consistent with looping."],
           },
           hints: [T`$2^{23} + 1$ steps visit $2^{23} + 2$ configurations, counting the start. How many distinct ones are there?`],
           solution: () => T`By the pigeonhole principle some configuration has appeared twice. The machine is deterministic, so whatever happened between the two visits happens again, forever. So it never halts. This argument is why $\cls{SPACE}(s) \subseteq \cls{TIME}(2^{O(s)})$ and $\cls{L} \subseteq \cls{P}$.`,
-          takeaway: "A deterministic space-s machine that runs past 2^O(s) steps loops forever.",
+          takeaway: T`A deterministic space-$s$ machine that runs past $2^{O(s)}$ steps loops forever.`,
         },
       ],
     },
@@ -233,11 +233,11 @@ export default {
         type: "choice",
         options: () => [T`$\cls{L} \ne \cls{PSPACE}$`, T`$\cls{P} \ne \cls{NP}$`, T`$\cls{NL} \ne \cls{P}$`, T`$\cls{P} \ne \cls{PSPACE}$`],
         correct: () => 0,
-        why: [null, "That's the famous open problem.", "Open. It isn't even known that L ≠ P.", "Open. The time and space hierarchy theorems compare a resource with itself."],
+        why: [null, "That's the famous open problem.", T`Open. It isn't even known that $\cls{L} \ne \cls{P}$.`, "Open. The time and space hierarchy theorems compare a resource with itself."],
       },
       hints: [T`The space hierarchy theorem compares $\cls{SPACE}(\log n)$ with $\cls{SPACE}(n^k)$.`],
       solution: () => T`The space hierarchy theorem gives $\cls{SPACE}(\log n) \subsetneq \cls{SPACE}(n)$, so $\cls{L} \ne \cls{PSPACE}$. The other three are open. Hierarchy theorems compare time with time or space with space. Separating time from space, or deterministic from nondeterministic, needs something more.`,
-      takeaway: "The hierarchy theorems give L ≠ PSPACE and P ≠ EXP, and little else.",
+      takeaway: T`The hierarchy theorems give $\cls{L} \ne \cls{PSPACE}$ and $\cls{P} \ne \cls{EXP}$, and little else.`,
       followups: [
         {
           id: "hierarchy-where",
@@ -247,7 +247,7 @@ export default {
           prompt: () => T`We know $\cls{L} \subseteq \cls{NL} \subseteq \cls{P} \subseteq \cls{NP} \subseteq \cls{PSPACE}$ and $\cls{L} \ne \cls{PSPACE}$. What follows?`,
           answer: {
             type: "choice",
-            options: () => ["At least one of the four inclusions is strict, but nobody knows which", "P ≠ NP", "All four inclusions are strict", "Nothing follows"],
+            options: () => ["At least one of the four inclusions is strict, but nobody knows which", T`$\cls{P} \ne \cls{NP}$`, "All four inclusions are strict", "Nothing follows"],
             correct: () => 0,
             why: [null, "The strict one might be somewhere else in the chain.", "That's believed, but not proved.", "If every inclusion were an equality, L would equal PSPACE."],
           },

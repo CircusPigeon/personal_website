@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=9d583993a722";
-import { stats } from "../widgets.js?v=9d583993a722";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=88e816560ae6";
+import { stats } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -337,7 +337,7 @@ export default {
       title: "The busiest server",
       level: 2,
       gen: (r) => ({ m: r.pick([10, 20, 50]), mu: r.pick([100, 200]) }),
-      prompt: (p) => T`$${p.m * p.mu}$ jobs are assigned to $${p.m}$ servers independently and uniformly at random, so each server expects $\mu = ${p.mu}$ jobs. Using $\Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2\mu/3}$ and a union bound over the servers, find the smallest load $L$ for which you can conclude $\Pr[\text{some server gets at least } L \text{ jobs}] \le 1\%$.`,
+      prompt: (p) => T`$${p.m * p.mu}$ jobs are assigned to $${p.m}$ servers independently and uniformly at random, so each server expects $\mu = ${p.mu}$ jobs. Using $\Pr[X \ge (1+\delta)\mu] \le e^{-\delta^2\mu/3}$ and a union bound over the servers, find the smallest load $L$ for which the bound shows that some server gets $L$ or more jobs with probability at most $1\%$.`,
       answer: {
         type: "number", approx: true, int: true, slack: 1,
         value: (p) => Math.ceil((1 + Math.sqrt((3 * Math.log(100 * p.m)) / p.mu)) * p.mu),

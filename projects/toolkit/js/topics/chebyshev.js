@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats } from "../widgets.js?v=9d583993a722";
-import { pow10, fromLog10 } from "../viz/tails.js?v=9d583993a722";
+import { binomTailGE, binomLogPmf } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats } from "../widgets.js?v=88e816560ae6";
+import { pow10, fromLog10 } from "../viz/tails.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -355,7 +355,7 @@ export default {
       prompt: () => T`To show $G(n, p)$ contains a triangle with high probability, you bound $\Pr[X = 0] \le \Var[X]/\E[X]^2$, where $X = \sum_\tau \one_\tau$ counts triangles. Writing $\Var[X] = \sum_{\tau, \tau'}\Cov[\one_\tau, \one_{\tau'}]$, which pairs of triangles $(\tau, \tau')$ contribute nonzero covariance?`,
       answer: {
         type: "choice",
-        options: () => ["All pairs", "Pairs that share at least one vertex", "Pairs that share an edge (including τ = τ′)", "Only τ = τ′"],
+        options: () => ["All pairs", "Pairs that share at least one vertex", T`Pairs that share an edge (including $\tau = \tau'$)`, T`Only $\tau = \tau'$`],
         correct: () => 2,
         why: [T`Two triangles on disjoint edge sets depend on disjoint sets of independent coin flips.`, T`Two triangles that share a vertex but no edge use disjoint edges, so their indicators are independent.`, null, T`Two triangles sharing an edge are positively correlated, since knowing one is present makes the shared edge present.`],
       },

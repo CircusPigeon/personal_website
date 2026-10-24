@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, div } from "../widgets.js?v=9d583993a722";
+import { lgamma, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -294,7 +294,7 @@ export default {
         (p) => T`$\ln n = ${N(Math.log(p.n), 4)}$.`,
         (p) => T`The denominator is $${p.eps}^2/2 - ${p.eps}^3/3 = ${N(p.eps * p.eps / 2 - p.eps ** 3 / 3, 4)}$.`,
       ],
-      solution: (p) => T`$k \ge \frac{4\cdot ${N(Math.log(p.n), 4)}}{${p.eps}^2/2 - ${p.eps}^3/3} = ${N(jlK(p.n, p.eps))}$. For ${N(p.n)} points that's a big saving if they started in, say, a million dimensions, and none if they started in 100. JL is about the number of points, not the ambient dimension. The $1/\eps^2$ dependence is tight (Larsen and Nelson), so the bound is far from free for small $\eps$.`,
+      solution: (p) => T`$k \ge \frac{4\cdot ${N(Math.log(p.n), 4)}}{${p.eps}^2/2 - ${p.eps}^3/3} = ${N(jlK(p.n, p.eps))}$. For $${N(p.n)}$ points that's a big saving if they started in, say, a million dimensions, and none if they started in 100. JL is about the number of points, not the ambient dimension. The $1/\eps^2$ dependence is tight (Larsen and Nelson), so the bound is far from free for small $\eps$.`,
       takeaway: T`JL needs $k = O(\log n/\eps^2)$ dimensions, independent of $d$.`,
       followups: [
         {

@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=9d583993a722";
-import { pow10, fromLog10 } from "../viz/tails.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, div } from "../widgets.js?v=9d583993a722";
+import { choose, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { pow10, fromLog10 } from "../viz/tails.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -51,7 +51,7 @@ export default {
         The bound nearly doubled the count. That is expected, because $1 - p \le e^{-p}$ is only tight for small $p$, and here $p = \tfrac34$. When the per-run success probability is a constant, compute $(1-p)^k$ directly. When it is small, like the $1/\binom n2$ of Karger's algorithm, the exponential form is essentially exact and much easier to invert.`,
       },
       {
-        title: "How tight is 1 − p ≤ e^{−p}?",
+        title: T`How tight is $1 - p \le e^{-p}$?`,
         body: T`For small $p$, $1 - p = e^{-p - p^2/2 - p^3/3 - \cdots}$, so $(1-p)^k = e^{-pk(1 + p/2 + \cdots)}$. The bound loses a factor $e^{-kp^2/2}$, which is negligible exactly when $kp^2 \ll 1$. In the typical use, $k \approx \frac1p\ln\frac1\delta$, so that means $p\ln\frac1\delta \ll 1$. It is fine for rare events and wasteful when $p$ is a constant like $\tfrac12$, where $(1/2)^k$ is much smaller than $e^{-k/2}$.`,
       },
       {

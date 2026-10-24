@@ -1,4 +1,4 @@
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -31,7 +31,7 @@ export default {
     facts: [
       { name: "What distance buys", tex: T`$$\text{detect } d - 1 \text{ errors}, \qquad \text{correct } \Big\lfloor\frac{d - 1}{2}\Big\rfloor \text{ errors}, \qquad \text{fill in } d - 1 \text{ erasures}$$`, when: "An erasure is a symbol known to be missing. Knowing where the damage is makes it twice as easy to repair." },
       { name: "Linear codes", tex: T`$$C = \{\, xG : x \in \F_q^k \,\}, \qquad d = \min_{c \in C,\ c \ne 0}\operatorname{wt}(c)$$`, when: T`For a linear code the distance is the smallest weight of a nonzero codeword, since $c - c'$ is a codeword. A parity check matrix $H$ has $Hc^\top = 0$ exactly on codewords.` },
-      { name: "Singleton bound", tex: T`$$d \le n - k + 1$$`, when: "Delete any d − 1 positions and the codewords stay distinct, so there can't be more than q^(n−d+1) of them. Codes meeting it are called MDS." },
+      { name: "Singleton bound", tex: T`$$d \le n - k + 1$$`, when: T`Delete any $d - 1$ positions and the codewords stay distinct, so there can't be more than $q^{n-d+1}$ of them. Codes meeting it are called MDS.` },
       { name: "Hamming bound", tex: T`$$q^k\sum_{i=0}^{t}\binom ni(q - 1)^i \le q^n, \qquad t = \Big\lfloor\frac{d-1}2\Big\rfloor$$`, when: "Balls of radius t around the codewords can't overlap. Codes that fill the space exactly, like the binary Hamming codes, are called perfect." },
       { name: "Reed–Solomon and Gilbert–Varshamov", tex: T`$$\text{RS}: [n, k, n - k + 1]_q \text{ for } q \ge n, \qquad \text{random binary codes}: R \ge 1 - H(\delta)$$`, when: T`Reed–Solomon codes meet Singleton but need an alphabet at least as big as $n$. Over bits, random linear codes with relative distance $\delta = d/n$ achieve rate $1 - H(\delta)$.` },
     ],
@@ -127,7 +127,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => Math.floor((p.d - 1) / 2), traps: [{ value: (p) => p.d - 1, say: "That's how many it can detect. Correcting needs the true codeword to be the unique closest one." }] },
       hints: [T`With $t$ errors, the received word is within $t$ of the sent codeword. When is it guaranteed to be closer to it than to every other codeword?`],
       solution: (p) => T`You need $2t < d$, so $t = \lfloor(${p.d} - 1)/2\rfloor = ${Math.floor((p.d - 1) / 2)}$. Balls of that radius around the codewords don't overlap, so every received word with at most $${Math.floor((p.d - 1) / 2)}$ errors has a unique nearest codeword.${p.d % 2 === 0 ? " With even distance, one more error can still be detected, just not fixed." : ""}`,
-      takeaway: "Distance d corrects ⌊(d − 1)/2⌋ errors.",
+      takeaway: T`Distance $d$ corrects $\lfloor(d - 1)/2\rfloor$ errors.`,
       followups: [
         {
           id: "correct-erase",
@@ -138,7 +138,7 @@ export default {
           answer: { type: "number", int: true, value: (p) => p.d - 1, traps: [{ value: (p) => Math.floor((p.d - 1) / 2), say: "That's for errors at unknown positions. Erasures are easier." }] },
           hints: [T`If two codewords agree on every surviving position, they differ only in the erased ones. How many is that at most?`],
           solution: (p) => T`$d - 1 = ${p.d - 1}$. Two different codewords differ in at least $${p.d}$ positions, so erasing $${p.d - 1}$ always leaves a position that tells them apart. Knowing where the damage is doubles what you can repair.`,
-          takeaway: "Distance d fills in d − 1 erasures.",
+          takeaway: T`Distance $d$ fills in $d - 1$ erasures.`,
         },
         {
           id: "correct-rep",
@@ -163,7 +163,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => p.n - Math.log2(p.n + 1) },
       hints: [(p) => T`$2^k(1 + ${p.n}) \le 2^{${p.n}}$.`, (p) => T`$1 + ${p.n} = 2^{${Math.log2(p.n + 1)}}$.`],
       solution: (p) => T`$2^k \cdot 2^{${Math.log2(p.n + 1)}} \le 2^{${p.n}}$ gives $k \le ${p.n - Math.log2(p.n + 1)}$. The Hamming code meets this exactly, with $${Math.log2(p.n + 1)}$ check bits, one for each bit of a position number. So correcting one error costs only $\log_2(n + 1)$ bits.`,
-      takeaway: "Correcting one error costs about log₂ n check bits, and Hamming codes achieve it.",
+      takeaway: T`Correcting one error costs about $\log_2 n$ check bits, and Hamming codes achieve it.`,
       followups: [
         {
           id: "hambound-syndrome",
@@ -191,10 +191,10 @@ export default {
       level: 1,
       gen: (r) => r.pick([{ n: 255, k: 223 }, { n: 7, k: 3 }, { n: 10, k: 4 }, { n: 255, k: 239 }]),
       prompt: (p) => T`A Reed–Solomon code sends messages of $k = ${p.k}$ symbols as codewords of $n = ${p.n}$ symbols, by evaluating a polynomial of degree less than $k$ at $n$ points. What is its minimum distance?`,
-      answer: { type: "number", int: true, value: (p) => p.n - p.k + 1, traps: [{ value: (p) => p.n - p.k, say: "Two different polynomials of degree less than k agree in at most k − 1 places, not k." }] },
+      answer: { type: "number", int: true, value: (p) => p.n - p.k + 1, traps: [{ value: (p) => p.n - p.k, say: T`Two different polynomials of degree less than $k$ agree in at most $k - 1$ places, not $k$.` }] },
       hints: [T`Two different message polynomials have a nonzero difference of degree less than $k$. How many roots can it have?`],
       solution: (p) => T`Different codewords agree in at most $k - 1 = ${p.k - 1}$ positions, so they differ in at least $${p.n} - ${p.k - 1} = ${p.n - p.k + 1}$. That meets the Singleton bound exactly.${p.n === 255 && p.k === 223 ? " This [255, 223] code is the deep-space standard, used since the Voyager missions." : ""}`,
-      takeaway: "Reed–Solomon codes have distance n − k + 1, the best possible.",
+      takeaway: T`Reed–Solomon codes have distance $n - k + 1$, the best possible.`,
       followups: [
         {
           id: "rs-errors",
@@ -216,7 +216,7 @@ export default {
       level: 2,
       gen: (r) => ({ k: r.pick([8, 10, 16]) }),
       prompt: (p) => T`The Hadamard code encodes $x \in \{0, 1\}^{${p.k}}$ as the list of all $2^{${p.k}}$ parities $\langle x, a\rangle \bmod 2$, one for each $a \in \{0, 1\}^{${p.k}}$. What is its minimum distance?`,
-      answer: { type: "number", int: true, value: (p) => 2 ** (p.k - 1), traps: [{ value: (p) => p.k, say: "The codewords are 2^k bits long, and different messages differ in a constant fraction of them." }] },
+      answer: { type: "number", int: true, value: (p) => 2 ** (p.k - 1), traps: [{ value: (p) => p.k, say: T`The codewords are $2^k$ bits long, and different messages differ in a constant fraction of them.` }] },
       hints: [T`The code is linear, so look at the weight of the codeword of a nonzero $x$.`, T`For $x \ne 0$, $\langle x, a\rangle$ is $1$ for exactly half of all $a$.`],
       solution: (p) => T`For $x \ne 0$ the parity $\langle x, a\rangle$ is a nonconstant linear function of $a$, so it's $1$ for exactly half of the $2^{${p.k}}$ choices. The distance is $2^{${p.k - 1}} = ${comma(2 ** (p.k - 1))}$, relative distance $\tfrac12$, the best possible for binary codes with many codewords. The price is the rate, only $${p.k}/2^{${p.k}}$.`,
       takeaway: "The Hadamard code has relative distance 1/2 and exponentially small rate.",
@@ -244,7 +244,7 @@ export default {
       answer: { type: "number", approx: true, value: () => 2000, traps: [{ value: () => 1000 / 0.89, say: "That's what the Singleton bound would allow, and binary codes can't reach it." }] },
       hints: [T`The rate is $k/n = 1 - H(0.11) \approx \tfrac12$.`],
       solution: () => T`Rate $\tfrac12$ means $n = 2k = 2{,}000$. So at the cost of doubling the length, the codewords pairwise differ in at least $11\%$ of their positions, which lets the decoder fix any $5\%$ of the bits. Whether binary codes can beat $1 - H(\delta)$ is a famous open problem.`,
-      takeaway: "Random binary codes achieve rate 1 − H(δ), the Gilbert–Varshamov bound.",
+      takeaway: T`Random binary codes achieve rate $1 - H(\delta)$, the Gilbert–Varshamov bound.`,
       followups: [
         {
           id: "gv-singleton",

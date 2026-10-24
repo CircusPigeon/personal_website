@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -25,10 +25,10 @@ export default {
 
     So the method is to guess where the optimum is, then split or weight the expression so that the inequality's equality case happens exactly there. The problems here are all of that form.`,
     facts: [
-      { name: "AM–GM (weighted)", tex: T`$$\prod_i x_i^{w_i} \le \sum_i w_ix_i \qquad (x_i \ge 0,\ w_i \ge 0,\ \textstyle\sum w_i = 1)$$`, when: "Equality holds exactly when all the x_i with positive weight are equal. It is Jensen for the concave log." },
-      { name: "Cauchy–Schwarz, and its Engel form", tex: T`$$\Big(\sum_i a_ib_i\Big)^2 \le \sum_i a_i^2\sum_i b_i^2, \qquad \sum_i\frac{a_i^2}{b_i} \ge \frac{(\sum_i a_i)^2}{\sum_i b_i}\ \ (b_i > 0)$$`, when: "Equality holds when a and b are parallel, or for the Engel form when a_i/b_i is constant." },
+      { name: "AM–GM (weighted)", tex: T`$$\prod_i x_i^{w_i} \le \sum_i w_ix_i \qquad (x_i \ge 0,\ w_i \ge 0,\ \textstyle\sum w_i = 1)$$`, when: T`Equality holds exactly when all the $x_i$ with positive weight are equal. It is Jensen for the concave log.` },
+      { name: "Cauchy–Schwarz, and its Engel form", tex: T`$$\Big(\sum_i a_ib_i\Big)^2 \le \sum_i a_i^2\sum_i b_i^2, \qquad \sum_i\frac{a_i^2}{b_i} \ge \frac{(\sum_i a_i)^2}{\sum_i b_i}\ \ (b_i > 0)$$`, when: T`Equality holds when $a$ and $b$ are parallel, or for the Engel form when $a_i/b_i$ is constant.` },
       { name: "Hölder", tex: T`$$\sum_i|a_ib_i| \le \|a\|_p\|b\|_q, \qquad \tfrac1p + \tfrac1q = 1$$`, when: T`Equality holds when $|a_i|^p \propto |b_i|^q$. Cauchy–Schwarz is the case $p = q = 2$.` },
-      { name: "Jensen and power means", tex: T`$$f(\E[X]) \le \E[f(X)] \text{ for convex } f, \qquad \min \le \text{HM} \le \text{GM} \le \text{AM} \le \text{QM} \le \max$$`, when: "The power means M_p increase with p, and they all coincide when the numbers are equal." },
+      { name: "Jensen and power means", tex: T`$$f(\E[X]) \le \E[f(X)] \text{ for convex } f, \qquad \min \le \text{HM} \le \text{GM} \le \text{AM} \le \text{QM} \le \max$$`, when: T`The power means $M_p$ increase with $p$, and they all coincide when the numbers are equal.` },
       { name: "Triangle inequality", tex: T`$$\big|d(x, y) - d(y, z)\big| \le d(x, z) \le d(x, y) + d(y, z)$$`, when: T`Squared distances are not a metric. The best you get is $\|x - z\|^2 \le 2\|x - y\|^2 + 2\|y - z\|^2$.` },
     ],
     sections: [
@@ -180,7 +180,7 @@ export default {
         (p) => T`Their inner product is $\sum_i\sqrt{a_i}\cdot\frac{1}{\sqrt{a_i}} = ${p.k}$. Equality holds when all the $a_i$ are equal.`,
       ],
       solution: (p) => T`$\big(\sum_i\sqrt{a_i}\cdot\tfrac{1}{\sqrt{a_i}}\big)^2 \le \sum_i a_i\sum_i\frac1{a_i}$, and the left side is $${p.k}^2 = ${p.k * p.k}$. Equality holds when all the $a_i$ are equal. Equivalently, AM $\ge$ HM.`,
-      takeaway: "AM ≥ HM, so (Σa)(Σ1/a) ≥ n².",
+      takeaway: T`$\text{AM} \ge \text{HM}$, so $\big(\sum a\big)\big(\sum 1/a\big) \ge n^2$.`,
       followups: [
         {
           id: "engel",

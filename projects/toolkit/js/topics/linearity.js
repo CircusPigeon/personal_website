@@ -1,8 +1,8 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats } from "../widgets.js?v=9d583993a722";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -288,7 +288,7 @@ export default {
       solution: (p) => T`There are $\binom{${p.n}}{3} = ${choose(p.n, 3)}$ triangles, and each is monochromatic with probability $2\cdot 2^{-3} = \tfrac14$, so the expectation is $${N(choose(p.n, 3) / 4)}$.
 
       ${p.n === 6 ? T`For $K_6$ every colouring has at least one monochromatic triangle ($R(3,3) = 6$), and in fact at least two (Goodman).` : T`By Goodman's theorem every colouring of $K_n$ has at least about $\tfrac14\binom n3$ monochromatic triangles, so the random colouring is essentially the best you can do.`}`,
-      takeaway: "The same calculation with K_k in place of triangles gives Erdős's lower bound for Ramsey numbers.",
+      takeaway: T`The same calculation with $K_k$ in place of triangles gives Erdős's lower bound for Ramsey numbers.`,
       followups: [
         {
           id: "ramsey-bound",

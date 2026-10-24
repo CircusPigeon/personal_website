@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
-import { drawGraph } from "../viz/graphs.js?v=9d583993a722";
+import { rng as makeRng } from "../num.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
+import { drawGraph } from "../viz/graphs.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -187,7 +187,7 @@ export default {
           answer: { type: "number", int: true, value: () => 4, traps: [{ value: () => 2, say: "Both the number of rows and the number of columns double." }] },
           hints: [T`Both the number of rows and the number of columns are $t$.`],
           solution: () => T`The formula has size proportional to $t^2$, so doubling $t$ multiplies it by $4$. What matters is that $t^2$ is a polynomial in $n$ whenever $t$ is.`,
-          takeaway: "The Cook–Levin formula has size O(t²).",
+          takeaway: T`The Cook–Levin formula has size $O(t^2)$.`,
         },
         {
           id: "tableau-local",
@@ -234,7 +234,7 @@ export default {
           answer: { type: "number", int: true, value: (p) => 2 * p.m, traps: [{ value: (p) => p.m, say: "The cover is the complement of the independent set, not the set itself." }] },
           hints: [T`$S$ is independent exactly when every edge has an endpoint outside $S$.`],
           solution: (p) => T`The complement of an independent set is a vertex cover, so $c = ${3 * p.m} - ${p.m} = ${2 * p.m}$. That one line shows vertex cover is $\cls{NP}$-complete too.`,
-          takeaway: "Independent set of size k and vertex cover of size N − k are the same question.",
+          takeaway: T`Independent set of size $k$ and vertex cover of size $N - k$ are the same question.`,
         },
         {
           id: "isgadget-max",
@@ -279,7 +279,7 @@ export default {
           },
           hints: [T`Given $x$, map it to $f(x)$. What certifies that $f(x) \in \mathrm{SAT}$?`],
           solution: () => T`$X \in \cls{NP}$. To certify $x \in X$, give a satisfying assignment of the formula $f(x)$. The verifier computes $f(x)$ in polynomial time and checks the assignment. So $X$ is no harder than SAT, but it might be much easier.`,
-          takeaway: "A reduction to SAT is an upper bound, X ∈ NP.",
+          takeaway: T`A reduction to SAT is an upper bound, $X \in \cls{NP}$.`,
         },
         {
           id: "direction-p",
@@ -433,7 +433,7 @@ export default {
           },
           hints: [T`For a yes answer, give the factor. For a no answer, what lists every prime factor of $N$ at once?`],
           solution: () => T`The factoring question. For yes, the certificate is a prime factor below $k$. For no, it is the full prime factorization of $N$, with each prime certified prime (primality is in $\cls{P}$), and every factor at least $k$. Because it is in $\cls{NP} \cap \cls{coNP}$, factoring is unlikely to be $\cls{NP}$-complete, but no polynomial-time algorithm is known.`,
-          takeaway: "Problems in NP ∩ coNP are unlikely to be NP-complete. Factoring is the famous example.",
+          takeaway: T`Problems in $\cls{NP} \cap \cls{coNP}$ are unlikely to be $\cls{NP}$-complete. Factoring is the famous example.`,
         },
       ],
     },

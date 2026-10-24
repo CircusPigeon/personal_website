@@ -1,7 +1,7 @@
-import { symEigen, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { symEigen, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -42,7 +42,7 @@ export default {
       { name: "Hölder and duality", tex: T`$$|\langle x, y\rangle| \le \|x\|_p\|y\|_q \quad (\tfrac1p + \tfrac1q = 1), \qquad \max_{\|x\|_p \le 1}\langle x, y\rangle = \|y\|_q$$`, when: T`The dual pairs are $\ell_1$ with $\ell_\infty$, and $\ell_2$ with itself. Cauchy–Schwarz is the case $p = q = 2$.` },
       { name: "Matrix norms from singular values", tex: T`$$\|A\|_2 = \sigma_1, \qquad \|A\|_F = \sqrt{\textstyle\sum_i\sigma_i^2} = \sqrt{\tr(A^\top A)}, \qquad \|A\|_* = \textstyle\sum_i\sigma_i$$`, when: "For a symmetric matrix, the singular values are the absolute values of the eigenvalues." },
       { name: "Their equivalence", tex: T`$$\|A\|_2 \le \|A\|_F \le \sqrt{r}\,\|A\|_2, \qquad \|A\|_F \le \|A\|_* \le \sqrt r\,\|A\|_F \qquad (r = \operatorname{rank} A)$$`, when: "The left sides are equalities for rank one, and the right sides when all nonzero singular values are equal." },
-      { name: "Best low-rank approximation", tex: T`$$\min_{\operatorname{rank}B \le k}\|A - B\|_2 = \sigma_{k+1}, \qquad \min_{\operatorname{rank}B \le k}\|A - B\|_F = \Big(\sum_{i > k}\sigma_i^2\Big)^{1/2}$$`, when: "This is the Eckart–Young theorem. Both minima come from keeping the top k terms of the SVD." },
+      { name: "Best low-rank approximation", tex: T`$$\min_{\operatorname{rank}B \le k}\|A - B\|_2 = \sigma_{k+1}, \qquad \min_{\operatorname{rank}B \le k}\|A - B\|_F = \Big(\sum_{i > k}\sigma_i^2\Big)^{1/2}$$`, when: T`This is the Eckart–Young theorem. Both minima come from keeping the top $k$ terms of the SVD.` },
     ],
     sections: [
       {
@@ -140,7 +140,7 @@ export default {
       answer: { type: "number", value: (p) => Math.sqrt(p.n), traps: [{ value: () => 1, say: "That's the smallest possible value, from a single nonzero entry." }, { value: (p) => p.n, say: T`That would need entries of size $1$, but then $\|x\|_2 = \sqrt n$.` }] },
       hints: [T`Use Cauchy–Schwarz with the all-ones vector, $\|x\|_1 = \langle |x|, \one\rangle$.`],
       solution: (p) => T`$\|x\|_1 = \langle |x|, \one\rangle \le \|x\|_2\,\|\one\|_2 = \sqrt{${comma(p.n)}} = ${Math.sqrt(p.n)}$, with equality when every $|x_i| = 1/${Math.sqrt(p.n)}$. The smallest value is $1$, at a standard basis vector. So the ratio $\|x\|_1/\|x\|_2$ ranges over $[1, \sqrt n]$ and measures how spread out $x$ is.`,
-      takeaway: "‖x‖₂ ≤ ‖x‖₁ ≤ √n ‖x‖₂, with the extremes at e₁ and the all-ones vector.",
+      takeaway: T`$\|x\|_2 \le \|x\|_1 \le \sqrt n\,\|x\|_2$, with the extremes at $e_1$ and the all-ones vector.`,
       followups: [
         {
           id: "equivalence-inf",
@@ -151,18 +151,18 @@ export default {
           answer: { type: "number", value: (p) => 1 / Math.sqrt(p.n) },
           hints: [T`$\|x\|_2^2$ is a sum of $n$ terms, each at most $\|x\|_\infty^2$.`],
           solution: (p) => T`$1 = \|x\|_2^2 \le n\,\|x\|_\infty^2$, so $\|x\|_\infty \ge 1/\sqrt n = ${fmt(1 / Math.sqrt(p.n), 3)}$, again achieved by the flat vector. A unit vector must have some coordinate of size at least $1/\sqrt n$, and a random unit vector has all of them about that size.`,
-          takeaway: "‖x‖∞ ≥ ‖x‖₂ / √n.",
+          takeaway: T`$\|x\|_\infty \ge \|x\|_2/\sqrt n$.`,
         },
         {
           id: "equivalence-general",
           title: "The general constant",
-          teaser: "And between ℓ₁ and ℓ∞?",
+          teaser: T`And between $\ell_1$ and $\ell_\infty$?`,
           level: 1,
           prompt: (p) => T`What is the largest possible ratio $\|x\|_1/\|x\|_\infty$ for nonzero $x \in \R^{${comma(p.n)}}$?`,
           answer: { type: "number", value: (p) => p.n },
           hints: [T`Each of the $n$ terms of $\|x\|_1$ is at most the largest one.`],
           solution: (p) => T`$\|x\|_1 \le n\,\|x\|_\infty$, since each of the $n$ terms is at most the largest, with equality for the all-ones vector. The ratio is $${comma(p.n)}$. In general $\|x\|_p \le n^{1/p - 1/q}\|x\|_q$ for $p \le q$, and here $\tfrac11 - \tfrac1\infty = 1$.`,
-          takeaway: "The constant between ℓp and ℓq is n^(1/p − 1/q).",
+          takeaway: T`The constant between $\ell_p$ and $\ell_q$ is $n^{1/p - 1/q}$.`,
         },
       ],
     },
@@ -176,18 +176,18 @@ export default {
       answer: { type: "number", value: (p) => pnorm(p.y, Infinity), traps: [{ value: (p) => pnorm(p.y, 1), say: T`That's the maximum over the $\ell_\infty$ ball. Over the $\ell_1$ ball you only have a total weight of $1$ to spend.` }, { value: (p) => pnorm(p.y, 2), say: T`That's the maximum over the $\ell_2$ ball.` }] },
       hints: [T`A linear function on the $\ell_1$ ball is maximized at a corner $\pm e_i$.`],
       solution: (p) => T`The $\ell_1$ ball is the convex hull of the points $\pm e_i$, so the maximum is at one of them, $\max_i|y_i| = \|y\|_\infty = ${pnorm(p.y, Infinity)}$. In general $\max_{\|x\|_p \le 1}\langle x, y\rangle = \|y\|_q$ with $\tfrac1p + \tfrac1q = 1$, the dual norm.`,
-      takeaway: "The dual of ℓ₁ is ℓ∞.",
+      takeaway: T`The dual of $\ell_1$ is $\ell_\infty$.`,
       followups: [
         {
           id: "holder-inf",
           title: "Over the cube",
-          teaser: "Same y, the ℓ∞ ball.",
+          teaser: T`Same $y$, the $\ell_\infty$ ball.`,
           level: 1,
           prompt: (p) => T`Same $y = ${vtex(p.y)}$. What is the maximum of $\langle x, y\rangle$ over $\|x\|_\infty \le 1$?`,
           answer: { type: "number", value: (p) => pnorm(p.y, 1) },
           hints: [T`Each $x_i$ can be anything in $[-1, 1]$, independently of the others.`],
           solution: (p) => T`Take $x_i = \sgn(y_i)$. The maximum is $\sum_i|y_i| = \|y\|_1 = ${pnorm(p.y, 1)}$.`,
-          takeaway: "The dual of ℓ∞ is ℓ₁.",
+          takeaway: T`The dual of $\ell_\infty$ is $\ell_1$.`,
         },
         {
           id: "holder-2",
@@ -198,7 +198,7 @@ export default {
           answer: { type: "number", value: (p) => pnorm(p.y, 2) },
           hints: [T`Point $x$ in the direction of $y$.`],
           solution: (p) => T`$x = y/\|y\|_2$ gives $\|y\|_2 = \sqrt{${p.y.map((v) => v * v).join(" + ")}} \approx ${fmt(pnorm(p.y, 2), 4)}$, and Cauchy–Schwarz says nothing does better. Notice the order $\|y\|_\infty \le \|y\|_2 \le \|y\|_1$. Bigger balls give bigger maxima.`,
-          takeaway: "ℓ₂ is its own dual, which is Cauchy–Schwarz.",
+          takeaway: T`$\ell_2$ is its own dual, which is Cauchy–Schwarz.`,
         },
       ],
     },
@@ -212,7 +212,7 @@ export default {
       answer: { type: "number", value: (p) => p.n, traps: [{ value: (p) => Math.sqrt(p.n), say: T`Try $J$ on the all-ones vector.` }, { value: () => 1, say: "The operator norm isn't the largest entry." }] },
       hints: [T`$J = \one\one^\top$ has rank one.`],
       solution: (p) => T`$J = \one\one^\top$, so $J\one = ${p.n}\cdot\one$ and every vector orthogonal to $\one$ is sent to $0$. The singular values are $${p.n}, 0, \dots, 0$, so $\|J\|_2 = ${p.n}$. The Frobenius norm is $\sqrt{${p.n}^2} = ${p.n}$ as well, since for a rank-one matrix the two coincide.`,
-      takeaway: "For rank one, ‖A‖₂ = ‖A‖_F.",
+      takeaway: T`For rank one, $\|A\|_2 = \|A\|_F$.`,
       followups: [
         {
           id: "frobenius-identity",
@@ -223,7 +223,7 @@ export default {
           answer: { type: "number", value: (p) => p.n, traps: [{ value: () => 1, say: "That's its operator norm." }] },
           hints: [(p) => T`Add up the squared entries, which are $${p.n * p.n}$ ones.`],
           solution: (p) => T`$\|I\|_F = \sqrt{${comma(p.n * p.n)}} = ${p.n}$, while $\|I\|_2 = 1$. The identity sits at the other end of $\|A\|_2 \le \|A\|_F \le \sqrt r\,\|A\|_2$, with all $r = ${comma(p.n * p.n)}$ singular values equal. Its stable rank $\|A\|_F^2/\|A\|_2^2$ is $${comma(p.n * p.n)}$, against $1$ for $J$.`,
-          takeaway: "With all singular values equal, ‖A‖_F = √r ‖A‖₂.",
+          takeaway: T`With all singular values equal, $\|A\|_F = \sqrt r\,\|A\|_2$.`,
         },
       ],
     },
@@ -237,7 +237,7 @@ export default {
       answer: { type: "number", value: (p) => Math.sqrt(sq(p.ev)), traps: [{ value: (p) => p.ev.reduce((a, b) => a + Math.abs(b), 0), say: "That's the nuclear norm, the sum of the absolute eigenvalues." }, { value: (p) => Math.max(...p.ev.map(Math.abs)), say: "That's the operator norm." }] },
       hints: [T`For symmetric $A$, $\|A\|_F^2 = \tr(A^2) = \sum_i\lambda_i^2$.`],
       solution: (p) => T`$\|A\|_F = \sqrt{${p.ev.filter((x) => x).map((x) => `${Math.abs(x)}^2`).join(" + ")}} = ${Math.sqrt(sq(p.ev))}$. The other two norms are $\|A\|_2 = \max|\lambda_i| = ${Math.max(...p.ev.map(Math.abs))}$ and $\|A\|_* = \sum|\lambda_i| = ${p.ev.reduce((a, b) => a + Math.abs(b), 0)}$, and the Frobenius norm sits between them.`,
-      takeaway: "The operator, Frobenius and nuclear norms are the ℓ∞, ℓ₂ and ℓ₁ norms of the singular values.",
+      takeaway: T`The operator, Frobenius and nuclear norms are the $\ell_\infty$, $\ell_2$ and $\ell_1$ norms of the singular values.`,
     },
 
     {
@@ -258,7 +258,7 @@ export default {
           { label: "dropped, these make up the error", color: "var(--s2)", type: "bars", step: 1, data: p.s.slice(1).map((v, i) => [i + 2, v]) },
         ],
       }),
-      takeaway: "Eckart–Young says the Frobenius error of the best rank-k approximation is √(Σ_{i>k} σᵢ²).",
+      takeaway: T`Eckart–Young says the Frobenius error of the best rank-$k$ approximation is $\sqrt{\sum_{i>k}\sigma_i^2}$.`,
       followups: [
         {
           id: "lowrank-energy",
@@ -296,7 +296,7 @@ export default {
           ],
         });
       },
-      takeaway: "A random sign matrix has ‖A‖₂ ≈ 2√n, far below ‖A‖_F = n.",
+      takeaway: T`A random sign matrix has $\|A\|_2 \approx 2\sqrt n$, far below $\|A\|_F = n$.`,
       followups: [
         {
           id: "randommatrix-ratio",
@@ -307,7 +307,7 @@ export default {
           answer: { type: "number", approx: true, value: () => 0.02 },
           hints: [T`Use $\|A\|_2 \approx 2\sqrt n$ and $\|A\|_F = n$.`],
           solution: () => T`$\frac{2\sqrt n}{n} = \frac{2}{100} = 0.02$. The stable rank $\|A\|_F^2/\|A\|_2^2$ is about $n/4 = 2500$, so the energy is spread over thousands of directions. A low-rank signal added to this noise shows up as singular values above $2\sqrt n$, which is how spectral methods find planted structure.`,
-          takeaway: "Noise has operator norm about 2√n, and a signal above that threshold shows up in the spectrum.",
+          takeaway: T`Noise has operator norm about $2\sqrt n$, and a signal above that threshold shows up in the spectrum.`,
         },
       ],
     },

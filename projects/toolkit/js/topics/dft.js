@@ -1,6 +1,6 @@
-import { fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -50,9 +50,9 @@ export default {
 
     Computing all $N$ values of $\hat f$ directly takes $N^2$ operations. The **fast Fourier transform** does it in $O(N\log N)$ by splitting $f$ into its even and odd positions, transforming each half, and combining them. That one algorithm is behind fast multiplication of polynomials and integers, signal processing, and much more.`,
     facts: [
-      { name: "Convolution theorem", tex: T`$$\widehat{f * g}(k) = \hat f(k)\,\hat g(k)$$`, when: "Convolution on Z_N is cyclic. For ordinary (linear) convolution, pad with zeros so nothing wraps around." },
-      { name: "Parseval", tex: T`$$\sum_x |f(x)|^2 = \frac1N\sum_k|\hat f(k)|^2$$`, when: "With this normalization the 1/N sits on the frequency side. Other books split it as 1/√N on each side." },
-      { name: "Shift and modulation", tex: T`$$f(x - s) \;\longmapsto\; \omega^{-ks}\hat f(k), \qquad \omega^{ax}f(x) \;\longmapsto\; \hat f(k - a)$$`, when: "Shifting f only changes phases, so |f̂| is shift-invariant. Multiplying by a wave shifts the spectrum." },
+      { name: "Convolution theorem", tex: T`$$\widehat{f * g}(k) = \hat f(k)\,\hat g(k)$$`, when: T`Convolution on $\Z_N$ is cyclic. For ordinary (linear) convolution, pad with zeros so nothing wraps around.` },
+      { name: "Parseval", tex: T`$$\sum_x |f(x)|^2 = \frac1N\sum_k|\hat f(k)|^2$$`, when: T`With this normalization the $1/N$ sits on the frequency side. Other books split it as $1/\sqrt N$ on each side.` },
+      { name: "Shift and modulation", tex: T`$$f(x - s) \;\longmapsto\; \omega^{-ks}\hat f(k), \qquad \omega^{ax}f(x) \;\longmapsto\; \hat f(k - a)$$`, when: T`Shifting $f$ only changes phases, so $|\hat f|$ is shift-invariant. Multiplying by a wave shifts the spectrum.` },
       { name: "The FFT", tex: T`$$T(N) = 2\,T(N/2) + O(N) = O(N\log N), \qquad \tfrac N2\log_2 N \text{ butterflies}$$`, when: "For N a power of 2. Each butterfly combines one even-half value and one odd-half value with one multiplication by a root of unity." },
       { name: "Uncertainty principle", tex: T`$$|\mathrm{supp}\,f| \cdot |\mathrm{supp}\,\hat f| \ge N$$`, when: "For nonzero f. Equality holds for indicators of subgroups, such as the multiples of d when d divides N." },
     ],
@@ -163,7 +163,7 @@ export default {
       },
       hints: [T`$\omega^{-2x} = i^{-2x} = (-1)^x$.`],
       solution: (p) => T`$\omega^{-2x} = (-1)^x$, so $\hat f(2) = ${p.v[0]} - ${p.v[1]} + ${p.v[2]} - ${p.v[3]} = ${p.v[0] - p.v[1] + p.v[2] - p.v[3]}$, the alternating sum. Frequency $N/2$ is the fastest wave there is, flipping sign at every step.`,
-      takeaway: "f̂(0) is the sum and f̂(N/2) is the alternating sum.",
+      takeaway: T`$\hat f(0)$ is the sum and $\hat f(N/2)$ is the alternating sum.`,
       followups: [
         {
           id: "dft4-one",
@@ -174,7 +174,7 @@ export default {
           answer: { type: "number", int: true, value: (p) => (p.v[0] - p.v[2]) ** 2 + (p.v[3] - p.v[1]) ** 2 },
           hints: [T`$\omega^{-x}$ takes the values $1, -i, -1, i$ for $x = 0, 1, 2, 3$.`, (p) => T`So $\hat f(1) = (${p.v[0]} - ${p.v[2]}) + i\,(${p.v[3]} - ${p.v[1]})$.`],
           solution: (p) => T`$\hat f(1) = ${p.v[0]} - ${p.v[1]}i - ${p.v[2]} + ${p.v[3]}i = ${p.v[0] - p.v[2]} ${p.v[3] - p.v[1] < 0 ? "-" : "+"} ${Math.abs(p.v[3] - p.v[1])}i$, so $|\hat f(1)|^2 = ${(p.v[0] - p.v[2]) ** 2} + ${(p.v[3] - p.v[1]) ** 2} = ${(p.v[0] - p.v[2]) ** 2 + (p.v[3] - p.v[1]) ** 2}$.`,
-          takeaway: "For N = 4, f̂(1) = (f(0) − f(2)) + i (f(3) − f(1)).",
+          takeaway: T`For $N = 4$, $\hat f(1) = (f(0) - f(2)) + i\,(f(3) - f(1))$.`,
         },
         {
           id: "dft4-parseval",
@@ -188,7 +188,7 @@ export default {
           },
           hints: [T`$\sum_k|\hat f(k)|^2 = N\sum_x|f(x)|^2$.`],
           solution: (p) => T`By Parseval, $\sum_k|\hat f(k)|^2 = 4\sum_x f(x)^2 = 4 \cdot ${p.v.reduce((s, x) => s + x * x, 0)} = ${4 * p.v.reduce((s, x) => s + x * x, 0)}$. The factor $4$ is $N$, because the characters $\omega^{kx}$ each have squared length $N$.`,
-          takeaway: "Σ|f̂|² = N Σ|f|² with the unnormalized transform.",
+          takeaway: T`$\sum|\hat f|^2 = N\sum|f|^2$ with the unnormalized transform.`,
         },
       ],
     },
@@ -199,10 +199,10 @@ export default {
       level: 1,
       gen: (r) => ({ e: r.pick([8, 10, 12, 16]) }),
       prompt: (p) => T`A radix-$2$ FFT of length $N = 2^{${p.e}}$ does $\log_2 N$ levels of $N/2$ butterflies. How many butterflies is that?`,
-      answer: { type: "number", int: true, value: (p) => (2 ** p.e / 2) * p.e, traps: [{ value: (p) => 4 ** p.e, say: "That's N², the direct computation." }] },
+      answer: { type: "number", int: true, value: (p) => (2 ** p.e / 2) * p.e, traps: [{ value: (p) => 4 ** p.e, say: T`That's $N^2$, the direct computation.` }] },
       hints: [(p) => T`$N/2 = ${comma(2 ** (p.e - 1))}$ and $\log_2 N = ${p.e}$.`],
       solution: (p) => T`$\tfrac N2\log_2 N = ${comma(2 ** (p.e - 1))} \cdot ${p.e} = ${comma(2 ** (p.e - 1) * p.e)}$.`,
-      takeaway: "An FFT of length N does (N/2) log₂ N butterflies.",
+      takeaway: T`An FFT of length $N$ does $(N/2)\log_2 N$ butterflies.`,
       followups: [
         {
           id: "fftops-speedup",
@@ -213,7 +213,7 @@ export default {
           answer: { type: "number", value: (p) => (2 * 2 ** p.e) / p.e, approx: true },
           hints: [T`$\dfrac{N^2}{(N/2)\log_2 N} = \dfrac{2N}{\log_2 N}$.`],
           solution: (p) => T`$\dfrac{N^2}{(N/2)\log_2 N} = \dfrac{2N}{\log_2 N} = \dfrac{${comma(2 ** (p.e + 1))}}{${p.e}} \approx ${fmt((2 * 2 ** p.e) / p.e, 3)}$. The gap grows almost linearly in $N$, which is why the FFT made spectral methods practical.`,
-          takeaway: "The FFT is faster than the direct DFT by a factor of about 2N / log₂ N.",
+          takeaway: T`The FFT is faster than the direct DFT by a factor of about $2N/\log_2 N$.`,
         },
       ],
     },
@@ -233,7 +233,7 @@ export default {
       },
       hints: [(p) => T`The product has degree $${p.a + p.b}$, so how many coefficients?`],
       solution: (p) => T`The product has degree $${p.a} + ${p.b} = ${p.a + p.b}$, so $${p.a + p.b + 1}$ coefficients, and the smallest power of $2$ that is at least $${p.a + p.b + 1}$ is $${nextPow2(p.a + p.b + 1)}$.${p.a + p.b + 1 === nextPow2(p.a + p.b + 1) ? " It fits exactly, with no room to spare." : ""}${p.a + p.b + 1 === 1025 ? " Here it's easy to be off by one, since 1024 is one short." : ""}`,
-      takeaway: "Pad to at least d₁ + d₂ + 1, the number of coefficients of the product.",
+      takeaway: T`Pad to at least $d_1 + d_2 + 1$, the number of coefficients of the product.`,
       followups: [
         {
           id: "polymul-wrap",
@@ -249,7 +249,7 @@ export default {
           },
           hints: [T`At an $N$-th root of unity, $x^N = 1$.`],
           solution: () => T`At the $N$-th roots of unity $x^N = 1$, so $x^{j+N}$ and $x^j$ take the same values and can't be told apart. The result is the product reduced mod $x^N - 1$, the cyclic convolution, in which each high coefficient wraps around onto a low one.`,
-          takeaway: "The DFT multiplies polynomials mod x^N − 1.",
+          takeaway: T`The DFT multiplies polynomials mod $x^N - 1$.`,
         },
         {
           id: "polymul-digits",
@@ -292,18 +292,18 @@ export default {
           answer: { type: "number", int: true, value: () => 36, traps: [{ value: () => 6, say: T`That's $\hat f(0)$. The convolution theorem squares it.` }] },
           hints: [T`$\widehat{f * f}(0) = \hat f(0)^2$, and $\hat f(0)$ is the sum of $f$.`],
           solution: () => T`$\hat f(0) = 6$, so $\widehat{f * f}(0) = 6^2 = 36$. Directly, it's the sum of $f * f$, which counts all $6 \cdot 6$ pairs.`,
-          takeaway: "At k = 0 the convolution theorem says the total of f ∗ g is the total of f times the total of g.",
+          takeaway: T`At $k = 0$ the convolution theorem says the total of $f * g$ is the total of $f$ times the total of $g$.`,
         },
         {
           id: "conv-wrap",
           title: "A smaller circle",
-          teaser: "The same convolution on Z₈.",
+          teaser: T`The same convolution on $\Z_8$.`,
           level: 2,
           prompt: () => T`Now work on $\Z_8$ instead, with $f$ still the indicator of $\{0, \dots, 5\}$. What is $(f * f)(1)$?`,
-          answer: { type: "number", int: true, value: () => 4, traps: [{ value: () => 2, say: "On Z₈, sums of 9 also count, since 9 ≡ 1." }] },
+          answer: { type: "number", int: true, value: () => 4, traps: [{ value: () => 2, say: T`On $\Z_8$, sums of $9$ also count, since $9 \equiv 1$.` }] },
           hints: [T`Mod $8$, which ordinary sums of two values in $\{0, \dots, 5\}$ are $\equiv 1$?`],
           solution: () => T`Mod $8$, the sums $1$ and $9$ both count. Sum $1$ comes from $(0, 1)$ and $(1, 0)$, and sum $9$ from $(4, 5)$ and $(5, 4)$, so $(f * f)(1) = 4$. That's the wraparound you get from an FFT that is too short.`,
-          takeaway: "On Z_N, sums that differ by N land in the same place.",
+          takeaway: T`On $\Z_N$, sums that differ by $N$ land in the same place.`,
         },
       ],
     },
@@ -369,7 +369,7 @@ export default {
             type: "choice",
             options: () => [T`$\hat f(k - 5)$`, T`$\hat f(k + 5)$`, T`$\omega^{5k}\hat f(k)$`, T`$\omega^{-5k}\hat f(k)$`],
             correct: () => 0,
-            why: [null, T`Check the sign. $\omega^{5x}\omega^{-kx} = \omega^{-(k - 5)x}$.`, "That would be a shift of f, not a multiplication by a wave.", "That's a shift of f by −5."],
+            why: [null, T`Check the sign. $\omega^{5x}\omega^{-kx} = \omega^{-(k - 5)x}$.`, T`That would be a shift of $f$, not a multiplication by a wave.`, T`That's a shift of $f$ by $-5$.`],
           },
           hints: [T`Combine $\omega^{5x}\,\omega^{-kx}$ into one power.`],
           solution: () => T`$\hat h(k) = \sum_x f(x)\,\omega^{5x}\omega^{-kx} = \sum_x f(x)\,\omega^{-(k - 5)x} = \hat f(k - 5)$. Multiplying by a wave of frequency $5$ moves the whole spectrum up by $5$, which is how AM radio moves a signal to its carrier frequency.`,

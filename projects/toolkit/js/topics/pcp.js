@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -20,7 +20,7 @@ export default {
     The equivalent form is about approximation. There is a constant $\eps > 0$ such that it is $\cls{NP}$-hard to tell a satisfiable $3$CNF from one where every assignment violates at least an $\eps$ fraction of the clauses. That **gap** is the starting point for showing that many optimization problems can't be approximated better than some ratio unless $\cls{P} = \cls{NP}$.`,
     facts: [
       { name: "The PCP theorem", tex: T`$$\cls{NP} = \cls{PCP}\big(O(\log n),\, O(1)\big)$$`, when: "Logarithmically many random bits pick a constant number of proof positions. Completeness 1, soundness 1/2." },
-      { name: "Gap form", tex: T`$$\text{GAP-3SAT}_{1,\,1-\eps}\ \text{is } \cls{NP}\text{-hard}$$`, when: "Distinguishing satisfiable formulas from those where every assignment fails an ε fraction of clauses is NP-hard. So MAX-3SAT has no PTAS unless P = NP." },
+      { name: "Gap form", tex: T`$$\text{GAP-3SAT}_{1,\,1-\eps}\ \text{is } \cls{NP}\text{-hard}$$`, when: T`Distinguishing satisfiable formulas from those where every assignment fails an $\eps$ fraction of clauses is $\cls{NP}$-hard. So MAX-3SAT has no PTAS unless $\cls{P} = \cls{NP}$.` },
       { name: "Random assignments", tex: T`$$\E\big[\#\text{satisfied clauses}\big] = \tfrac78 m$$`, when: "For m clauses with exactly 3 distinct literals each. Each clause fails only when all three literals are false, with probability 1/8." },
       { name: "Håstad's optimal bounds", tex: T`$$\text{MAX-3SAT} \text{ beyond } \tfrac78 + \eps, \qquad \text{MAX-3LIN} \text{ beyond } \tfrac12 + \eps \quad \text{are } \cls{NP}\text{-hard}$$`, when: "A random assignment already achieves 7/8 and 1/2, so these trivial algorithms are the best possible." },
       { name: "Repetition", tex: T`$$\Pr\big[\text{accept a false claim in } k \text{ independent runs}\big] \le s^k$$`, when: "For a verifier with soundness s. The random bits and queries grow by a factor of k, and k = O(1) keeps both in range." },
@@ -150,7 +150,7 @@ export default {
           answer: { type: "number", value: (p) => (3 * p.m) / 4, traps: [{ value: (p) => (7 * p.m) / 8, say: "With two literals, a clause fails with probability 1/4." }] },
           hints: [T`A $2$-literal clause fails with probability $\big(\tfrac12\big)^2$.`],
           solution: (p) => T`Each clause fails with probability $\tfrac14$, so the expectation is $\tfrac34 \cdot ${p.m} = ${(3 * p.m) / 4}$. With $k$ literals it is $(1 - 2^{-k})m$.`,
-          takeaway: "A k-literal clause is satisfied by a random assignment with probability 1 − 2^−k.",
+          takeaway: T`A $k$-literal clause is satisfied by a random assignment with probability $1 - 2^{-k}$.`,
         },
       ],
     },
@@ -167,7 +167,7 @@ export default {
       },
       hints: [(p) => T`After $k$ runs the chance is at most $${p.s}^{-k}$.`, T`$2^{10} = 1024$.`],
       solution: (p) => T`After $k$ runs a false claim survives with probability at most $${p.s}^{-k}$. You need $${p.s}^k > ${p.target.toLocaleString("en-US").replace(/,/g, "{,}")}$, and the smallest such $k$ is $${p.k}$, since $${p.s}^{${p.k}} = ${(p.s ** p.k).toLocaleString("en-US").replace(/,/g, "{,}")}$ while $${p.s}^{${p.k - 1}} = ${(p.s ** (p.k - 1)).toLocaleString("en-US").replace(/,/g, "{,}")}$ is too small. The number of queries grows by the same factor $${p.k}$, still a constant.`,
-      takeaway: "Independent repetition multiplies soundness errors, so k runs give s^k.",
+      takeaway: T`Independent repetition multiplies soundness errors, so $k$ runs give $s^k$.`,
       followups: [
         {
           id: "repeat-coins",
@@ -211,7 +211,7 @@ export default {
       },
       hints: [T`Run a $99.5\%$-approximation on a satisfiable formula and on a far-from-satisfiable one. What does it output in each case?`],
       solution: () => T`On a satisfiable formula, a $99.5\%$-approximation satisfies at least $99.5\%$ of the clauses. On a formula where every assignment satisfies at most $99\%$, it can't exceed $99\%$. So comparing its output with $99.5\%$ tells the two cases apart, which is $\cls{NP}$-hard. The gap in the hard problem becomes the ratio that can't be achieved.`,
-      takeaway: "A hard gap between 1 and 1 − ε rules out approximation ratios above 1 − ε.",
+      takeaway: T`A hard gap between $1$ and $1 - \eps$ rules out approximation ratios above $1 - \eps$.`,
     },
 
     {

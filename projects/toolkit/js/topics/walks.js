@@ -1,9 +1,9 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats, div, animate } from "../widgets.js?v=9d583993a722";
-import { GRAPHS, drawGraph } from "../viz/graphs.js?v=9d583993a722";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats, div, animate } from "../widgets.js?v=88e816560ae6";
+import { GRAPHS, drawGraph } from "../viz/graphs.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -192,7 +192,7 @@ export default {
             T`A clique on $\Theta(n)$ vertices supplies $\Theta(n^2)$ edges, and a path of $\Theta(n)$ vertices supplies $\Theta(n)$ resistance.`,
           ],
           solution: () => T`Take $u$ in the clique and $v$ at the far end of the stick. The commute time is $2mR_{\text{eff}}(u,v) = \Theta(n^2)\cdot\Theta(n) = \Theta(n^3)$, where the clique supplies $\Theta(n^2)$ edges and the stick $\Theta(n)$ resistance. Intuitively, from the junction the walk steps onto the stick with probability only $\Theta(1/n)$, usually falls back, and spends $\Theta(n)$ steps in the clique before trying again. The trip from the end of the stick back into the clique takes only $\Theta(n^2)$, so almost all of the commute is the outbound leg. Hitting times can be very asymmetric.`,
-          takeaway: "Hitting times can be Θ(n³), from many edges (2m) times a long resistance.",
+          takeaway: T`Hitting times can be $\Theta(n^3)$, from many edges ($2m$) times a long resistance.`,
         },
       ],
     },
@@ -399,7 +399,7 @@ export default {
           marks: [{ type: "hline", y: 1 / (p.n - 1), label: "1/(n − 1)", color: "var(--s2)" }],
         });
       },
-      takeaway: "On a cycle, the last vertex covered is uniform over the other n − 1 vertices.",
+      takeaway: T`On a cycle, the last vertex covered is uniform over the other $n - 1$ vertices.`,
       followups: [
         {
           id: "cover-cycle",
@@ -427,7 +427,7 @@ export default {
             T`With $j$ of them still unvisited, each step finds a new one with probability $\frac{j}{n-1}$.`,
           ],
           solution: (p) => T`With $j$ of the other $n-1$ vertices still unvisited, each step hits a new one with probability $\frac{j}{n-1}$. So the cover time is $(n-1)H_{n-1} = ${N((p.n - 1) * harmonic(p.n - 1), 4)}$, which is coupon collecting. The complete graph covers in $\Theta(n\log n)$, the cycle in $\Theta(n^2)$ and the lollipop in $\Theta(n^3)$.`,
-          takeaway: "Cover times range from n log n (complete) to n³ (lollipop).",
+          takeaway: T`Cover times range from $n\log n$ (complete) to $n^3$ (lollipop).`,
         },
       ],
     },

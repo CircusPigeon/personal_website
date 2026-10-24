@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -104,7 +104,7 @@ export default {
       },
     },
     thumbs: [
-      T`The lower bound for anything that "asks questions" is $\log(\#\text{answers you must distinguish}) / \log(\#\text{outcomes per question})$.`,
+      T`Anything that "asks questions" needs at least $\log M / \log k$ of them, where $M$ is the number of answers it must tell apart and $k$ is the number of outcomes per question.`,
       T`$\log_2\binom nk \approx k\log_2\frac{n}{k} + 1.44k$ for $k \ll n$, and about $nh(k/n)$ in general.`,
       T`A uniform distribution maximizes entropy, and any skew is compressible. A biased coin with $p = 0.1$ has under half a bit of entropy.`,
       T`KL divergence is the price per sample of mistaking $q$ for $p$. It sets the exponent of hypothesis testing (Stein) and of Chernoff bounds.`,
@@ -188,7 +188,7 @@ export default {
             T`Each codeword covers two flips, so divide by $2$.`,
           ],
           solution: () => T`$\frac{0.81\cdot1 + 0.09\cdot2 + 0.09\cdot3 + 0.01\cdot3}{2} = \frac{1.29}{2} = 0.645$ bits per flip, down from $1$. Blocks of $k$ flips get within $\frac1k$ bit per flip of the entropy $0.469$, and arithmetic coding gets there without building huge blocks.`,
-          takeaway: "Block coding amortizes the 1-bit overhead, since H ≤ L/k < H + 1/k.",
+          takeaway: T`Block coding amortizes the 1-bit overhead, since $H \le L/k < H + 1/k$.`,
         },
       ],
     },
@@ -259,7 +259,7 @@ export default {
         T`Here each use carries about $1 - 0.5 = 0.5$ bits.`,
       ],
       solution: () => T`The capacity is about $0.5$ bits per use, so it takes about $2000$ uses, a rate of $\tfrac12$. Shannon's theorem says any rate below capacity is achievable with error probability going to $0$ (using long codes), and no rate above it is. Contrast this with repetition codes, whose rate $1/k$ must go to $0$ to drive the error to $0$. Good codes get vanishing error at a fixed positive rate.`,
-      takeaway: "Capacity 1 − h(p) is the best rate for reliable communication.",
+      takeaway: T`Capacity $1 - h(p)$ is the best rate for reliable communication.`,
       followups: [
         {
           id: "erasure",
@@ -282,7 +282,7 @@ export default {
             ],
             marks: [{ type: "point", x: 0.11, y: 1 - h2(0.11), color: "var(--s1)" }, { type: "point", x: 0.5, y: 0.5, color: "var(--s2)" }],
           }),
-          takeaway: "Erasures are cheaper than errors, with capacity 1 − ε against 1 − h(p).",
+          takeaway: T`Erasures are cheaper than errors, with capacity $1 - \eps$ against $1 - h(p)$.`,
         },
       ],
     },

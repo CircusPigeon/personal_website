@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { div } from "../widgets.js?v=9d583993a722";
+import { harmonic, lfact, logChoose } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -414,7 +414,7 @@ export default {
         {
           id: "central-bits",
           title: "How big is the middle binomial?",
-          teaser: "In bits, how close is the middle binomial coefficient to 2^n?",
+          teaser: T`In bits, how close is the middle binomial coefficient to $2^n$?`,
           level: 2,
           prompt: () => T`Estimate $\log_2\binom{1000}{500}$.`,
           answer: { type: "number", approx: true, tol: 0.003, value: () => logChoose(1000, 500) * LOG2E },
@@ -476,7 +476,7 @@ export default {
       prompt: () => T`How does $(\log_2 n)!$ grow?`,
       answer: {
         type: "choice",
-        options: () => ["Polylogarithmically", "Polynomially, like n^k for some fixed k", "Faster than every polynomial, but slower than 2^(n^ε)", "Exponentially"],
+        options: () => ["Polylogarithmically", T`Polynomially, like $n^k$ for some fixed $k$`, T`Faster than every polynomial, but slower than $2^{n^\eps}$`, "Exponentially"],
         correct: () => 2,
         why: [T`Its logarithm is about $\log n\cdot\log\log n$, which is much more than $O(\log\log n)$.`, T`Take $\log_2$. $\log_2((\log n)!) \approx \log n\cdot\log_2\log n$. Compare with $\log_2 n^k = k\log n$.`, null, T`Its logarithm is $\log n\log\log n$, far below $n^{\eps}$.`],
       },

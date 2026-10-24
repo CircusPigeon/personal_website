@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats } from "../widgets.js?v=9d583993a722";
+import { rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
@@ -160,7 +160,7 @@ export default {
       answer: { type: "number", value: (p) => p.top / p.bot, traps: [{ value: (p) => 1 / p.L.length, say: "That's the starting probability. Weights shrink with losses." }] },
       hints: [T`Expert $i$ has weight $2^{-L_i}$.`, (p) => T`The weights are $${p.L.map(frac).join(", ")}$. Divide expert 1's by their sum.`],
       solution: (p) => T`The weights are $2^{-L_i}$, which are $${p.L.map(frac).join(", ")}$. Expert 1 gets $\tfrac{${p.top}}{${p.bot}} \approx ${fmt(p.top / p.bot, 3)}$ of the total. Only the differences in loss matter, since adding the same loss to everyone scales all the weights equally.`,
-      takeaway: "Hedge's probabilities are proportional to e^(−η × total loss).",
+      takeaway: T`Hedge's probabilities are proportional to $e^{-\eta\cdot\text{total loss}}$.`,
       followups: [
         {
           id: "probs-eta",
@@ -185,18 +185,18 @@ export default {
       answer: { type: "number", int: true, value: (p) => p.e, traps: [{ value: (p) => 2 ** p.e - 1, say: "Each of your mistakes eliminates at least half of the remaining experts, not just one." }] },
       hints: [T`When the majority is wrong, what happens to the number of consistent experts?`],
       solution: (p) => T`When the majority is wrong, at least half of the consistent experts are eliminated. The pool starts at $2^{${p.e}}$ and never drops below $1$, since the perfect expert survives, so this happens at most $${p.e}$ times.`,
-      takeaway: "The halving algorithm makes at most log₂ N mistakes if some expert is perfect.",
+      takeaway: T`The halving algorithm makes at most $\log_2 N$ mistakes if some expert is perfect.`,
       followups: [
         {
           id: "halving-random",
           title: "Following a random expert",
-          teaser: "Can randomness beat log₂ N?",
+          teaser: T`Can randomness beat $\log_2 N$?`,
           level: 2,
           prompt: () => T`Instead, each day follow a uniformly random consistent expert. Against any sequence of outcomes, the expected number of mistakes is at most about`,
           answer: { type: "choice", options: (p) => [T`$\log_2 N = ${p.e}$`, T`$\ln N \approx ${fmt(p.e * Math.LN2, 3)}$`, T`$\sqrt N$`, T`$N/2$`], correct: () => 1, why: [T`Randomizing does better than $\log_2 N$.`, null, "Far too many. Each mistake shrinks the pool in expectation.", "Far too many."] },
           hints: [T`If a fraction $f$ of the consistent experts are wrong today, you err with probability $f$ and the pool shrinks by a factor of $1 - f$. Use $f \le -\ln(1 - f)$.`],
           solution: (p) => T`The expected number of mistakes is $\sum_t f_t \le \sum_t -\ln(1 - f_t) = \ln\frac{N}{\text{final pool}} \le \ln N \approx ${fmt(p.e * Math.LN2, 3)}$, a factor of $\ln 2 \approx 0.69$ better than halving. Randomization helps because the adversary can no longer force a mistake. It can only make the pool shrink in proportion to your chance of erring.`,
-          takeaway: "Randomized, ln N expected mistakes. Deterministic, log₂ N.",
+          takeaway: T`Randomized, $\ln N$ expected mistakes. Deterministic, $\log_2 N$.`,
         },
       ],
     },
@@ -219,7 +219,7 @@ export default {
         ],
         marks: [{ type: "point", x: p.T, y: Math.sqrt(Math.log(p.N) / (2 * p.T)), color: "var(--s1)" }],
       }),
-      takeaway: "Hedge's regret is √((T/2) ln N), logarithmic in N and √T in time.",
+      takeaway: T`Hedge's regret is $\sqrt{(T/2)\ln N}$, logarithmic in $N$ and $\sqrt T$ in time.`,
       followups: [
         {
           id: "eta",
@@ -230,7 +230,7 @@ export default {
           answer: { type: "number", approx: true, value: (p) => Math.sqrt((8 * p.L) / p.T) },
           hints: [T`Set the derivative to zero, $\frac{\ln N}{\eta^2} = \frac T8$.`],
           solution: (p) => T`$\eta = \sqrt{8\ln N/T} = \sqrt{${8 * p.L}/${comma(p.T)}} = ${fmt(Math.sqrt((8 * p.L) / p.T), 3)}$. At the optimum the two terms are equal, each $\sqrt{(T/8)\ln N}$, and they add up to $\sqrt{(T/2)\ln N}$. A small $\eta$ means trusting each round only a little, which is right when there are many rounds to average over.`,
-          takeaway: "The best η is √(8 ln N / T), where the two terms balance.",
+          takeaway: T`The best $\eta$ is $\sqrt{8\ln N/T}$, where the two terms balance.`,
         },
         {
           id: "regret-square",
@@ -241,7 +241,7 @@ export default {
           answer: { type: "number", value: () => Math.SQRT2, traps: [{ value: () => 2, say: "ln N doubles, but it sits under a square root." }] },
           hints: [T`$\ln(N^2) = 2\ln N$, and the bound has $\sqrt{\ln N}$ in it.`],
           solution: () => T`$\ln N^2 = 2\ln N$, and the bound grows like $\sqrt{\ln N}$, so it goes up by $\sqrt2 \approx 1.41$. Going from a thousand experts to a million costs less than half again as much regret.`,
-          takeaway: "Squaring the number of experts multiplies the regret by only √2.",
+          takeaway: T`Squaring the number of experts multiplies the regret by only $\sqrt2$.`,
         },
         {
           id: "doubling",

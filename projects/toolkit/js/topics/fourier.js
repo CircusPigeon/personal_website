@@ -1,8 +1,8 @@
-import { walsh, popcount, logChoose } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { walsh, popcount, logChoose } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -287,7 +287,7 @@ export default {
         T`Voter $1$ is pivotal exactly when the other $n - 1$ votes split evenly.`,
         T`$\binom{2m}{m}2^{-2m} \approx \frac{1}{\sqrt{\pi m}}$, here with $2m = n - 1$.`,
       ],
-      solution: (p) => T`$\Pr[\text{the other } ${N(p.n - 1)} \text{ split evenly}] = \binom{${N(p.n - 1)}}{${N((p.n - 1) / 2)}}2^{-${N(p.n - 1)}} \approx \sqrt{\frac{2}{\pi n}} \approx ${N(majInf(p.n), 3)}$. Each voter's influence is $\Theta(1/\sqrt n)$ and the total influence is $\Theta(\sqrt n)$, about $\sqrt{2n/\pi} \approx ${N(Math.sqrt((2 * p.n) / Math.PI), 3)}$ here, which is the maximum possible for any monotone function.`,
+      solution: (p) => T`The other $${N(p.n - 1)}$ votes split evenly with probability $\binom{${N(p.n - 1)}}{${N((p.n - 1) / 2)}}2^{-${N(p.n - 1)}} \approx \sqrt{\frac{2}{\pi n}} \approx ${N(majInf(p.n), 3)}$. Each voter's influence is $\Theta(1/\sqrt n)$ and the total influence is $\Theta(\sqrt n)$, about $\sqrt{2n/\pi} \approx ${N(Math.sqrt((2 * p.n) / Math.PI), 3)}$ here, which is the maximum possible for any monotone function.`,
       visual: (el, p) => curves(el, {
         x: { min: 3, max: 20001, log: true, label: "number of voters n" },
         y: { min: 1e-5, max: 1, log: true, label: "Pr[a given voter is pivotal]" },
@@ -328,7 +328,7 @@ export default {
         T`The distance from $f$ to $\chi_S$ is $\frac{1 - \hat f(S)}{2}$.`,
       ],
       solution: (p) => T`$2\cdot ${p.acc} - 1 = ${N(2 * p.acc - 1, 3)} \le \sum_S\hat f(S)^3 \le \max_S\hat f(S)$, so some $\hat f(S) \ge ${N(2 * p.acc - 1, 3)}$ and $\mathrm{dist}(f, \chi_S) = \frac{1 - \hat f(S)}{2} \le ${N(1 - p.acc, 3)}$. Rejection probability $\eps$ implies distance at most $\eps$, with a three-query test and no dependence on $n$. This is the prototype of every PCP soundness analysis.`,
-      takeaway: "If BLR passes with probability 1 − ε, the function is ε-close to a parity.",
+      takeaway: T`If BLR passes with probability $1 - \eps$, the function is $\eps$-close to a parity.`,
     },
   ],
 };

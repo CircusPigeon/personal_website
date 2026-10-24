@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=9d583993a722";
-import { controls, div } from "../widgets.js?v=9d583993a722";
+import { rng as makeRng } from "../num.js?v=88e816560ae6";
+import { controls, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -61,8 +61,8 @@ export default {
         title: "Worked example, classifying five languages",
         body: T`For each language, look for a finite certificate of membership and a finite certificate of non-membership.
         <ul>
-          <li>$\{\langle M\rangle : M \text{ has an even number of states}\}$ is <b>decidable</b>. It's a question about the code, answered by reading it.</li>
-          <li>$\{\langle M\rangle : M \text{ halts on } \varepsilon \text{ within } 1000 \text{ steps}\}$ is <b>decidable</b>. Simulate $1000$ steps.</li>
+          <li>$\{\langle M\rangle : M \text{ has an even}$ $\text{number of states}\}$ is <b>decidable</b>. It's a question about the code, answered by reading it.</li>
+          <li>$\{\langle M\rangle : M \text{ halts on } \varepsilon$ $\text{within } 1000 \text{ steps}\}$ is <b>decidable</b>. Simulate $1000$ steps.</li>
           <li>$\mathrm{HALT}$ is <b>recognizable only</b>. A halting run is a finite certificate of membership, and there is no finite certificate of running forever.</li>
           <li>$E_{\mathrm{TM}} = \{\langle M\rangle : L(M) = \emptyset\}$ is <b>co-recognizable only</b>. An accepted string, with its accepting run, certifies non-membership, and a search over strings and step counts finds one if it exists.</li>
           <li>$\mathrm{ALL}_{\mathrm{TM}} = \{\langle M\rangle : L(M) = \Sigma^*\}$ is <b>neither</b>. Membership needs infinitely many accepting runs, and non-membership needs a proof that some run never accepts.</li>
@@ -81,7 +81,7 @@ export default {
     ],
     playground: {
       title: "Diagonalize",
-      caption: T`Row $M_i$, column $\langle M_j\rangle$ records whether machine $M_i$ halts on the description of $M_j$ (here filled in at random). On a narrow screen, ✓ means halts, ∞ means loops and column ⟨j⟩ stands for ⟨Mⱼ⟩. The machine $D$ in the last row flips every diagonal entry, so it disagrees with each $M_i$ on input $\langle M_i\rangle$, marked in orange. However the table is filled in, $D$ is not any of its rows.`,
+      caption: T`Row $M_i$, column $\langle M_j\rangle$ records whether machine $M_i$ halts on the description of $M_j$ (here filled in at random). On a narrow screen, ✓ means halts, ∞ means loops and column $\langle j\rangle$ stands for $\langle M_j\rangle$. The machine $D$ in the last row flips every diagonal entry, so it disagrees with each $M_i$ on input $\langle M_i\rangle$, marked in orange. However the table is filled in, $D$ is not any of its rows.`,
       mount(el) {
         const r = makeRng();
         let n = 7, tab;
@@ -188,7 +188,7 @@ export default {
         const lang = r.pick(LANGS);
         return { tex: lang.tex, cls: lang.cls };
       },
-      prompt: (p) => T`Where does $L = ${p.tex}$ sit?`,
+      prompt: (p) => T`Where does this language sit? $$L = ${p.tex}$$`,
       answer: {
         type: "choice",
         options: () => CLASSES,
@@ -212,7 +212,7 @@ export default {
             type: "choice",
             options: () => ["decidable", "recognizable, but possibly undecidable", "regular", "in NP"],
             correct: () => 0,
-            why: [null, "Run the two recognizers side by side. One of them must accept.", "Decidable languages can be far from regular, for example {aⁿbⁿ}.", "Decidable languages can take far more than polynomial time."],
+            why: [null, "Run the two recognizers side by side. One of them must accept.", T`Decidable languages can be far from regular, for example $\{a^nb^n\}$.`, "Decidable languages can take far more than polynomial time."],
           },
           hints: [
             T`Every string is in $L$ or in $\bar L$, so one of the two recognizers eventually accepts.`,
@@ -245,7 +245,7 @@ export default {
         {
           id: "reduce-empty",
           title: "What the reduction proves",
-          teaser: "Use the map to learn something about E_TM.",
+          teaser: T`Use the map to learn something about $E_{\mathrm{TM}}$.`,
           level: 2,
           prompt: () => T`So $\langle M, x\rangle \mapsto \langle M_x\rangle$ sends the complement of $\mathrm{HALT}$ into $E_{\mathrm{TM}} = \{\langle N\rangle : L(N) = \emptyset\}$, and sends $\mathrm{HALT}$ outside it. The complement of $\mathrm{HALT}$ is not recognizable. What follows?`,
           answer: {
@@ -289,7 +289,7 @@ export default {
       prompt: () => T`Which of these languages does Rice's theorem show to be undecidable?`,
       answer: {
         type: "choice",
-        options: () => [T`$\{\langle M\rangle : L(M) \text{ is a regular language}\}$`, T`$\{\langle M\rangle : M \text{ has at most } 10 \text{ states}\}$`, T`$\{\langle M\rangle : M \text{ runs for at least } 5 \text{ steps on the empty input}\}$`, T`$\{\langle M\rangle : M \text{ halts on the empty input}\}$`],
+        options: () => [T`$\{\langle M\rangle : L(M) \text{ is a regular language}\}$`, T`$\{\langle M\rangle : M \text{ has at most } 10 \text{ states}\}$`, T`$\{\langle M\rangle : M \text{ runs for at least } 5$ $\text{steps on the empty input}\}$`, T`$\{\langle M\rangle : M \text{ halts on the empty input}\}$`],
         correct: () => 0,
         why: [null, "That's about the code of M, not its language, and it is decidable by reading the code.", "That's about M's running time on one input, and it is decidable by simulating 5 steps.", T`Two machines with the same language can differ here, since one can reject $\varepsilon$ by halting and the other by looping. So it isn't a property of $L(M)$. It is undecidable, but by a direct reduction from $\mathrm{HALT}$, not by Rice's theorem.`],
       },

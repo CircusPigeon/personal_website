@@ -1,7 +1,7 @@
-import { popcount } from "../num.js?v=9d583993a722";
-import { fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { popcount } from "../num.js?v=88e816560ae6";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -41,8 +41,8 @@ export default {
       { name: "Parities detect independence", tex: T`$$D \text{ is } k\text{-wise independent} \iff \E_D[\chi_S] = 0 \text{ for all } 1 \le |S| \le k$$`, when: T`With $k = n$ this says $D$ is uniform. The marginal of $D$ on a set $K$ of coordinates has the biases of the subsets of $K$ as its Fourier coefficients.` },
       { name: "Vazirani's XOR lemma", tex: T`$$\TV(D, U) \le \frac12\Big(\sum_{S \ne \emptyset}\E_D[\chi_S]^2\Big)^{1/2} \le \frac12\,2^{n/2}\,\eps$$`, when: T`For $\eps$-biased $D$ on $n$ bits. Applied to any $k$ coordinates it gives distance at most $\tfrac12 2^{k/2}\eps$ there.` },
       { name: "Pairwise independence from a short seed", tex: T`$$x_T = \sum_{i\in T}s_i \bmod 2 \ \text{ for all nonempty } T \subseteq [m]$$`, when: T`From $m$ uniform seed bits $s$ this gives $2^m - 1$ pairwise independent bits, the Hadamard code. They are not $3$-wise independent, since $x_T \oplus x_{T'} = x_{T \triangle T'}$.` },
-      { name: "Small-bias sets exist", tex: T`$$m = O\!\left(\frac{n}{\eps^2}\right) \text{ random points of } \{0,1\}^n \text{ are } \eps\text{-biased with high probability}$$`, when: "Hoeffding for each test and a union bound over the 2ⁿ − 1 tests. Explicit constructions reach poly(n/ε), and Ta-Shma's come close to n/ε²." },
-      { name: "Cayley graphs", tex: T`$$\lambda_T = \E_{s\in S}\big[\chi_T(s)\big] \text{ is the eigenvalue of } \chi_T \text{ on } \mathrm{Cay}(\F_2^n, S)$$`, when: "The characters are the eigenvectors of every Cayley graph on the cube, so S is ε-biased exactly when every eigenvalue other than λ_∅ = 1 is at most ε in absolute value." },
+      { name: "Small-bias sets exist", tex: T`$$m = O\!\left(\frac{n}{\eps^2}\right) \text{ random points of } \{0,1\}^n \text{ are } \eps\text{-biased with high probability}$$`, when: T`Hoeffding for each test and a union bound over the $2^n - 1$ tests. Explicit constructions reach $\poly(n/\eps)$, and Ta-Shma's come close to $n/\eps^2$.` },
+      { name: "Cayley graphs", tex: T`$$\lambda_T = \E_{s\in S}\big[\chi_T(s)\big] \text{ is the eigenvalue of } \chi_T \text{ on } \mathrm{Cay}(\F_2^n, S)$$`, when: T`The characters are the eigenvectors of every Cayley graph on the cube, so $S$ is $\eps$-biased exactly when every eigenvalue other than $\lambda_\emptyset = 1$ is at most $\eps$ in absolute value.` },
     ],
     sections: [
       {
@@ -150,7 +150,7 @@ export default {
       title: "Three bits from two",
       level: 1,
       prompt: () => T`Flip two fair bits $a, b$ and output $x = (a, b, a \oplus b)$. What is $\E\big[(-1)^{x_1 + x_2 + x_3}\big]$?`,
-      answer: { type: "number", value: () => 1, traps: [{ value: () => 0, say: "Check the parity directly. What is a ⊕ b ⊕ (a ⊕ b)?" }] },
+      answer: { type: "number", value: () => 1, traps: [{ value: () => 0, say: T`Check the parity directly. What is $a \oplus b \oplus (a \oplus b)$?` }] },
       hints: [T`What is $x_1 \oplus x_2 \oplus x_3$?`],
       solution: () => T`$x_1 \oplus x_2 \oplus x_3 = a \oplus b \oplus a \oplus b = 0$ always, so $(-1)^{x_1 + x_2 + x_3} = 1$ and the bias is $1$. This test sees right through the distribution.`,
       takeaway: "A parity that is fixed by construction has bias 1.",
@@ -163,12 +163,12 @@ export default {
           prompt: () => T`Are $x_1, x_2, x_3$ pairwise independent?`,
           answer: {
             type: "choice",
-            options: () => ["Yes, every pair is uniform on {0,1}²", "No, because x₃ depends on x₁", "No, because the three bits are not independent", "Only x₁ and x₂ are"],
+            options: () => [T`Yes, every pair is uniform on $\{0,1\}^2$`, T`No, because $x_3$ depends on $x_1$`, "No, because the three bits are not independent", T`Only $x_1$ and $x_2$ are`],
             correct: () => 0,
-            why: [null, "x₃ depends on x₁ and x₂ together, but not on x₁ alone.", "Pairwise independence is weaker than full independence.", T`$(x_1, x_3) = (a, a \oplus b)$ is uniform too, and so is $(x_2, x_3)$.`],
+            why: [null, T`$x_3$ depends on $x_1$ and $x_2$ together, but not on $x_1$ alone.`, "Pairwise independence is weaker than full independence.", T`$(x_1, x_3) = (a, a \oplus b)$ is uniform too, and so is $(x_2, x_3)$.`],
           },
           hints: [T`Check that $x_1 \oplus x_3$ and $x_2 \oplus x_3$ are uniform, or list the pairs directly.`],
-          solution: () => T`Yes. The tests $\{1\}, \{2\}, \{3\}, \{1,2\}, \{1,3\}, \{2,3\}$ all have bias $0$, since $x_1 \oplus x_3 = b$ and $x_2 \oplus x_3 = a$ are uniform. So every pair of bits is uniform on $\{0,1\}^2$, even though the triple is far from uniform.`,
+          solution: () => T`Yes. The tests $\{1\}$, $\{2\}$, $\{3\}$, $\{1,2\}$, $\{1,3\}$ and $\{2,3\}$ all have bias $0$, since $x_1 \oplus x_3 = b$ and $x_2 \oplus x_3 = a$ are uniform. So every pair of bits is uniform on $\{0,1\}^2$, even though the triple is far from uniform.`,
           takeaway: "Pairwise independent bits can still satisfy a fixed parity.",
         },
         {
@@ -194,7 +194,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => 2 ** p.m - 1, traps: [{ value: (p) => 2 ** p.m, say: "The empty set gives the constant 0, which isn't uniform." }] },
       hints: [T`How many nonempty subsets does $[m]$ have?`],
       solution: (p) => T`There are $2^{${p.m}} - 1 = ${(2 ** p.m - 1).toLocaleString("en-US").replace(/,/g, "{,}")}$ nonempty subsets. Any two distinct $x_T, x_{T'}$ are independent and uniform, because $x_T$, $x_{T'}$ and $x_T \oplus x_{T'} = x_{T \triangle T'}$ are all nonzero parities of the seed. So $m$ truly random bits stretch to exponentially many pairwise independent ones.`,
-      takeaway: "m seed bits give 2^m − 1 pairwise independent bits.",
+      takeaway: T`$m$ seed bits give $2^m - 1$ pairwise independent bits.`,
       followups: [
         {
           id: "hadamard-three",
@@ -234,11 +234,11 @@ export default {
       prompt: (p) => T`Draw $m$ uniform random points of $\{0,1\}^{${p.n}}$. For each fixed nonempty $S$, Hoeffding's inequality says the sample's bias exceeds $\eps$ in absolute value with probability at most $2e^{-\eps^2m/2}$. With $\eps = ${fmt(1 / p.inv, 3)}$, roughly how large must $m$ be for a union bound over all $2^{${p.n}} - 1$ tests to show the sample is $\eps$-biased with positive probability?`,
       answer: {
         type: "number", approx: true, value: (p) => (2 * (p.n + 1) * Math.LN2) * p.inv ** 2,
-        traps: [{ value: (p) => p.inv ** 2, say: "That handles one test. The union bound over 2ⁿ tests adds a factor of about n ln 2." }],
+        traps: [{ value: (p) => p.inv ** 2, say: T`That handles one test. The union bound over $2^n$ tests adds a factor of about $n\ln 2$.` }],
       },
       hints: [T`You need $2^{n} \cdot 2e^{-\eps^2 m/2} < 1$.`, T`Take logarithms, $\eps^2 m/2 > (n + 1)\ln 2$.`],
       solution: (p) => T`The union bound needs $2^{${p.n}} \cdot 2e^{-\eps^2m/2} < 1$, that is $\eps^2 m / 2 > ${p.n + 1}\ln 2$, so $m > 2 \cdot ${p.n + 1} \cdot 0.693 \cdot ${p.inv ** 2} \approx ${fmt(2 * (p.n + 1) * Math.LN2 * p.inv ** 2, 3)}$. The pattern is $m = O(n/\eps^2)$, tiny compared with the $2^{${p.n}}$ points of the cube.`,
-      takeaway: "O(n/ε²) random points are ε-biased, by Hoeffding and a union bound.",
+      takeaway: T`$O(n/\eps^2)$ random points are $\eps$-biased, by Hoeffding and a union bound.`,
       followups: [
         {
           id: "samples-seed",
@@ -249,7 +249,7 @@ export default {
           answer: { type: "number", int: true, value: (p) => Math.ceil(Math.log2(2 * (p.n + 1) * Math.LN2 * p.inv ** 2)) },
           hints: [T`$\lceil\log_2 m\rceil$ bits index $m$ points. Use $2^{10} \approx 1000$.`],
           solution: (p) => T`$\log_2 ${fmt(2 * (p.n + 1) * Math.LN2 * p.inv ** 2, 3)} \approx ${fmt(Math.log2(2 * (p.n + 1) * Math.LN2 * p.inv ** 2), 3)}$, so $${Math.ceil(Math.log2(2 * (p.n + 1) * Math.LN2 * p.inv ** 2))}$ bits, instead of the $${p.n}$ a uniform point needs. In general it is $\log_2 n + 2\log_2(1/\eps) + O(1)$.`,
-          takeaway: "An ε-biased space needs only about log n + 2 log(1/ε) seed bits.",
+          takeaway: T`An $\eps$-biased space needs only about $\log n + 2\log(1/\eps)$ seed bits.`,
         },
       ],
     },
@@ -260,10 +260,10 @@ export default {
       level: 2,
       gen: (r) => r.pick([{ n: 10, den: 64 }, { n: 8, den: 32 }, { n: 12, den: 256 }, { n: 16, den: 1024 }]),
       prompt: (p) => T`A distribution on $\{0,1\}^{${p.n}}$ is $\tfrac1{${p.den}}$-biased. What upper bound does the XOR lemma, $\TV(D, U) \le \tfrac12\,2^{n/2}\,\eps$, give for its distance from uniform?`,
-      answer: { type: "number", value: (p) => (0.5 * 2 ** (p.n / 2)) / p.den, traps: [{ value: (p) => (0.5 * 2 ** p.n) / p.den, say: "The lemma has 2^(n/2), the square root of the number of tests." }] },
+      answer: { type: "number", value: (p) => (0.5 * 2 ** (p.n / 2)) / p.den, traps: [{ value: (p) => (0.5 * 2 ** p.n) / p.den, say: T`The lemma has $2^{n/2}$, the square root of the number of tests.` }] },
       hints: [(p) => T`$2^{${p.n}/2} = ${2 ** (p.n / 2)}$.`],
       solution: (p) => T`$\tfrac12 \cdot 2^{${p.n / 2}} \cdot \tfrac1{${p.den}} = \tfrac{${2 ** (p.n / 2)}}{${2 * p.den}} = ${fmt((0.5 * 2 ** (p.n / 2)) / p.den, 3)}$. The square root comes from Cauchy–Schwarz, which converts the $\ell_2$ size of the deviation, controlled by Parseval, into an $\ell_1$ size.`,
-      takeaway: "Bias ε on n bits gives distance at most ½ · 2^(n/2) · ε.",
+      takeaway: T`Bias $\eps$ on $n$ bits gives distance at most $\tfrac12\cdot 2^{n/2}\eps$.`,
       followups: [
         {
           id: "vazirani-local",
@@ -303,7 +303,7 @@ export default {
           answer: { type: "number", int: true, slack: 1, value: () => 124, traps: [{ value: () => 31, say: "There are four coefficients, each a uniform element of the field." }] },
           hints: [T`There are $4$ coefficients, each uniform in $\F_p$, about $31$ bits each.`],
           solution: () => T`Four coefficients of about $31$ bits each make $124$ bits, and they produce about two billion $4$-wise independent values. Any $4$ values at distinct points determine the polynomial, by interpolation, which is why they are independent. In general degree $k - 1$ gives $k$-wise independence from $k\log_2 p$ bits.`,
-          takeaway: "A random polynomial of degree k − 1 gives k-wise independence from k field elements.",
+          takeaway: T`A random polynomial of degree $k - 1$ gives $k$-wise independence from $k$ field elements.`,
         },
       ],
     },
@@ -314,10 +314,10 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([4, 5, 10, 20]) }),
       prompt: (p) => T`The $${p.n}$-dimensional hypercube is the Cayley graph on $\F_2^{${p.n}}$ with generators $e_1, \dots, e_{${p.n}}$, the standard basis vectors. Its normalized adjacency matrix has eigenvalue $\lambda_T = \E_{i}\big[\chi_T(e_i)\big]$ for each $T \subseteq [${p.n}]$. What is the largest eigenvalue other than $\lambda_\emptyset = 1$?`,
-      answer: { type: "number", value: (p) => 1 - 2 / p.n, traps: [{ value: () => 1, say: "That's λ for T = ∅, the constant eigenvector." }] },
+      answer: { type: "number", value: (p) => 1 - 2 / p.n, traps: [{ value: () => 1, say: T`That's $\lambda$ for $T = \emptyset$, the constant eigenvector.` }] },
       hints: [T`$\chi_T(e_i) = -1$ if $i \in T$ and $+1$ otherwise.`, (p) => T`So $\lambda_T = 1 - \tfrac{2|T|}{${p.n}}$. Which nonempty $T$ maximizes it?`],
       solution: (p) => T`$\lambda_T = \tfrac1{${p.n}}\big(${p.n} - 2|T|\big) = 1 - \tfrac{2|T|}{${p.n}}$, which is largest for $|T| = 1$, giving $1 - \tfrac2{${p.n}} = ${fmt(1 - 2 / p.n, 3)}$. The gap $\tfrac2n$ shrinks with the dimension, so the hypercube is a weak expander.`,
-      takeaway: "The hypercube's eigenvalues are 1 − 2|T|/n, so its spectral gap is 2/n.",
+      takeaway: T`The hypercube's eigenvalues are $1 - 2|T|/n$, so its spectral gap is $2/n$.`,
       followups: [
         {
           id: "cayley-bias",
@@ -325,10 +325,10 @@ export default {
           teaser: "Bias and eigenvalues are the same numbers.",
           level: 2,
           prompt: (p) => T`As a sample space, pick one of $e_1, \dots, e_{${p.n}}$ uniformly. What is the largest bias $|\E[\chi_T]|$ over nonempty $T$?`,
-          answer: { type: "number", value: () => 1, traps: [{ value: (p) => 1 - 2 / p.n, say: "Look at |λ_T| for every T, including the most negative one." }] },
+          answer: { type: "number", value: () => 1, traps: [{ value: (p) => 1 - 2 / p.n, say: T`Look at $|\lambda_T|$ for every $T$, including the most negative one.` }] },
           hints: [T`The bias on $T$ is $\lambda_T$. Try $T = [n]$.`],
           solution: (p) => T`For $T = [${p.n}]$, every $e_i$ has exactly one $1$ inside $T$, so $\chi_T(e_i) = -1$ and the bias is $-1$. The basis vectors all have odd weight, and the parity of all bits gives them away. In graph terms, $\lambda = -1$ means the hypercube is bipartite. An $\eps$-biased set must avoid both extremes.`,
-          takeaway: "Large bias in absolute value means an eigenvalue near 1 or −1.",
+          takeaway: T`Large bias in absolute value means an eigenvalue near $1$ or $-1$.`,
         },
       ],
     },

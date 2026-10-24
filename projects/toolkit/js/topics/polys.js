@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { rng as makeRng } from "../num.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const mod = (a, p) => ((a % p) + p) % p;
@@ -127,7 +127,7 @@ export default {
       level: 1,
       gen: (r) => r.pick([{ p: 7, a: 3 }, { p: 11, a: 2 }, { p: 13, a: 5 }, { p: 7, a: 2 }, { p: 11, a: 4 }]),
       prompt: (p) => T`In $\F_{${p.p}}$, the integers mod $${p.p}$, what is the inverse of $${p.a}$? Give the number $x$ in $\{1, \dots, ${p.p - 1}\}$ with $${p.a}x \equiv 1$.`,
-      answer: { type: "number", int: true, value: (p) => inverse(p.a, p.p), traps: [{ value: (p) => p.p - p.a, say: "That's the additive inverse, the x with a + x ≡ 0." }] },
+      answer: { type: "number", int: true, value: (p) => inverse(p.a, p.p), traps: [{ value: (p) => p.p - p.a, say: T`That's the additive inverse, the $x$ with $a + x \equiv 0$.` }] },
       hints: [(p) => T`Look for a multiple of $${p.a}$ that is one more than a multiple of $${p.p}$.`],
       solution: (p) => T`$${p.a}\cdot${inverse(p.a, p.p)} = ${p.a * inverse(p.a, p.p)} = ${Math.floor((p.a * inverse(p.a, p.p)) / p.p)}\cdot${p.p} + 1$, so the inverse is $${inverse(p.a, p.p)}$. Because $${p.p}$ is prime, every nonzero element has an inverse, and that's what makes $\F_{${p.p}}$ a field.`,
       takeaway: "Mod a prime, every nonzero number has an inverse.",
@@ -141,7 +141,7 @@ export default {
           answer: { type: "number", int: true, value: (p) => powMod(p.a, 100, p.p) },
           hints: [(p) => T`By Fermat, $${p.a}^{${p.p - 1}} \equiv 1$, so you can reduce the exponent mod $${p.p - 1}$.`, (p) => T`$100 = ${Math.floor(100 / (p.p - 1))}\cdot${p.p - 1} + ${100 % (p.p - 1)}$.`],
           solution: (p) => T`$${p.a}^{100} = \big(${p.a}^{${p.p - 1}}\big)^{${Math.floor(100 / (p.p - 1))}}\cdot ${p.a}^{${100 % (p.p - 1)}} \equiv ${p.a}^{${100 % (p.p - 1)}} \equiv ${powMod(p.a, 100, p.p)}$. Exponents live mod $p - 1$, which is also why $a^{p-2}$ is the inverse of $a$.`,
-          takeaway: "Exponents can be reduced mod p − 1.",
+          takeaway: T`Exponents can be reduced mod $p - 1$.`,
         },
       ],
     },
@@ -256,7 +256,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => p.q, traps: [{ value: () => 1, say: "Two points don't determine a quadratic." }] },
       hints: [T`For each candidate secret $s$, is there a quadratic through $(0, s)$ and the two shares?`],
       solution: (p) => T`All $${p.q}$ of them. For each candidate $s$, the three points $(0, s)$ and the two shares determine exactly one quadratic, and they were all equally likely. So two shares reveal nothing about $s$, while any three determine $P$ and hence $s = P(0)$.`,
-      takeaway: "Threshold k means a degree k − 1 polynomial. k − 1 shares reveal nothing.",
+      takeaway: T`Threshold $k$ means a polynomial of degree $k - 1$, and $k - 1$ shares reveal nothing.`,
       followups: [
         {
           id: "secret-three",

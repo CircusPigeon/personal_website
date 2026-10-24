@@ -1,7 +1,7 @@
-import { walsh, popcount } from "../num.js?v=9d583993a722";
-import { fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { walsh, popcount } from "../num.js?v=88e816560ae6";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -48,7 +48,7 @@ export default {
       { name: "Noise stability", tex: T`$$\Stab_\rho[f] = \sum_S\rho^{|S|}\hat f(S)^2, \qquad \Pr\big[f(x) \ne f(y)\big] = \frac{1 - \Stab_\rho[f]}{2}$$`, when: T`For Boolean $f$ and $\rho$-correlated $x, y$. Flipping each bit with probability $\delta$ is $\rho = 1 - 2\delta$.` },
       { name: "Tail of the spectral sample", tex: T`$$\sum_{|S| \ge k}\hat f(S)^2 \le \frac{\mathbf I[f]}{k}$$`, when: "Markov's inequality on |S| under the spectral sample. Small total influence means concentration on low degrees." },
       { name: "Decision trees", tex: T`$$\text{depth } d \implies \deg f \le d, \quad \hat f(S) \in 2^{1-d}\,\Z$$`, when: T`So a depth-$d$ tree has at most $4^{d-1}$ nonzero coefficients, since each nonzero one has $\hat f(S)^2 \ge 4^{1-d}$.` },
-      { name: "Bonami lemma", tex: T`$$\deg f \le d \implies \E\big[f^4\big] \le 9^d\,\E\big[f^2\big]^2$$`, when: "A consequence of the hypercontractive inequality ‖T_ρ f‖₄ ≤ ‖f‖₂ for ρ ≤ 1/√3. Low-degree functions behave like Gaussians." },
+      { name: "Bonami lemma", tex: T`$$\deg f \le d \implies \E\big[f^4\big] \le 9^d\,\E\big[f^2\big]^2$$`, when: T`A consequence of the hypercontractive inequality $\|T_\rho f\|_4 \le \|f\|_2$ for $\rho \le 1/\sqrt3$. Low-degree functions behave like Gaussians.` },
       { name: "KKL and Friedgut", tex: T`$$\max_i\Inf_i[f] \ge c\,\Var[f]\,\frac{\log n}{n}, \qquad f \approx_\eps \text{a } 2^{O(\mathbf I[f]/\eps)}\text{-junta}$$`, when: "KKL says some variable has influence at least log n / n times a constant. Friedgut says small total influence means f nearly depends on few variables." },
     ],
     sections: [
@@ -151,7 +151,7 @@ export default {
           answer: { type: "number", int: true, value: (p) => 1 + p.n + choose(p.n, 2), traps: [{ value: (p) => choose(p.n, 2), say: "Include the sets of size 0 and 1 too." }] },
           hints: [(p) => T`Count sets of size $0$, $1$ and $2$, which is $1 + ${p.n} + \binom{${p.n}}{2}$.`],
           solution: (p) => T`$1 + ${p.n} + \binom{${p.n}}2 = 1 + ${p.n} + ${choose(p.n, 2)} = ${1 + p.n + choose(p.n, 2)}$. In general degree $d$ needs about $n^d$ coefficients, which is why the algorithm runs in time $n^{O(d)}$.`,
-          takeaway: "Learning degree d costs about n^d coefficients.",
+          takeaway: T`Learning degree $d$ costs about $n^d$ coefficients.`,
         },
         {
           id: "tail-maj",
@@ -176,7 +176,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => 4 ** (p.d - 1), traps: [{ value: (p) => 2 ** (p.d - 1), say: "Parseval bounds the sum of squares, so square the granularity." }] },
       hints: [T`Parseval says $\sum_S\hat f(S)^2 = 1$.`, (p) => T`Each nonzero coefficient has $\hat f(S)^2 \ge ${fmt(4 ** (1 - p.d), 3)}$.`],
       solution: (p) => T`Every nonzero coefficient has $|\hat f(S)| \ge 2^{${1 - p.d}}$, so $\hat f(S)^2 \ge 4^{${1 - p.d}}$. The squares add to $1$, so there are at most $4^{${p.d - 1}} = ${4 ** (p.d - 1)}$ of them. For example, $f = x_1$ if $x_3 = 1$ and $x_2$ otherwise has depth $2$ and expansion $\tfrac12(x_1 + x_1x_3 + x_2 - x_2x_3)$, four coefficients of size $\tfrac12$.`,
-      takeaway: "A depth-d decision tree has at most 4^(d−1) nonzero coefficients, each at least 2^(1−d).",
+      takeaway: T`A depth-$d$ decision tree has at most $4^{d-1}$ nonzero coefficients, each at least $2^{1-d}$.`,
       followups: [
         {
           id: "dtree-learn",
@@ -188,7 +188,7 @@ export default {
             type: "choice",
             options: () => [T`Find all coefficients of size at least $2^{1-d}$, estimate each one, and round to the nearest multiple of $2^{1-d}$`, "Query f on every input", T`Estimate the coefficients of degree at most $d$ from random examples, without queries`, "Learn the tree's structure first, then its leaves"],
             correct: () => 0,
-            why: [null, "That takes 2ⁿ queries.", T`That doesn't use the queries, and with about $n^d$ coefficients it isn't polynomial in $n$ when $d = \log n$.`, "Many trees compute the same function, and the Fourier route never needs the structure."],
+            why: [null, T`That takes $2^n$ queries.`, T`That doesn't use the queries, and with about $n^d$ coefficients it isn't polynomial in $n$ when $d = \log n$.`, "Many trees compute the same function, and the Fourier route never needs the structure."],
           },
           hints: [T`Every nonzero coefficient is at least $2^{1-d}$ and lies on a grid of spacing $2^{1-d}$.`],
           solution: () => T`All nonzero coefficients have size at least $2^{1-d}$, so Goldreich–Levin with $\tau = 2^{1-d}$ finds all of them. Estimate each to within $2^{-d}$ and round to the grid, which recovers it exactly, and then $f = \sum_S\hat f(S)\chi_S$. The time is $\poly(n, 2^d)$, polynomial for depth $O(\log n)$. This is the Kushilevitz–Mansour algorithm.`,
@@ -203,10 +203,10 @@ export default {
       level: 1,
       gen: (r) => ({ rho: r.pick([0.5, 0.8]) }),
       prompt: (p) => T`$\Maj_3(x) = \tfrac12(x_1 + x_2 + x_3) - \tfrac12x_1x_2x_3$. Let $y$ be $\rho$-correlated with $x = (1, 1, 1)$ for $\rho = ${p.rho}$, so each $y_i$ is $1$ with probability $\tfrac{1+\rho}{2}$. What is $\E\big[\Maj_3(y)\big]$?`,
-      answer: { type: "number", value: (p) => (3 * p.rho - p.rho ** 3) / 2, traps: [{ value: (p) => (3 * p.rho - p.rho) / 2, say: "The degree-3 term is scaled by ρ³, not ρ." }] },
+      answer: { type: "number", value: (p) => (3 * p.rho - p.rho ** 3) / 2, traps: [{ value: (p) => (3 * p.rho - p.rho) / 2, say: T`The degree-$3$ term is scaled by $\rho^3$, not $\rho$.` }] },
       hints: [T`$\E[\Maj_3(y)] = T_\rho\Maj_3(x)$. Scale level $k$ by $\rho^k$.`, (p) => T`At $x = (1,1,1)$ this is $\tfrac12\cdot 3\rho - \tfrac12\rho^3$ with $\rho = ${p.rho}$.`],
       solution: (p) => T`$T_\rho\Maj_3(x) = \tfrac\rho2(x_1 + x_2 + x_3) - \tfrac{\rho^3}2x_1x_2x_3$. At $(1,1,1)$ with $\rho = ${p.rho}$ this is $\tfrac{3 \cdot ${p.rho} - ${fmt(p.rho ** 3, 3)}}{2} = ${fmt((3 * p.rho - p.rho ** 3) / 2, 4)}$.`,
-      takeaway: "Noise multiplies the degree-k part by ρ^k.",
+      takeaway: T`Noise multiplies the degree-$k$ part by $\rho^k$.`,
       check: (p, r) => {
         let s = 0;
         for (let t = 0; t < 40000; t++) { let c = 0; for (let i = 0; i < 3; i++) c += r() < (1 + p.rho) / 2 ? 1 : -1; s += c > 0 ? 1 : -1; }
@@ -222,7 +222,7 @@ export default {
           answer: { type: "number", value: (p) => (1 + (3 * p.rho - p.rho ** 3) / 2) / 2 },
           hints: [T`For a $\pm1$ variable $Z$, $\Pr[Z = 1] = \tfrac{1 + \E[Z]}{2}$.`],
           solution: (p) => T`$\Pr[\Maj_3(y) = 1] = \tfrac{1 + ${fmt((3 * p.rho - p.rho ** 3) / 2, 4)}}{2} = ${fmt((1 + (3 * p.rho - p.rho ** 3) / 2) / 2, 4)}$. You can check it directly as the chance that at least two of three bits, each $1$ with probability $${fmt((1 + p.rho) / 2, 3)}$, come up $1$.`,
-          takeaway: "For ±1 values, Pr[Z = 1] = (1 + E[Z])/2.",
+          takeaway: T`For $\pm1$ values, $\Pr[Z = 1] = (1 + \E[Z])/2$.`,
         },
       ],
     },
@@ -233,10 +233,10 @@ export default {
       level: 3,
       gen: (r) => ({ n: r.pick([5, 10, 20]) }),
       prompt: (p) => T`Let $x_1, \dots, x_{${p.n}}$ be independent uniform $\pm1$ bits and $f = x_1 + \dots + x_{${p.n}}$. What is $\E\big[f^4\big]$?`,
-      answer: { type: "number", int: true, value: (p) => 3 * p.n * p.n - 2 * p.n, traps: [{ value: (p) => p.n * p.n, say: T`That's $\E[f^2]^2$. The fourth moment also counts terms like $x_i^2x_j^2$ in several orders.` }, { value: (p) => 3 * p.n * p.n, say: "Close. The terms with i = j are counted three times in 3n²." }] },
+      answer: { type: "number", int: true, value: (p) => 3 * p.n * p.n - 2 * p.n, traps: [{ value: (p) => p.n * p.n, say: T`That's $\E[f^2]^2$. The fourth moment also counts terms like $x_i^2x_j^2$ in several orders.` }, { value: (p) => 3 * p.n * p.n, say: T`Close. The terms with $i = j$ are counted three times in $3n^2$.` }] },
       hints: [T`Expand $\big(\sum x_i\big)^4$. A term survives the expectation only if every index appears an even number of times.`, T`Count index patterns $iiii$ and $iijj$ with $i \ne j$, in all orders.`],
       solution: (p) => T`Terms with all four indices equal give $${p.n}$. Terms with two distinct indices, each twice, come in $3$ arrangements of positions, so $3 \cdot ${p.n} \cdot ${p.n - 1} = ${3 * p.n * (p.n - 1)}$. Everything else has an odd power and averages to $0$. So $\E[f^4] = 3n^2 - 2n = ${3 * p.n * p.n - 2 * p.n}$.`,
-      takeaway: "E[(x₁ + ⋯ + xₙ)⁴] = 3n² − 2n.",
+      takeaway: T`$\E[(x_1 + \dots + x_n)^4] = 3n^2 - 2n$.`,
       check: (p, r) => {
         let s = 0;
         for (let t = 0; t < 40000; t++) { let f = 0; for (let i = 0; i < p.n; i++) f += r() < 0.5 ? 1 : -1; s += f ** 4; }
@@ -263,10 +263,10 @@ export default {
       level: 1,
       gen: (r) => ({ inv: r.pick([2, 4, 5, 10]) }),
       prompt: (p) => T`For a Boolean $f : \{-1,1\}^n \to \{-1,1\}$, at most how many sets $S$ can have $|\hat f(S)| \ge \tfrac1{${p.inv}}$?`,
-      answer: { type: "number", int: true, value: (p) => p.inv ** 2, traps: [{ value: (p) => p.inv, say: "Parseval bounds the sum of squares, so the count is 1/τ²." }] },
+      answer: { type: "number", int: true, value: (p) => p.inv ** 2, traps: [{ value: (p) => p.inv, say: T`Parseval bounds the sum of squares, so the count is $1/\tau^2$.` }] },
       hints: [T`Parseval says the squares add to $1$.`],
       solution: (p) => T`Each such coefficient contributes at least $\tfrac1{${p.inv * p.inv}}$ to $\sum_S\hat f(S)^2 = 1$, so there are at most $${p.inv * p.inv}$. This bound is what makes Goldreich–Levin efficient. It only has to find a short list.`,
-      takeaway: "At most 1/τ² coefficients have size τ or more.",
+      takeaway: T`At most $1/\tau^2$ coefficients have size $\tau$ or more.`,
       followups: [
         {
           id: "heavy-estimate",
@@ -274,10 +274,10 @@ export default {
           teaser: "How many samples per coefficient?",
           level: 1,
           prompt: () => T`$\hat f(S) = \E[f(x)\chi_S(x)]$ is the mean of a $\pm1$ random variable, so an average of $m$ samples has standard deviation at most $1/\sqrt m$. How many samples make that at most $0.01$?`,
-          answer: { type: "number", int: true, value: () => 10000, traps: [{ value: () => 100, say: "1/√m = 0.01 needs √m = 100." }] },
+          answer: { type: "number", int: true, value: () => 10000, traps: [{ value: () => 100, say: T`$1/\sqrt m = 0.01$ needs $\sqrt m = 100$.` }] },
           hints: [T`Solve $1/\sqrt m = 0.01$.`],
           solution: () => T`$\sqrt m = 100$, so $m = 10{,}000$. Halving the error costs four times as many samples, the usual $1/\gamma^2$ rate.`,
-          takeaway: "Estimating a coefficient to within γ takes about 1/γ² samples.",
+          takeaway: T`Estimating a coefficient to within $\gamma$ takes about $1/\gamma^2$ samples.`,
         },
       ],
     },

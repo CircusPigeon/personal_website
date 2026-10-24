@@ -1,8 +1,8 @@
-import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats } from "../widgets.js?v=9d583993a722";
+import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -263,7 +263,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([3, 5, 10, 20]) }),
       prompt: (p) => T`A coin of unknown bias $p$, with a uniform prior on $p$, comes up heads in all of its first $${p.n}$ flips. What is the probability that the next flip is heads?`,
-      answer: { type: "number", tol: 0.002, value: (p) => (p.n + 1) / (p.n + 2), traps: [{ value: () => 1, say: "That's the MLE plug-in p̂ = 1. The Bayesian answer averages over your uncertainty about p." }, { value: () => 0.5, say: "The flips are informative about p." }] },
+      answer: { type: "number", tol: 0.002, value: (p) => (p.n + 1) / (p.n + 2), traps: [{ value: () => 1, say: T`That's the MLE plug-in $\hat p = 1$. The Bayesian answer averages over your uncertainty about $p$.` }, { value: () => 0.5, say: "The flips are informative about p." }] },
       hints: [
         T`The uniform prior is $\Betad(1,1)$. After $k$ heads in $n$ flips the posterior is $\Betad(1+k, 1+n-k)$.`,
         T`The probability that the next flip is heads is the posterior mean of $p$, and $\Betad(\alpha, \beta)$ has mean $\frac{\alpha}{\alpha+\beta}$.`,

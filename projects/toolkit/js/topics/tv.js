@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats } from "../widgets.js?v=9d583993a722";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -40,7 +40,7 @@ export default {
     Three tools make TV usable. **Couplings** show that $\TV(P, Q)$ is the smallest possible $\Pr[X \ne Y]$ over joint distributions with $X \sim P$ and $Y \sim Q$. **Data processing** says no function of the sample can increase TV. And **other divergences** help with many samples, because TV of $n$ independent samples is awkward to compute while Hellinger distance and KL divergence tensorize and sandwich TV. Finally, for distributions on $\{0,1\}^n$, the **Fourier view** bounds TV to uniform by the biases of parities.`,
     facts: [
       { name: "Two definitions, one distance", tex: T`$$\TV(P,Q) = \max_A |P(A) - Q(A)| = \tfrac12\|P - Q\|_1 = \max_{f : \Omega \to [0,1]}\big|\E_P[f] - \E_Q[f]\big|$$`, when: T`The maximizing event is $A = \{x : P(x) > Q(x)\}$, so the best test guesses "$P$" exactly when the likelihood ratio favours it.` },
-      { name: "Coupling", tex: T`$$\TV(P, Q) = \min_{(X,Y):\ X\sim P,\ Y\sim Q}\Pr[X \ne Y]$$`, when: "The maximal coupling makes X = Y with probability Σ min(P(x), Q(x))." },
+      { name: "Coupling", tex: T`$$|P(A) - Q(A)| \le \Pr[X \ne Y] \ \text{ for every event } A, \qquad \TV(P, Q) = \min_{(X,Y):\ X\sim P,\ Y\sim Q}\Pr[X \ne Y]$$`, when: T`The inequality holds for every coupling of $X \sim P$ and $Y \sim Q$ (proof below). The maximal coupling makes $X = Y$ with probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, so the minimum is attained.` },
       { name: "Data processing and hybrids", tex: T`$$\TV(f(X), f(Y)) \le \TV(X, Y), \qquad \TV(P_1\otimes\cdots\otimes P_n,\ Q_1\otimes\cdots\otimes Q_n) \le \sum_i \TV(P_i, Q_i)$$`, when: "The second is the hybrid argument, which changes one coordinate at a time." },
       { name: "Sandwiches", tex: T`$$H^2 \le \TV \le \sqrt{1 - (1 - H^2)^2} \le \sqrt2\,H, \qquad \TV \le \sqrt{\tfrac12\KL(P\|Q)}\ \ \text{(Pinsker)}$$`, when: T`Here $H^2(P,Q) = 1 - \sum_x\sqrt{P(x)Q(x)}$. They tensorize, with $1 - H^2(P^{\otimes n}, Q^{\otimes n}) = (1 - H^2(P,Q))^n$ and $\KL(P^{\otimes n}\|Q^{\otimes n}) = n\KL(P\|Q)$.` },
       { name: "Fourier view on the cube", tex: T`$$\tfrac12\max_{S\ne\emptyset}|\hat\mu(S)| \;\le\; \TV(\mu, U) \;\le\; \tfrac12\Big(\sum_{S\ne\emptyset}\hat\mu(S)^2\Big)^{1/2}, \qquad \hat\mu(S) = \E_{x\sim\mu}\big[(-1)^{\sum_{i\in S}x_i}\big]$$`, when: T`$\hat\mu(S)$ is the bias of the parity of the bits in $S$. By Vazirani's XOR lemma, if every bias is at most $\eps$ then $\TV(\mu, U) \le \tfrac12\,2^{n/2}\eps$.` },
@@ -62,8 +62,18 @@ export default {
         body: T`A randomized test outputs "P" with probability $f(x) \in [0,1]$ on sample $x$. With equal priors its success probability is $\tfrac12\E_P[f] + \tfrac12\E_Q[1 - f] = \tfrac12 + \tfrac12(\E_P[f] - \E_Q[f])$. The difference $\E_P[f] - \E_Q[f] = \sum_x f(x)(P(x) - Q(x))$ is maximized by $f = \one[P(x) > Q(x)]$, giving $\sum_{x: P > Q}(P(x) - Q(x)) = \tfrac12\|P - Q\|_1$. The optimal test is the likelihood ratio test. No cleverness is needed, only knowledge of $P$ and $Q$.`,
       },
       {
+        title: "The coupling inequality, and why it's tight",
+        body: T`Take any joint distribution of $X \sim P$ and $Y \sim Q$, and any event $A$. Split each probability by whether $X$ and $Y$ agree.
+        $$P(A) - Q(A) = \Pr[X \in A] - \Pr[Y \in A] = \Pr[X \in A,\, X \ne Y] - \Pr[Y \in A,\, X \ne Y] \le \Pr[X \ne Y].$$
+        The outcomes with $X = Y$ cancel, because there $X \in A$ exactly when $Y \in A$. What's left is at most $\Pr[X \in A, X \ne Y] \le \Pr[X \ne Y]$. Swapping the roles of $X$ and $Y$ bounds $Q(A) - P(A)$ the same way, so
+        $$|P(A) - Q(A)| \le \Pr[X \ne Y] \quad \text{for every coupling and every event } A.$$
+        Taking the best $A$ gives $\TV(P, Q) \le \Pr[X \ne Y]$. For two Bernoullis, $A = \{1\}$ gives $$\Pr[X \ne Y] \ge \big|\Pr[X = 1] - \Pr[Y = 1]\big|.$$
+
+        The **maximal coupling** shows the bound can't be improved. With probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, draw one value from the overlap $\min(P, Q)$, normalized, and set both $X$ and $Y$ to it. Otherwise draw $X$ from the normalized excess $(P - Q)^+$ and $Y$ from $(Q - P)^+$. Those two have disjoint supports, so $X \ne Y$ exactly in the second case, and $\Pr[X \ne Y] = \TV(P, Q)$. You can check that $X$ and $Y$ have the right marginals by adding the two cases.`,
+      },
+      {
         title: "Why more samples help slowly",
-        body: T`TV doesn't behave well under products, and $\TV(P^{\otimes 2}, Q^{\otimes 2})$ is not a simple function of $\TV(P,Q)$. Hellinger affinity does behave well, since $\sum_{x,y}\sqrt{P(x)P(y)Q(x)Q(y)} = \big(\sum_x\sqrt{P(x)Q(x)}\big)^2$. For coins with biases $\tfrac12$ and $\tfrac12 + \eps$, $H^2 \approx \eps^2/2$, so $n$ flips have $1 - H^2_n \approx e^{-n\eps^2/2}$. The distributions become distinguishable exactly when $n \gtrsim 1/\eps^2$, which is the source of the ubiquitous $\Theta(1/\eps^2)$ sample complexity.`,
+        body: T`TV doesn't behave well under products, and $\TV(P^{\otimes 2}, Q^{\otimes 2})$ is not a simple function of $\TV(P,Q)$. Hellinger affinity does behave well, since $$\sum_{x,y}\sqrt{P(x)P(y)Q(x)Q(y)} = \Big(\sum_x\sqrt{P(x)Q(x)}\Big)^2.$$ For coins with biases $\tfrac12$ and $\tfrac12 + \eps$, $H^2 \approx \eps^2/2$, so $n$ flips have $1 - H^2_n \approx e^{-n\eps^2/2}$. The distributions become distinguishable exactly when $n \gtrsim 1/\eps^2$, which is the source of the ubiquitous $\Theta(1/\eps^2)$ sample complexity.`,
       },
       {
         title: "The Fourier view, biases of parities",
@@ -213,7 +223,7 @@ export default {
         (p) => T`Try a shared source of randomness. Draw $U$ uniform on $[0,1]$ and set $X = \one[U < ${p.a}]$ and $Y = \one[U < ${p.b}]$.`,
         (p) => T`With that coupling, $X \ne Y$ exactly when $${p.a} \le U < ${p.b}$. No coupling can do better than $|\Pr[X = 1] - \Pr[Y = 1]|$.`,
       ],
-      solution: (p) => T`With a shared uniform $U$, $X \ne Y$ exactly when $${p.a} \le U < ${p.b}$, which has probability $${N(p.b - p.a, 3)}$. No coupling does better, since $\Pr[X \ne Y] \ge \Pr[Y = 1] - \Pr[X = 1] = ${N(p.b - p.a, 3)}$. In general $\min\Pr[X \ne Y] = \TV(P, Q)$, and the optimal coupling agrees on the overlap $\min(P(x), Q(x))$.`,
+      solution: (p) => T`With a shared uniform $U$, $X \ne Y$ exactly when $${p.a} \le U < ${p.b}$, which has probability $${N(p.b - p.a, 3)}$. No coupling does better, by the coupling inequality with $A = \{1\}$, proved in the explainer, which gives $\Pr[X \ne Y] \ge |\Pr[X = 1] - \Pr[Y = 1]| = ${N(p.b - p.a, 3)}$. In general $\min\Pr[X \ne Y] = \TV(P, Q)$, and the optimal coupling agrees on the overlap $\min(P(x), Q(x))$.`,
       takeaway: "TV is the smallest disagreement probability over all couplings.",
       followups: [
         {
@@ -332,7 +342,7 @@ export default {
         {
           id: "coins-hellinger",
           title: "Hellinger, exactly",
-          teaser: "Make the 1/ε² precise with the Hellinger affinity.",
+          teaser: T`Make the $1/\eps^2$ precise with the Hellinger affinity.`,
           level: 2,
           prompt: (p) => T`The Bhattacharyya coefficient of the two coins is $BC = \sqrt{\tfrac12(\tfrac12 + \eps)} + \sqrt{\tfrac12(\tfrac12 - \eps)} \approx 1 - \eps^2/2$, and for $n$ independent flips it is $BC^n$. For $\eps = ${p.eps}$, about how many flips until $BC^n = \tfrac12$?`,
           answer: { type: "number", approx: true, tol: 0.02, value: (p) => Math.log(2) / -Math.log(bcBern(0.5, 0.5 + p.eps)) },

@@ -1,4 +1,4 @@
-import { stats, controls, div } from "../widgets.js?v=9d583993a722";
+import { stats, controls, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -168,7 +168,7 @@ export default {
           answer: { type: "number", int: true, value: (p) => 2 ** p.n - p.n - 1, traps: [{ value: (p) => (p.n * (p.n - 1)) / 2, say: "That counts only the pairs." }] },
           hints: [(p) => T`There are $2^{${p.n}}$ subsets in all. Remove the empty set and the $${p.n}$ single events.`],
           solution: (p) => T`$2^{${p.n}} - ${p.n} - 1 = ${2 ** p.n - p.n - 1}$. Pairwise independence checks only $\binom{${p.n}}{2} = ${(p.n * (p.n - 1)) / 2}$ of them.`,
-          takeaway: "Mutual independence of n events is 2ⁿ − n − 1 conditions, one per subset.",
+          takeaway: T`Mutual independence of $n$ events is $2^n - n - 1$ conditions, one per subset.`,
         },
       ],
     },
@@ -197,7 +197,7 @@ export default {
           answer: { type: "number", value: () => 0.58, traps: [{ value: () => 0.7, say: "That's the disjoint case. Subtract the overlap." }] },
           hints: [T`$\Pr[A \cup B] = \Pr[A] + \Pr[B] - \Pr[A \cap B]$.`, T`Or use the complement, $1 - \Pr[\text{neither}] = 1 - 0.7 \cdot 0.6$.`],
           solution: () => T`$\Pr[A \cup B] = 0.3 + 0.4 - 0.3\cdot 0.4 = 0.58$, or equivalently $1 - 0.7\cdot0.6 = 0.58$. The complement trick is the faster one for many events, $\Pr[\text{at least one}] = 1 - \prod_i(1 - p_i)$.`,
-          takeaway: "For independent events, Pr[at least one] = 1 − ∏(1 − pᵢ).",
+          takeaway: T`For independent events, $\Pr[\text{at least one}] = 1 - \prod_i(1 - p_i)$.`,
         },
       ],
     },
@@ -278,10 +278,10 @@ export default {
           teaser: "Same formula, no independence.",
           level: 1,
           prompt: () => T`What is $\E[X \cdot X] = \E[X^2]$ for one fair die?`,
-          answer: { type: "number", value: () => 91 / 6, traps: [{ value: () => 12.25, say: "X is not independent of itself, so E[X·X] isn't E[X]·E[X]." }] },
+          answer: { type: "number", value: () => 91 / 6, traps: [{ value: () => 12.25, say: T`$X$ is not independent of itself, so $\E[X\cdot X]$ isn't $\E[X]\cdot\E[X]$.` }] },
           hints: [T`Average the squares $1, 4, 9, 16, 25, 36$.`],
           solution: () => T`$\E[X^2] = \tfrac{1 + 4 + 9 + 16 + 25 + 36}{6} = \tfrac{91}{6} \approx 15.17$, bigger than $12.25$. The gap $\tfrac{91}6 - 3.5^2 = \tfrac{35}{12}$ is exactly $\Var[X]$. A variable is as dependent on itself as possible, and the product rule fails by the variance.`,
-          takeaway: "E[X²] − E[X]² = Var[X], the price of a variable not being independent of itself.",
+          takeaway: T`$\E[X^2] - \E[X]^2 = \Var[X]$, the price of a variable not being independent of itself.`,
         },
       ],
     },

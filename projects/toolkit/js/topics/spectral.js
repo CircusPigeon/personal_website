@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=9d583993a722";
+import { symEigen } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -134,7 +134,7 @@ export default {
         for (let i = 0; i < k; i++) names.push(r.pick(Object.keys(PIECES)));
         return { names, ev: unionSpectrum(names) };
       },
-      prompt: (p) => T`A graph's Laplacian $L = D - A$ has eigenvalues (rounded) $${p.ev.map((x) => (x === 0 ? "0" : N(x, 3))).join(",\\ ")}$. How many connected components does the graph have?`,
+      prompt: (p) => T`A graph's Laplacian $L = D - A$ has eigenvalues (rounded) ${p.ev.map((x) => `$${x === 0 ? "0" : N(x, 3)}$`).join(", ")}. How many connected components does the graph have?`,
       answer: { type: "number", int: true, value: (p) => p.ev.filter((x) => x === 0).length },
       hints: [
         T`If $Lx = 0$ then $x^\top Lx = \sum_{uv\in E}(x_u - x_v)^2 = 0$. What does that force on each component?`,
@@ -258,7 +258,7 @@ export default {
         cap.textContent = "The second eigenvector of L for two K₆ joined by an edge (blue positive, red negative). It is nearly constant on each clique, with opposite signs, and its sign pattern cuts exactly the bridge.";
         el.appendChild(cap);
       },
-      takeaway: "A test vector constant on each side of a sparse cut upper-bounds λ₂.",
+      takeaway: T`A test vector constant on each side of a sparse cut upper-bounds $\lambda_2$.`,
       followups: [
         {
           id: "barbell-normalized",
@@ -272,7 +272,7 @@ export default {
             T`With $x = \pm 1$ on the cliques the numerator is still $4$, but the denominator $\sum_v d(v)x_v^2$ is about $2k^2$.`,
           ],
           solution: () => T`The denominator now weights by degree, $\sum_v d(v)x_v^2 \approx 2k\cdot(k-1)$, so $\lambda_2(\mathcal L) = \Theta(1/k^2)$. That matches the conductance. The bridge cut has $\phi = \frac{1}{\operatorname{vol}(S)} \approx \frac{1}{k^2}$, and Cheeger's lower bound $\lambda_2 \le 2\phi$ is tight here. For random walks this is the right scale, since a walk in one clique crosses the bridge only about once per $k^2$ steps.`,
-          takeaway: "Normalized λ₂ measures conductance (edges cut per unit volume), which is what random walks feel.",
+          takeaway: T`Normalized $\lambda_2$ measures conductance (edges cut per unit volume), which is what random walks feel.`,
         },
       ],
     },
@@ -288,7 +288,7 @@ export default {
         T`A bigger spectral gap means faster mixing. Which of these has no bottleneck and a small diameter?`,
       ],
       solution: () => T`The spectral gaps are $\Theta(1/n^2)$ for the cycle and the path, $\Theta(1/n)$ for the grid (the $\sqrt n\times\sqrt n$ grid has diameter $\sqrt n$ and walks diffuse), and $\Theta(1/\log n)$ for the hypercube. So the hypercube mixes in $\Theta(d\log d) = \Theta(\log n\log\log n)$ steps, exponentially faster than the others. Low-dimensional graphs mix in about (diameter)$^2$ steps, while the hypercube has a small diameter and no bottlenecks.`,
-      takeaway: "Mixing time is about (1/spectral gap)·log n, and low dimension means slow mixing.",
+      takeaway: T`Mixing time is about $\log n$ divided by the spectral gap, and low dimension means slow mixing.`,
       followups: [
         {
           id: "cycle-relax",

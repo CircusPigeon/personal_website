@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -409,7 +409,7 @@ export default {
             const m = p.serials[p.serials.length - 1];
             return T`$${m}\cdot\left(1 + \tfrac1{${p.k}}\right) - 1 = ${N(m * (1 + 1 / p.k) - 1, 5)}$, and the truth in this generated example is $${p.Ntrue}$. In World War II, Allied statisticians estimated German tank production this way from serial numbers on captured tanks. Their estimates were far closer to the figures in German records found after the war than conventional intelligence estimates, which were several times too high. Among unbiased estimators this one has minimum variance, since it is a function of the sufficient statistic $m$.`;
           },
-          takeaway: "The unbiased estimate is the maximum plus the average gap, m(1 + 1/k) − 1.",
+          takeaway: T`The unbiased estimate is the maximum plus the average gap, $m(1 + 1/k) - 1$.`,
         },
       ],
     },

@@ -1,8 +1,8 @@
-import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -261,7 +261,7 @@ export default {
       level: 2,
       gen: (r) => ({ a: r.pick([5, 10, 30]) }),
       prompt: (p) => T`A simple random walk starts at $0$ and steps $\pm 1$ with equal probability. What is the expected number of steps until it first reaches $+${p.a}$ or $-${p.a}$?`,
-      answer: { type: "number", tol: 0.001, value: (p) => p.a * p.a, traps: [{ value: (p) => p.a, say: "Random walks are slower than that. Their typical displacement after t steps is only √t." }] },
+      answer: { type: "number", tol: 0.001, value: (p) => p.a * p.a, traps: [{ value: (p) => p.a, say: T`Random walks are slower than that. Their typical displacement after $t$ steps is only $\sqrt t$.` }] },
       hints: [
         T`Use the martingale $S_t^2 - t$ and optional stopping.`,
         T`At the exit time, what is $S_\tau^2$? It's the same whichever side the walk leaves from.`,
@@ -430,7 +430,7 @@ export default {
         }
         return { value: tot / 6000, tol: 0.05 };
       },
-      takeaway: "Self-overlapping patterns take longer. The expected time is the sum of 2^k over the overlaps.",
+      takeaway: T`Self-overlapping patterns take longer. The expected time is the sum of $2^k$ over the overlaps.`,
       followups: [
         {
           id: "abracadabra",

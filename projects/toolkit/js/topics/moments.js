@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -123,7 +123,7 @@ export default {
       answer: { type: "number", value: (p) => dieVar(p.d), traps: [{ value: (p) => ((p.d + 1) * (2 * p.d + 1)) / 6, say: T`That's $\E[X^2]$. Subtract $\E[X]^2$.` }] },
       hints: [(p) => T`$\E[X] = ${(p.d + 1) / 2}$.`, (p) => T`$\E[X^2]$ is the average of $1, 4, \dots, ${p.d * p.d}$, which is $\frac{(d+1)(2d+1)}{6} = ${fmt(((p.d + 1) * (2 * p.d + 1)) / 6, 4)}$.`],
       solution: (p) => T`$\Var[X] = \E[X^2] - \E[X]^2 = ${fmt(((p.d + 1) * (2 * p.d + 1)) / 6, 4)} - ${(p.d + 1) / 2}^2 = \frac{${p.d}^2 - 1}{12} \approx ${fmt(dieVar(p.d), 4)}$. The standard deviation is about $${fmt(Math.sqrt(dieVar(p.d)), 3)}$, so a typical roll lands that far from the mean.`,
-      takeaway: "Var[X] = E[X²] − E[X]². A fair d-sided die has variance (d² − 1)/12.",
+      takeaway: T`$\Var[X] = \E[X^2] - \E[X]^2$. A fair $d$-sided die has variance $(d^2 - 1)/12$.`,
       followups: [
         {
           id: "dievar-sum",
@@ -145,7 +145,7 @@ export default {
           answer: { type: "number", value: (p) => 4 * dieVar(p.d), traps: [{ value: (p) => 2 * dieVar(p.d), say: "That's two independent dice. Scaling by 2 multiplies the variance by 4." }] },
           hints: [T`$\Var[aX] = a^2\Var[X]$.`],
           solution: (p) => T`$\Var[2X] = 4\Var[X] \approx ${fmt(4 * dieVar(p.d), 4)}$, twice the variance of two independent dice. $2X = X + X$ has $\Cov[X, X] = \Var[X]$, so nothing cancels.`,
-          takeaway: "Var[aX] = a² Var[X]. Copies add up fully, independent pieces partly cancel.",
+          takeaway: T`$\Var[aX] = a^2\Var[X]$. Copies add up fully, independent pieces partly cancel.`,
         },
       ],
     },
@@ -167,10 +167,10 @@ export default {
           teaser: "Subtract instead.",
           level: 1,
           prompt: () => T`What is $\Var[X - Y]$?`,
-          answer: { type: "number", value: (p) => 13 - 2 * p.c, traps: [{ value: () => -5, say: "Variances never subtract. Var[−Y] = Var[Y]." }] },
+          answer: { type: "number", value: (p) => 13 - 2 * p.c, traps: [{ value: () => -5, say: T`Variances never subtract. $\Var[-Y] = \Var[Y]$.` }] },
           hints: [T`$\Cov[X, -Y] = -\Cov[X, Y]$, and $\Var[-Y] = \Var[Y]$.`],
           solution: (p) => T`$\Var[X - Y] = 4 + 9 - 2\cdot(${p.c}) = ${13 - 2 * p.c}$. The variances still add, and only the covariance term changes sign.`,
-          takeaway: "Var[X − Y] = Var[X] + Var[Y] − 2 Cov[X, Y].",
+          takeaway: T`$\Var[X - Y] = \Var[X] + \Var[Y] - 2\Cov[X, Y]$.`,
         },
         {
           id: "sumdiff-corr",
@@ -231,7 +231,7 @@ export default {
         const cov = sxs / M - (sx / M) * (ss / M);
         return { value: cov / Math.sqrt((sxx / M - (sx / M) ** 2) * (sss / M - (ss / M) ** 2)) };
       },
-      takeaway: "A part of k equal independent pieces has correlation 1/√k with the whole.",
+      takeaway: T`A part of $k$ equal independent pieces has correlation $1/\sqrt k$ with the whole.`,
       followups: [
         {
           id: "corrsum-overlap",
@@ -256,7 +256,7 @@ export default {
       answer: { type: "number", value: (p) => Math.sqrt(p.vx * p.vy), traps: [{ value: (p) => p.vx * p.vy, say: "Cauchy–Schwarz bounds it by the product of standard deviations, not variances." }] },
       hints: [T`Correlation is at most $1$, so $\Cov[X, Y] \le \sigma_X\sigma_Y$.`],
       solution: (p) => T`$\Cov[X, Y] \le \sigma_X\sigma_Y = ${Math.sqrt(p.vx)}\cdot${Math.sqrt(p.vy)} = ${Math.sqrt(p.vx * p.vy)}$, by Cauchy–Schwarz. Equality holds when $Y = aX + b$ with $a > 0$, here $a = ${Math.sqrt(p.vy)}/${Math.sqrt(p.vx)}$.`,
-      takeaway: "|Cov[X, Y]| ≤ σ_X σ_Y, which is Cauchy–Schwarz.",
+      takeaway: T`$|\Cov[X, Y]| \le \sigma_X\sigma_Y$, which is Cauchy–Schwarz.`,
     },
 
     {
@@ -268,12 +268,12 @@ export default {
       answer: { type: "number", int: true, value: (p) => FACT[p.k], traps: [{ value: () => 1, say: "That's E[X]. Read off a higher coefficient." }] },
       hints: [T`Expand $\frac1{1-t} = 1 + t + t^2 + \cdots$ and compare with $\sum_k \frac{t^k}{k!}\E[X^k]$.`],
       solution: (p) => T`The coefficient of $t^{${p.k}}$ is $1$, and it equals $\E[X^{${p.k}}]/${p.k}!$, so $\E[X^{${p.k}}] = ${p.k}! = ${FACT[p.k]}$. This is the exponential distribution with mean $1$, whose $k$-th moment is $k!$.`,
-      takeaway: "The k-th moment is k! times the coefficient of t^k in the MGF.",
+      takeaway: T`The $k$-th moment is $k!$ times the coefficient of $t^k$ in the MGF.`,
       followups: [
         {
           id: "mgf-sum",
           title: "Multiplying generating functions",
-          teaser: "What has MGF 1/(1 − t)²?",
+          teaser: T`What has MGF $1/(1 - t)^2$?`,
           level: 2,
           prompt: () => T`Which random variable has moment generating function $\frac{1}{(1 - t)^2}$?`,
           answer: {

@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats } from "../widgets.js?v=9d583993a722";
+import { rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const bloomFP = (b, k) => Math.pow(1 - Math.exp(-k / b), k);
@@ -25,7 +25,7 @@ export default {
       { name: "Universal hashing", tex: T`$$\Pr_h\big[h(x) = h(y)\big] \le \frac1m \quad (x \ne y), \qquad h_{a,b}(x) = ((ax + b) \bmod p) \bmod m$$`, when: "Pairwise independence is enough for most expectation and variance arguments, and these families are cheap to store and evaluate." },
       { name: "Bloom filter", tex: T`$$\Pr[\text{false positive}] \approx \big(1 - e^{-kn/m}\big)^k, \qquad k^* = \frac mn\ln 2, \qquad \text{FP at } k^* \approx 0.6185^{m/n}$$`, when: T`For $m$ bits, $n$ items and $k$ hash functions. A false-positive rate of $\eps$ takes about $1.44\log_2(1/\eps)$ bits per item.` },
       { name: "Distinct elements", tex: T`$$\E\Big[\min_{i\le d}h(x_i)\Big] = \frac{1}{d+1}, \qquad \hat d = \frac{k - 1}{v_{(k)}} \text{ from the } k\text{-th smallest hash}$$`, when: T`With hashes uniform in $[0, 1]$ and $d$ distinct items. The $k$-th smallest gives multiplicative error about $1/\sqrt k$.` },
-      { name: "Count-min sketch", tex: T`$$\text{width } \tfrac2\eps,\ \text{depth } \log_2\tfrac1\delta \implies f_x \le \hat f_x \le f_x + \eps\|f\|_1 \text{ with probability } 1 - \delta$$`, when: "Each row overcounts by more than ε‖f‖₁ with probability at most 1/2, by Markov. The estimate is the minimum over the rows." },
+      { name: "Count-min sketch", tex: T`$$\text{width } \tfrac2\eps,\ \text{depth } \log_2\tfrac1\delta \implies f_x \le \hat f_x \le f_x + \eps\|f\|_1 \text{ with probability } 1 - \delta$$`, when: T`Each row overcounts by more than $\eps\|f\|_1$ with probability at most $\tfrac12$, by Markov. The estimate is the minimum over the rows.` },
       { name: "Reservoir sampling", tex: T`$$\text{keep item } t \text{ with probability } \frac kt \implies \text{every item ends up in the sample with probability } \frac kn$$`, when: "One pass, k items of memory, and the stream length n doesn't need to be known in advance." },
     ],
     sections: [
@@ -122,7 +122,7 @@ export default {
       answer: { type: "number", value: (p) => (p.n - 1) / p.m },
       hints: [T`Use linearity of expectation over the other keys.`],
       solution: (p) => T`Each of the other $${comma(p.n - 1)}$ keys collides with probability at most $\tfrac1{${comma(p.m)}}$, so by linearity the expected number is at most $\tfrac{${comma(p.n - 1)}}{${comma(p.m)}} = ${fmt((p.n - 1) / p.m, 3)}$. That's why a lookup in a hash table with chaining takes expected constant time when $n = O(m)$.`,
-      takeaway: "Universal hashing gives (n − 1)/m expected collisions per key.",
+      takeaway: T`Universal hashing gives $(n - 1)/m$ expected collisions per key.`,
       followups: [
         {
           id: "collide-pairs",
@@ -133,7 +133,7 @@ export default {
           answer: { type: "number", value: (p) => (p.n * (p.n - 1)) / 2 / p.m, traps: [{ value: (p) => (p.n * (p.n - 1)) / p.m, say: "Each pair is counted once, not twice." }] },
           hints: [(p) => T`There are $\binom{${comma(p.n)}}{2}$ pairs, each colliding with probability at most $\tfrac1m$.`],
           solution: (p) => T`There are $\binom{${comma(p.n)}}2 = ${comma((p.n * (p.n - 1)) / 2)}$ pairs, so the expectation is at most $${comma((p.n * (p.n - 1)) / 2)}/${comma(p.m)} \approx ${fmt((p.n * (p.n - 1)) / 2 / p.m, 3)}$. With $m \approx n^2$ buckets this drops below $\tfrac12$, which is the idea behind perfect hashing.`,
-          takeaway: "About n²/2m colliding pairs, so n² buckets make collisions unlikely.",
+          takeaway: T`About $n^2/2m$ colliding pairs, so $n^2$ buckets make collisions unlikely.`,
         },
       ],
     },
@@ -147,7 +147,7 @@ export default {
       answer: { type: "number", value: (p) => p.q ** p.k, traps: [{ value: (p) => p.q, say: "All k probed bits have to be 1, not just one." }] },
       hints: [T`The filter says "present" exactly when all $k$ probed bits are $1$.`],
       solution: (p) => T`Each probed bit is $1$ with probability $${fmt(p.q, 3)}$, and all $${p.k}$ must be, so the chance is $${fmt(p.q, 3)}^{${p.k}} = \tfrac1{${Math.round(1 / p.q ** p.k)}}$. The filter never misses an item it holds, so all of its error is this one-sided kind.`,
-      takeaway: "False-positive rate = (fraction of bits set)^k.",
+      takeaway: T`The false-positive rate is $(\text{fraction of bits set})^k$.`,
       followups: [
         {
           id: "bloom-fill",
@@ -190,7 +190,7 @@ export default {
             ],
             marks: [{ type: "hline", y: 0.01, label: "1%", color: "var(--s2)" }, { type: "vline", x: 9.59, label: "9.6 bits", color: "var(--s2)", dy: 16 }],
           }),
-          takeaway: "A Bloom filter needs about 1.44 log₂(1/ε) bits per item.",
+          takeaway: T`A Bloom filter needs about $1.44\log_2(1/\eps)$ bits per item.`,
         },
       ],
     },
@@ -230,7 +230,7 @@ export default {
           answer: { type: "number", approx: true, value: (p) => (p.k - 1) / p.vk },
           hints: [(p) => T`Divide $${p.k - 1}$ by $${p.vk}$.`],
           solution: (p) => T`$\hat d = \frac{${p.k - 1}}{${p.vk}} = ${comma((p.k - 1) / p.vk)}$. The $k$-th smallest of $d$ uniforms concentrates around $k/d$, with standard deviation about $1/\sqrt k$ times its mean, so keeping $${p.k}$ values gives roughly $${100 / Math.sqrt(p.k)}\%$ error. HyperLogLog gets similar accuracy while storing only small registers instead of whole hash values.`,
-          takeaway: "Keeping k hashes gives multiplicative error about 1/√k.",
+          takeaway: T`Keeping $k$ hashes gives multiplicative error about $1/\sqrt k$.`,
         },
       ],
     },
@@ -281,7 +281,7 @@ export default {
         for (let t = 0; t < 20000; t++) { let x = 0; for (let i = 0; i < n; i++) if (r() < Math.pow(2, -x)) x++; s += Math.pow(2, x); }
         return { value: (s / 20000) * ((p.n + 1) / (n + 1)), tol: 0.05 };
       },
-      takeaway: "2^X − 1 is unbiased with X ≈ log₂ n, so counting takes O(log log n) bits.",
+      takeaway: T`$2^X - 1$ is unbiased with $X \approx \log_2 n$, so counting takes $O(\log\log n)$ bits.`,
       followups: [
         {
           id: "morris-var",
@@ -317,7 +317,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => 2 * p.e * p.d },
       hints: [(p) => T`The width is $${comma(2 * p.e)}$ and the depth is $${p.d}$.`],
       solution: (p) => T`Width $${comma(2 * p.e)}$ and depth $${p.d}$ make $${comma(2 * p.e * p.d)}$ counters, however many distinct items there are. In one row, the expected overcount from colliding items is at most $\|f\|_1/w = \eps\|f\|_1/2$, so by Markov it exceeds $\eps\|f\|_1$ with probability at most $\tfrac12$. The minimum over $${p.d}$ independent rows fails only if every row does, which has probability at most $2^{-${p.d}}$.`,
-      takeaway: "Markov in each row and independence across rows give width 2/ε and depth log₂(1/δ).",
+      takeaway: T`Markov in each row and independence across rows give width $2/\eps$ and depth $\log_2(1/\delta)$.`,
     },
   ],
 };

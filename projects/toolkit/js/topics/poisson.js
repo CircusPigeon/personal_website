@@ -1,8 +1,8 @@
-import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
-import { chart } from "../plot.js?v=9d583993a722";
-import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats } from "../widgets.js?v=9d583993a722";
+import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmtTex as N, fmt } from "../format.js?v=88e816560ae6";
+import { chart } from "../plot.js?v=88e816560ae6";
+import { curves, pairedBars } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -140,7 +140,7 @@ export default {
             b: { label: `Poi(${p.c / 1000})`, p: (k) => poissonPmf(p.c / 1000, k) },
             kmax: 8, x: { label: "typos on the page" }, y: { label: "probability" },
           }),
-          takeaway: "Poisson probabilities are quick by hand. Take e^{-λ} times the first few terms of e^λ.",
+          takeaway: T`Poisson probabilities are quick by hand. Take $e^{-\lambda}$ times the first few terms of $e^\lambda$.`,
         },
       ],
     },
@@ -172,7 +172,7 @@ export default {
           answer: { type: "number", tol: 0.001, value: (p) => derangeP(p.n - 1) },
           hints: [
             T`Choose the lucky person ($n$ ways). Everyone else must then miss their own hat.`,
-            (p) => T`So the probability is $${p.n}\cdot\frac{1}{${p.n}}\cdot\Pr[\text{the other } ${p.n - 1} \text{ are all deranged}]$, and you know how to compute the last factor.`,
+            (p) => T`So the probability is $${p.n}\cdot\frac{1}{${p.n}}$ times the probability that the other $${p.n - 1}$ are all deranged, and you know how to compute that.`,
           ],
           solution: (p) => T`$\frac{${p.n}\cdot !(${p.n - 1})}{${p.n}!} = \frac{!(${p.n - 1})}{(${p.n - 1})!} = ${N(derangeP(p.n - 1), 6)}$, also about $1/e$. That matches $\Pr[\Poi(1) = 1] = e^{-1}$. Zero and one fixed point are equally likely in the limit, then $\frac{1}{2e}$ for two and $\frac{1}{6e}$ for three.`,
           takeaway: T`$\Pr[\Poi(1) = 0] = \Pr[\Poi(1) = 1] = 1/e$.`,
@@ -287,7 +287,7 @@ export default {
             T`You need $(364/365)^m \le \tfrac12$. Take logs, using $\ln(365/364) \approx 1/365$.`,
           ],
           solution: () => T`You need $1 - (364/365)^m \ge \tfrac12$, so $m \ge \ln 2/\ln(365/364) = ${N(Math.log(2) / -Math.log(364 / 365), 5)}$ and $m = 253$. Twenty-three people make $253$ pairs, while matching your birthday needs $253$ <i>other people</i>. The birthday paradox is about counting pairs, not people.`,
-          takeaway: "Collisions among k items have about k² pairs to work with. Collisions with one fixed item have only k chances.",
+          takeaway: T`Collisions among $k$ items have about $k^2$ pairs to work with. Collisions with one fixed item have only $k$ chances.`,
         },
       ],
     },

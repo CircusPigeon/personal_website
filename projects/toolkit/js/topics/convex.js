@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=9d583993a722";
-import { fmt } from "../format.js?v=9d583993a722";
-import { curves } from "../viz/pics.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { rng as makeRng } from "../num.js?v=88e816560ae6";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { curves } from "../viz/pics.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -155,7 +155,7 @@ export default {
         ],
         marks: [{ type: "vline", x: p.deg, label: `${p.deg}°`, color: "var(--ink-3)", width: 1 }],
       }),
-      takeaway: "A random hyperplane separates two vectors with probability equal to their angle over π.",
+      takeaway: T`A random hyperplane separates two vectors with probability equal to their angle over $\pi$.`,
       followups: [
         {
           id: "gw-constant",
@@ -172,7 +172,7 @@ export default {
             fns: [{ label: "ratio", color: "var(--s1)", f: (d) => d / 180 / ((1 - Math.cos((d * Math.PI) / 180)) / 2) }],
             marks: [{ type: "hline", y: GW, label: "0.878", color: "var(--s2)" }],
           }),
-          takeaway: "α_GW ≈ 0.878 is the worst-case ratio of rounding to SDP.",
+          takeaway: T`$\alpha_{\mathrm{GW}} \approx 0.878$ is the worst-case ratio of rounding to SDP.`,
         },
         {
           id: "triangle-gap",
@@ -183,7 +183,7 @@ export default {
           answer: { type: "number", value: () => 8 / 9 },
           hints: [T`Each edge contributes $\frac{1 - \cos 120°}{2} = \tfrac34$ to the SDP. The maximum cut of a triangle is $2$.`],
           solution: () => T`The SDP value is $3\cdot\tfrac34 = \tfrac94$ and MAXCUT is $2$, so the ratio is $\tfrac89 \approx 0.889$. The SDP overestimates, and the triangle shows its integrality gap is at most $0.889$. The $5$-cycle gives about $0.884$, and worse instances get arbitrarily close to $\alpha_{GW}$ (Feige and Schechtman), so the Goemans–Williamson analysis is tight.`,
-          takeaway: "SDP relaxations have integrality gaps too, and this one's is exactly α_GW.",
+          takeaway: T`SDP relaxations have integrality gaps too, and this one's is exactly $\alpha_{\mathrm{GW}}$.`,
         },
       ],
     },
@@ -197,7 +197,7 @@ export default {
       answer: { type: "number", value: (p) => -1 / (p.k - 1), traps: [{ value: () => -1, say: "Only two vectors can be antipodal. With three or more, they can't all point away from each other." }] },
       hints: [T`Expand $\big\|\sum_i v_i\big\|^2 \ge 0$.`],
       solution: (p) => T`$0 \le \|\sum_i v_i\|^2 = ${p.k} + ${p.k}(${p.k} - 1)c$, so $c \ge -\frac{1}{${p.k - 1}} \approx ${fmt(-1 / (p.k - 1), 4)}$, which the corners of a regular simplex centred at the origin achieve. In matrix terms, the Gram matrix $(1 - c)I + cJ$ is PSD exactly when its eigenvalue $1 + (k-1)c$, on the all-ones vector, is nonnegative.`,
-      takeaway: "k unit vectors can have common inner product as low as −1/(k − 1), the regular simplex.",
+      takeaway: T`$k$ unit vectors can have common inner product as low as $-1/(k - 1)$, the regular simplex.`,
       followups: [
         {
           id: "gram-psd",
@@ -208,7 +208,7 @@ export default {
           answer: { type: "choice", options: () => ["No", "Yes", "Only if the vectors live in 4 dimensions", "You can't tell without computing all the eigenvalues"], correct: () => 0, why: [null, T`Test it on $z = \one$, which gives $z^\top Xz = 4 + 12\cdot(-\tfrac12) = -2$.`, "Every PSD n × n matrix is the Gram matrix of vectors in n dimensions, so the dimension isn't the obstacle.", T`One good test vector is enough to show a matrix is not PSD.`] },
           hints: [T`Try $z^\top X z$ for $z = \one$.`],
           solution: () => T`$\one^\top X\one = 4 - 6 = -2 < 0$, so no. Four unit vectors can't be pairwise $120°$ apart. The limit is $-\tfrac13$, the regular tetrahedron with angles of about $109.5°$. SDP relaxations encode constraints like this automatically, and LP relaxations miss them.`,
-          takeaway: "One test vector z with zᵀXz < 0 shows X is not PSD.",
+          takeaway: T`One test vector $z$ with $z^\top Xz < 0$ shows $X$ is not PSD.`,
         },
       ],
     },
@@ -219,10 +219,10 @@ export default {
       level: 1,
       gen: (r) => r.pick([[2, 8], [1, 9], [3, 12]].map(([a, d]) => ({ a, d }))),
       prompt: (p) => T`What is the largest $b$ for which $\begin{pmatrix} ${p.a} & b \\ b & ${p.d}\end{pmatrix}$ is positive semidefinite?`,
-      answer: { type: "number", value: (p) => Math.sqrt(p.a * p.d), traps: [{ value: (p) => p.a * p.d, say: "The condition is b² ≤ ad, so take a square root." }] },
+      answer: { type: "number", value: (p) => Math.sqrt(p.a * p.d), traps: [{ value: (p) => p.a * p.d, say: T`The condition is $b^2 \le ad$, so take a square root.` }] },
       hints: [T`A symmetric $2\times 2$ matrix is PSD exactly when its diagonal entries are nonnegative and its determinant is nonnegative.`],
       solution: (p) => T`$\det = ${p.a * p.d} - b^2 \ge 0$ gives $|b| \le \sqrt{${p.a * p.d}} = ${Math.sqrt(p.a * p.d)}$. As a Gram matrix, it describes vectors of lengths $\sqrt{${p.a}}$ and $\sqrt{${p.d}}$, whose inner product is at most the product of the lengths by Cauchy–Schwarz, with equality when they are parallel.`,
-      takeaway: "A 2 × 2 matrix is PSD when its diagonal is nonnegative and b² ≤ ad, which is Cauchy–Schwarz.",
+      takeaway: T`A $2 \times 2$ matrix is PSD when its diagonal is nonnegative and $b^2 \le ad$, which is Cauchy–Schwarz.`,
     },
 
     {
@@ -231,7 +231,7 @@ export default {
       level: 1,
       gen: (r) => ({ kappa: r.pick([100, 1000, 10000]) }),
       prompt: (p) => T`Gradient descent on a function with condition number $\kappa = L/\mu = ${comma(p.kappa)}$ reduces $f - f^*$ by a factor of $(1 - 1/\kappa)$ per step. About how many steps does it take to reduce it by a factor of $10^6$?`,
-      answer: { type: "number", approx: true, value: (p) => p.kappa * Math.log(1e6), traps: [{ value: (p) => 6 * p.kappa, say: "Use the natural log, ln 10⁶ ≈ 13.8, not log₁₀." }] },
+      answer: { type: "number", approx: true, value: (p) => p.kappa * Math.log(1e6), traps: [{ value: (p) => 6 * p.kappa, say: T`Use the natural log, $\ln 10^6 \approx 13.8$, not $\log_{10}$.` }] },
       hints: [T`$(1 - 1/\kappa)^t \approx e^{-t/\kappa}$, and $\ln 10^6 \approx 13.8$.`],
       solution: (p) => T`$e^{-t/\kappa} = 10^{-6}$ needs $t = \kappa\ln 10^6 \approx 13.8 \cdot ${comma(p.kappa)} \approx ${comma(Math.round(p.kappa * Math.log(1e6)))}$ steps. That's linear convergence, fast in the exponent, but with the condition number in front.`,
       visual: (el, p) => curves(el, {
@@ -243,7 +243,7 @@ export default {
         ],
         marks: [{ type: "hline", y: 1e-6, label: "10⁻⁶", color: "var(--ink-3)", width: 1 }],
       }),
-      takeaway: "Gradient descent on a strongly convex function takes about κ ln(1/ε) steps.",
+      takeaway: T`Gradient descent on a strongly convex function takes about $\kappa\ln(1/\eps)$ steps.`,
       followups: [
         {
           id: "gd-accel",
@@ -254,7 +254,7 @@ export default {
           answer: { type: "number", approx: true, value: (p) => Math.sqrt(p.kappa) * Math.log(1e6) },
           hints: [(p) => T`$\sqrt{${comma(p.kappa)}} \approx ${fmt(Math.sqrt(p.kappa), 3)}$.`],
           solution: (p) => T`$\sqrt{${comma(p.kappa)}}\cdot 13.8 \approx ${comma(Math.round(Math.sqrt(p.kappa) * Math.log(1e6)))}$, which is $\sqrt\kappa \approx ${fmt(Math.sqrt(p.kappa), 3)}$ times fewer. No method that only uses gradients can beat $\Omega(\sqrt\kappa\ln(1/\eps))$ in general, by a result of Nemirovski and Yudin, so acceleration is optimal.`,
-          takeaway: "Acceleration replaces κ with √κ, and that's optimal.",
+          takeaway: T`Acceleration replaces $\kappa$ with $\sqrt\kappa$, and that's optimal.`,
         },
       ],
     },

@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 
@@ -128,7 +128,7 @@ export default {
       answer: { type: "number", value: (p) => p.a + p.b, traps: [{ value: (p) => p.a - p.b, say: "That's the smaller one." }] },
       hints: [T`Try $A\binom11$ and $A\binom{1}{-1}$.`],
       solution: (p) => T`$A\binom11 = ${p.a + p.b}\binom11$ and $A\binom{1}{-1} = ${p.a - p.b}\binom{1}{-1}$, so the eigenvalues are $${p.a + p.b}$ and $${p.a - p.b}$. Any matrix that is unchanged by swapping the two coordinates has these eigenvectors.`,
-      takeaway: "Symmetry suggests eigenvectors. Here they are (1, 1) and (1, −1).",
+      takeaway: T`Symmetry suggests eigenvectors. Here they are $(1, 1)$ and $(1, -1)$.`,
       followups: [
         {
           id: "eig2-det",
@@ -150,7 +150,7 @@ export default {
           answer: { type: "number", value: (p) => ((p.a + p.b) ** 3 + (p.a - p.b) ** 3) / 2 },
           hints: [T`$A^3 = \lambda_1^3v_1v_1^\top + \lambda_2^3v_2v_2^\top$ with $v_1 = \tfrac1{\sqrt2}(1, 1)$ and $v_2 = \tfrac1{\sqrt2}(1, -1)$.`, T`The top-left entry of each $v_iv_i^\top$ is $\tfrac12$.`],
           solution: (p) => T`$\frac{${p.a + p.b}^3 + ${p.a - p.b}^3}{2} = \frac{${(p.a + p.b) ** 3} + ${(p.a - p.b) ** 3}}{2} = ${((p.a + p.b) ** 3 + (p.a - p.b) ** 3) / 2}$. Diagonalizing turns powers of a matrix into powers of numbers.`,
-          takeaway: "A^k = Σ λᵢᵏ vᵢvᵢᵀ.",
+          takeaway: T`$A^k = \sum_i\lambda_i^k v_iv_i^\top$.`,
         },
       ],
     },
@@ -161,10 +161,10 @@ export default {
       level: 1,
       gen: (r) => r.pick([{ ev: [1, 2, 3] }, { ev: [2, -1, 4] }, { ev: [0, 3, 4] }]),
       prompt: (p) => T`A $3 \times 3$ matrix has eigenvalues $${p.ev.join(", ")}$. What is $\tr(A^2)$?`,
-      answer: { type: "number", value: (p) => p.ev.reduce((s, x) => s + x * x, 0), traps: [{ value: (p) => p.ev.reduce((s, x) => s + x, 0) ** 2, say: "That's (tr A)². The eigenvalues of A² are the squares." }] },
+      answer: { type: "number", value: (p) => p.ev.reduce((s, x) => s + x * x, 0), traps: [{ value: (p) => p.ev.reduce((s, x) => s + x, 0) ** 2, say: T`That's $(\tr A)^2$. The eigenvalues of $A^2$ are the squares.` }] },
       hints: [T`$A^2$ has eigenvalues $\lambda_i^2$.`],
       solution: (p) => T`$\tr(A^2) = \sum_i\lambda_i^2 = ${p.ev.map((x) => (x < 0 ? `(${x})^2` : `${x}^2`)).join(" + ")} = ${p.ev.reduce((s, x) => s + x * x, 0)}$. For a graph's adjacency matrix, $\tr(A^2)$ counts closed walks of length $2$, which is twice the number of edges.`,
-      takeaway: "tr(Aᵏ) = Σ λᵢᵏ.",
+      takeaway: T`$\tr(A^k) = \sum_i\lambda_i^k$.`,
       followups: [
         {
           id: "trace-det",
@@ -211,7 +211,7 @@ export default {
       level: 2,
       gen: (r) => r.pick([{ n: 10, m: 30 }, { n: 20, m: 50 }, { n: 100, m: 400 }]),
       prompt: (p) => T`A graph has $${p.n}$ vertices and $${p.m}$ edges, with adjacency matrix $A$. Using the all-ones vector in the Rayleigh quotient $\frac{x^\top Ax}{x^\top x}$, what lower bound do you get on the largest eigenvalue of $A$?`,
-      answer: { type: "number", value: (p) => (2 * p.m) / p.n, traps: [{ value: (p) => p.m / p.n, say: "Each edge is counted twice in x^T A x, once from each end." }] },
+      answer: { type: "number", value: (p) => (2 * p.m) / p.n, traps: [{ value: (p) => p.m / p.n, say: T`Each edge is counted twice in $x^\top Ax$, once from each end.` }] },
       hints: [T`$\one^\top A\one$ adds up every entry of $A$, which is twice the number of edges.`],
       solution: (p) => T`$\one^\top A\one = 2\cdot${p.m} = ${2 * p.m}$ and $\one^\top\one = ${p.n}$, so $\lambda_{\max} \ge ${(2 * p.m) / p.n}$, the average degree. Equality holds for regular graphs, whose top eigenvector is exactly $\one$.`,
       takeaway: "The top adjacency eigenvalue is at least the average degree.",
@@ -230,7 +230,7 @@ export default {
           },
           hints: [T`Take the eigenvector $v$ and look at its largest entry $v_i$. What is $(Av)_i$ at most?`],
           solution: () => T`The maximum degree. If $Av = \lambda v$ and $v_i$ is the largest entry in absolute value, then $|\lambda v_i| = |\sum_{j \sim i}v_j| \le \deg(i)\,|v_i|$. So $\text{average degree} \le \lambda_{\max} \le \text{maximum degree}$.`,
-          takeaway: "Average degree ≤ λ_max ≤ maximum degree.",
+          takeaway: T`Average degree $\le \lambda_{\max} \le$ maximum degree.`,
         },
       ],
     },
@@ -244,7 +244,7 @@ export default {
       answer: { type: "number", approx: true, value: (p) => Math.log(1000) / Math.log(p.l1 / p.l2) },
       hints: [(p) => T`Solve $(${p.l2}/${p.l1})^k = 10^{-3}$, so $k = \frac{\ln 1000}{\ln(${p.l1}/${p.l2})}$, with $\ln 1000 \approx 6.91$.`],
       solution: (p) => T`$k = \frac{6.91}{\ln(${p.l1}/${p.l2})} \approx ${fmt(Math.log(1000) / Math.log(p.l1 / p.l2), 3)}$ steps. ${p.l1 / p.l2 > 1.5 ? "A big gap between the top two eigenvalues makes power iteration fast." : "A small gap makes it slow, since the second eigenvector takes a long time to fade."}`,
-      takeaway: "Power iteration needs about ln(1/ε)/ln(λ₁/λ₂) steps, so the eigengap sets the speed.",
+      takeaway: T`Power iteration needs about $\ln(1/\eps)/\ln(\lambda_1/\lambda_2)$ steps, so the eigengap sets the speed.`,
     },
 
     {
@@ -261,7 +261,7 @@ export default {
         for (let t = 0; t < 20000; t++) { const x = [r() < 0.5 ? 1 : -1, r() < 0.5 ? 1 : -1]; s += x[0] * (p.A[0][0] * x[0] + p.A[0][1] * x[1]) + x[1] * (p.A[1][0] * x[0] + p.A[1][1] * x[1]); }
         return { value: s / 20000, abs: 0.3 };
       },
-      takeaway: "E[xᵀAx] = tr A for random sign vectors, by the cyclic trace rule.",
+      takeaway: T`$\E[x^\top Ax] = \tr A$ for random sign vectors, by the cyclic trace rule.`,
     },
   ],
 };

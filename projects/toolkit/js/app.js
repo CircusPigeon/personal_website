@@ -1,9 +1,10 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=9d583993a722";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=9d583993a722";
-import { tex, escapeHtml } from "./tex.js?v=9d583993a722";
-import { store, progress } from "./store.js?v=9d583993a722";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=88e816560ae6";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=88e816560ae6";
+import { tex, escapeHtml } from "./tex.js?v=88e816560ae6";
+import { store, progress } from "./store.js?v=88e816560ae6";
+import { watchMath } from "./fitmath.js?v=88e816560ae6";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -25,6 +26,7 @@ async function boot() {
     });
   }
   window.addEventListener("hashchange", route);
+  watchMath();
   route();
 }
 
@@ -364,7 +366,7 @@ function renderSet() {
   screen.innerHTML = `
     <div class="play-head">
       <span class="eyebrow">${escapeHtml(set.title || "Practice")} · problem ${i + 1} of ${set.items.length}</span>
-      <div class="pdots${set.items.length > 20 ? " bar" : ""}">${set.items.map((_, k) => `<span class="pdot ${k === i ? "current" : set.results[k] || ""}"></span>`).join("")}</div>
+      <div class="pdots${set.items.length > 20 ? " bar" : ""}${set.items.length > 60 ? " dense" : ""}">${set.items.map((_, k) => `<span class="pdot ${k === i ? "current" : set.results[k] || ""}"></span>`).join("")}</div>
       <button class="link-btn" id="end">End set</button>
     </div>
     <div id="phost"></div>

@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=9d583993a722";
-import { controls, stats, div } from "../widgets.js?v=9d583993a722";
+import { fmt } from "../format.js?v=88e816560ae6";
+import { controls, stats, div } from "../widgets.js?v=88e816560ae6";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -204,11 +204,11 @@ export default {
           teaser: "What is a unit of extra capacity worth?",
           level: 2,
           prompt: () => T`Relax the second constraint from $x + y \le 4$ to $x + y \le 4.5$. What is the new optimum?`,
-          answer: { type: "number", value: () => 12, traps: [{ value: () => 11.5, say: "The extra half unit is worth y₂ = 2 per unit." }] },
+          answer: { type: "number", value: () => 12, traps: [{ value: () => 11.5, say: T`The extra half unit is worth $y_2 = 2$ per unit.` }] },
           hints: [T`If the same constraints stay tight, the optimum changes by $y_2\cdot\Delta b_2$.`],
           solution: () => T`$11 + y_2\cdot 0.5 = 12$, at the vertex $(3, 1.5)$. There $x + 2y = 6$ has just become tight too, so relaxing further would help less. Dual variables are exactly these marginal values, the price you'd pay for one more unit of a scarce resource.`,
           visual: (el) => drawLP(el, [SMALL[0], { a: [1, 1], b: 4.5, name: "x + y ≤ 4.5" }, SMALL[2]], [3, 2]),
-          takeaway: "Locally, the optimum changes by yᵢ per unit change in bᵢ.",
+          takeaway: T`Locally, the optimum changes by $y_i$ per unit change in $b_i$.`,
         },
       ],
     },
@@ -222,7 +222,7 @@ export default {
       answer: { type: "number", value: (p) => p.n / 2, traps: [{ value: (p) => p.n - 1, say: "That's the integer optimum. The LP can use fractions." }] },
       hints: [T`Try $x_v = \tfrac12$ for every vertex.`, T`For the lower bound, add up all the edge constraints. How many times does each $x_v$ appear?`],
       solution: (p) => T`Setting every $x_v = \tfrac12$ is feasible with value $${p.n}/2$. It's optimal, since adding $x_u + x_v \ge 1$ over all $\binom{${p.n}}{2}$ edges counts each $x_v$ exactly $${p.n - 1}$ times, so $${p.n - 1}\sum_v x_v \ge \binom{${p.n}}{2}$, which means $\sum_v x_v \ge ${p.n}/2$. That sum is the dual solution, $\tfrac1{n-1}$ on every edge. The best integer cover needs $${p.n - 1}$ vertices.`,
-      takeaway: "On K_n the LP optimum is n/2 but the integer optimum is n − 1.",
+      takeaway: T`On $K_n$ the LP optimum is $n/2$ but the integer optimum is $n - 1$.`,
       followups: [
         {
           id: "vc-gap",
