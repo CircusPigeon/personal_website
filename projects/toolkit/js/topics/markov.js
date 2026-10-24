@@ -1,8 +1,8 @@
-import { choose } from "../num.js?v=8827effcbee7";
-import { fmtTex as N, fmt } from "../format.js?v=8827effcbee7";
-import { chart } from "../plot.js?v=8827effcbee7";
-import { curves, pairedBars } from "../viz/pics.js?v=8827effcbee7";
-import { controls } from "../widgets.js?v=8827effcbee7";
+import { choose } from "../num.js?v=52f55c8a486e";
+import { fmtTex as N, fmt } from "../format.js?v=52f55c8a486e";
+import { chart } from "../plot.js?v=52f55c8a486e";
+import { curves, pairedBars } from "../viz/pics.js?v=52f55c8a486e";
+import { controls } from "../widgets.js?v=52f55c8a486e";
 
 const T = String.raw;
 
@@ -19,7 +19,7 @@ export default {
   id: "markov",
   name: "Markov's inequality",
   short: "Markov",
-  area: "prob",
+  area: "conc",
   blurb: "One moment, one line of proof, and surprisingly often all you need. Also the engine inside every other tail bound.",
   seeAlso: ["chebyshev", "chernoff", "linearity"],
   learn: {

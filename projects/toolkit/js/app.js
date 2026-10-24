@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=8827effcbee7";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=8827effcbee7";
-import { tex, escapeHtml } from "./tex.js?v=8827effcbee7";
-import { store, progress } from "./store.js?v=8827effcbee7";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=52f55c8a486e";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=52f55c8a486e";
+import { tex, escapeHtml } from "./tex.js?v=52f55c8a486e";
+import { store, progress } from "./store.js?v=52f55c8a486e";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -85,7 +85,7 @@ function renderHome() {
     <section class="hero">
       <p class="eyebrow">Problems for CS theory students</p>
       <h1>Learn the core tools of theory by solving problems.</h1>
-      <p>Concentration bounds, distributions and their limits, estimation, asymptotics, random walks and spectra,
+      <p>Probability basics from independence to the √n law, concentration bounds, distributions and their limits, estimation, asymptotics, random walks and spectra,
       Fourier analysis from Boolean functions to the FFT, information theory, online learning and sketching,
       linear and semidefinite programming, and complexity from decidability and NP-completeness to PCP.
       Each topic has a short explainer with a worked example and an interactive plot, then problems that make

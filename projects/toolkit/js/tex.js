@@ -5,6 +5,7 @@ export const MACROS = {
   "\\E": "\\mathbb{E}",
   "\\Var": "\\operatorname{Var}",
   "\\Cov": "\\operatorname{Cov}",
+  "\\Corr": "\\operatorname{Corr}",
   "\\eps": "\\varepsilon",
   "\\R": "\\mathbb{R}",
   "\\N": "\\mathbb{N}",

@@ -1,0 +1,274 @@
+import { rng as makeRng, normalPdf } from "../num.js?v=52f55c8a486e";
+import { fmt } from "../format.js?v=52f55c8a486e";
+import { chart } from "../plot.js?v=52f55c8a486e";
+import { controls, stats, div } from "../widgets.js?v=52f55c8a486e";
+
+const T = String.raw;
+const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
+
+const DISTS = {
+  die: { label: "a fair die", mu: 3.5, sd: Math.sqrt(35 / 12), lattice: true, draw: (r) => 1 + Math.floor(r() * 6) },
+  coin: { label: "a fair coin, 0 or 1", mu: 0.5, sd: 0.5, lattice: true, draw: (r) => (r() < 0.5 ? 1 : 0) },
+  exp: { label: "exponential, mean 1", mu: 1, sd: 1, draw: (r) => r.exp() },
+  cauchy: { label: "Cauchy, no mean", mu: 0, sd: null, draw: (r) => Math.tan(Math.PI * (r() - 0.5)) },
+};
+
+export default {
+  id: "averages",
+  name: "Averages & the √n law",
+  short: "Averages & √n",
+  area: "prob",
+  blurb: "Why averaging n samples shrinks the error like 1/√n, what the central limit theorem adds, and when the law breaks down.",
+  seeAlso: ["moments", "chebyshev", "chernoff"],
+  learn: {
+    intro: T`Take $n$ independent samples $X_1, \dots, X_n$, each with mean $\mu$ and standard deviation $\sigma$, and average them, $\bar X = \frac1n\sum_i X_i$. The average is unbiased, $\E[\bar X] = \mu$, and because the variances of independent variables add,
+    $$\Var[\bar X] = \frac{1}{n^2}\cdot n\sigma^2 = \frac{\sigma^2}{n}, \qquad \text{so the error is about } \frac{\sigma}{\sqrt n}.$$
+    This $\sigma/\sqrt n$ is the **standard error**. It is the most important scaling law in statistics and in randomized algorithms. Averaging $100$ samples cuts the error by $10$, and every further factor of $10$ costs $100$ times as many samples.
+
+    The **central limit theorem** says more. For large $n$, $\bar X$ is approximately normal with mean $\mu$ and standard deviation $\sigma/\sqrt n$, whatever the distribution of the samples, as long as $\sigma$ is finite. So about $68\%$ of averages land within one standard error of $\mu$ and about $95\%$ within two.
+
+    The law has two requirements, and both matter. The samples must be independent, or at least uncorrelated, since correlated errors don't cancel. And the variance must be finite. For heavy-tailed samples like the Cauchy distribution, averaging doesn't help at all.`,
+    facts: [
+      { name: "The average", tex: T`$$\E[\bar X] = \mu, \qquad \Var[\bar X] = \frac{\sigma^2}{n}, \qquad \text{standard error } \frac{\sigma}{\sqrt n}$$`, when: "For independent, or just pairwise uncorrelated, samples with mean μ and variance σ²." },
+      { name: "The sum", tex: T`$$S_n = \sum_{i=1}^n X_i, \qquad \Var[S_n] = n\sigma^2, \qquad \text{standard deviation } \sigma\sqrt n$$`, when: T`The total drifts by about $\sqrt n$ while the average settles down. A fair $\pm1$ random walk is typically $\sqrt n$ from where it started.` },
+      { name: "Central limit theorem", tex: T`$$\frac{\bar X - \mu}{\sigma/\sqrt n} \to N(0, 1), \qquad \Pr\Big[|\bar X - \mu| \le 1.96\,\tfrac{\sigma}{\sqrt n}\Big] \approx 95\%$$`, when: "The 68, 95, 99.7 rule for 1, 2 and 3 standard errors. The approximation is good near the middle and poor far out in the tails, where Chernoff bounds are the right tool." },
+      { name: "How many samples", tex: T`$$n \approx \Big(\frac{z\,\sigma}{\eps}\Big)^2, \qquad z \approx 2 \text{ for } 95\%$$`, when: T`To get within $\eps$ of $\mu$. Halving $\eps$ takes four times as many samples.` },
+      { name: "Correlated samples", tex: T`$$\Var[\bar X] = \frac{\sigma^2}{n}\big(1 + (n - 1)\rho\big) \;\to\; \rho\,\sigma^2$$`, when: T`When every pair has correlation $\rho > 0$. The error stops shrinking at $\sigma\sqrt\rho$, as if there were only about $1/\rho$ samples.` },
+    ],
+    sections: [
+      {
+        title: "Worked example, a poll",
+        body: T`Poll $2{,}500$ people, and record $1$ for yes and $0$ for no. If support is near $50\%$, each answer has $\sigma \approx \tfrac12$.
+        <ul>
+          <li>The standard error of the fraction of yes answers is $\frac{0.5}{\sqrt{2500}} = \frac{0.5}{50} = 0.01$, one percentage point.</li>
+          <li>About $95\%$ of the time the poll lands within $1.96$ standard errors, so the margin of error is about $\pm2$ points.</li>
+          <li>For $\pm1$ point you'd need the standard error to halve, which takes $4 \times 2{,}500 = 10{,}000$ people.</li>
+        </ul>
+        Notice what didn't matter, the size of the population. A poll of $2{,}500$ is as precise for a city as for a country, because the error depends only on $n$ and $\sigma$.`,
+      },
+      {
+        title: "Why it's √n and not n",
+        body: T`Each sample's error $X_i - \mu$ is random, with typical size $\sigma$. Adding $n$ of them, the errors partly cancel. Variances add, so the total error has variance $n\sigma^2$ and typical size $\sigma\sqrt n$, much less than the $n\sigma$ you'd get if every error pointed the same way. Dividing by $n$ to get the average leaves $\sigma/\sqrt n$.
+
+        This is the same arithmetic as a random walk. After $n$ steps of $\pm1$, the walker is typically about $\sqrt n$ from the start. The total keeps wandering, and the average, which is the position divided by $n$, homes in on $0$.`,
+      },
+      {
+        title: "Slips to watch for",
+        body: T`<ul>
+          <li><b>Standard error is not standard deviation.</b> $\sigma$ describes single samples and doesn't shrink. $\sigma/\sqrt n$ describes the average.</li>
+          <li><b>Correlated samples don't average out.</b> Asking the same people twice, or measuring with a biased instrument, adds samples without adding information.</li>
+          <li><b>Heavy tails.</b> The average of $n$ standard Cauchy samples is again standard Cauchy. Without a finite variance there's no $\sqrt n$ law.</li>
+          <li><b>Far tails need more than the CLT.</b> The normal approximation can be badly off for events many standard errors out. Use Chernoff or Hoeffding there.</li>
+          <li><b>Sample variance divides by $n - 1$.</b> The data sit closer to their own average than to the true mean, so $\frac1n\sum(X_i - \bar X)^2$ underestimates $\sigma^2$.</li>
+        </ul>`,
+      },
+    ],
+    playground: {
+      title: "Watch the averages settle",
+      caption: T`Each run averages $n$ samples, and the histogram shows $2{,}000$ runs. The curve is the normal distribution the central limit theorem predicts, with standard deviation $\sigma/\sqrt n$. Multiply $n$ by $4$ and the histogram gets half as wide. For the Cauchy distribution nothing happens, because it has no variance to divide.`,
+      mount(el) {
+        const r = makeRng();
+        let key = "die", n = 16;
+        controls(el, [
+          { id: "d", type: "select", label: "samples from", options: Object.entries(DISTS).map(([k, v]) => [k, v.label]), value: key },
+          { id: "n", type: "range", label: "n", min: 1, max: 1000, log: true, int: true, value: n, fmt: (v) => String(Math.round(v)) },
+          { id: "again", type: "button", label: "Resample", onClick: () => draw() },
+        ], (v) => { key = v.d; n = Math.round(v.n); draw(); });
+        const ch = chart(div(el, ""), { height: 240, x: { min: 0, max: 1 }, y: { min: 0, max: 1 }, series: [] });
+        const st = stats(el, [{ id: "pred", label: "Predicted σ/√n" }, { id: "obs", label: "Spread of the averages" }, { id: "within", label: "Within 2σ/√n of the mean" }, { id: "iqr", label: "Middle half spans" }]);
+        function draw() {
+          const D = DISTS[key], reps = 2000, avgs = new Float64Array(reps);
+          for (let k = 0; k < reps; k++) { let s = 0; for (let i = 0; i < n; i++) s += D.draw(r); avgs[k] = s / n; }
+          const se = D.sd ? D.sd / Math.sqrt(n) : null;
+          let lo = se ? D.mu - 4 * se : -8, w = ((se ? D.mu + 4 * se : 8) - lo) / 40;
+          // Averages of integer samples land on multiples of 1/n, so line the bins up with them.
+          if (D.lattice) { const step = 1 / n; w = Math.max(1, Math.round(w / step)) * step; lo = Math.floor(lo / step) * step - step / 2; }
+          const bins = Math.ceil((se ? D.mu + 4 * se - lo : 16) / w), hi = lo + bins * w;
+          const counts = new Array(bins).fill(0);
+          let inside = 0;
+          for (const a of avgs) { const b = Math.floor((a - lo) / w); if (b >= 0 && b < bins) counts[b]++; if (se && Math.abs(a - D.mu) <= 2 * se) inside++; }
+          const dens = counts.map((c, i) => [lo + (i + 0.5) * w, c / (reps * w)]);
+          const curve = se ? Array.from({ length: 121 }, (_, i) => { const x = lo + ((hi - lo) * i) / 120; return [x, normalPdf((x - D.mu) / se) / se]; }) : [];
+          const top = Math.max(...dens.map((d) => d[1]), ...curve.map((d) => d[1]));
+          ch.update({
+            x: { min: lo, max: hi, label: `average of n = ${n} samples` },
+            y: { min: 0, max: top * 1.15 },
+            series: [
+              { label: "averages", color: "var(--s1)", type: "bars", step: w, data: dens },
+              ...(se ? [{ label: "normal, sd σ/√n", color: "var(--s2)", width: 2.2, data: curve }] : []),
+            ],
+          });
+          const m = avgs.reduce((s, a) => s + a, 0) / reps;
+          const sd = Math.sqrt(avgs.reduce((s, a) => s + (a - m) ** 2, 0) / reps);
+          const sorted = Array.from(avgs).sort((a, b) => a - b);
+          st.update({
+            pred: se ? fmt(se, 3) : "no σ",
+            obs: D.sd ? fmt(sd, 3) : "unbounded",
+            within: se ? `${fmt((100 * inside) / reps, 3)}%` : "–",
+            iqr: fmt(sorted[Math.floor(0.75 * reps)] - sorted[Math.floor(0.25 * reps)], 3),
+          });
+        }
+        draw();
+      },
+    },
+    thumbs: [
+      T`Error shrinks like $1/\sqrt n$. Ten times the accuracy costs a hundred times the samples.`,
+      T`A sum of $n$ independent pieces fluctuates by about $\sigma\sqrt n$. Divide by $n$ for the average, by $\sqrt n$ for the standardized version.`,
+      T`About $95\%$ of averages fall within $2\sigma/\sqrt n$ of the mean. For a yes or no poll, that's roughly $\pm 1/\sqrt n$.`,
+      T`Before trusting $\sigma/\sqrt n$, ask whether the samples are really independent and whether the variance is finite.`,
+    ],
+    uses: [
+      T`<b>Monte Carlo.</b> Estimating an expectation by simulation has error $\sigma/\sqrt n$, which is why variance reduction matters so much.`,
+      T`<b>Randomized algorithms.</b> Averaging independent estimates is the first step of every sketch, followed by a median to control failures.`,
+      T`<b>Statistics.</b> Confidence intervals, A/B tests and margins of error are all multiples of the standard error.`,
+      T`<b>Stochastic gradient descent.</b> A minibatch of size $b$ cuts gradient noise by $\sqrt b$, which sets how learning rates and batch sizes trade off.`,
+    ],
+  },
+
+  problems: [
+    {
+      id: "se",
+      title: "The standard error",
+      level: 1,
+      gen: (r) => r.pick([{ s: 10, n: 25 }, { s: 12, n: 36 }, { s: 5, n: 100 }, { s: 20, n: 400 }]),
+      prompt: (p) => T`Each measurement has standard deviation $${p.s}$. You average $n = ${p.n}$ independent measurements. What is the standard deviation of the average?`,
+      answer: { type: "number", value: (p) => p.s / Math.sqrt(p.n), traps: [{ value: (p) => p.s / p.n, say: "Variances divide by n, so standard deviations divide by √n." }] },
+      hints: [T`$\Var[\bar X] = \sigma^2/n$. Take the square root.`],
+      solution: (p) => T`$\frac{${p.s}}{\sqrt{${p.n}}} = \frac{${p.s}}{${Math.sqrt(p.n)}} = ${fmt(p.s / Math.sqrt(p.n), 3)}$. The individual measurements are just as noisy as before, and only their average is more precise.`,
+      takeaway: "Averaging n independent samples divides the standard deviation by √n.",
+      followups: [
+        {
+          id: "se-halve",
+          title: "Twice as precise",
+          teaser: "What it costs to halve the error.",
+          level: 1,
+          prompt: (p) => T`How many measurements would make the standard deviation of the average half as large?`,
+          answer: { type: "number", int: true, value: (p) => 4 * p.n, traps: [{ value: (p) => 2 * p.n, say: "The error scales with 1/√n, so doubling n only divides it by √2." }] },
+          hints: [T`You need $\sqrt n$ to double.`],
+          solution: (p) => T`$\sqrt n$ has to double, so $n$ goes from $${p.n}$ to $${4 * p.n}$. Every halving of the error costs four times the work.`,
+          takeaway: "Halving the error takes 4 times as many samples.",
+        },
+        {
+          id: "se-range",
+          title: "A 95% range",
+          teaser: "How far off is a typical average?",
+          level: 1,
+          prompt: () => T`By the central limit theorem, about $95\%$ of such averages land within what distance of the true mean?`,
+          answer: { type: "number", approx: true, value: (p) => (1.96 * p.s) / Math.sqrt(p.n) },
+          hints: [T`$95\%$ of a normal distribution lies within $1.96$, about $2$, standard deviations of its mean.`],
+          solution: (p) => T`$1.96 \times ${fmt(p.s / Math.sqrt(p.n), 3)} \approx ${fmt((1.96 * p.s) / Math.sqrt(p.n), 3)}$, close to two standard errors.`,
+          takeaway: "About 95% of averages fall within 2 standard errors of the mean.",
+        },
+      ],
+    },
+
+    {
+      id: "poll",
+      title: "A margin of error",
+      level: 1,
+      gen: (r) => ({ n: r.pick([400, 1600, 2500, 10000]) }),
+      prompt: (p) => T`A poll asks $${comma(p.n)}$ random people a yes or no question, and about half say yes. What is the $95\%$ margin of error for the fraction saying yes? Give a fraction like $0.05$, or a percentage like 5%.`,
+      answer: { type: "number", approx: true, value: (p) => 0.98 / Math.sqrt(p.n), traps: [{ value: (p) => 0.49 / Math.sqrt(p.n), say: "That's one standard error. The 95% margin is about two." }] },
+      hints: [T`Each answer is $0$ or $1$ with $\sigma \approx \tfrac12$.`, (p) => T`The standard error is $\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmt(0.5 / Math.sqrt(p.n), 3)}$. Multiply by about $2$.`],
+      solution: (p) => T`The standard error is $\frac{0.5}{${Math.sqrt(p.n)}} = ${fmt(0.5 / Math.sqrt(p.n), 3)}$, and $1.96$ of them is about $${fmt(0.98 / Math.sqrt(p.n), 3)}$, so roughly $\pm${fmt(100 / Math.sqrt(p.n), 3)}$ percentage points. A handy rule is that the margin is about $1/\sqrt n$.`,
+      takeaway: "A 50/50 poll of n people has a 95% margin of about 1/√n.",
+      followups: [
+        {
+          id: "poll-size",
+          title: "One point either way",
+          teaser: "How big a poll for ±1%?",
+          level: 1,
+          prompt: () => T`How many people would bring the $95\%$ margin of error down to $1$ percentage point?`,
+          answer: { type: "number", approx: true, tol: 0.05, value: () => 9604 },
+          hints: [T`Solve $1/\sqrt n = 0.01$.`],
+          solution: () => T`$1/\sqrt n = 0.01$ gives $n = 10{,}000$, or $9{,}604$ using $1.96$ instead of $2$. That's why national polls with $\pm1$ point accuracy are rare and expensive.`,
+          takeaway: "Margin ε needs about 1/ε² people.",
+        },
+      ],
+    },
+
+    {
+      id: "walk",
+      title: "How far does a random walk go?",
+      level: 1,
+      gen: (r) => ({ n: r.pick([100, 10000, 1000000]) }),
+      prompt: (p) => T`Flip a fair coin $${comma(p.n)}$ times, stepping $+1$ for heads and $-1$ for tails. What is the standard deviation of your final position?`,
+      answer: { type: "number", value: (p) => Math.sqrt(p.n), traps: [{ value: (p) => p.n / 2, say: "That's the expected number of heads. The question is about the position." }] },
+      hints: [T`Each step has mean $0$ and variance $1$, and the steps are independent.`],
+      solution: (p) => T`The variances add to $${comma(p.n)}$, so the standard deviation is $\sqrt{${comma(p.n)}} = ${comma(Math.sqrt(p.n))}$. After $${comma(p.n)}$ steps, the walker is typically only about $${comma(Math.sqrt(p.n))}$ from the start.`,
+      takeaway: "A sum of n independent ±1 steps is typically √n from 0.",
+      followups: [
+        {
+          id: "walk-frac",
+          title: "The fraction of heads",
+          teaser: "Same flips, now divided by n.",
+          level: 1,
+          prompt: () => T`What is the standard deviation of the fraction of flips that came up heads?`,
+          answer: { type: "number", value: (p) => 0.5 / Math.sqrt(p.n), traps: [{ value: (p) => 1 / Math.sqrt(p.n), say: "Each flip is 0 or 1 with standard deviation 1/2, not 1." }] },
+          hints: [T`Each flip is $0$ or $1$, with standard deviation $\tfrac12$.`],
+          solution: (p) => T`$\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmt(0.5 / Math.sqrt(p.n), 3)}$. The number of excess heads grows like $\sqrt n$, but the fraction of heads closes in on $\tfrac12$.`,
+          takeaway: "Counts drift like √n while proportions settle like 1/√n.",
+        },
+      ],
+    },
+
+    {
+      id: "corrfloor",
+      title: "When samples are correlated",
+      level: 2,
+      gen: (r) => ({ rho: r.pick([0.01, 0.04, 0.09, 0.25]) }),
+      prompt: (p) => T`You average $n$ measurements, each with standard deviation $1$, but every pair has correlation $\rho = ${p.rho}$, say from a shared calibration error. Using $\Var[\bar X] = \frac{1}{n}\big(1 + (n - 1)\rho\big)$, what does the standard deviation of the average approach as $n \to \infty$?`,
+      answer: { type: "number", value: (p) => Math.sqrt(p.rho), traps: [{ value: () => 0, say: "Correlated errors don't cancel. The variance has a floor." }, { value: (p) => p.rho, say: "That's the limiting variance. Take the square root." }] },
+      hints: [T`For large $n$, $\frac{1 + (n-1)\rho}{n} \to \rho$.`],
+      solution: (p) => T`The variance tends to $\rho = ${p.rho}$, so the standard deviation tends to $\sqrt{${p.rho}} = ${fmt(Math.sqrt(p.rho), 3)}$. No amount of averaging gets below it, because the shared part of the error is in every measurement.`,
+      takeaway: "Correlation ρ puts a floor of σ√ρ under the error of an average.",
+      followups: [
+        {
+          id: "corrfloor-neff",
+          title: "Effective sample size",
+          teaser: "How many independent samples is that worth?",
+          level: 2,
+          prompt: () => T`For very large $n$, how many independent measurements would give the same precision?`,
+          answer: { type: "number", approx: true, value: (p) => 1 / p.rho },
+          hints: [T`Independent samples give variance $1/n_{\text{eff}}$. Set that equal to $\rho$.`],
+          solution: (p) => T`$1/n_{\text{eff}} = ${p.rho}$ gives $n_{\text{eff}} = ${fmt(1 / p.rho, 3)}$. However many correlated measurements you take, they are worth at most about $${fmt(1 / p.rho, 3)}$ independent ones.`,
+          takeaway: "With pairwise correlation ρ, an average is worth at most about 1/ρ independent samples.",
+        },
+      ],
+    },
+
+    {
+      id: "cauchy",
+      title: "When averaging doesn't help",
+      level: 2,
+      prompt: () => T`You average $n$ independent samples from the standard Cauchy distribution, which has density $\frac{1}{\pi(1 + x^2)}$ and no finite mean. How does the spread of the average change as $n$ grows?`,
+      answer: {
+        type: "choice",
+        options: () => ["It stays exactly the same", "It shrinks like 1/√n", "It shrinks like 1/n", "It grows like √n"],
+        correct: () => 0,
+        why: [null, "That needs a finite variance, and the Cauchy distribution doesn't have one.", "Not even close. A single huge sample keeps dominating.", "The extreme samples are offset by dividing by n, exactly."],
+      },
+      hints: [T`The average of $n$ independent standard Cauchy samples has exactly the same distribution as a single one. Try the playground.`],
+      solution: () => T`It stays exactly the same. The average of $n$ standard Cauchy samples is again standard Cauchy, for every $n$. The tails are so heavy that the largest of the $n$ samples is about $n$ in size, and dividing by $n$ just cancels it. The $\sqrt n$ law needs a finite variance, and the law of large numbers needs a finite mean.`,
+      takeaway: "No finite variance, no √n law. Heavy tails can make averaging useless.",
+    },
+
+    {
+      id: "sampvar",
+      title: "Why divide by n − 1?",
+      level: 2,
+      gen: (r) => r.pick([{ n: 5, v: 4 }, { n: 10, v: 1 }, { n: 3, v: 9 }]),
+      prompt: (p) => T`$X_1, \dots, X_{${p.n}}$ are independent with variance $\sigma^2 = ${p.v}$, and $\bar X$ is their average. What is $\E\big[\sum_i (X_i - \bar X)^2\big]$?`,
+      answer: { type: "number", value: (p) => (p.n - 1) * p.v, traps: [{ value: (p) => p.n * p.v, say: "That would be right with μ in place of X̄. The average sits closer to the data than μ does." }] },
+      hints: [T`$\sum_i(X_i - \mu)^2 = \sum_i(X_i - \bar X)^2 + n(\bar X - \mu)^2$.`, (p) => T`Take expectations. The left side is $${p.n}\sigma^2$ and $\E\big[n(\bar X - \mu)^2\big] = n\cdot\frac{\sigma^2}{n} = \sigma^2$.`],
+      solution: (p) => T`From the identity in the hint, $\E\big[\sum(X_i - \bar X)^2\big] = n\sigma^2 - \sigma^2 = (n - 1)\sigma^2 = ${p.n - 1}\cdot${p.v} = ${(p.n - 1) * p.v}$. That's why the unbiased sample variance divides by $n - 1$.`,
+      check: (p, r) => {
+        let tot = 0;
+        const M = 40000, sd = Math.sqrt(p.v);
+        for (let t = 0; t < M; t++) { const xs = Array.from({ length: p.n }, () => sd * r.normal()); const m = xs.reduce((a, b) => a + b, 0) / p.n; tot += xs.reduce((a, x) => a + (x - m) ** 2, 0); }
+        return { value: tot / M };
+      },
+      takeaway: "Deviations from the sample mean add up to (n − 1)σ² on average, one σ² short.",
+    },
+  ],
+};

@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=8827effcbee7";
-import { chart } from "../plot.js?v=8827effcbee7";
-import { curves, pairedBars } from "../viz/pics.js?v=8827effcbee7";
-import { controls, stats } from "../widgets.js?v=8827effcbee7";
+import { fmtTex as N, fmt } from "../format.js?v=52f55c8a486e";
+import { chart } from "../plot.js?v=52f55c8a486e";
+import { curves, pairedBars } from "../viz/pics.js?v=52f55c8a486e";
+import { controls, stats } from "../widgets.js?v=52f55c8a486e";
 
 const T = String.raw;
 

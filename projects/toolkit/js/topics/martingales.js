@@ -1,8 +1,8 @@
-import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=8827effcbee7";
-import { fmtTex as N, fmt } from "../format.js?v=8827effcbee7";
-import { chart } from "../plot.js?v=8827effcbee7";
-import { curves, pairedBars } from "../viz/pics.js?v=8827effcbee7";
-import { controls, stats, div } from "../widgets.js?v=8827effcbee7";
+import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=52f55c8a486e";
+import { fmtTex as N, fmt } from "../format.js?v=52f55c8a486e";
+import { chart } from "../plot.js?v=52f55c8a486e";
+import { curves, pairedBars } from "../viz/pics.js?v=52f55c8a486e";
+import { controls, stats, div } from "../widgets.js?v=52f55c8a486e";
 
 const T = String.raw;
 
@@ -24,7 +24,7 @@ export default {
   id: "martingales",
   name: "Martingales & stopping times",
   short: "Martingales",
-  area: "prob",
+  area: "conc",
   blurb: "Fair games, optional stopping, and concentration for functions of many independent choices.",
   seeAlso: ["chernoff", "walks", "distributions"],
   learn: {

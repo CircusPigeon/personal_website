@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=8827effcbee7";
-import { fmtTex as N, fmt } from "../format.js?v=8827effcbee7";
-import { chart } from "../plot.js?v=8827effcbee7";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=8827effcbee7";
-import { stats } from "../widgets.js?v=8827effcbee7";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=52f55c8a486e";
+import { fmtTex as N, fmt } from "../format.js?v=52f55c8a486e";
+import { chart } from "../plot.js?v=52f55c8a486e";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=52f55c8a486e";
+import { stats } from "../widgets.js?v=52f55c8a486e";
 
 const T = String.raw;
 
@@ -31,7 +31,7 @@ export default {
   id: "chernoff",
   name: "Chernoff & Hoeffding bounds",
   short: "Chernoff",
-  area: "prob",
+  area: "conc",
   blurb: "Sums of independent bounded variables have exponentially small tails. How small, and which form of the bound to reach for.",
   seeAlso: ["chebyshev", "bins", "martingales", "info"],
   learn: {

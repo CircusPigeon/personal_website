@@ -1,41 +1,45 @@
 // Every topic, grouped into areas. A topic module exports
 // { id, name, short, area, blurb, seeAlso, learn: { intro, facts, sections, playground, thumbs, uses }, problems }.
 
-import linearity from "./linearity.js?v=8827effcbee7";
-import markov from "./markov.js?v=8827effcbee7";
-import chebyshev from "./chebyshev.js?v=8827effcbee7";
-import chernoff from "./chernoff.js?v=8827effcbee7";
-import bins from "./bins.js?v=8827effcbee7";
-import martingales from "./martingales.js?v=8827effcbee7";
-import distributions from "./distributions.js?v=8827effcbee7";
-import poisson from "./poisson.js?v=8827effcbee7";
-import highdim from "./highdim.js?v=8827effcbee7";
-import mle from "./mle.js?v=8827effcbee7";
-import bayes from "./bayes.js?v=8827effcbee7";
-import growth from "./growth.js?v=8827effcbee7";
-import sums from "./sums.js?v=8827effcbee7";
-import einequalities from "./einequalities.js?v=8827effcbee7";
-import ineq from "./ineq.js?v=8827effcbee7";
-import walks from "./walks.js?v=8827effcbee7";
-import spectral from "./spectral.js?v=8827effcbee7";
-import fourier from "./fourier.js?v=8827effcbee7";
-import dft from "./dft.js?v=8827effcbee7";
-import hyper from "./hyper.js?v=8827effcbee7";
-import smallbias from "./smallbias.js?v=8827effcbee7";
-import info from "./info.js?v=8827effcbee7";
-import tv from "./tv.js?v=8827effcbee7";
-import mwu from "./mwu.js?v=8827effcbee7";
-import sketching from "./sketching.js?v=8827effcbee7";
-import norms from "./norms.js?v=8827effcbee7";
-import lp from "./lp.js?v=8827effcbee7";
-import convex from "./convex.js?v=8827effcbee7";
-import computability from "./computability.js?v=8827effcbee7";
-import npc from "./npc.js?v=8827effcbee7";
-import spacetime from "./spacetime.js?v=8827effcbee7";
-import pcp from "./pcp.js?v=8827effcbee7";
+import linearity from "./linearity.js?v=52f55c8a486e";
+import independence from "./independence.js?v=52f55c8a486e";
+import moments from "./moments.js?v=52f55c8a486e";
+import averages from "./averages.js?v=52f55c8a486e";
+import markov from "./markov.js?v=52f55c8a486e";
+import chebyshev from "./chebyshev.js?v=52f55c8a486e";
+import chernoff from "./chernoff.js?v=52f55c8a486e";
+import bins from "./bins.js?v=52f55c8a486e";
+import martingales from "./martingales.js?v=52f55c8a486e";
+import distributions from "./distributions.js?v=52f55c8a486e";
+import poisson from "./poisson.js?v=52f55c8a486e";
+import highdim from "./highdim.js?v=52f55c8a486e";
+import mle from "./mle.js?v=52f55c8a486e";
+import bayes from "./bayes.js?v=52f55c8a486e";
+import growth from "./growth.js?v=52f55c8a486e";
+import sums from "./sums.js?v=52f55c8a486e";
+import einequalities from "./einequalities.js?v=52f55c8a486e";
+import ineq from "./ineq.js?v=52f55c8a486e";
+import walks from "./walks.js?v=52f55c8a486e";
+import spectral from "./spectral.js?v=52f55c8a486e";
+import fourier from "./fourier.js?v=52f55c8a486e";
+import dft from "./dft.js?v=52f55c8a486e";
+import hyper from "./hyper.js?v=52f55c8a486e";
+import smallbias from "./smallbias.js?v=52f55c8a486e";
+import info from "./info.js?v=52f55c8a486e";
+import tv from "./tv.js?v=52f55c8a486e";
+import mwu from "./mwu.js?v=52f55c8a486e";
+import sketching from "./sketching.js?v=52f55c8a486e";
+import norms from "./norms.js?v=52f55c8a486e";
+import lp from "./lp.js?v=52f55c8a486e";
+import convex from "./convex.js?v=52f55c8a486e";
+import computability from "./computability.js?v=52f55c8a486e";
+import npc from "./npc.js?v=52f55c8a486e";
+import spacetime from "./spacetime.js?v=52f55c8a486e";
+import pcp from "./pcp.js?v=52f55c8a486e";
 
 export const AREAS = [
-  { id: "prob", name: "Probability & concentration" },
+  { id: "prob", name: "Probability basics" },
+  { id: "conc", name: "Concentration" },
   { id: "dist", name: "Distributions & limits" },
   { id: "stat", name: "Estimation & inference" },
   { id: "asym", name: "Asymptotics & sums" },
@@ -48,7 +52,8 @@ export const AREAS = [
 ];
 
 export const TOPICS = [
-  linearity, markov, chebyshev, chernoff, bins, martingales,
+  linearity, independence, moments, averages, bins,
+  markov, chebyshev, chernoff, martingales,
   distributions, poisson, highdim,
   mle, bayes,
   growth, sums, einequalities, ineq,

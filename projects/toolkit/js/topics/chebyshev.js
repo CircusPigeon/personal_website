@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=8827effcbee7";
-import { fmtTex as N, fmt } from "../format.js?v=8827effcbee7";
-import { chart } from "../plot.js?v=8827effcbee7";
-import { curves, pairedBars } from "../viz/pics.js?v=8827effcbee7";
-import { controls, stats } from "../widgets.js?v=8827effcbee7";
-import { pow10, fromLog10 } from "../viz/tails.js?v=8827effcbee7";
+import { binomTailGE, binomLogPmf } from "../num.js?v=52f55c8a486e";
+import { fmtTex as N, fmt } from "../format.js?v=52f55c8a486e";
+import { chart } from "../plot.js?v=52f55c8a486e";
+import { curves, pairedBars } from "../viz/pics.js?v=52f55c8a486e";
+import { controls, stats } from "../widgets.js?v=52f55c8a486e";
+import { pow10, fromLog10 } from "../viz/tails.js?v=52f55c8a486e";
 
 const T = String.raw;
 
@@ -13,7 +13,7 @@ export default {
   id: "chebyshev",
   name: "Chebyshev & the second moment",
   short: "Chebyshev",
-  area: "prob",
+  area: "conc",
   blurb: "Variance alone gives polynomial tails, and needs only pairwise independence. The second moment method proves things exist.",
   seeAlso: ["markov", "chernoff", "linearity"],
   learn: {
