@@ -1,41 +1,44 @@
 // Every topic, grouped into areas. A topic module exports
 // { id, name, short, area, blurb, seeAlso, learn: { intro, facts, sections, playground, thumbs, uses }, problems }.
 
-import linearity from "./linearity.js?v=52f55c8a486e";
-import independence from "./independence.js?v=52f55c8a486e";
-import moments from "./moments.js?v=52f55c8a486e";
-import averages from "./averages.js?v=52f55c8a486e";
-import markov from "./markov.js?v=52f55c8a486e";
-import chebyshev from "./chebyshev.js?v=52f55c8a486e";
-import chernoff from "./chernoff.js?v=52f55c8a486e";
-import bins from "./bins.js?v=52f55c8a486e";
-import martingales from "./martingales.js?v=52f55c8a486e";
-import distributions from "./distributions.js?v=52f55c8a486e";
-import poisson from "./poisson.js?v=52f55c8a486e";
-import highdim from "./highdim.js?v=52f55c8a486e";
-import mle from "./mle.js?v=52f55c8a486e";
-import bayes from "./bayes.js?v=52f55c8a486e";
-import growth from "./growth.js?v=52f55c8a486e";
-import sums from "./sums.js?v=52f55c8a486e";
-import einequalities from "./einequalities.js?v=52f55c8a486e";
-import ineq from "./ineq.js?v=52f55c8a486e";
-import walks from "./walks.js?v=52f55c8a486e";
-import spectral from "./spectral.js?v=52f55c8a486e";
-import fourier from "./fourier.js?v=52f55c8a486e";
-import dft from "./dft.js?v=52f55c8a486e";
-import hyper from "./hyper.js?v=52f55c8a486e";
-import smallbias from "./smallbias.js?v=52f55c8a486e";
-import info from "./info.js?v=52f55c8a486e";
-import tv from "./tv.js?v=52f55c8a486e";
-import mwu from "./mwu.js?v=52f55c8a486e";
-import sketching from "./sketching.js?v=52f55c8a486e";
-import norms from "./norms.js?v=52f55c8a486e";
-import lp from "./lp.js?v=52f55c8a486e";
-import convex from "./convex.js?v=52f55c8a486e";
-import computability from "./computability.js?v=52f55c8a486e";
-import npc from "./npc.js?v=52f55c8a486e";
-import spacetime from "./spacetime.js?v=52f55c8a486e";
-import pcp from "./pcp.js?v=52f55c8a486e";
+import linearity from "./linearity.js?v=88aa540b384f";
+import independence from "./independence.js?v=88aa540b384f";
+import moments from "./moments.js?v=88aa540b384f";
+import averages from "./averages.js?v=88aa540b384f";
+import markov from "./markov.js?v=88aa540b384f";
+import chebyshev from "./chebyshev.js?v=88aa540b384f";
+import chernoff from "./chernoff.js?v=88aa540b384f";
+import bins from "./bins.js?v=88aa540b384f";
+import martingales from "./martingales.js?v=88aa540b384f";
+import distributions from "./distributions.js?v=88aa540b384f";
+import poisson from "./poisson.js?v=88aa540b384f";
+import highdim from "./highdim.js?v=88aa540b384f";
+import mle from "./mle.js?v=88aa540b384f";
+import bayes from "./bayes.js?v=88aa540b384f";
+import growth from "./growth.js?v=88aa540b384f";
+import sums from "./sums.js?v=88aa540b384f";
+import einequalities from "./einequalities.js?v=88aa540b384f";
+import ineq from "./ineq.js?v=88aa540b384f";
+import walks from "./walks.js?v=88aa540b384f";
+import spectral from "./spectral.js?v=88aa540b384f";
+import fourier from "./fourier.js?v=88aa540b384f";
+import dft from "./dft.js?v=88aa540b384f";
+import hyper from "./hyper.js?v=88aa540b384f";
+import smallbias from "./smallbias.js?v=88aa540b384f";
+import info from "./info.js?v=88aa540b384f";
+import tv from "./tv.js?v=88aa540b384f";
+import polys from "./polys.js?v=88aa540b384f";
+import codes from "./codes.js?v=88aa540b384f";
+import linalg from "./linalg.js?v=88aa540b384f";
+import mwu from "./mwu.js?v=88aa540b384f";
+import sketching from "./sketching.js?v=88aa540b384f";
+import norms from "./norms.js?v=88aa540b384f";
+import lp from "./lp.js?v=88aa540b384f";
+import convex from "./convex.js?v=88aa540b384f";
+import computability from "./computability.js?v=88aa540b384f";
+import npc from "./npc.js?v=88aa540b384f";
+import spacetime from "./spacetime.js?v=88aa540b384f";
+import pcp from "./pcp.js?v=88aa540b384f";
 
 export const AREAS = [
   { id: "prob", name: "Probability basics" },
@@ -46,6 +49,7 @@ export const AREAS = [
   { id: "graph", name: "Graphs & spectra" },
   { id: "four", name: "Fourier analysis" },
   { id: "info", name: "Information & distances" },
+  { id: "algebra", name: "Algebra & codes" },
   { id: "alg", name: "Algorithms & learning" },
   { id: "opt", name: "Linear algebra & optimization" },
   { id: "cplx", name: "Complexity & computability" },
@@ -60,8 +64,9 @@ export const TOPICS = [
   walks, spectral,
   fourier, dft, hyper, smallbias,
   info, tv,
+  polys, codes,
   mwu, sketching,
-  norms, lp, convex,
+  linalg, norms, lp, convex,
   computability, npc, spacetime, pcp,
 ];
 

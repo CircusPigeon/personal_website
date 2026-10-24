@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=52f55c8a486e";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=52f55c8a486e";
-import { tex, escapeHtml } from "./tex.js?v=52f55c8a486e";
-import { store, progress } from "./store.js?v=52f55c8a486e";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=88aa540b384f";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=88aa540b384f";
+import { tex, escapeHtml } from "./tex.js?v=88aa540b384f";
+import { store, progress } from "./store.js?v=88aa540b384f";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -86,13 +86,12 @@ function renderHome() {
       <p class="eyebrow">Problems for CS theory students</p>
       <h1>Learn the core tools of theory by solving problems.</h1>
       <p>Probability basics from independence to the √n law, concentration bounds, distributions and their limits, estimation, asymptotics, random walks and spectra,
-      Fourier analysis from Boolean functions to the FFT, information theory, online learning and sketching,
-      linear and semidefinite programming, and complexity from decidability and NP-completeness to PCP.
+      Fourier analysis from Boolean functions to the FFT, information theory, polynomials and error-correcting codes, online learning and sketching,
+      linear algebra, linear and semidefinite programming, and complexity from decidability and NP-completeness to PCP.
       Each topic has a short explainer with a worked example and an interactive plot, then problems that make
       you use it. Most problems end in follow-ups that show something you would only notice by working examples.</p>
       <div class="hero-actions">
         <a class="btn primary big" href="#/practice">Mixed practice ${ICONS.arrow}</a>
-        <a class="btn ghost big" href="#/t/chernoff">Start with Chernoff</a>
       </div>
       <p class="small muted" style="margin-top:14px">${TOPICS.length} topics · ${nProblems} problems · ${nFollow} follow-ups</p>
     </section>

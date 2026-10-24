@@ -1,0 +1,263 @@
+import { controls, stats, div } from "../widgets.js?v=88aa540b384f";
+
+const T = String.raw;
+const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
+
+// Hamming(7,4) with positions 1..7: data at 3, 5, 6, 7 and parity at 1, 2, 4.
+// A word is a codeword exactly when the XOR of the positions holding a 1 is 0.
+const DATA = [3, 5, 6, 7];
+const syndrome = (w) => { let s = 0; for (let i = 1; i <= 7; i++) if (w[i]) s ^= i; return s; };
+function encode(msg) {
+  const w = new Array(8).fill(0);
+  DATA.forEach((pos, j) => { w[pos] = msg[j]; });
+  const s = syndrome(w);
+  w[1] = s & 1; w[2] = (s >> 1) & 1; w[4] = (s >> 2) & 1;
+  return w;
+}
+
+export default {
+  id: "codes",
+  name: "Error-correcting codes",
+  short: "Codes",
+  area: "algebra",
+  blurb: "Distance, rate and how many errors a code can fix. Hamming codes, Reed–Solomon codes from polynomials, the Hadamard code, and the bounds that limit them all.",
+  seeAlso: ["polys", "info", "smallbias"],
+  learn: {
+    intro: T`An **error-correcting code** encodes a message of $k$ symbols as a longer codeword of $n$ symbols, so that the message survives even if some symbols get corrupted. Two numbers describe it. The **rate** $R = k/n$ says how much of each codeword is real information. The **distance** $d$ is the smallest number of positions in which two different codewords differ.
+
+    Distance is what buys protection. If every two codewords differ in at least $d$ places, then changing fewer than $d$ symbols can never turn one codeword into another, so up to $d - 1$ errors are always noticed. And if at most $\lfloor (d-1)/2\rfloor$ symbols change, the original codeword is still the unique closest one, so those errors can be corrected.
+
+    The central tension is between rate and distance. Repeating every bit $5$ times gives distance $5$ at rate $\tfrac15$. Good codes do far better. **Reed–Solomon codes** evaluate a polynomial at many points and reach the best possible distance $n - k + 1$. **Hamming codes** correct one error with only $\log_2 n$ check bits. Codes are everywhere in TCS, inside PCPs, pseudorandom generators, hardness amplification and secret sharing, as well as in every QR code and hard drive.`,
+    facts: [
+      { name: "What distance buys", tex: T`$$\text{detect } d - 1 \text{ errors}, \qquad \text{correct } \Big\lfloor\frac{d - 1}{2}\Big\rfloor \text{ errors}, \qquad \text{fill in } d - 1 \text{ erasures}$$`, when: "An erasure is a symbol known to be missing. Knowing where the damage is makes it twice as easy to repair." },
+      { name: "Linear codes", tex: T`$$C = \{\, xG : x \in \F_q^k \,\}, \qquad d = \min_{c \in C,\ c \ne 0}\operatorname{wt}(c)$$`, when: T`For a linear code the distance is the smallest weight of a nonzero codeword, since $c - c'$ is a codeword. A parity check matrix $H$ has $Hc^\top = 0$ exactly on codewords.` },
+      { name: "Singleton bound", tex: T`$$d \le n - k + 1$$`, when: "Delete any d − 1 positions and the codewords stay distinct, so there can't be more than q^(n−d+1) of them. Codes meeting it are called MDS." },
+      { name: "Hamming bound", tex: T`$$q^k\sum_{i=0}^{t}\binom ni(q - 1)^i \le q^n, \qquad t = \Big\lfloor\frac{d-1}2\Big\rfloor$$`, when: "Balls of radius t around the codewords can't overlap. Codes that fill the space exactly, like the binary Hamming codes, are called perfect." },
+      { name: "Reed–Solomon and Gilbert–Varshamov", tex: T`$$\text{RS}: [n, k, n - k + 1]_q \text{ for } q \ge n, \qquad \text{random binary codes}: R \ge 1 - H(\delta)$$`, when: T`Reed–Solomon codes meet Singleton but need an alphabet at least as big as $n$. Over bits, random linear codes with relative distance $\delta = d/n$ achieve rate $1 - H(\delta)$.` },
+    ],
+    sections: [
+      {
+        title: "Worked example, the Hamming(7,4) code",
+        body: T`Number the $7$ positions $1$ to $7$. A word is a codeword exactly when the XOR of the positions holding a $1$, written in binary, is $000$. Positions $3, 5, 6, 7$ carry the $4$ message bits, and positions $1, 2, 4$ are set to make the XOR zero.
+        <ul>
+          <li><b>Encoding $1011$.</b> The message puts $1$s at positions $3, 6, 7$, and $3 \oplus 6 \oplus 7 = 011 \oplus 110 \oplus 111 = 010$. Setting position $2$ to $1$ cancels it, so the codeword is $0110011$.</li>
+          <li><b>One error.</b> Flip position $5$ to get $0110111$. The XOR of the $1$ positions is now $2 \oplus 3 \oplus 5 \oplus 6 \oplus 7 = 5$. This **syndrome** is the position of the error, so the decoder flips position $5$ back.</li>
+          <li><b>Two errors.</b> Flip positions $1$ and $2$ instead, and the syndrome is $1 \oplus 2 = 3$. The decoder confidently "fixes" position $3$ and outputs the wrong message, as distance $3$ predicts.</li>
+        </ul>
+        The code is perfect. Its $2^4 = 16$ codewords, each with the $1 + 7 = 8$ words within distance $1$, cover all $2^7 = 128$ words exactly once.`,
+      },
+      {
+        title: "Reed–Solomon codes from polynomials",
+        body: T`Over a field $\F_q$ with $q \ge n$, treat the message $(m_0, \dots, m_{k-1})$ as the polynomial $m(x) = \sum_i m_ix^i$ of degree less than $k$, and send its values at $n$ distinct points $\alpha_1, \dots, \alpha_n$.
+
+        Two different messages give polynomials whose difference is nonzero with degree less than $k$, so it has at most $k - 1$ roots. The two codewords therefore agree in at most $k - 1$ positions and differ in at least $n - k + 1$. That meets the Singleton bound, so no code with the same $n$ and $k$ has larger distance. Erasures are easy too. Any $k$ surviving values determine $m$ by interpolation. Correcting errors takes more work, by the Berlekamp–Welch or Guruswami–Sudan algorithms, but it's efficient.`,
+      },
+      {
+        title: "Slips to watch for",
+        body: T`<ul>
+          <li><b>Distance $d$ corrects only about $d/2$ errors.</b> Distance $3$ corrects $1$ error and detects $2$. It can't do both at once, since two errors may get "corrected" to the wrong codeword.</li>
+          <li><b>Rate counts symbols.</b> A Reed–Solomon code over $\F_{256}$ has symbols of $8$ bits, so "$16$ errors" means $16$ corrupted bytes, however many bits are wrong in each.</li>
+          <li><b>Reed–Solomon needs a big alphabet.</b> Over bits you can't meet Singleton. Binary codes with relative distance $\delta$ have rate at most about $1 - H(\delta)$ in the best known constructions.</li>
+          <li><b>Unique decoding stops at $d/2$.</b> Beyond that, list decoding returns a short list of candidates, which is often enough in complexity theory.</li>
+        </ul>`,
+      },
+    ],
+    playground: {
+      title: "Send a message through Hamming(7,4)",
+      caption: T`Pick a $4$-bit message, then click bits of the received word to corrupt them. The decoder computes the syndrome, the XOR of the positions holding a $1$, and flips that position. With one error it always recovers the message. With two errors the syndrome points at the wrong position, and the decoder makes things worse.`,
+      mount(el) {
+        let msg = [1, 0, 1, 1], flips = new Set();
+        controls(el, [
+          { id: "clear", type: "button", label: "Clear errors", onClick: () => { flips.clear(); draw(); } },
+          { id: "new", type: "button", label: "Random message", primary: true, onClick: () => { msg = msg.map(() => (Math.random() < 0.5 ? 1 : 0)); flips.clear(); draw(); } },
+        ]);
+        const host = div(el, "");
+        const st = stats(el, [{ id: "err", label: "Errors" }, { id: "syn", label: "Syndrome" }, { id: "dec", label: "Decoded message" }, { id: "ok", label: "Result" }]);
+        const box = (bit, opts = {}) => `<button type="button" ${opts.attr || ""} style="display:inline-grid;place-items:center;width:34px;height:34px;margin:2px;border-radius:8px;font:700 0.95rem var(--display);cursor:${opts.click ? "pointer" : "default"};color:var(--ink);background:${opts.bg || "var(--card-2)"};border:2px solid ${opts.border || "var(--line)"}">${bit}</button>`;
+        const tint = (pos) => (DATA.includes(pos) ? "color-mix(in srgb, var(--s1) 22%, var(--card))" : "color-mix(in srgb, var(--s2) 22%, var(--card))");
+        const row = (label, inner) => `<div style="margin:6px 0"><div class="viz-caption" style="margin-bottom:2px">${label}</div><div>${inner}</div></div>`;
+        function draw() {
+          const sent = encode(msg);
+          const recv = sent.slice();
+          flips.forEach((i) => { recv[i] ^= 1; });
+          const s = syndrome(recv);
+          const fixed = recv.slice();
+          if (s) fixed[s] ^= 1;
+          const out = DATA.map((pos) => fixed[pos]);
+          const good = out.every((b, j) => b === msg[j]);
+          const pos = [1, 2, 3, 4, 5, 6, 7];
+          host.innerHTML =
+            row("Message (click to change)", msg.map((b, j) => box(b, { click: true, attr: `data-m="${j}"`, bg: tint(DATA[j]) })).join("")) +
+            row("Codeword sent, positions 1 to 7 (orange = check bits)", pos.map((i) => box(sent[i], { bg: tint(i) })).join("")) +
+            row("Received (click to corrupt a bit)", pos.map((i) => box(recv[i], { click: true, attr: `data-r="${i}"`, border: flips.has(i) ? "var(--bad)" : null })).join("")) +
+            row("After the decoder flips the syndrome position", pos.map((i) => box(fixed[i], { border: s === i ? "var(--accent)" : null })).join(""));
+          host.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => { msg[+b.dataset.m] ^= 1; draw(); }));
+          host.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.r; if (flips.has(i)) flips.delete(i); else flips.add(i); draw(); }));
+          st.update({
+            err: String(flips.size),
+            syn: s ? `${s.toString(2).padStart(3, "0")} = position ${s}` : "000, no error seen",
+            dec: out.join(""),
+            ok: good ? (flips.size ? "recovered" : "no errors") : "wrong message",
+          });
+        }
+        draw();
+      },
+    },
+    thumbs: [
+      T`To read off what a code can do, find its distance $d$. Then it detects $d - 1$ errors, corrects $\lfloor(d-1)/2\rfloor$, and fills in $d - 1$ erasures.`,
+      T`For a linear code, the distance is the minimum weight of a nonzero codeword. You never need to compare pairs.`,
+      T`Polynomials make great codes. Two low-degree polynomials can't agree in many places, which is exactly a distance guarantee.`,
+      T`Sphere packing, the Hamming bound, limits how many codewords fit. Singleton limits distance. Random codes come close to the best known tradeoff over bits.`,
+    ],
+    uses: [
+      T`<b>Storage and transmission.</b> Reed–Solomon codes protect CDs, QR codes, RAID arrays and deep-space links. LDPC and polar codes run Wi-Fi and 5G.`,
+      T`<b>PCPs and property testing.</b> Locally testable and decodable codes, like the Hadamard code, are what make proofs checkable by a few random queries.`,
+      T`<b>Pseudorandomness.</b> Small-bias spaces are binary codes with all distances near $\tfrac12$, and extractors and hardness amplification use list-decodable codes.`,
+      T`<b>Cryptography and distributed computing.</b> Secret sharing and secure multiparty computation are Reed–Solomon codes in disguise.`,
+    ],
+  },
+
+  problems: [
+    {
+      id: "correct",
+      title: "What distance buys",
+      level: 1,
+      gen: (r) => ({ d: r.pick([3, 4, 5, 7, 8]) }),
+      prompt: (p) => T`A code has minimum distance $d = ${p.d}$. How many symbol errors can it always correct?`,
+      answer: { type: "number", int: true, value: (p) => Math.floor((p.d - 1) / 2), traps: [{ value: (p) => p.d - 1, say: "That's how many it can detect. Correcting needs the true codeword to be the unique closest one." }] },
+      hints: [T`With $t$ errors, the received word is within $t$ of the sent codeword. When is it guaranteed to be closer to it than to every other codeword?`],
+      solution: (p) => T`You need $2t < d$, so $t = \lfloor(${p.d} - 1)/2\rfloor = ${Math.floor((p.d - 1) / 2)}$. Balls of that radius around the codewords don't overlap, so every received word with at most $${Math.floor((p.d - 1) / 2)}$ errors has a unique nearest codeword.${p.d % 2 === 0 ? " With even distance, one more error can still be detected, just not fixed." : ""}`,
+      takeaway: "Distance d corrects ⌊(d − 1)/2⌋ errors.",
+      followups: [
+        {
+          id: "correct-erase",
+          title: "Erasures instead",
+          teaser: "When you know where the damage is.",
+          level: 1,
+          prompt: () => T`Now the channel erases symbols instead of corrupting them, so you know which positions are missing. How many erasures can the same code always fill in?`,
+          answer: { type: "number", int: true, value: (p) => p.d - 1, traps: [{ value: (p) => Math.floor((p.d - 1) / 2), say: "That's for errors at unknown positions. Erasures are easier." }] },
+          hints: [T`If two codewords agree on every surviving position, they differ only in the erased ones. How many is that at most?`],
+          solution: (p) => T`$d - 1 = ${p.d - 1}$. Two different codewords differ in at least $${p.d}$ positions, so erasing $${p.d - 1}$ always leaves a position that tells them apart. Knowing where the damage is doubles what you can repair.`,
+          takeaway: "Distance d fills in d − 1 erasures.",
+        },
+        {
+          id: "correct-rep",
+          title: "The repetition code",
+          teaser: "The simplest code, and its cost.",
+          level: 1,
+          prompt: (p) => T`The repetition code sends each bit $${p.d}$ times, so it has distance $${p.d}$. What is its rate $k/n$?`,
+          answer: { type: "number", value: (p) => 1 / p.d },
+          hints: [T`Each message bit becomes how many codeword bits?`],
+          solution: (p) => T`$\tfrac1{${p.d}}$. It needs $${p.d}$ times the bandwidth for distance $${p.d}$. Good codes get distance growing with $n$ at a constant rate, which repetition can't.`,
+          takeaway: "Repetition buys distance with rate. Good codes do much better.",
+        },
+      ],
+    },
+
+    {
+      id: "hambound",
+      title: "How many check bits?",
+      level: 1,
+      gen: (r) => ({ n: r.pick([7, 15, 31, 63]) }),
+      prompt: (p) => T`A binary code of length $n = ${p.n}$ corrects every single bit error. Around each codeword, the $1 + ${p.n}$ words within distance $1$ form a ball, and the balls can't overlap. At most how many message bits $k$ can the code carry?`,
+      answer: { type: "number", int: true, value: (p) => p.n - Math.log2(p.n + 1) },
+      hints: [(p) => T`$2^k(1 + ${p.n}) \le 2^{${p.n}}$.`, (p) => T`$1 + ${p.n} = 2^{${Math.log2(p.n + 1)}}$.`],
+      solution: (p) => T`$2^k \cdot 2^{${Math.log2(p.n + 1)}} \le 2^{${p.n}}$ gives $k \le ${p.n - Math.log2(p.n + 1)}$. The Hamming code meets this exactly, with $${Math.log2(p.n + 1)}$ check bits, one for each bit of a position number. So correcting one error costs only $\log_2(n + 1)$ bits.`,
+      takeaway: "Correcting one error costs about log₂ n check bits, and Hamming codes achieve it.",
+      followups: [
+        {
+          id: "hambound-syndrome",
+          title: "Find the error",
+          teaser: "Decode a Hamming(7,4) word.",
+          level: 2,
+          gen: (r, parent) => {
+            const msg = Array.from({ length: 4 }, () => (r() < 0.5 ? 1 : 0));
+            const w = encode(msg), e = r.int(1, 7);
+            w[e] ^= 1;
+            return { ...parent, e, ones: [1, 2, 3, 4, 5, 6, 7].filter((i) => w[i]) };
+          },
+          prompt: (p) => T`In the Hamming$(7,4)$ code, a $7$-bit word is a codeword exactly when the XOR of the positions holding a $1$ is $0$. You receive a word with $1$s at positions $${p.ones.join(", ")}$ and $0$s elsewhere. Exactly one bit is wrong. Which position?`,
+          answer: { type: "number", int: true, value: (p) => p.e },
+          hints: [T`XOR the positions, written in binary. For example $3 \oplus 5 = 011 \oplus 101 = 110 = 6$.`, T`A codeword gives $0$. Flipping position $i$ changes the XOR by exactly $i$.`],
+          solution: (p) => T`The XOR is $${p.ones.join(" \\oplus ")} = ${p.e}$, in binary $${p.e.toString(2).padStart(3, "0")}$. A codeword would give $0$, and flipping position $i$ changes the XOR by $i$, so the error is at position $${p.e}$.`,
+          takeaway: "In a Hamming code the syndrome is the binary address of the error.",
+        },
+      ],
+    },
+
+    {
+      id: "rs",
+      title: "A Reed–Solomon code",
+      level: 1,
+      gen: (r) => r.pick([{ n: 255, k: 223 }, { n: 7, k: 3 }, { n: 10, k: 4 }, { n: 255, k: 239 }]),
+      prompt: (p) => T`A Reed–Solomon code sends messages of $k = ${p.k}$ symbols as codewords of $n = ${p.n}$ symbols, by evaluating a polynomial of degree less than $k$ at $n$ points. What is its minimum distance?`,
+      answer: { type: "number", int: true, value: (p) => p.n - p.k + 1, traps: [{ value: (p) => p.n - p.k, say: "Two different polynomials of degree less than k agree in at most k − 1 places, not k." }] },
+      hints: [T`Two different message polynomials have a nonzero difference of degree less than $k$. How many roots can it have?`],
+      solution: (p) => T`Different codewords agree in at most $k - 1 = ${p.k - 1}$ positions, so they differ in at least $${p.n} - ${p.k - 1} = ${p.n - p.k + 1}$. That meets the Singleton bound exactly.${p.n === 255 && p.k === 223 ? " This [255, 223] code is the one used on CDs and in deep-space communication." : ""}`,
+      takeaway: "Reed–Solomon codes have distance n − k + 1, the best possible.",
+      followups: [
+        {
+          id: "rs-errors",
+          title: "How many errors?",
+          teaser: "Turn distance into corrections.",
+          level: 1,
+          prompt: () => T`How many symbol errors can this code correct?`,
+          answer: { type: "number", int: true, value: (p) => Math.floor((p.n - p.k) / 2), traps: [{ value: (p) => p.n - p.k, say: "That's the number of erasures it can fill in." }] },
+          hints: [T`$\lfloor (d - 1)/2 \rfloor$ with $d = n - k + 1$.`],
+          solution: (p) => T`$\lfloor(${p.n - p.k + 1} - 1)/2\rfloor = ${Math.floor((p.n - p.k) / 2)}$ errors, or $${p.n - p.k}$ erasures. Each error costs two check symbols, one to find it and one to fix it.`,
+          takeaway: "Each corrected error costs two redundant symbols.",
+        },
+      ],
+    },
+
+    {
+      id: "hadamard",
+      title: "The Hadamard code",
+      level: 2,
+      gen: (r) => ({ k: r.pick([8, 10, 16]) }),
+      prompt: (p) => T`The Hadamard code encodes $x \in \{0, 1\}^{${p.k}}$ as the list of all $2^{${p.k}}$ parities $\langle x, a\rangle \bmod 2$, one for each $a \in \{0, 1\}^{${p.k}}$. What is its minimum distance?`,
+      answer: { type: "number", int: true, value: (p) => 2 ** (p.k - 1), traps: [{ value: (p) => p.k, say: "The codewords are 2^k bits long, and different messages differ in a constant fraction of them." }] },
+      hints: [T`The code is linear, so look at the weight of the codeword of a nonzero $x$.`, T`For $x \ne 0$, $\langle x, a\rangle$ is $1$ for exactly half of all $a$.`],
+      solution: (p) => T`For $x \ne 0$ the parity $\langle x, a\rangle$ is a nonconstant linear function of $a$, so it's $1$ for exactly half of the $2^{${p.k}}$ choices. The distance is $2^{${p.k - 1}} = ${comma(2 ** (p.k - 1))}$, relative distance $\tfrac12$, the best possible for binary codes with many codewords. The price is the rate, only $${p.k}/2^{${p.k}}$.`,
+      takeaway: "The Hadamard code has relative distance 1/2 and exponentially small rate.",
+      followups: [
+        {
+          id: "hadamard-local",
+          title: "Decoding with two queries",
+          teaser: "Recover one bit from a corrupted codeword.",
+          level: 2,
+          gen: (r, parent) => ({ ...parent, delta: r.pick([0.05, 0.1, 0.02]) }),
+          prompt: (p) => T`A Hadamard codeword has a $${p.delta}$ fraction of its positions corrupted. To recover $\langle x, a\rangle$, pick a uniform $b$ and output the XOR of the received bits at positions $a + b$ and $b$. At most what is the probability that the answer is wrong?`,
+          answer: { type: "number", value: (p) => 2 * p.delta, traps: [{ value: (p) => p.delta, say: "Two positions are queried, and either one could be corrupted." }] },
+          hints: [T`$\langle x, a + b\rangle \oplus \langle x, b\rangle = \langle x, a\rangle$. The answer can only be wrong if one of the two queried positions is corrupted.`, T`Each queried position is uniformly random on its own.`],
+          solution: (p) => T`Each of $a + b$ and $b$ is a uniform position, so each is corrupted with probability $${p.delta}$, and by a union bound the answer is wrong with probability at most $${2 * p.delta}$. This is local decoding. Any single bit of the message, or any parity of it, is recoverable from just two queries, which is the seed of linearity testing and PCPs.`,
+          takeaway: "The Hadamard code is locally decodable with two queries.",
+        },
+      ],
+    },
+
+    {
+      id: "gv",
+      title: "How good can binary codes be?",
+      level: 2,
+      prompt: () => T`Random linear binary codes with relative distance $\delta = d/n$ achieve rate $1 - H(\delta)$, where $H$ is the binary entropy, and $H(0.11) \approx \tfrac12$. To send $1{,}000$ message bits with relative distance $0.11$, about how long are the codewords?`,
+      answer: { type: "number", approx: true, value: () => 2000, traps: [{ value: () => 1000 / 0.89, say: "That's what the Singleton bound would allow, and binary codes can't reach it." }] },
+      hints: [T`The rate is $k/n = 1 - H(0.11) \approx \tfrac12$.`],
+      solution: () => T`Rate $\tfrac12$ means $n = 2k = 2{,}000$. So at the cost of doubling the length, the codewords pairwise differ in at least $11\%$ of their positions, which lets the decoder fix any $5\%$ of the bits. Whether binary codes can beat $1 - H(\delta)$ is a famous open problem.`,
+      takeaway: "Random binary codes achieve rate 1 − H(δ), the Gilbert–Varshamov bound.",
+      followups: [
+        {
+          id: "gv-singleton",
+          title: "What Singleton would allow",
+          teaser: "A bound that binary codes can't meet.",
+          level: 2,
+          prompt: () => T`The Singleton bound $d \le n - k + 1$ says the rate is at most about $1 - \delta$. What rate would it allow for $\delta = 0.11$?`,
+          answer: { type: "number", value: () => 0.89 },
+          hints: [T`$k/n \le 1 - d/n + 1/n \approx 1 - \delta$.`],
+          solution: () => T`About $0.89$, far above the $0.5$ that random binary codes get. Reed–Solomon codes do reach $1 - \delta$, but only with alphabets as large as $n$. Over bits, the best known upper bounds, by linear programming, stay well below Singleton.`,
+          takeaway: "Large alphabets make Singleton reachable. Binary codes pay for small symbols.",
+        },
+      ],
+    },
+  ],
+};
