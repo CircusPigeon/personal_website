@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats, div } from "../widgets.js?v=7c67378f413e";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats, div } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -196,7 +196,7 @@ export default {
     {
       id: "coins",
       title: "Twelve coins and a balance",
-      level: 2,
+      level: 3,
       gen: (r) => ({ n: r.pick([12, 13, 39]) }),
       prompt: (p) => T`Among $${p.n}$ coins one is fake, either heavier or lighter than the others. With a balance scale (three outcomes per weighing), you must identify the fake <b>and</b> whether it is heavy or light. What lower bound on the number of weighings does counting give?`,
       answer: { type: "number", int: true, value: (p) => Math.ceil(Math.log(2 * p.n) / Math.log(3) - 1e-12) },

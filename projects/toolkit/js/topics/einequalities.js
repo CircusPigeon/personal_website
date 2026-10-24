@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=7c67378f413e";
-import { pow10, fromLog10 } from "../viz/tails.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls, div } from "../widgets.js?v=7c67378f413e";
+import { choose, rng as makeRng } from "../num.js?v=9d583993a722";
+import { pow10, fromLog10 } from "../viz/tails.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls, div } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -178,7 +178,7 @@ export default {
     {
       id: "secretary",
       title: "The secretary problem",
-      level: 2,
+      level: 3,
       prompt: () => T`$n$ candidates arrive in random order. You see their relative ranks and must hire or reject each on the spot. The strategy is to reject the first $r$ candidates, then hire the first one better than all of them. With $r = xn$, the success probability is about $x\ln(1/x)$ for large $n$. What is the best possible success probability as $n \to \infty$?`,
       answer: { type: "number", approx: true, tol: 0.003, value: () => 1 / Math.E },
       hints: [
@@ -246,7 +246,7 @@ export default {
     {
       id: "growth-trap",
       title: "A bet that loses almost surely",
-      level: 2,
+      level: 3,
       prompt: () => T`Each round your wealth is multiplied by $1.5$ or by $0.6$, with equal probability. The expected multiplier is $1.05 > 1$. After many rounds, what happens to your wealth in a typical run?`,
       answer: { type: "choice", options: () => ["It grows like 1.05 per round", "It stays roughly constant", "It shrinks toward 0", "It oscillates without trend"], correct: () => 2, why: [T`That's the expectation, which is driven by rare lucky runs. What's the typical outcome? Look at $\log$ of the wealth.`, T`Compute the expected log-multiplier.`, null, T`Log-wealth is a random walk with drift. Compute the drift.`] },
       hints: [

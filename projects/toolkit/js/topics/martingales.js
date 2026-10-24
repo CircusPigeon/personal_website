@@ -1,8 +1,8 @@
-import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats, div } from "../widgets.js?v=7c67378f413e";
+import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats, div } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 

@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=7c67378f413e";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=7c67378f413e";
-import { tex, escapeHtml } from "./tex.js?v=7c67378f413e";
-import { store, progress } from "./store.js?v=7c67378f413e";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=9d583993a722";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=9d583993a722";
+import { tex, escapeHtml } from "./tex.js?v=9d583993a722";
+import { store, progress } from "./store.js?v=9d583993a722";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -168,6 +168,9 @@ function renderTopic(t, tab) {
   }
 }
 
+// A topic's problems from easiest to trickiest, keeping file order within a level.
+const byLevel = (t) => t.problems.map((pr, i) => ({ pr, i })).sort((a, b) => (a.pr.level || 2) - (b.pr.level || 2) || a.i - b.i).map((x) => x.pr);
+
 function renderProblemList(t, body) {
   const prog = progress();
   body.innerHTML = `
@@ -175,7 +178,7 @@ function renderProblemList(t, body) {
       <p>Green means solved without a hint, amber means solved with a hint or after a wrong multiple-choice pick, and grey means the solution was shown.</p>
       <a class="btn primary small" href="#/go/${t.id}">Work through all ${ICONS.arrow}</a>
     </div>
-    <div class="prob-list">${t.problems.map((pr) => `
+    <div class="prob-list">${byLevel(t).map((pr) => `
       <a class="prob-row" href="#/t/${t.id}/p/${pr.id}">
         ${statusIcon(prog[keyOf(t, pr)])}
         <span><span class="pr-title">${tex(pr.title)}</span><br><span class="pr-sub">${(pr.followups || []).length ? `${pr.followups.length} follow-up${pr.followups.length > 1 ? "s" : ""}` : "no follow-ups"}</span></span>
@@ -187,11 +190,12 @@ function renderProblemList(t, body) {
 // ------------------------------------------------------------ single problem
 
 function renderSingle(t, probId, seed) {
-  const idx = t.problems.findIndex((pr) => pr.id === probId);
+  const order = byLevel(t);
+  const idx = order.findIndex((pr) => pr.id === probId);
   if (idx < 0) return renderTopic(t, "problems");
-  const pr = t.problems[idx];
+  const pr = order[idx];
   setTitle(pr.title.replace(/\$/g, ""));
-  const next = t.problems[idx + 1];
+  const next = order[idx + 1];
   screen.innerHTML = `
     <nav class="crumbs"><a href="#/">Topics</a><span>›</span><a href="#/t/${t.id}">${tex(t.name)}</a><span>›</span><a href="#/t/${t.id}/problems">Problems</a></nav>
     <div id="phost"></div>

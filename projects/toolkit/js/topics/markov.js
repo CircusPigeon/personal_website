@@ -1,8 +1,8 @@
-import { choose } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls } from "../widgets.js?v=7c67378f413e";
+import { choose } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -204,7 +204,7 @@ export default {
     {
       id: "restarts",
       title: "Restart, or keep waiting?",
-      level: 2,
+      level: 3,
       gen: (r) => {
         const T0 = r.pick([5, 10, 20]);
         const ratio = r.pick([6, 10]); // short tables; at 8 the integer optimum equals e^{-B/(eT)} to 0.05%

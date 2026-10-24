@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats } from "../widgets.js?v=7c67378f413e";
-import { pow10, fromLog10 } from "../viz/tails.js?v=7c67378f413e";
+import { binomTailGE, binomLogPmf } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats } from "../widgets.js?v=9d583993a722";
+import { pow10, fromLog10 } from "../viz/tails.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -315,7 +315,7 @@ export default {
     {
       id: "pairwise",
       title: "Pairwise-independent coin flips",
-      level: 2,
+      level: 3,
       gen: (r) => ({ k: r.pick([8, 10, 16, 20]) }),
       prompt: (p) => T`Pick a uniformly random seed $s \in \{0,1\}^{${p.k}}$. For each of the $n = 2^{${p.k}} - 1$ nonzero vectors $a \in \{0,1\}^{${p.k}}$, output the bit $b_a = \langle s, a\rangle \bmod 2$. Each $b_a$ is a fair coin and any two are independent. What is the probability that all $n$ output bits are $0$?`,
       answer: { type: "number", tol: 0.001, value: (p) => 2 ** -p.k, traps: [{ value: (p) => 2 ** -(2 ** p.k - 1), say: "That would be right for fully independent bits. These are only pairwise independent." }] },

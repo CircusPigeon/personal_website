@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=7c67378f413e";
-import { controls, div } from "../widgets.js?v=7c67378f413e";
+import { rng as makeRng } from "../num.js?v=9d583993a722";
+import { controls, div } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -322,7 +322,7 @@ export default {
     {
       id: "busybeaver",
       title: "The busy beaver",
-      level: 2,
+      level: 3,
       prompt: () => T`Let $S(n)$ be the largest number of steps that any halting $n$-state, $2$-symbol Turing machine takes when started on a blank tape. The known values start $1, 6, 21, 107, 47{,}176{,}870$. Which is true?`,
       answer: {
         type: "choice",

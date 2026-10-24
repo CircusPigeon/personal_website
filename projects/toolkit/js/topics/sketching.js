@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=7c67378f413e";
-import { fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats } from "../widgets.js?v=7c67378f413e";
+import { rng as makeRng } from "../num.js?v=9d583993a722";
+import { fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 const bloomFP = (b, k) => Math.pow(1 - Math.exp(-k / b), k);
@@ -269,7 +269,7 @@ export default {
     {
       id: "morris",
       title: "Counting to a billion in a byte",
-      level: 2,
+      level: 3,
       gen: (r) => ({ n: r.pick([1000, 1000000]) }),
       prompt: (p) => T`A Morris counter stores a small integer $X$, starting at $0$. On each increment, $X$ goes up by $1$ with probability $2^{-X}$. After $n = ${comma(p.n)}$ increments, what is $\E\big[2^X\big]$?`,
       answer: { type: "number", value: (p) => p.n + 1, traps: [{ value: (p) => Math.log2(p.n), say: T`That's roughly the typical value of $X$. The question asks for $\E[2^X]$.` }] },

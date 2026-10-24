@@ -1,9 +1,9 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats, div, animate } from "../widgets.js?v=7c67378f413e";
-import { GRAPHS, drawGraph } from "../viz/graphs.js?v=7c67378f413e";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats, div, animate } from "../widgets.js?v=9d583993a722";
+import { GRAPHS, drawGraph } from "../viz/graphs.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -200,7 +200,7 @@ export default {
     {
       id: "knight",
       title: "A knight's random tour",
-      level: 2,
+      level: 3,
       prompt: () => T`A knight starts in a corner of an $8\times 8$ chessboard and moves to a uniformly random legal square each turn. What is the expected number of moves until it first returns to that corner?`,
       answer: { type: "number", tol: 0.001, value: () => chessReturn("knight") },
       hints: [
@@ -360,7 +360,7 @@ export default {
     {
       id: "last-vertex",
       title: "The last vertex on the cycle",
-      level: 2,
+      level: 3,
       gen: (r) => ({ n: r.pick([6, 10, 20]) }),
       prompt: (p) => T`A random walk starts at vertex $0$ of the cycle $C_{${p.n}}$ and runs until every vertex has been visited. What is the probability that vertex $1$, a neighbour of the start, is the last vertex visited?`,
       answer: { type: "number", tol: 0.002, value: (p) => 1 / (p.n - 1), traps: [{ value: () => 0, say: "It's adjacent, but the walk might go the other way round first." }] },

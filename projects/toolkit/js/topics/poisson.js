@@ -1,8 +1,8 @@
-import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats } from "../widgets.js?v=7c67378f413e";
+import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -295,7 +295,7 @@ export default {
     {
       id: "triangle-free",
       title: "A triangle-free random graph",
-      level: 2,
+      level: 3,
       gen: (r) => ({ c: r.pick([1, 1.5, 2, 3]) }),
       prompt: (p) => T`In $G(n, p)$ with $p = ${p.c}/n$ and $n$ very large, what is the limiting probability that the graph contains no triangle?`,
       answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.exp(-(p.c ** 3) / 6) },

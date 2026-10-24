@@ -1,7 +1,7 @@
-import { popcount } from "../num.js?v=7c67378f413e";
-import { fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { controls, stats, div } from "../widgets.js?v=7c67378f413e";
+import { popcount } from "../num.js?v=9d583993a722";
+import { fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { controls, stats, div } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -229,7 +229,7 @@ export default {
     {
       id: "samples",
       title: "How many random points?",
-      level: 2,
+      level: 3,
       gen: (r) => r.pick([{ n: 100, inv: 10 }, { n: 50, inv: 10 }, { n: 200, inv: 10 }, { n: 100, inv: 20 }]),
       prompt: (p) => T`Draw $m$ uniform random points of $\{0,1\}^{${p.n}}$. For each fixed nonempty $S$, Hoeffding's inequality says the sample's bias exceeds $\eps$ in absolute value with probability at most $2e^{-\eps^2m/2}$. With $\eps = ${fmt(1 / p.inv, 3)}$, roughly how large must $m$ be for a union bound over all $2^{${p.n}} - 1$ tests to show the sample is $\eps$-biased with positive probability?`,
       answer: {

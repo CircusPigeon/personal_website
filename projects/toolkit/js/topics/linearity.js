@@ -1,8 +1,8 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats } from "../widgets.js?v=7c67378f413e";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -376,7 +376,7 @@ export default {
     {
       id: "maxsat",
       title: "How small can an unsatisfiable formula be?",
-      level: 2,
+      level: 3,
       prompt: () => T`A 3-CNF formula has $m$ clauses, each an OR of exactly three literals on three distinct variables. A uniformly random assignment satisfies each clause with probability $7/8$. What is the smallest $m$ for which such a formula can be unsatisfiable?`,
       answer: { type: "number", int: true, value: () => 8 },
       hints: [

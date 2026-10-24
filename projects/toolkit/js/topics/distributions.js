@@ -1,8 +1,8 @@
-import { harmonic, normalTail, rng as makeRng } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats, div } from "../widgets.js?v=7c67378f413e";
+import { harmonic, normalTail, rng as makeRng } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats, div } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -224,7 +224,7 @@ export default {
     {
       id: "bus",
       title: "Waiting for the bus",
-      level: 2,
+      level: 3,
       gen: (r) => ({ g: r.pick([10, 12, 15, 20]) }),
       prompt: (p) => T`Buses arrive at a stop as a Poisson process, on average once every $${p.g}$ minutes. You arrive at the stop at a uniformly random time, independent of the buses. What is your expected wait in minutes?`,
       answer: { type: "number", tol: 0.005, value: (p) => p.g, traps: [{ value: (p) => p.g / 2, say: "That's right for buses on a fixed schedule. Poisson gaps are random, and you tend to land in long ones." }] },
@@ -299,7 +299,7 @@ export default {
     {
       id: "hh",
       title: "HH versus HT",
-      level: 2,
+      level: 3,
       prompt: () => T`You flip a fair coin until you see two heads in a row. What is the expected number of flips?`,
       answer: { type: "number", tol: 0.001, value: () => 6, traps: [{ value: () => 4, say: "That's the answer for HT. Does HH behave the same way?" }] },
       hints: [
@@ -385,7 +385,7 @@ export default {
     {
       id: "uniform-sum",
       title: "Add uniforms until you pass 1",
-      level: 2,
+      level: 3,
       prompt: () => T`Draw independent $\Unif[0,1]$ numbers until their sum exceeds $1$. What is the expected number of draws?`,
       answer: { type: "number", tol: 0.001, value: () => Math.E, traps: [{ value: () => 2, say: T`$2$ draws have mean sum $1$, but the stopping rule isn't "until the mean passes 1".` }] },
       hints: [

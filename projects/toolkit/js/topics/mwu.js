@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=7c67378f413e";
-import { fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats } from "../widgets.js?v=7c67378f413e";
+import { rng as makeRng } from "../num.js?v=9d583993a722";
+import { fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
@@ -285,7 +285,7 @@ export default {
     {
       id: "game",
       title: "Rock, paper, scissors with a bonus",
-      level: 2,
+      level: 3,
       prompt: () => T`Play rock, paper, scissors, except that winning with rock pays $2$ instead of $1$. Other wins pay $1$, the loser pays what the winner gets, and ties pay $0$. Both players play the equilibrium. How often does each player throw rock?`,
       answer: { type: "number", value: () => 0.25, traps: [{ value: () => 1 / 3, say: "That's ordinary rock, paper, scissors. The bonus changes the equilibrium, and not in the obvious direction." }] },
       hints: [T`In equilibrium your mix $(r, p, s)$ must leave the opponent indifferent between rock, paper and scissors.`, T`Against your mix, the opponent's rock earns $2s - p$, paper earns $r - s$ and scissors earns $p - 2r$. Set them equal, with $r + p + s = 1$.`],

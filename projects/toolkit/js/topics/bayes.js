@@ -1,8 +1,8 @@
-import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats } from "../widgets.js?v=7c67378f413e";
+import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -376,7 +376,7 @@ export default {
     {
       id: "monty",
       title: "Monty Hall with a lazy host",
-      level: 2,
+      level: 3,
       gen: (r) => ({ q: r.pick([1, 1 / 3, 2 / 3]) }), // q = 1/2 is the classic 2/3 case
       prompt: (p) => T`You pick door 1 of three, and one door hides a car. The host, who knows where it is, always opens a door with a goat that you didn't pick. When he has a choice (the car is behind your door), he opens door 3 with probability $${qText(p.q)}$. He opens door 3. What is the probability that the car is behind door 2?`,
       answer: { type: "number", tol: 0.002, value: (p) => 1 / (1 + p.q), traps: [{ value: () => 2 / 3, say: "That's the classic answer, which assumes the host picks uniformly when he has a choice." }] },

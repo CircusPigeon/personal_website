@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=7c67378f413e";
-import { fmt } from "../format.js?v=7c67378f413e";
-import { curves } from "../viz/pics.js?v=7c67378f413e";
-import { controls, stats, div } from "../widgets.js?v=7c67378f413e";
+import { rng as makeRng } from "../num.js?v=9d583993a722";
+import { fmt } from "../format.js?v=9d583993a722";
+import { curves } from "../viz/pics.js?v=9d583993a722";
+import { controls, stats, div } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -191,7 +191,7 @@ export default {
     {
       id: "gram",
       title: "Equally spaced unit vectors",
-      level: 2,
+      level: 3,
       gen: (r) => ({ k: r.pick([3, 4, 5, 10]) }),
       prompt: (p) => T`You want $${p.k}$ unit vectors, in any dimension, with every pair having the same inner product $c$. What is the smallest possible $c$?`,
       answer: { type: "number", value: (p) => -1 / (p.k - 1), traps: [{ value: () => -1, say: "Only two vectors can be antipodal. With three or more, they can't all point away from each other." }] },

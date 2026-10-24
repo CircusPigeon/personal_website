@@ -1,7 +1,7 @@
-import { walsh, popcount } from "../num.js?v=7c67378f413e";
-import { fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { controls, stats, div } from "../widgets.js?v=7c67378f413e";
+import { walsh, popcount } from "../num.js?v=9d583993a722";
+import { fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { controls, stats, div } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 
@@ -230,7 +230,7 @@ export default {
     {
       id: "bonami",
       title: "A fourth moment",
-      level: 2,
+      level: 3,
       gen: (r) => ({ n: r.pick([5, 10, 20]) }),
       prompt: (p) => T`Let $x_1, \dots, x_{${p.n}}$ be independent uniform $\pm1$ bits and $f = x_1 + \dots + x_{${p.n}}$. What is $\E\big[f^4\big]$?`,
       answer: { type: "number", int: true, value: (p) => 3 * p.n * p.n - 2 * p.n, traps: [{ value: (p) => p.n * p.n, say: T`That's $\E[f^2]^2$. The fourth moment also counts terms like $x_i^2x_j^2$ in several orders.` }, { value: (p) => 3 * p.n * p.n, say: "Close. The terms with i = j are counted three times in 3n²." }] },

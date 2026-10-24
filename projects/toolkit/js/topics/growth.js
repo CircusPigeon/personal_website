@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=7c67378f413e";
-import { fmtTex as N, fmt } from "../format.js?v=7c67378f413e";
-import { chart } from "../plot.js?v=7c67378f413e";
-import { curves, pairedBars } from "../viz/pics.js?v=7c67378f413e";
-import { div } from "../widgets.js?v=7c67378f413e";
+import { harmonic, lfact, logChoose } from "../num.js?v=9d583993a722";
+import { fmtTex as N, fmt } from "../format.js?v=9d583993a722";
+import { chart } from "../plot.js?v=9d583993a722";
+import { curves, pairedBars } from "../viz/pics.js?v=9d583993a722";
+import { div } from "../widgets.js?v=9d583993a722";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -431,7 +431,7 @@ export default {
     {
       id: "stack",
       title: "Stacking blocks over the edge",
-      level: 2,
+      level: 3,
       gen: (r) => ({ over: r.pick([2, 3]) }),
       prompt: (p) => T`Stacking identical blocks of length $1$, one per level, the best overhang with $n$ blocks is $\frac12 H_n$ (block $k$ from the top sticks out $\frac{1}{2k}$ beyond the one below). How many blocks do you need for an overhang of $${p.over}$ block lengths? Use $H_n \approx \ln n + 0.577$. Being off by a couple is fine.`,
       answer: { type: "number", approx: true, int: true, slack: 2, value: (p) => { let n = 0, h = 0; while (h < 2 * p.over) { n++; h += 1 / n; } return n; } },
