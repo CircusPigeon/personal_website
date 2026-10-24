@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=fa87f56ff7a6";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=fa87f56ff7a6";
-import { tex, escapeHtml } from "./tex.js?v=fa87f56ff7a6";
-import { store, progress } from "./store.js?v=fa87f56ff7a6";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=7c67378f413e";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=7c67378f413e";
+import { tex, escapeHtml } from "./tex.js?v=7c67378f413e";
+import { store, progress } from "./store.js?v=7c67378f413e";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -172,7 +172,7 @@ function renderProblemList(t, body) {
   const prog = progress();
   body.innerHTML = `
     <div class="prob-list-head">
-      <p>Green means solved on the first try, amber means solved with hints or retries, and grey means the solution was shown.</p>
+      <p>Green means solved without a hint, amber means solved with a hint or after a wrong multiple-choice pick, and grey means the solution was shown.</p>
       <a class="btn primary small" href="#/go/${t.id}">Work through all ${ICONS.arrow}</a>
     </div>
     <div class="prob-list">${t.problems.map((pr) => `
@@ -417,8 +417,8 @@ function renderSummary() {
   screen.innerHTML = `
     <section class="card summary">
       <p class="eyebrow">${escapeHtml(set.title || "Practice")}</p>
-      <div><span class="big">${solved}</span> <span class="of">/ ${n} first try</span></div>
-      <p class="muted">${hinted ? `${hinted} more with hints or retries. ` : ""}${skipped ? `${skipped} skipped. ` : ""}Revisit any of them below. Follow-ups stay available on each problem's page.</p>
+      <div><span class="big">${solved}</span> <span class="of">/ ${n} without help</span></div>
+      <p class="muted">${hinted ? `${hinted} more with a hint or a second pick. ` : ""}${skipped ? `${skipped} skipped. ` : ""}Revisit any of them below. Follow-ups stay available on each problem's page.</p>
       <ul class="recap">${set.items.map((it, k) => `
         <li>${statusIcon(set.results[k])}<span><a href="#/t/${it.t.id}/p/${it.pr.id}">${tex(it.pr.title)}</a><br><span class="rt">${tex(it.t.name)}</span></span>${levelDots(it.pr.level || 2)}</li>`).join("")}
       </ul>

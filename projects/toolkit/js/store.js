@@ -20,7 +20,7 @@ export const store = {
   },
 };
 
-// Progress per problem: "solved" (first try, no hints) > "hinted" > "revealed".
+// Progress per problem: "solved" (no hints, and multiple choice right on the first pick) > "hinted" > "revealed".
 const RANK = { revealed: 1, hinted: 2, solved: 3 };
 
 export function progress() {

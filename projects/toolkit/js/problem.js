@@ -8,12 +8,12 @@
 //           | { type: "choice", options(p), correct(p), why: [..] or why(p) => [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=fa87f56ff7a6";
-import { evaluate } from "./expr.js?v=fa87f56ff7a6";
-import { fmt } from "./format.js?v=fa87f56ff7a6";
-import { rng } from "./num.js?v=fa87f56ff7a6";
-import { record } from "./store.js?v=fa87f56ff7a6";
-import { isRight, isClose } from "./grade.js?v=fa87f56ff7a6";
+import { tex, escapeHtml } from "./tex.js?v=7c67378f413e";
+import { evaluate } from "./expr.js?v=7c67378f413e";
+import { fmt } from "./format.js?v=7c67378f413e";
+import { rng } from "./num.js?v=7c67378f413e";
+import { record } from "./store.js?v=7c67378f413e";
+import { isRight, isClose } from "./grade.js?v=7c67378f413e";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };
@@ -172,9 +172,11 @@ export function mountProblem(host, opts) {
     else hintBtn.textContent = hintLabel();
   }
 
-  // Right on the first try is green. After a wrong answer or a hint it is amber, and says why.
-  const correctMsg = () => (attempts > 0 ? "<b>Correct</b>, though not on the first try."
-    : hintsUsed > 0 ? `<b>Correct</b>, with ${hintsUsed === 1 ? "a hint" : "hints"}.` : "<b>Correct.</b>");
+  // Green unless a hint was used, or a multiple-choice pick was wrong first (retrying
+  // among a few options is close to guessing). Typed answers can be retried freely.
+  const isLate = () => hintsUsed > 0 || (ans.type === "choice" && attempts > 0);
+  const correctMsg = () => (hintsUsed > 0 ? `<b>Correct</b>, with ${hintsUsed === 1 ? "a hint" : "hints"}.`
+    : ans.type === "choice" && attempts > 0 ? "<b>Correct</b>, though not on the first pick." : "<b>Correct.</b>");
 
   function check() {
     if (done) return;
@@ -183,7 +185,7 @@ export function mountProblem(host, opts) {
     if (ev.error) { say("wrong", `I can't read that (${escapeHtml(ev.error)}).`); return; }
     const v = ev.value;
     if (isRight(ans, v, p, input.value)) {
-      const late = attempts > 0 || hintsUsed > 0;
+      const late = isLate();
       field.classList.add(late ? "late" : "right");
       say(late ? "late" : "right", `${correctMsg()} ${ans.int ? "" : `The answer is ${showAnswer(ans, p)}.`}`);
       finish(late ? "hinted" : "solved");
@@ -208,7 +210,7 @@ export function mountProblem(host, opts) {
   function pick(i, btn) {
     if (done) return;
     if (i === ans.correct(p)) {
-      const late = attempts > 0 || hintsUsed > 0;
+      const late = isLate();
       btn.classList.add(late ? "late" : "right");
       say(late ? "late" : "right", correctMsg());
       finish(late ? "hinted" : "solved");
