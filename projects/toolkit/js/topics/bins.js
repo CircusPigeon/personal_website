@@ -1,9 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=88aa540b384f";
-import { fmtTex as N, fmt } from "../format.js?v=88aa540b384f";
-import { chart } from "../plot.js?v=88aa540b384f";
-import { curves, pairedBars } from "../viz/pics.js?v=88aa540b384f";
-import { controls, stats } from "../widgets.js?v=88aa540b384f";
-import { pow10, fromLog10 } from "../viz/tails.js?v=88aa540b384f";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=1a1da24d89eb";
+import { fmtTex as N, fmt } from "../format.js?v=1a1da24d89eb";
+import { chart } from "../plot.js?v=1a1da24d89eb";
+import { curves, pairedBars } from "../viz/pics.js?v=1a1da24d89eb";
+import { controls, stats } from "../widgets.js?v=1a1da24d89eb";
+import { pow10, fromLog10 } from "../viz/tails.js?v=1a1da24d89eb";
 
 const T = String.raw;
 
@@ -88,7 +88,7 @@ export default {
         title: "Why the maximum load is ln n / ln ln n",
         body: T`A given bin gets at least $k$ balls with probability about $\Pr[\Poi(1) \ge k] \approx \frac{1}{e\,k!}$. By the union bound, some bin gets $k$ balls with probability at most $n/k!$, which is small once $k! \gg n$. That means $k\ln k \gtrsim \ln n$, so $k \approx \ln n/\ln\ln n$. Conversely, near that $k$ the expected number of bins with load $k$ is large, and a second moment argument (or Poissonization) shows one exists.
 
-        It grows very slowly. For $n = 10^6$ the maximum load is usually $9$ or $10$, and for $n = 10^{12}$ only about $14$.`,
+        It grows very slowly. For $n = 10^6$ the maximum load is usually $9$, sometimes $8$ or $10$, and for $n = 10^{12}$ only about $14$.`,
       },
       {
         title: "The power of two choices",
@@ -426,7 +426,7 @@ export default {
       },
       hints: [
         T`A bin's load is approximately $\Poi(1)$. The expected number of bins with load at least $k$ is about $10^6\Pr[\Poi(1) \ge k]$.`,
-        T`$\Pr[\Poi(1) \ge 9] \approx 1.0\times 10^{-6}$ and $\Pr[\Poi(1) \ge 10] \approx 1.1 \times 10^{-7}$. Where does the expected count cross $1$?`,
+        T`$\Pr[\Poi(1) \ge 9] \approx 1.1\times 10^{-6}$ and $\Pr[\Poi(1) \ge 10] \approx 1.1 \times 10^{-7}$. Where does the expected count cross $1$?`,
       ],
       solution: () => {
         const n = 1e6;
@@ -445,7 +445,7 @@ export default {
           series: [{ label: "Pr[max load = k]", color: "var(--s1)", type: "bars", data }],
         });
       },
-      takeaway: T`The maximum load with $n$ balls in $n$ bins is $\Theta(\log n/\log\log n)$, which is 9 or 10 at a million.`,
+      takeaway: T`The maximum load with $n$ balls in $n$ bins is $\Theta(\log n/\log\log n)$, which is usually 9 at a million, sometimes 8 or 10.`,
       followups: [
         {
           id: "maxload-two",

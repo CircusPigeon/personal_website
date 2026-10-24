@@ -6,6 +6,10 @@ function trim(s) {
   return s.includes(".") && !s.includes("e") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
 }
 
+// toPrecision switches to exponent form when sig is smaller than the number of
+// integer digits, as in (150.3).toPrecision(2) = "1.5e+2". Spell those out.
+const prec = (x, sig) => { const s = x.toPrecision(sig); return s.includes("e") ? String(+s) : trim(s); };
+
 function split(x, sig) {
   let e = Math.floor(Math.log10(Math.abs(x)));
   let mant = +(x / Math.pow(10, e)).toPrecision(sig);
@@ -25,7 +29,7 @@ export function fmt(x, sig = 3) {
   }
   if (Number.isInteger(x)) return x.toLocaleString("en-US");
   if (a >= 1000) return Math.round(x).toLocaleString("en-US");
-  return trim(x.toPrecision(sig));
+  return prec(x, sig);
 }
 
 // TeX, e.g. 0.1370, 12{,}345, 3.727 \times 10^{-6}
@@ -39,7 +43,7 @@ export function fmtTex(x, sig = 4) {
   }
   if (Number.isInteger(x)) return x.toLocaleString("en-US").replace(/,/g, "{,}");
   if (a >= 1000) return (+x.toPrecision(sig + 1)).toLocaleString("en-US", { maximumFractionDigits: 2 }).replace(/,/g, "{,}");
-  return trim(x.toPrecision(sig));
+  return prec(x, sig);
 }
 
 // Fixed decimals, trimmed: fix(0.10, 3) = "0.1"

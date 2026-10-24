@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=88aa540b384f";
-import { fmtTex as N, fmt } from "../format.js?v=88aa540b384f";
-import { chart } from "../plot.js?v=88aa540b384f";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=88aa540b384f";
-import { stats } from "../widgets.js?v=88aa540b384f";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=1a1da24d89eb";
+import { fmtTex as N, fmt } from "../format.js?v=1a1da24d89eb";
+import { chart } from "../plot.js?v=1a1da24d89eb";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=1a1da24d89eb";
+import { stats } from "../widgets.js?v=1a1da24d89eb";
 
 const T = String.raw;
 
@@ -446,7 +446,7 @@ export default {
       solution: (p) => {
         const d = p.R / p.mu - 1, b = fullChernoff(p.mu, p.R), tr = poissonTailGE(p.mu, p.R);
         return T`With $1+\delta = ${p.R / p.mu}$,
-        $$\left(\frac{e^{${d}}}{${p.R / p.mu}^{${p.R / p.mu}}}\right)^{${p.mu}} = e^{-${p.mu}}\left(\frac{${p.mu}e}{${p.R}}\right)^{${p.R}} \approx ${N(b)}.$$
+        $$\left(\frac{e^{${d}}}{${p.R / p.mu}^{${p.R / p.mu}}}\right)^{${p.mu}} = e^{-${p.mu}}\left(\frac{${p.mu === 1 ? "" : p.mu}e}{${p.R}}\right)^{${p.R}} \approx ${N(b)}.$$
         When $X$ is a sum of many tiny Bernoullis it is essentially $\Poi(${p.mu})$, whose exact tail is $${N(tr)}$. The crude form $2^{-${p.R}} = ${N(Math.pow(2, -p.R))}$ is valid but weak. The tempting $e^{-\delta^2\mu/3} = ${N(Math.exp((-d * d * p.mu) / 3))}$ is <i>smaller than the truth</i>, because it simply does not hold for $\delta > 1$.`;
       },
       visual: (el, p) => {

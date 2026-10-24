@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=88aa540b384f";
-import { fmtTex as N, fmt } from "../format.js?v=88aa540b384f";
-import { chart } from "../plot.js?v=88aa540b384f";
-import { curves, pairedBars } from "../viz/pics.js?v=88aa540b384f";
-import { controls, div } from "../widgets.js?v=88aa540b384f";
+import { lgamma, rng as makeRng } from "../num.js?v=1a1da24d89eb";
+import { fmtTex as N, fmt } from "../format.js?v=1a1da24d89eb";
+import { chart } from "../plot.js?v=1a1da24d89eb";
+import { curves, pairedBars } from "../viz/pics.js?v=1a1da24d89eb";
+import { controls, div } from "../widgets.js?v=1a1da24d89eb";
 
 const T = String.raw;
 
@@ -41,7 +41,7 @@ export default {
         <ul>
           <li>Each point has length $\sqrt d = 100$, give or take $0.7$.</li>
           <li>Each pair is at distance $\sqrt{2d} \approx 141.4$, give or take about $1$.</li>
-          <li>Each pair of directions is at $90°$, give or take $\frac{180°}{\pi\sqrt d} \approx 0.57°$. Over all half-million pairs, the worst is still within about $2.5°$ of perpendicular.</li>
+          <li>Each pair of directions is at $90°$, give or take $\frac{180°}{\pi\sqrt d} \approx 0.57°$. Over all half-million pairs, the worst is still within about $3°$ of perpendicular.</li>
         </ul>
 
         So the nearest and the farthest neighbour of a point are at nearly the same distance, within about $5\%$ of each other. "Find the nearest point" is nearly meaningless for random data in high dimension, and it only makes sense when the data has low-dimensional structure. JL says $1000$ points need only about $\frac{4\ln 1000}{0.005 - 0.0003} \approx 5900$ dimensions to keep all distances within $10\%$, whatever $d$ was.`,

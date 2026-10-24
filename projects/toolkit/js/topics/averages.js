@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=88aa540b384f";
-import { fmt } from "../format.js?v=88aa540b384f";
-import { chart } from "../plot.js?v=88aa540b384f";
-import { controls, stats, div } from "../widgets.js?v=88aa540b384f";
+import { rng as makeRng, normalPdf } from "../num.js?v=1a1da24d89eb";
+import { fmt, fmtTex } from "../format.js?v=1a1da24d89eb";
+import { chart } from "../plot.js?v=1a1da24d89eb";
+import { controls, stats, div } from "../widgets.js?v=1a1da24d89eb";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -169,7 +169,7 @@ export default {
       gen: (r) => ({ n: r.pick([400, 1600, 2500, 10000]) }),
       prompt: (p) => T`A poll asks $${comma(p.n)}$ random people a yes or no question, and about half say yes. What is the $95\%$ margin of error for the fraction saying yes? Give a fraction like $0.05$, or a percentage like 5%.`,
       answer: { type: "number", approx: true, value: (p) => 0.98 / Math.sqrt(p.n), traps: [{ value: (p) => 0.49 / Math.sqrt(p.n), say: "That's one standard error. The 95% margin is about two." }] },
-      hints: [T`Each answer is $0$ or $1$ with $\sigma \approx \tfrac12$.`, (p) => T`The standard error is $\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmt(0.5 / Math.sqrt(p.n), 3)}$. Multiply by about $2$.`],
+      hints: [T`Each answer is $0$ or $1$ with $\sigma \approx \tfrac12$.`, (p) => T`The standard error is $\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmtTex(0.5 / Math.sqrt(p.n), 3)}$. Multiply by about $2$.`],
       solution: (p) => T`The standard error is $\frac{0.5}{${Math.sqrt(p.n)}} = ${fmt(0.5 / Math.sqrt(p.n), 3)}$, and $1.96$ of them is about $${fmt(0.98 / Math.sqrt(p.n), 3)}$, so roughly $\pm${fmt(100 / Math.sqrt(p.n), 3)}$ percentage points. A handy rule is that the margin is about $1/\sqrt n$.`,
       takeaway: "A 50/50 poll of n people has a 95% margin of about 1/√n.",
       followups: [
@@ -206,7 +206,7 @@ export default {
           prompt: () => T`What is the standard deviation of the fraction of flips that came up heads?`,
           answer: { type: "number", value: (p) => 0.5 / Math.sqrt(p.n), traps: [{ value: (p) => 1 / Math.sqrt(p.n), say: "Each flip is 0 or 1 with standard deviation 1/2, not 1." }] },
           hints: [T`Each flip is $0$ or $1$, with standard deviation $\tfrac12$.`],
-          solution: (p) => T`$\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmt(0.5 / Math.sqrt(p.n), 3)}$. The number of excess heads grows like $\sqrt n$, but the fraction of heads closes in on $\tfrac12$.`,
+          solution: (p) => T`$\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmtTex(0.5 / Math.sqrt(p.n), 3)}$. The number of excess heads grows like $\sqrt n$, but the fraction of heads closes in on $\tfrac12$.`,
           takeaway: "Counts drift like √n while proportions settle like 1/√n.",
         },
       ],

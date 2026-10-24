@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=88aa540b384f";
-import { fmt } from "../format.js?v=88aa540b384f";
-import { chart } from "../plot.js?v=88aa540b384f";
-import { controls, stats, div } from "../widgets.js?v=88aa540b384f";
+import { rng as makeRng } from "../num.js?v=1a1da24d89eb";
+import { fmt } from "../format.js?v=1a1da24d89eb";
+import { chart } from "../plot.js?v=1a1da24d89eb";
+import { controls, stats, div } from "../widgets.js?v=1a1da24d89eb";
 
 const T = String.raw;
 
@@ -95,7 +95,7 @@ export default {
       T`The PCP theorem is the reason "constant-factor approximation" is a meaningful dividing line between problems.`,
     ],
     uses: [
-      T`<b>Approximation limits.</b> Clique can't be approximated within $n^{1 - \eps}$, set cover within $(1 - \eps)\ln n$, and vertex cover within $1.36$, unless $\cls{P} = \cls{NP}$.`,
+      T`<b>Approximation limits.</b> Unless $\cls{P} = \cls{NP}$, clique can't be approximated within $n^{1 - \eps}$, set cover within $(1 - \eps)\ln n$, and vertex cover within any factor below $\sqrt2$, by the 2-to-2 games theorem of Khot, Minzer and Safra.`,
       T`<b>The Unique Games Conjecture.</b> If it holds, the Goemans–Williamson $0.878$ algorithm for MAX-CUT and the factor $2$ for vertex cover are optimal.`,
       T`<b>Succinct arguments in cryptography.</b> PCPs and their interactive cousins are behind proof systems where a verifier checks a long computation by reading very little.`,
       T`<b>Property testing.</b> Local tests like linearity testing are the building blocks of PCPs, and they are useful on their own.`,

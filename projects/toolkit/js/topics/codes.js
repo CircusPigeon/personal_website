@@ -1,4 +1,4 @@
-import { controls, stats, div } from "../widgets.js?v=88aa540b384f";
+import { controls, stats, div } from "../widgets.js?v=1a1da24d89eb";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -50,7 +50,7 @@ export default {
         title: "Reed–Solomon codes from polynomials",
         body: T`Over a field $\F_q$ with $q \ge n$, treat the message $(m_0, \dots, m_{k-1})$ as the polynomial $m(x) = \sum_i m_ix^i$ of degree less than $k$, and send its values at $n$ distinct points $\alpha_1, \dots, \alpha_n$.
 
-        Two different messages give polynomials whose difference is nonzero with degree less than $k$, so it has at most $k - 1$ roots. The two codewords therefore agree in at most $k - 1$ positions and differ in at least $n - k + 1$. That meets the Singleton bound, so no code with the same $n$ and $k$ has larger distance. Erasures are easy too. Any $k$ surviving values determine $m$ by interpolation. Correcting errors takes more work, by the Berlekamp–Welch or Guruswami–Sudan algorithms, but it's efficient.`,
+        Two different messages give polynomials whose difference is nonzero with degree less than $k$, so it has at most $k - 1$ roots. The two codewords therefore agree in at most $k - 1$ positions and differ in at least $n - k + 1$. That meets the Singleton bound, so no code with the same $n$ and $k$ has larger distance. Erasures are easy too. Any $k$ surviving values determine $m$ by interpolation. Correcting errors takes more work, but the Berlekamp–Welch algorithm does it efficiently up to half the distance, and Guruswami–Sudan list decoding goes further.`,
       },
       {
         title: "Slips to watch for",
@@ -193,7 +193,7 @@ export default {
       prompt: (p) => T`A Reed–Solomon code sends messages of $k = ${p.k}$ symbols as codewords of $n = ${p.n}$ symbols, by evaluating a polynomial of degree less than $k$ at $n$ points. What is its minimum distance?`,
       answer: { type: "number", int: true, value: (p) => p.n - p.k + 1, traps: [{ value: (p) => p.n - p.k, say: "Two different polynomials of degree less than k agree in at most k − 1 places, not k." }] },
       hints: [T`Two different message polynomials have a nonzero difference of degree less than $k$. How many roots can it have?`],
-      solution: (p) => T`Different codewords agree in at most $k - 1 = ${p.k - 1}$ positions, so they differ in at least $${p.n} - ${p.k - 1} = ${p.n - p.k + 1}$. That meets the Singleton bound exactly.${p.n === 255 && p.k === 223 ? " This [255, 223] code is the one used on CDs and in deep-space communication." : ""}`,
+      solution: (p) => T`Different codewords agree in at most $k - 1 = ${p.k - 1}$ positions, so they differ in at least $${p.n} - ${p.k - 1} = ${p.n - p.k + 1}$. That meets the Singleton bound exactly.${p.n === 255 && p.k === 223 ? " This [255, 223] code is the deep-space standard, used since the Voyager missions." : ""}`,
       takeaway: "Reed–Solomon codes have distance n − k + 1, the best possible.",
       followups: [
         {

@@ -1,6 +1,6 @@
-import { fmt } from "../format.js?v=88aa540b384f";
-import { chart } from "../plot.js?v=88aa540b384f";
-import { controls, stats, div } from "../widgets.js?v=88aa540b384f";
+import { fmt } from "../format.js?v=1a1da24d89eb";
+import { chart } from "../plot.js?v=1a1da24d89eb";
+import { controls, stats, div } from "../widgets.js?v=1a1da24d89eb";
 
 const T = String.raw;
 
@@ -173,7 +173,7 @@ export default {
           prompt: (p) => T`For the same $f = (${p.v.join(", ")})$, what is $|\hat f(1)|^2$?`,
           answer: { type: "number", int: true, value: (p) => (p.v[0] - p.v[2]) ** 2 + (p.v[3] - p.v[1]) ** 2 },
           hints: [T`$\omega^{-x}$ takes the values $1, -i, -1, i$ for $x = 0, 1, 2, 3$.`, (p) => T`So $\hat f(1) = (${p.v[0]} - ${p.v[2]}) + i\,(${p.v[3]} - ${p.v[1]})$.`],
-          solution: (p) => T`$\hat f(1) = ${p.v[0]} - ${p.v[1]}i - ${p.v[2]} + ${p.v[3]}i = ${p.v[0] - p.v[2]} + ${p.v[3] - p.v[1]}i$, so $|\hat f(1)|^2 = ${(p.v[0] - p.v[2]) ** 2} + ${(p.v[3] - p.v[1]) ** 2} = ${(p.v[0] - p.v[2]) ** 2 + (p.v[3] - p.v[1]) ** 2}$.`,
+          solution: (p) => T`$\hat f(1) = ${p.v[0]} - ${p.v[1]}i - ${p.v[2]} + ${p.v[3]}i = ${p.v[0] - p.v[2]} ${p.v[3] - p.v[1] < 0 ? "-" : "+"} ${Math.abs(p.v[3] - p.v[1])}i$, so $|\hat f(1)|^2 = ${(p.v[0] - p.v[2]) ** 2} + ${(p.v[3] - p.v[1]) ** 2} = ${(p.v[0] - p.v[2]) ** 2 + (p.v[3] - p.v[1]) ** 2}$.`,
           takeaway: "For N = 4, f̂(1) = (f(0) − f(2)) + i (f(3) − f(1)).",
         },
         {
