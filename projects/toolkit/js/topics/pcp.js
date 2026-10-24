@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=cdeb9a6009d0";
-import { fmt } from "../format.js?v=cdeb9a6009d0";
-import { chart } from "../plot.js?v=cdeb9a6009d0";
-import { controls, stats, div } from "../widgets.js?v=cdeb9a6009d0";
+import { rng as makeRng } from "../num.js?v=8827effcbee7";
+import { fmt } from "../format.js?v=8827effcbee7";
+import { chart } from "../plot.js?v=8827effcbee7";
+import { controls, stats, div } from "../widgets.js?v=8827effcbee7";
 
 const T = String.raw;
 

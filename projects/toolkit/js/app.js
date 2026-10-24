@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=cdeb9a6009d0";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=cdeb9a6009d0";
-import { tex, escapeHtml } from "./tex.js?v=cdeb9a6009d0";
-import { store, progress } from "./store.js?v=cdeb9a6009d0";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=8827effcbee7";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=8827effcbee7";
+import { tex, escapeHtml } from "./tex.js?v=8827effcbee7";
+import { store, progress } from "./store.js?v=8827effcbee7";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -83,8 +83,8 @@ function renderHome() {
   const nFollow = TOPICS.reduce((s, t) => s + t.problems.reduce((a, pr) => a + (pr.followups || []).length, 0), 0);
   screen.innerHTML = `
     <section class="hero">
-      <p class="eyebrow">Problems for theory students</p>
-      <h1>The tools that papers use without comment, learned by using them.</h1>
+      <p class="eyebrow">Problems for CS theory students</p>
+      <h1>Learn the core tools of theory by solving problems.</h1>
       <p>Concentration bounds, distributions and their limits, estimation, asymptotics, random walks and spectra,
       Fourier analysis from Boolean functions to the FFT, information theory, online learning and sketching,
       linear and semidefinite programming, and complexity from decidability and NP-completeness to PCP.

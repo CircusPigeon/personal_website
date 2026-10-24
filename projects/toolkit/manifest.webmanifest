@@ -2,7 +2,7 @@
   "id": "/toolkit",
   "name": "Toolkit",
   "short_name": "Toolkit",
-  "description": "Worked problems, explanations and interactive plots for the probability, asymptotics, spectral and information-theory facts that theoretical computer science uses without comment.",
+  "description": "Worked problems, explanations and interactive plots for the core tools of theoretical computer science, from probability and Fourier analysis to optimization and complexity.",
   "start_url": "/toolkit",
   "scope": "/toolkit",
   "display": "standalone",
