@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=79e993ff4059";
-import { fmt, fmtTex } from "../format.js?v=79e993ff4059";
-import { chart } from "../plot.js?v=79e993ff4059";
-import { controls, stats, div } from "../widgets.js?v=79e993ff4059";
+import { rng as makeRng, normalPdf } from "../num.js?v=fa87f56ff7a6";
+import { fmt, fmtTex } from "../format.js?v=fa87f56ff7a6";
+import { chart } from "../plot.js?v=fa87f56ff7a6";
+import { controls, stats, div } from "../widgets.js?v=fa87f56ff7a6";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -18,18 +18,19 @@ export default {
   name: "Averages & the √n law",
   short: "Averages & √n",
   area: "prob",
-  blurb: "Why averaging n samples shrinks the error like 1/√n, what the central limit theorem adds, and when the law breaks down.",
+  blurb: "The law of large numbers, why averaging n samples shrinks the error like 1/√n, what the central limit theorem adds, and when it all breaks down.",
   seeAlso: ["moments", "chebyshev", "chernoff"],
   learn: {
     intro: T`Take $n$ independent samples $X_1, \dots, X_n$, each with mean $\mu$ and standard deviation $\sigma$, and average them, $\bar X = \frac1n\sum_i X_i$. The average is unbiased, $\E[\bar X] = \mu$, and because the variances of independent variables add,
     $$\Var[\bar X] = \frac{1}{n^2}\cdot n\sigma^2 = \frac{\sigma^2}{n}, \qquad \text{so the error is about } \frac{\sigma}{\sqrt n}.$$
-    This $\sigma/\sqrt n$ is the **standard error**. It is the most important scaling law in statistics and in randomized algorithms. Averaging $100$ samples cuts the error by $10$, and every further factor of $10$ costs $100$ times as many samples.
+    Since that variance goes to $0$, the average closes in on $\mu$ as $n$ grows, which is the **law of large numbers**. The typical error $\sigma/\sqrt n$ is the **standard error**, and it says how fast. It is the most important scaling law in statistics and in randomized algorithms. Averaging $100$ samples cuts the error by $10$, and every further factor of $10$ costs $100$ times as many samples.
 
     The **central limit theorem** says more. For large $n$, $\bar X$ is approximately normal with mean $\mu$ and standard deviation $\sigma/\sqrt n$, whatever the distribution of the samples, as long as $\sigma$ is finite. So about $68\%$ of averages land within one standard error of $\mu$ and about $95\%$ within two.
 
     The law has two requirements, and both matter. The samples must be independent, or at least uncorrelated, since correlated errors don't cancel. And the variance must be finite. For heavy-tailed samples like the Cauchy distribution, averaging doesn't help at all.`,
     facts: [
       { name: "The average", tex: T`$$\E[\bar X] = \mu, \qquad \Var[\bar X] = \frac{\sigma^2}{n}, \qquad \text{standard error } \frac{\sigma}{\sqrt n}$$`, when: "For independent, or just pairwise uncorrelated, samples with mean μ and variance σ²." },
+      { name: "Law of large numbers", tex: T`$$\Pr\big[|\bar X - \mu| \ge \eps\big] \le \frac{\sigma^2}{n\eps^2} \to 0$$`, when: T`This weak law is Chebyshev's inequality applied to the average. The strong law says $\bar X \to \mu$ with probability $1$, and it needs only a finite mean, not a finite variance.` },
       { name: "The sum", tex: T`$$S_n = \sum_{i=1}^n X_i, \qquad \Var[S_n] = n\sigma^2, \qquad \text{standard deviation } \sigma\sqrt n$$`, when: T`The total drifts by about $\sqrt n$ while the average settles down. A fair $\pm1$ random walk is typically $\sqrt n$ from where it started.` },
       { name: "Central limit theorem", tex: T`$$\frac{\bar X - \mu}{\sigma/\sqrt n} \to N(0, 1), \qquad \Pr\Big[|\bar X - \mu| \le 1.96\,\tfrac{\sigma}{\sqrt n}\Big] \approx 95\%$$`, when: "The 68, 95, 99.7 rule for 1, 2 and 3 standard errors. The approximation is good near the middle and poor far out in the tails, where Chernoff bounds are the right tool." },
       { name: "How many samples", tex: T`$$n \approx \Big(\frac{z\,\sigma}{\eps}\Big)^2, \qquad z \approx 2 \text{ for } 95\%$$`, when: T`To get within $\eps$ of $\mu$. Halving $\eps$ takes four times as many samples.` },
@@ -55,6 +56,7 @@ export default {
       {
         title: "Slips to watch for",
         body: T`<ul>
+          <li><b>Luck doesn't even out.</b> After a run of heads, the next flips are still fair. The fraction of heads drifts back to $\tfrac12$ because the early surplus gets diluted by more flips, not cancelled by extra tails.</li>
           <li><b>Standard error is not standard deviation.</b> $\sigma$ describes single samples and doesn't shrink. $\sigma/\sqrt n$ describes the average.</li>
           <li><b>Correlated samples don't average out.</b> Asking the same people twice, or measuring with a biased instrument, adds samples without adding information.</li>
           <li><b>Heavy tails.</b> The average of $n$ standard Cauchy samples is again standard Cauchy. Without a finite variance there's no $\sqrt n$ law.</li>
@@ -208,6 +210,31 @@ export default {
           hints: [T`Each flip is $0$ or $1$, with standard deviation $\tfrac12$.`],
           solution: (p) => T`$\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmtTex(0.5 / Math.sqrt(p.n), 3)}$. The number of excess heads grows like $\sqrt n$, but the fraction of heads closes in on $\tfrac12$.`,
           takeaway: "Counts drift like √n while proportions settle like 1/√n.",
+        },
+      ],
+    },
+
+    {
+      id: "gambler",
+      title: "Does luck even out?",
+      level: 1,
+      gen: (r) => ({ d: r.pick([10, 20, 50]) }),
+      prompt: (p) => T`A fair coin has come up heads $${p.d}$ more times than tails so far. You flip it $10{,}000$ more times. What is the expected number of heads minus tails at the end?`,
+      answer: { type: "number", value: (p) => p.d, traps: [{ value: () => 0, say: "That's the gambler's fallacy. Future flips are still fair, so nothing pushes the count back." }] },
+      hints: [T`Each future flip adds $+1$ or $-1$ to heads minus tails, with mean $0$.`],
+      solution: (p) => T`The new flips add up $10{,}000$ terms with mean $0$, so the expected difference stays $${p.d}$. The coin doesn't remember the surplus and nothing corrects it. The law of large numbers still holds, because $${p.d}$ extra heads become a vanishing fraction of all the flips. Averages converge by dilution, not by compensation.`,
+      takeaway: "The law of large numbers works by dilution. A past surplus is never paid back, only outnumbered.",
+      followups: [
+        {
+          id: "gambler-spread",
+          title: "How big are the new swings?",
+          teaser: "Compare the surplus with the noise to come.",
+          level: 1,
+          prompt: () => T`What is the standard deviation of the change in heads minus tails over those $10{,}000$ flips?`,
+          answer: { type: "number", value: () => 100, traps: [{ value: () => 5000, say: "That's the expected number of heads. Each flip adds ±1, so the variances add up to 10,000." }] },
+          hints: [T`Each flip adds $\pm1$, with variance $1$, and the flips are independent.`],
+          solution: (p) => T`The variances add to $10{,}000$, so the standard deviation is $\sqrt{10{,}000} = 100$. The current surplus of $${p.d}$ is small next to the swings still to come, and those swings are themselves tiny compared with the $10{,}000$ flips, which is why the fraction of heads settles at $\tfrac12$.`,
+          takeaway: "Counts wander by √n while the fraction settles, so old surpluses get swamped.",
         },
       ],
     },

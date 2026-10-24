@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=79e993ff4059";
-import { fmtTex as N, fmt } from "../format.js?v=79e993ff4059";
-import { chart } from "../plot.js?v=79e993ff4059";
-import { curves, pairedBars } from "../viz/pics.js?v=79e993ff4059";
-import { controls, stats, div } from "../widgets.js?v=79e993ff4059";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=fa87f56ff7a6";
+import { fmtTex as N, fmt } from "../format.js?v=fa87f56ff7a6";
+import { chart } from "../plot.js?v=fa87f56ff7a6";
+import { curves, pairedBars } from "../viz/pics.js?v=fa87f56ff7a6";
+import { controls, stats, div } from "../widgets.js?v=fa87f56ff7a6";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
