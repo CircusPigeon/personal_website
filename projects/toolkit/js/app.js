@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=0daf00d67874";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=0daf00d67874";
-import { tex, escapeHtml } from "./tex.js?v=0daf00d67874";
-import { store, progress } from "./store.js?v=0daf00d67874";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=8fe7d67b74d8";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=8fe7d67b74d8";
+import { tex, escapeHtml } from "./tex.js?v=8fe7d67b74d8";
+import { store, progress } from "./store.js?v=8fe7d67b74d8";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -361,11 +361,16 @@ function renderSet() {
   screen.innerHTML = `
     <div class="play-head">
       <span class="eyebrow">${escapeHtml(set.title || "Practice")} · problem ${i + 1} of ${set.items.length}</span>
-      <div class="pdots">${set.items.map((_, k) => `<span class="pdot ${k === i ? "current" : set.results[k] || ""}"></span>`).join("")}</div>
+      <div class="pdots${set.items.length > 20 ? " bar" : ""}">${set.items.map((_, k) => `<span class="pdot ${k === i ? "current" : set.results[k] || ""}"></span>`).join("")}</div>
       <button class="link-btn" id="end">End set</button>
     </div>
     <div id="phost"></div>
     <div class="next-row" id="next-row"></div>`;
+  const remember = () => {
+    const recent = store.get("recent", []).filter((k) => k !== keyOf(item.t, item.pr));
+    recent.push(keyOf(item.t, item.pr));
+    store.set("recent", recent.slice(-80));
+  };
   document.getElementById("end").addEventListener("click", () => {
     set.items = set.items.slice(0, set.results[i] ? i + 1 : i);
     if (!set.items.length) { set = null; location.hash = "#/practice"; return; }
@@ -385,9 +390,7 @@ function renderSet() {
       topic: item.t, problem: item.pr, seed: item.seed, key: keyOf(item.t, item.pr), baseKey: keyOf(item.t, item.pr),
       onDone: (status) => {
         set.results[i] = status;
-        const recent = store.get("recent", []).filter((k) => k !== keyOf(item.t, item.pr));
-        recent.push(keyOf(item.t, item.pr));
-        store.set("recent", recent.slice(-80));
+        remember();
         const dot = screen.querySelectorAll(".pdot")[i];
         if (dot) dot.className = `pdot current ${status}`;
         showNext();
@@ -397,6 +400,17 @@ function renderSet() {
   };
   mount();
   if (set.results[i]) showNext();
+  else {
+    // Skipping moves on without counting the problem as done anywhere.
+    const row = document.getElementById("next-row");
+    row.innerHTML = `<button class="btn ghost" id="skip">${i === set.items.length - 1 ? "Skip and finish" : "Skip this problem"}</button>`;
+    document.getElementById("skip").addEventListener("click", () => {
+      set.results[i] = "skipped";
+      remember();
+      set.index++;
+      renderSet();
+    });
+  }
 }
 
 function renderSummary() {
@@ -404,11 +418,12 @@ function renderSummary() {
   const n = set.items.length;
   const solved = set.results.filter((s) => s === "solved").length;
   const hinted = set.results.filter((s) => s === "hinted").length;
+  const skipped = set.results.filter((s) => s === "skipped").length;
   screen.innerHTML = `
     <section class="card summary">
       <p class="eyebrow">${escapeHtml(set.title || "Practice")}</p>
       <div><span class="big">${solved}</span> <span class="of">/ ${n} first try</span></div>
-      <p class="muted">${hinted ? `${hinted} more with hints or retries. ` : ""}Revisit any of them below. Follow-ups stay available on each problem's page.</p>
+      <p class="muted">${hinted ? `${hinted} more with hints or retries. ` : ""}${skipped ? `${skipped} skipped. ` : ""}Revisit any of them below. Follow-ups stay available on each problem's page.</p>
       <ul class="recap">${set.items.map((it, k) => `
         <li>${statusIcon(set.results[k])}<span><a href="#/t/${it.t.id}/p/${it.pr.id}">${tex(it.pr.title)}</a><br><span class="rt">${tex(it.t.name)}</span></span>${levelDots(it.pr.level || 2)}</li>`).join("")}
       </ul>

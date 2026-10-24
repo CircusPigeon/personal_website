@@ -43,6 +43,9 @@ export function setTexEngine(k, opts = {}) {
 }
 
 const cache = new Map();
+// KaTeX's inline HTML ends by closing the last .base box, then .katex-html, then .katex.
+const BASE_END = "</span></span></span>";
+const TAIL = /(?:[-–'’][A-Za-z]+)?[.,;:!?)\]]*/y;
 
 function render(src, display) {
   const key = (display ? "D" : "I") + src;
@@ -92,8 +95,17 @@ export function tex(s) {
         out += s.slice(i);
         break;
       }
-      out += render(s.slice(i + open, close), display);
+      let html = render(s.slice(i + open, close), display);
       i = close + open;
+      // Keep the punctuation (or a suffix like "-th") that follows inline math on the same
+      // line, by putting it inside the formula's last box, which never breaks.
+      TAIL.lastIndex = i;
+      const tail = display ? null : TAIL.exec(s);
+      if (tail && tail[0] && html.endsWith(BASE_END) && html.includes('class="base"')) {
+        html = html.slice(0, -BASE_END.length) + `<span class="tp">${escapeHtml(tail[0])}</span>` + BASE_END;
+        i += tail[0].length;
+      }
+      out += html;
       continue;
     }
     buf += ch;

@@ -1,8 +1,8 @@
-import { harmonic, normalTail, rng as makeRng } from "../num.js?v=0daf00d67874";
-import { fmtTex as N, fmt } from "../format.js?v=0daf00d67874";
-import { chart } from "../plot.js?v=0daf00d67874";
-import { curves, pairedBars } from "../viz/pics.js?v=0daf00d67874";
-import { controls, stats, div } from "../widgets.js?v=0daf00d67874";
+import { harmonic, normalTail, rng as makeRng } from "../num.js?v=8fe7d67b74d8";
+import { fmtTex as N, fmt } from "../format.js?v=8fe7d67b74d8";
+import { chart } from "../plot.js?v=8fe7d67b74d8";
+import { curves, pairedBars } from "../viz/pics.js?v=8fe7d67b74d8";
+import { controls, stats, div } from "../widgets.js?v=8fe7d67b74d8";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";

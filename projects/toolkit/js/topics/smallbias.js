@@ -1,7 +1,7 @@
-import { popcount } from "../num.js?v=0daf00d67874";
-import { fmt } from "../format.js?v=0daf00d67874";
-import { chart } from "../plot.js?v=0daf00d67874";
-import { controls, stats, div } from "../widgets.js?v=0daf00d67874";
+import { popcount } from "../num.js?v=8fe7d67b74d8";
+import { fmt } from "../format.js?v=8fe7d67b74d8";
+import { chart } from "../plot.js?v=8fe7d67b74d8";
+import { controls, stats, div } from "../widgets.js?v=8fe7d67b74d8";
 
 const T = String.raw;
 

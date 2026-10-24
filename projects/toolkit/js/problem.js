@@ -8,12 +8,12 @@
 //           | { type: "choice", options(p), correct(p), why: [..] or why(p) => [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=0daf00d67874";
-import { evaluate } from "./expr.js?v=0daf00d67874";
-import { fmt } from "./format.js?v=0daf00d67874";
-import { rng } from "./num.js?v=0daf00d67874";
-import { record } from "./store.js?v=0daf00d67874";
-import { isRight, isClose } from "./grade.js?v=0daf00d67874";
+import { tex, escapeHtml } from "./tex.js?v=8fe7d67b74d8";
+import { evaluate } from "./expr.js?v=8fe7d67b74d8";
+import { fmt } from "./format.js?v=8fe7d67b74d8";
+import { rng } from "./num.js?v=8fe7d67b74d8";
+import { record } from "./store.js?v=8fe7d67b74d8";
+import { isRight, isClose } from "./grade.js?v=8fe7d67b74d8";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };
@@ -34,7 +34,8 @@ export function levelDots(level) {
 
 export function statusIcon(status) {
   const check = '<svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>';
-  return `<span class="status ${status || ""}">${status ? check : ""}</span>`;
+  const dash = '<svg viewBox="0 0 12 12"><path d="M3 6h6"/></svg>';
+  return `<span class="status ${status || ""}" ${status === "skipped" ? 'title="Skipped"' : ""}>${status === "skipped" ? dash : status ? check : ""}</span>`;
 }
 
 export function showAnswer(ans, p) {
@@ -170,6 +171,10 @@ export function mountProblem(host, opts) {
     else hintBtn.textContent = hintLabel();
   }
 
+  // Right on the first try is green. After a wrong answer or a hint it is amber, and says why.
+  const correctMsg = () => (attempts > 0 ? "<b>Correct</b>, though not on the first try."
+    : hintsUsed > 0 ? `<b>Correct</b>, with ${hintsUsed === 1 ? "a hint" : "hints"}.` : "<b>Correct.</b>");
+
   function check() {
     if (done) return;
     const ev = evaluate(input.value);
@@ -177,9 +182,10 @@ export function mountProblem(host, opts) {
     if (ev.error) { say("wrong", `I can't read that (${escapeHtml(ev.error)}).`); return; }
     const v = ev.value;
     if (isRight(ans, v, p, input.value)) {
-      field.classList.add("right");
-      say("right", `<b>Correct.</b> ${ans.int ? "" : `The answer is ${showAnswer(ans, p)}.`}`);
-      finish(attempts === 0 && hintsUsed === 0 ? "solved" : "hinted");
+      const late = attempts > 0 || hintsUsed > 0;
+      field.classList.add(late ? "late" : "right");
+      say(late ? "late" : "right", `${correctMsg()} ${ans.int ? "" : `The answer is ${showAnswer(ans, p)}.`}`);
+      finish(late ? "hinted" : "solved");
       return;
     }
     attempts++;
@@ -197,9 +203,10 @@ export function mountProblem(host, opts) {
   function pick(i, btn) {
     if (done) return;
     if (i === ans.correct(p)) {
-      btn.classList.add("right");
-      say("right", `<b>Correct.</b>`);
-      finish(attempts === 0 && hintsUsed === 0 ? "solved" : "hinted");
+      const late = attempts > 0 || hintsUsed > 0;
+      btn.classList.add(late ? "late" : "right");
+      say(late ? "late" : "right", correctMsg());
+      finish(late ? "hinted" : "solved");
       return;
     }
     attempts++;
@@ -222,7 +229,7 @@ export function mountProblem(host, opts) {
       const c = ans.correct(p);
       choiceBtns.forEach((b) => {
         b.disabled = true;
-        if (+b.dataset.i === c) b.classList.add("right");
+        if (+b.dataset.i === c && !b.classList.contains("late")) b.classList.add("right");
       });
     }
     if (status === "revealed") {
