@@ -9,7 +9,7 @@
 //   });
 //   c.update({ series: [...] });
 
-import { fmt } from "./format.js?v=1a1da24d89eb";
+import { fmt } from "./format.js?v=51275717aa45";
 
 const NS = "http://www.w3.org/2000/svg";
 const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };

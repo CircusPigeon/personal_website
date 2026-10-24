@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=1a1da24d89eb";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=1a1da24d89eb";
-import { tex, escapeHtml } from "./tex.js?v=1a1da24d89eb";
-import { store, progress } from "./store.js?v=1a1da24d89eb";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=51275717aa45";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=51275717aa45";
+import { tex, escapeHtml } from "./tex.js?v=51275717aa45";
+import { store, progress } from "./store.js?v=51275717aa45";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
