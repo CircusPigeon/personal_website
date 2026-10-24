@@ -1,9 +1,9 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=51275717aa45";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=51275717aa45";
-import { tex, escapeHtml } from "./tex.js?v=51275717aa45";
-import { store, progress } from "./store.js?v=51275717aa45";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=79e993ff4059";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=79e993ff4059";
+import { tex, escapeHtml } from "./tex.js?v=79e993ff4059";
+import { store, progress } from "./store.js?v=79e993ff4059";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -395,21 +395,17 @@ function renderSet() {
         showNext();
       },
       onReroll: () => { item.seed = (Math.random() * 2 ** 32) >>> 0; mount(); },
+      // Skipping moves on without counting the problem as done anywhere.
+      onSkip: set.results[i] ? null : () => {
+        set.results[i] = "skipped";
+        remember();
+        set.index++;
+        renderSet();
+      },
     });
   };
   mount();
   if (set.results[i]) showNext();
-  else {
-    // Skipping moves on without counting the problem as done anywhere.
-    const row = document.getElementById("next-row");
-    row.innerHTML = `<button class="btn ghost" id="skip">${i === set.items.length - 1 ? "Skip and finish" : "Skip this problem"}</button>`;
-    document.getElementById("skip").addEventListener("click", () => {
-      set.results[i] = "skipped";
-      remember();
-      set.index++;
-      renderSet();
-    });
-  }
 }
 
 function renderSummary() {

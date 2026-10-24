@@ -8,12 +8,12 @@
 //           | { type: "choice", options(p), correct(p), why: [..] or why(p) => [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=51275717aa45";
-import { evaluate } from "./expr.js?v=51275717aa45";
-import { fmt } from "./format.js?v=51275717aa45";
-import { rng } from "./num.js?v=51275717aa45";
-import { record } from "./store.js?v=51275717aa45";
-import { isRight, isClose } from "./grade.js?v=51275717aa45";
+import { tex, escapeHtml } from "./tex.js?v=79e993ff4059";
+import { evaluate } from "./expr.js?v=79e993ff4059";
+import { fmt } from "./format.js?v=79e993ff4059";
+import { rng } from "./num.js?v=79e993ff4059";
+import { record } from "./store.js?v=79e993ff4059";
+import { isRight, isClose } from "./grade.js?v=79e993ff4059";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };
@@ -151,10 +151,11 @@ export function mountProblem(host, opts) {
   const grow = document.createElement("span");
   grow.className = "grow";
   actions.appendChild(grow);
-  const revealBtn = button(actions, "Show solution", "ghost", () => {
+  const revealBtn = button(actions, "Solution", "ghost", () => {
     if (done) return;
     finish("revealed");
   });
+  const skipBtn = opts.onSkip && !isFu ? button(actions, "Skip", "ghost", () => { if (!done) opts.onSkip(); }) : null;
 
   function hintLabel() {
     return `Hint ${hintsUsed + 1 <= hints.length ? `${hintsUsed + 1}/${hints.length}` : ""}`;
@@ -228,6 +229,7 @@ export function mountProblem(host, opts) {
     if (checkBtn) checkBtn.disabled = true;
     if (hintBtn) hintBtn.disabled = true;
     revealBtn.disabled = true;
+    if (skipBtn) skipBtn.remove(); // once it's done, the practice set shows "Next problem" instead
     if (input) input.readOnly = true;
     if (ans.type === "choice") {
       const c = ans.correct(p);
