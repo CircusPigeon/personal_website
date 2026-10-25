@@ -795,10 +795,14 @@ footer.site .email-copy svg { width: 15px; height: 15px; fill: none; stroke: cur
     .portrait { order: -1; display: flex; align-items: center; gap: 14px; }
     .portrait img { width: 76px; height: 76px; aspect-ratio: auto; border-radius: 50%; }
     .portrait figcaption { margin: 0; }
-    .status { font-size: 0.82rem; }
+    .status { margin-top: 20px; font-size: 0.82rem; }
     .hero h1 { margin-top: 18px; }
     .lead { font-size: 1.12rem; }
-    .actions .btn { height: 38px; padding: 0 13px; }
+    /* The four buttons as a 2x2 grid of equal widths, and the quieter links
+       centred under them, rather than rows that wrap wherever they run out. */
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 26px; }
+    .actions .btn { justify-content: center; height: 42px; padding: 0 12px; }
+    .more-links { justify-content: center; gap: 10px 20px; margin-top: 20px; }
 
     .daily { grid-template-columns: 1fr 1fr; gap: 12px; }
     .daily-intro { grid-column: 1 / -1; padding: 0 0 4px; }
