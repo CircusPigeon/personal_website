@@ -1,10 +1,10 @@
 // Upper tail of Bin(n, p) against the bounds people use for it, on a log scale.
 // Plotted as log10 values on a linear axis so tails like 10^-200 don't underflow.
 
-import { chart } from "../plot.js?v=ac5c25fe3506";
-import { controls, stats } from "../widgets.js?v=ac5c25fe3506";
-import { binomLogPmf, klBern, normalTail } from "../num.js?v=ac5c25fe3506";
-import { fmt } from "../format.js?v=ac5c25fe3506";
+import { chart } from "../plot.js?v=2aea9053d58e";
+import { controls, stats } from "../widgets.js?v=2aea9053d58e";
+import { binomLogPmf, klBern, normalTail } from "../num.js?v=2aea9053d58e";
+import { fmt } from "../format.js?v=2aea9053d58e";
 
 const L10 = Math.LN10;
 const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
@@ -90,7 +90,7 @@ export function tailPlot(host, opts = {}) {
       series: show.map((s) => ({
         label: BOUND_STYLE[s].label, color: BOUND_STYLE[s].color, dash: BOUND_STYLE[s].dash,
         width: s === "exact" ? 2.5 : 2,
-        data: thin.map((r) => [r.k, Math.max(ymin - 1, r[s])]),
+        data: thin.map((r) => [r.k, Number.isFinite(r[s]) ? r[s] : ymin - 1]),
       })),
       marks: k != null ? [{ type: "vline", x: k, label: `k = ${fmt(k)}`, color: "var(--ink-2)", width: 1 }] : [],
     });

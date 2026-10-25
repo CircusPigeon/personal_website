@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=ac5c25fe3506";
-import { chart } from "../plot.js?v=ac5c25fe3506";
-import { curves, pairedBars } from "../viz/pics.js?v=ac5c25fe3506";
-import { controls, stats } from "../widgets.js?v=ac5c25fe3506";
+import { fmtTex as N, fmt } from "../format.js?v=2aea9053d58e";
+import { chart } from "../plot.js?v=2aea9053d58e";
+import { curves, pairedBars } from "../viz/pics.js?v=2aea9053d58e";
+import { controls, stats } from "../widgets.js?v=2aea9053d58e";
 
 const T = String.raw;
 
@@ -248,7 +248,7 @@ export default {
         chart(el, {
           height: 230,
           x: { min: 0, max: 300, label: "insertion number", name: "insertion" },
-          y: { min: 0.5, max: 600, log: true, label: "element copies (log scale)" },
+          y: { min: 0.2, max: 600, log: true, label: "element copies (log scale)" },
           series: [
             { label: "copies at this insertion (a resize)", color: "var(--s1)", type: "bars", step: 2, data: cost },
             { label: "average copies per insertion so far", color: "var(--s2)", data: avg.filter((d) => d[1] > 0) },

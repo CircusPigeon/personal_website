@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=ac5c25fe3506";
-import { fmtTex as N, fmt } from "../format.js?v=ac5c25fe3506";
-import { chart } from "../plot.js?v=ac5c25fe3506";
-import { curves, pairedBars } from "../viz/pics.js?v=ac5c25fe3506";
-import { controls, stats } from "../widgets.js?v=ac5c25fe3506";
-import { pow10, fromLog10 } from "../viz/tails.js?v=ac5c25fe3506";
+import { binomTailGE, binomLogPmf } from "../num.js?v=2aea9053d58e";
+import { fmtTex as N, fmt } from "../format.js?v=2aea9053d58e";
+import { chart } from "../plot.js?v=2aea9053d58e";
+import { curves, pairedBars } from "../viz/pics.js?v=2aea9053d58e";
+import { controls, stats } from "../widgets.js?v=2aea9053d58e";
+import { pow10, fromLog10 } from "../viz/tails.js?v=2aea9053d58e";
 
 const T = String.raw;
 
@@ -302,7 +302,7 @@ export default {
             x: { min: 0.5, max: 10, label: "c" },
             y: { min: 1e-5, max: 2, log: true, label: "Pr[T > n ln n + cn]" },
             fns: [
-              { label: "Chebyshev π²/(6c²)", color: "var(--s5)", f: (c) => Math.PI ** 2 / (6 * c * c) },
+              { label: "Chebyshev π²/(6c²)", color: "var(--s5)", f: (c) => Math.min(1, Math.PI ** 2 / (6 * c * c)) },
               { label: "union bound e^(−c)", color: "var(--s2)", f: (c) => Math.exp(-c) },
               { label: "exact limit 1 − exp(−e^(−c))", color: "var(--s1)", dash: "5 4", f: (c) => 1 - Math.exp(-Math.exp(-c)) },
             ],

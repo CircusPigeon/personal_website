@@ -1,8 +1,8 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=ac5c25fe3506";
-import { fmtTex as N, fmt } from "../format.js?v=ac5c25fe3506";
-import { chart } from "../plot.js?v=ac5c25fe3506";
-import { curves, pairedBars } from "../viz/pics.js?v=ac5c25fe3506";
-import { controls, stats } from "../widgets.js?v=ac5c25fe3506";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=2aea9053d58e";
+import { fmtTex as N, fmt } from "../format.js?v=2aea9053d58e";
+import { chart } from "../plot.js?v=2aea9053d58e";
+import { curves, pairedBars } from "../viz/pics.js?v=2aea9053d58e";
+import { controls, stats } from "../widgets.js?v=2aea9053d58e";
 
 const T = String.raw;
 

@@ -9,7 +9,7 @@
 //   });
 //   c.update({ series: [...] });
 
-import { fmt } from "./format.js?v=ac5c25fe3506";
+import { fmt } from "./format.js?v=2aea9053d58e";
 
 const NS = "http://www.w3.org/2000/svg";
 const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
@@ -85,7 +85,12 @@ export function chart(host, spec) {
     const sx = (v) => m.l + ((fx(v) - x0) / (x1 - x0 || 1)) * pw;
     const sy = (v) => m.t + ph - ((fy(v) - y0) / (y1 - y0 || 1)) * ph;
     const okY = (v) => Number.isFinite(v) && (!ylog || v > 0);
+    const inY = (v) => okY(v) && fy(v) >= y0 - 1e-9 && fy(v) <= y1 + 1e-9;
     const clampY = (py) => Math.max(m.t - 2, Math.min(m.t + ph + 2, py));
+    // Lines keep going past the plot edge and the clip path cuts them, so a curve that
+    // leaves the axes is seen leaving rather than sliding along the edge. On a log axis
+    // a value of 0 is off the bottom.
+    const offY = (v) => (ylog && Number.isFinite(v) && v <= 0 ? m.t + ph + H : Math.max(m.t - H, Math.min(m.t + ph + H, sy(v))));
 
     box.querySelectorAll("svg").forEach((n) => n.remove());
     const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: "chart-svg", role: "img", "aria-label": s.aria || "" });
@@ -179,15 +184,15 @@ export function chart(host, spec) {
       // line, step, area
       let d = "", pen = false, prev = null;
       for (const [x, y] of pts) {
-        if (!okY(y)) { pen = false; prev = null; continue; }
-        const px = sx(x), py = clampY(sy(y));
+        if (!Number.isFinite(y)) { pen = false; prev = null; continue; }
+        const px = sx(x), py = offY(y);
         if (!pen) { d += `M${px.toFixed(2)},${py.toFixed(2)}`; pen = true; }
         else if (se.type === "step") d += `H${px.toFixed(2)}V${py.toFixed(2)}`;
         else d += `L${px.toFixed(2)},${py.toFixed(2)}`;
         prev = [px, py];
       }
       if (se.type === "area" && pts.length) {
-        const valid = pts.filter((p) => okY(p[1]));
+        const valid = pts.filter((p) => Number.isFinite(p[1]));
         if (valid.length) {
           const base = sy(ylog ? Y.min : Math.max(Y.min, 0));
           const fill = d + `L${sx(valid[valid.length - 1][0])},${base}L${sx(valid[0][0])},${base}Z`;
@@ -274,10 +279,11 @@ export function chart(host, spec) {
       const rows = [];
       series.forEach((se, i) => {
         const pt = se.data.find((d) => d[0] === xv);
-        if (!pt || !okY(pt[1]) || se.nohover) { dots[i].setAttribute("visibility", "hidden"); return; }
-        dots[i].setAttribute("visibility", se.type === "bars" ? "hidden" : "visible");
+        if (!pt || !Number.isFinite(pt[1]) || se.nohover) { dots[i].setAttribute("visibility", "hidden"); return; }
+        // off-axis values still get a row in the tooltip, just no dot
+        dots[i].setAttribute("visibility", se.type === "bars" || !inY(pt[1]) ? "hidden" : "visible");
         dots[i].setAttribute("cx", cx);
-        dots[i].setAttribute("cy", clampY(sy(pt[1])));
+        if (inY(pt[1])) dots[i].setAttribute("cy", sy(pt[1]));
         const v = se.fmt ? se.fmt(pt[1]) : Y.tipFmt ? Y.tipFmt(pt[1]) : fmt(pt[1], 3);
         rows.push(`<div><i class="sw ${se.type === "bars" ? "sq" : "dot"}" style="background:${se.color || "var(--s1)"}"></i>${se.label || ""}<b>${v}</b></div>`);
       });
