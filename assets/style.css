@@ -232,6 +232,7 @@ img { height: auto; }
    cut off its top and bottom. */
 .shot {
     position: relative;
+    display: block;        /* the home page's frames are spans: inline, aspect-ratio would not apply */
     overflow: hidden;
     background: var(--shot, #0c0e13);
 }
