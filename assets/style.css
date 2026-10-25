@@ -348,13 +348,13 @@ img { height: auto; }
 .portrait figcaption {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 12px;
-    color: var(--faint);
-    font-size: 0.9rem;
+    gap: 7px;
+    margin-top: 14px;
+    color: var(--soft);
+    font-size: 1.02rem;
 }
 
-.portrait svg { width: 14px; height: 14px; fill: var(--accent); flex: none; }
+.portrait svg { width: 18px; height: 18px; fill: var(--accent); flex: none; }
 
 /* Puzzles of the day: a line on what they are, then one card per game with
    today's result. */
