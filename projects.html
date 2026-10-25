@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
     <title>Projects - Ethan Mader</title>
     <meta name="description" content="Personal projects by Ethan Mader, including a 3D game tree visualization and bot for Kalah.">
 
@@ -25,86 +27,114 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=b7fffad2">
-    <script defer src="assets/script.js?v=3a3aaa40"></script>
+    <link rel="stylesheet" href="assets/style.css?v=3e28c1cb">
+    <script defer src="assets/script.js?v=a45f7f85"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
 <body>
-    <header>
-        <h1>Ethan Mader</h1>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/research">Research</a>
-            <a href="/projects" class="active">Projects</a>
-        </nav>
+    <header class="top">
+        <div class="wrap">
+            <a class="wordmark" href="/" aria-label="Ethan Mader, home"><span class="mark" aria-hidden="true">EM</span><span class="name" aria-hidden="true">Ethan Mader</span></a>
+            <nav class="nav" aria-label="Site">
+                <a href="/research">Research</a>
+                <a href="/projects" aria-current="page">Projects</a>
+                <a href="/resume">Resume</a>
+            </nav>
+        </div>
     </header>
-    <main>
-        <h2>Projects</h2>
-        <section class="projects-grid">
-            <article class="project-card">
-                <div class="project-card-text">
-                    <h3>Blackjack Lab</h3>
-                    <p>A from-scratch blackjack engine, research playground, and card counting trainer. The simulation accommodates different rulesets, card counting strategies, realistic casino shuffles, bankroll management, heat detection, dummy players, and a composition-exact perfect-play solver. You can use it to measure how much edge exists, how to take advantage of it, and what the house does to stop it. Every result is Monte Carlo with confidence intervals.</p>
-                    <div class="project-card-actions">
-                        <a class="project-open" href="/blackjack">Open project &rarr;</a>
-                        <a class="project-ref project-ref--external" href="https://github.com/CircusPigeon/blackjack_sim" target="_blank" rel="noopener" aria-label="View the code: the Blackjack Lab engine and experiments on GitHub (opens GitHub)"><svg class="project-ref-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Code</span></a>
+    <main class="wrap">
+        <div class="page-head">
+            <h1>Projects</h1>
+        </div>
+
+        <section class="block" aria-label="Projects">
+            <article class="feature">
+                <div class="boards">
+                    <img src="assets/images/projects/knights.svg" width="548" height="548" alt="A solved Knights board: one knight in each coloured region, none attacking another">
+                    <img src="assets/images/projects/bishops.svg" width="548" height="548" alt="A solved Bishops board: one bishop in each coloured region, none attacking another">
+                </div>
+                <div class="feature-body">
+                    <div class="tags"><span class="tag">NP-complete</span><span class="tag quiet">New puzzle daily</span></div>
+                    <h2>Knights and Bishops</h2>
+                    <p>Two logic puzzles inspired by chess pieces and LinkedIn's Queens (which is a simpler version of the game Star Battle). The grid is partitioned into orthogonally connected regions, and the goal is to place one piece per region. No two pieces may attack each other or be within a king's move. The decision version of each puzzle is NP-complete, just like Star Battle. Solve the daily puzzle to add your name to the leaderboard!</p>
+                    <div class="actions">
+                        <a class="btn primary" href="/knights">Play today's puzzle</a>
+                        <a class="btn" href="/knights_writeup" aria-label="Read the write-up: Knights, Bishops, and Satisfiability, on why both puzzles are NP-complete">Read the write-up</a>
                     </div>
                 </div>
-                <img src="assets/images/projects/blackjack.jpg" alt="Chart of card-counting edge under different casino countermeasures" class="project-card-image">
             </article>
 
-            <article class="project-card">
-                <div class="project-card-text">
-                    <h3>Knights and Bishops</h3>
-                    <p>Two logic puzzles inspired by chess pieces and LinkedIn's Queens (which is a simpler version of the game Star Battle). The grid is partitioned into orthogonally connected regions, and the goal is to place one piece per region. No two pieces may attack each other or be within a king's move. The decision version of each puzzle is NP-complete, just like Star Battle. Solve the daily puzzle to add your name to the leaderboard! </p>
-                    <div class="project-card-actions">
-                        <a class="project-open" href="/knights">Open project &rarr;</a>
-                        <a class="project-ref" href="/knights_writeup" aria-label="Read the write-up: Knights, Bishops, and Satisfiability, on why both puzzles are NP-complete"><svg class="project-ref-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M9.5 1.5H4a1.5 1.5 0 0 0-1.5 1.5v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5v4h4M5.5 8.5h5M5.5 11h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Write-up</span></a>
+            <!-- Each card opens its project from anywhere on it; the link on the
+                 right goes to the code, write-up or paper. A long description
+                 shows three lines and a "More" toggle (script.js). -->
+            <div class="cards">
+                <article class="card">
+                    <div class="shot" style="--shot:#07060c"><img src="assets/images/projects/blackjack.jpg" width="760" height="760" loading="lazy" alt="Chart of card-counting edge under different casino countermeasures"></div>
+                    <div class="card-body">
+                        <div class="tags"><span class="tag">Monte Carlo</span><span class="tag quiet">Simulation</span></div>
+                        <h3><a class="card-open" href="/blackjack">Blackjack Lab</a></h3>
+                        <p class="card-desc">A from-scratch blackjack engine, research playground, and card counting trainer. The simulation accommodates different rulesets, card counting strategies, realistic casino shuffles, bankroll management, heat detection, dummy players, and a composition-exact perfect-play solver. You can use it to measure how much edge exists, how to take advantage of it, and what the house does to stop it. Every result is Monte Carlo with confidence intervals.</p>
+                        <div class="card-row">
+                            <span class="card-go" aria-hidden="true">Open project &rarr;</span>
+                            <a class="card-ref" href="https://github.com/CircusPigeon/blackjack_sim" target="_blank" rel="noopener" aria-label="View the code: the Blackjack Lab engine and experiments on GitHub (opens GitHub)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Code &nearr;</span></a>
+                        </div>
                     </div>
-                </div>
-                <img src="assets/images/projects/knights.svg" width="548" height="548" loading="lazy" alt="A solved Knights board: one knight in each coloured region, none attacking another" class="project-card-image">
-            </article>
+                </article>
 
-            <article class="project-card">
-                <div class="project-card-text">
-                    <h3>Laser Maze 3D</h3>
-                    <p>A 3D version of a simple laser maze puzzle game. The decision version of the 2D game (is there a solution), as well as its generalization to higher dimensions, is in P when viewed asymptotically via a reduction to perfect matching. It becomes NP-complete, however, when the beam is required to pass through additional orbs! Try out some algorithmically generated puzzles, as well as some which I crafted by hand. </p>
-                    <div class="project-card-actions">
-                        <a class="project-open" href="/laser_maze">Open project &rarr;</a>
-                        <a class="project-ref" href="/laser_maze_writeup" aria-label="Read the write-up: Reflecting Light Is Easy, Collecting It Is Not, on why the puzzle is in P and NP-complete with orbs"><svg class="project-ref-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M9.5 1.5H4a1.5 1.5 0 0 0-1.5 1.5v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5v4h4M5.5 8.5h5M5.5 11h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Write-up</span></a>
+                <article class="card">
+                    <div class="shot" style="--shot:#0c0f16"><img src="assets/images/projects/laser_maze.jpg" width="760" height="711" loading="lazy" alt="A solved Laser Maze puzzle: a beam threading between angled mirrors inside a cube, collecting the orbs on its way to the exit"></div>
+                    <div class="card-body">
+                        <div class="tags"><span class="tag">NP-complete</span><span class="tag quiet">Perfect matching</span></div>
+                        <h3><a class="card-open" href="/laser_maze">Laser Maze 3D</a></h3>
+                        <p class="card-desc">A 3D version of a simple laser maze puzzle game. The decision version of the 2D game (is there a solution), as well as its generalization to higher dimensions, is in P when viewed asymptotically via a reduction to perfect matching. It becomes NP-complete, however, when the beam is required to pass through additional orbs! Try out some algorithmically generated puzzles, as well as some which I crafted by hand.</p>
+                        <div class="card-row">
+                            <span class="card-go" aria-hidden="true">Open project &rarr;</span>
+                            <a class="card-ref" href="/laser_maze_writeup" aria-label="Read the write-up: Reflecting Light Is Easy, Collecting It Is Not, on why the puzzle is in P and NP-complete with orbs"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9.5 1.5H4A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.5zM9.5 1.5v4h4M5.5 8.5h5M5.5 11h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Write-up</span></a>
+                        </div>
                     </div>
-                </div>
-                <img src="assets/images/projects/laser_maze.jpg" width="760" height="711" loading="lazy" alt="A solved Laser Maze puzzle: a beam threading between angled mirrors inside a cube, collecting the orbs on its way to the exit" class="project-card-image">
-            </article>
-            <article class="project-card">
-                <div class="project-card-text">
-                    <h3>Rush Hour 3D</h3>
-                    <p>A 3D version of the classic Rush Hour puzzle game. The decision version of the original 2D game (is there a solution), as well as its generalization to higher dimensions and arbitrary graph topologies, is known to be PSPACE-complete when viewed asymptotically. In layman's terms, this means the difficulty ceiling is quite high! Try out some algorithmically generated puzzles, as well as some which I crafted by hand. </p>
-                    <div class="project-card-actions">
-                        <a class="project-open" href="/rush_hour">Open project &rarr;</a>
-                        <a class="project-ref project-ref--external" href="https://doi.org/10.1016/S0304-3975(01)00173-6" target="_blank" rel="noopener" aria-label="View the paper: Flake and Baum, Rush Hour is PSPACE-complete, Theoretical Computer Science 270, 2002 (opens the publisher page)"><svg class="project-ref-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M9.5 1.5H4a1.5 1.5 0 0 0-1.5 1.5v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5v4h4M5.5 8.5h5M5.5 11h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paper</span></a>
+                </article>
+
+                <article class="card">
+                    <div class="shot" style="--shot:#0d1017"><img src="assets/images/projects/rush_hour.jpg" width="760" height="705" loading="lazy" alt="3D Rush Hour puzzle inside a cube"></div>
+                    <div class="card-body">
+                        <div class="tags"><span class="tag">PSPACE-complete</span></div>
+                        <h3><a class="card-open" href="/rush_hour">Rush Hour 3D</a></h3>
+                        <p class="card-desc">A 3D version of the classic Rush Hour puzzle game. The decision version of the original 2D game (is there a solution), as well as its generalization to higher dimensions and arbitrary graph topologies, is known to be PSPACE-complete when viewed asymptotically. In layman's terms, this means the difficulty ceiling is quite high! Try out some algorithmically generated puzzles, as well as some which I crafted by hand.</p>
+                        <div class="card-row">
+                            <span class="card-go" aria-hidden="true">Open project &rarr;</span>
+                            <a class="card-ref" href="https://doi.org/10.1016/S0304-3975(01)00173-6" target="_blank" rel="noopener" aria-label="View the paper: Flake and Baum, Rush Hour is PSPACE-complete, Theoretical Computer Science 270, 2002 (opens the publisher page)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9.5 1.5H4A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.5zM9.5 1.5v4h4M5.5 8.5h5M5.5 11h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paper &nearr;</span></a>
+                        </div>
                     </div>
-                </div>
-                <img src="assets/images/projects/rush_hour.jpg" width="760" height="705" loading="lazy" alt="3D Rush Hour puzzle inside a cube" class="project-card-image">
-            </article>
-            <article class="project-card">
-                <div class="project-card-text">
-                    <h3>Kalah Bot</h3>
-                    <p>The board game Kalah (part of the Mancala family) was weakly solved in 2000: player 1 wins by 8 with perfect play. But how close can you get to a human-playable strategy that forces a win? Turns out, pretty close! My player 1 bot looks just 2 moves ahead, but still wins ~99.7% of lines. Try playing it for yourself. I also built a 3D game tree visualization with nodes scored by a depth-12 minimax for analyzing your games.</p>
-                    <div class="project-card-actions">
-                        <a class="project-open" href="/kalah">Open project &rarr;</a>
-                        <a class="project-ref project-ref--external" href="https://naml.us/paper/kalah/" target="_blank" rel="noopener" aria-label="View the paper: Irving, Donkers and Uiterwijk, Solving Kalah, ICGA Journal 23, 2000 (free copy on the author's site)"><svg class="project-ref-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M9.5 1.5H4a1.5 1.5 0 0 0-1.5 1.5v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5v4h4M5.5 8.5h5M5.5 11h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paper</span></a>
+                </article>
+
+                <article class="card">
+                    <div class="shot" style="--shot:#0c0d12"><img src="assets/images/projects/kalah_tree.jpg" width="760" height="784" loading="lazy" alt="3D game tree visualization for Kalah"></div>
+                    <div class="card-body">
+                        <div class="tags"><span class="tag">Solved game</span><span class="tag quiet">Minimax</span></div>
+                        <h3><a class="card-open" href="/kalah">Kalah Bot</a></h3>
+                        <p class="card-desc">The board game Kalah (part of the Mancala family) was weakly solved in 2000: player 1 wins by 8 with perfect play. But how close can you get to a human-playable strategy that forces a win? Turns out, pretty close! My player 1 bot looks just 2 moves ahead, but still wins ~99.7% of lines. Try playing it for yourself. I also built a 3D game tree visualization with nodes scored by a depth-12 minimax for analyzing your games.</p>
+                        <div class="card-row">
+                            <span class="card-go" aria-hidden="true">Open project &rarr;</span>
+                            <a class="card-ref" href="https://naml.us/paper/kalah/" target="_blank" rel="noopener" aria-label="View the paper: Irving, Donkers and Uiterwijk, Solving Kalah, ICGA Journal 23, 2000 (free copy on the author's site)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9.5 1.5H4A1.5 1.5 0 0 0 2.5 3v10A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V5.5zM9.5 1.5v4h4M5.5 8.5h5M5.5 11h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paper &nearr;</span></a>
+                        </div>
                     </div>
-                </div>
-                <img src="assets/images/projects/kalah_tree.jpg" width="760" height="784" loading="lazy" alt="3D game tree visualization for Kalah" class="project-card-image">
-            </article>
+                </article>
+            </div>
         </section>
     </main>
-    <footer>
-        <p><span class="footer-doodles"><a class="footer-doodle" href="/breakowt" aria-label="BREAKOWT"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" fill-rule="evenodd"><rect x="8.6" y="2.2" width="2.8" height="5" rx="1"/><rect x="20.6" y="2.2" width="2.8" height="5" rx="1"/><rect x="1.6" y="9" width="6.4" height="4.2" rx="1.4"/><rect x="24" y="9" width="6.4" height="4.2" rx="1.4"/><path d="M9.6 5.6h12.8a2.4 2.4 0 0 1 2.4 2.4v10H7.2V8a2.4 2.4 0 0 1 2.4-2.4ZM11 10.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0ZM17.2 10.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0Z"/><path d="M8.4 16.6h15.2a3 3 0 0 1 3 3v6.4a3 3 0 0 1-3 3H8.4a3 3 0 0 1-3-3v-6.4a3 3 0 0 1 3-3ZM10.2 21.2h3.2v3h-3.2ZM18.6 21.2h3.2v3h-3.2Z"/></g></svg></a><a class="footer-doodle" href="/400">20&sup2;</a><a class="footer-doodle" href="/ballpark" aria-label="Ballpark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 6.5c3.2 2.6 4.8 5.8 4.8 9.5S12.2 22.9 9 25.5M23 6.5c-3.2 2.6-4.8 5.8-4.8 9.5s1.6 6.9 4.8 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a><a class="footer-doodle" href="/hardness" aria-label="Hardness"><svg viewBox="0 -0.45 32 32" aria-hidden="true"><path d="M16 9 7.5 23.5M16 9 24.5 23.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="7.5" cy="23.5" r="4.2" fill="currentColor"/><circle cx="24.5" cy="23.5" r="4.2" fill="currentColor"/><circle cx="16" cy="9" r="5.6" fill="currentColor"/></svg></a><a class="footer-doodle" href="/toolkit" aria-label="Toolkit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 26h25" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.55"/><path d="M3.5 25.4c4.5 0 6.3-1.6 8.3-6.8C13.9 12.8 14.8 6 16 6s2.1 6.8 4.2 12.6c2 5.2 3.8 6.8 8.3 6.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></p>
+    <footer class="site">
+        <div class="wrap">
+            <span class="marks">
+                <a href="/breakowt" aria-label="BREAKOWT"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#breakowt"></use></svg></a>
+                <a href="/400">20&sup2;</a>
+                <a href="/ballpark" aria-label="Ballpark"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#ballpark"></use></svg></a>
+                <a href="/hardness" aria-label="Hardness"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#hardness"></use></svg></a>
+                <a href="/toolkit" aria-label="Toolkit"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#toolkit"></use></svg></a>
+            </span>
+        </div>
     </footer>
 </body>
 </html>

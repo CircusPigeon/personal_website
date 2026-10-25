@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
     <title>CS 381 PSO - Ethan Mader</title>
     <meta name="description" content="Weekly problem-solving session handouts and solutions for CS 381: Analysis of Algorithms, Purdue University.">
 
@@ -25,69 +27,67 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=b7fffad2">
-    <script defer src="assets/script.js?v=3a3aaa40"></script>
+    <link rel="stylesheet" href="assets/style.css?v=3e28c1cb">
+    <script defer src="assets/script.js?v=a45f7f85"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
 <body>
-    <main>
-        <h2>CS 381 &middot; PSO 2</h2>
-        <p class="pub-summary">Weekly practice problem sets for Analysis of Algorithms at Purdue.</p>
+    <header class="top">
+        <div class="wrap">
+            <a class="wordmark" href="/" aria-label="Ethan Mader, home"><span class="mark" aria-hidden="true">EM</span><span class="name" aria-hidden="true">Ethan Mader</span></a>
+            <nav class="nav" aria-label="Site">
+                <a href="/research">Research</a>
+                <a href="/projects">Projects</a>
+                <a href="/resume">Resume</a>
+            </nav>
+        </div>
+    </header>
+    <main class="wrap">
+        <div class="page-head">
+            <h1>CS 381: PSO 2</h1>
+            <p>Weekly practice problem sets for Analysis of Algorithms at Purdue.</p>
+        </div>
 
-        <section class="research-section">
-            <h3>Fall 2026</h3>
-            <ol class="publication-list pso-weeks">
-                <li>
-                    <div class="pub-title">Week 3 &middot; Heaps and selection</div>
-                    <div class="pub-meta">
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week3_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span>
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week3_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span>
-                    </div>
+        <section class="block">
+            <div class="section-head"><h2>Fall 2026</h2></div>
+            <ol class="weeks">
+                <li class="week">
+                    <span class="week-no">Week 3</span>
+                    <span class="week-topic">Heaps and selection</span>
+                    <span class="week-links"><span class="pub-links">[<a href="assets/files/cs381/pso2_week3_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span> <span class="pub-links">[<a href="assets/files/cs381/pso2_week3_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span></span>
                 </li>
-                <li>
-                    <div class="pub-title">Week 4 &middot; Intervals and inversions</div>
-                    <div class="pub-meta">
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week4_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span>
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week4_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span>
-                    </div>
+                <li class="week">
+                    <span class="week-no">Week 4</span>
+                    <span class="week-topic">Intervals and inversions</span>
+                    <span class="week-links"><span class="pub-links">[<a href="assets/files/cs381/pso2_week4_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span> <span class="pub-links">[<a href="assets/files/cs381/pso2_week4_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span></span>
                 </li>
-                <li>
-                    <div class="pub-title">Week 5 &middot; Dynamic programming I</div>
-                    <div class="pub-meta">
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week5_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span>
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week5_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span>
-                    </div>
+                <li class="week">
+                    <span class="week-no">Week 5</span>
+                    <span class="week-topic">Dynamic programming I</span>
+                    <span class="week-links"><span class="pub-links">[<a href="assets/files/cs381/pso2_week5_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span> <span class="pub-links">[<a href="assets/files/cs381/pso2_week5_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span></span>
                 </li>
-                <li>
-                    <div class="pub-title">Week 6 &middot; Dynamic programming II</div>
-                    <div class="pub-meta">
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week6_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span>
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week6_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span>
-                    </div>
+                <li class="week">
+                    <span class="week-no">Week 6</span>
+                    <span class="week-topic">Dynamic programming II</span>
+                    <span class="week-links"><span class="pub-links">[<a href="assets/files/cs381/pso2_week6_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span> <span class="pub-links">[<a href="assets/files/cs381/pso2_week6_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span></span>
                 </li>
-                <li>
-                    <div class="pub-title">Week 7 &middot; Computational geometry I</div>
-                    <div class="pub-meta">
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week7_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span>
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week7_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span>
-                    </div>
+                <li class="week">
+                    <span class="week-no">Week 7</span>
+                    <span class="week-topic">Computational geometry I</span>
+                    <span class="week-links"><span class="pub-links">[<a href="assets/files/cs381/pso2_week7_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span> <span class="pub-links">[<a href="assets/files/cs381/pso2_week7_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span></span>
                 </li>
-                <li>
-                    <div class="pub-title">Week 8 &middot; Computational geometry II</div>
-                    <div class="pub-meta">
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week8_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span>
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week8_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span>
-                    </div>
+                <li class="week">
+                    <span class="week-no">Week 8</span>
+                    <span class="week-topic">Computational geometry II</span>
+                    <span class="week-links"><span class="pub-links">[<a href="assets/files/cs381/pso2_week8_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span> <span class="pub-links">[<a href="assets/files/cs381/pso2_week8_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span></span>
                 </li>
-                <li>
-                    <div class="pub-title">Week 9 &middot; Midterm prep</div>
-                    <div class="pub-meta">
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week9_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span>
-                        <span class="pub-links">[<a href="assets/files/cs381/pso2_week9_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span>
-                    </div>
+                <li class="week">
+                    <span class="week-no">Week 9</span>
+                    <span class="week-topic">Midterm prep</span>
+                    <span class="week-links"><span class="pub-links">[<a href="assets/files/cs381/pso2_week9_problems.pdf" target="_blank" rel="noopener">Problems</a>]</span> <span class="pub-links">[<a href="assets/files/cs381/pso2_week9_solutions.pdf" target="_blank" rel="noopener">Solutions</a>]</span></span>
                 </li>
 
                 <!-- Each further week is a copy of the <li> above: change the week
@@ -96,11 +96,22 @@
                      the newest goes at the bottom.
 
                      A week whose solutions are not out yet uses a placeholder in
-                     place of the second span, so it reads as pending, not broken:
+                     place of the second link, so it reads as pending, not broken:
                      <span class="pub-links">[<span class="pub-pending">Solutions after the session</span>]</span>
                 -->
             </ol>
         </section>
     </main>
+    <footer class="site">
+        <div class="wrap">
+            <span class="marks">
+                <a href="/breakowt" aria-label="BREAKOWT"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#breakowt"></use></svg></a>
+                <a href="/400">20&sup2;</a>
+                <a href="/ballpark" aria-label="Ballpark"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#ballpark"></use></svg></a>
+                <a href="/hardness" aria-label="Hardness"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#hardness"></use></svg></a>
+                <a href="/toolkit" aria-label="Toolkit"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#toolkit"></use></svg></a>
+            </span>
+        </div>
+    </footer>
 </body>
 </html>

@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
     <title>Research - Ethan Mader</title>
     <meta name="description" content="Research by Ethan Mader, CS PhD student at Purdue University: publications, course projects, and teaching.">
 
@@ -25,7 +27,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
 
     <!-- KaTeX renders the inline math in the entry summaries. -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
@@ -33,43 +35,52 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
             onload="renderMathInElement(document.body, {delimiters: [{left: '\\(', right: '\\)', display: false}]});"></script>
 
-    <link rel="stylesheet" href="assets/style.css?v=b7fffad2">
-    <script defer src="assets/script.js?v=3a3aaa40"></script>
+    <link rel="stylesheet" href="assets/style.css?v=3e28c1cb">
+    <script defer src="assets/script.js?v=a45f7f85"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
 <body>
-    <header>
-        <h1>Ethan Mader</h1>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/research" class="active">Research</a>
-            <a href="/projects">Projects</a>
-        </nav>
+    <header class="top">
+        <div class="wrap">
+            <a class="wordmark" href="/" aria-label="Ethan Mader, home"><span class="mark" aria-hidden="true">EM</span><span class="name" aria-hidden="true">Ethan Mader</span></a>
+            <nav class="nav" aria-label="Site">
+                <a href="/research" aria-current="page">Research</a>
+                <a href="/projects">Projects</a>
+                <a href="/resume">Resume</a>
+            </nav>
+        </div>
     </header>
-    <main>
-        <h2>Research</h2>
+    <main class="wrap">
+        <div class="page-head">
+            <h1>Research</h1>
+        </div>
 
-        <section class="research-section">
-            <h3>Publications</h3>
-            <ol class="publication-list">
-                <li class="pub-item">
+        <!-- Every entry: year, then title / authors / summary / venue with
+             bracketed links, then an optional figure. An entry without a
+             figure runs the full width. -->
+        <section class="block">
+            <div class="section-head"><h2>Publications</h2></div>
+            <ol class="pubs">
+                <li class="pub">
+                    <span class="pub-year">2026</span>
                     <div class="pub-body">
-                        <div class="pub-title">A Strongly Subquadratic (3+&epsilon;)-Approximation for Weighted Edit Distance over Arbitrary Metrics</div>
-                        <div class="pub-meta"><strong>Ethan Mader</strong>, Borna Tavasoli, Jihan Wang</div>
+                        <h3 class="pub-title">A Strongly Subquadratic (3+&epsilon;)-Approximation for Weighted Edit Distance over Arbitrary Metrics</h3>
+                        <p class="pub-authors"><b>Ethan Mader</b>, Borna Tavasoli, Jihan Wang</p>
                         <p class="pub-summary">A randomized \((3+\varepsilon)\)-approximation algorithm for weighted edit distance over arbitrary metrics running in \(\tilde{O}_{\varepsilon}\mkern-2mu\left(n^{7/4}\right)\) time, the first constant-factor approximation for the problem in strongly subquadratic time.</p>
-                        <div class="pub-meta">September 2026<span class="pub-links">[<a href="https://arxiv.org/abs/2609.14873" target="_blank" rel="noopener">arXiv</a>]</span></div>
+                        <p class="pub-meta">September 2026<span class="pub-links">[<a href="https://arxiv.org/abs/2609.14873" target="_blank" rel="noopener">arXiv</a>]</span></p>
                     </div>
                 </li>
-                <li class="pub-item">
+                <li class="pub">
+                    <span class="pub-year">2026</span>
                     <div class="pub-body">
-                    <div class="pub-title">A Faster 3-Approximation for Sublinear Edit Distances</div>
-                    <div class="pub-meta">Emily Fox, <strong>Ethan Mader</strong>, Kent Quanrud, Borna Tavasoli, Jihan Wang</div>
-                    <p class="pub-summary">A randomized \((3+\varepsilon)\)-approximation algorithm for edit distance running in \(\tilde{O}_{\varepsilon}\mkern-2mu\left(n^{6/5}\mathrm{OPT}^{2/5}\right)\) time, improving on a prior \(\tilde{O}_{\varepsilon}\mkern-2mu\left(n^{8/5+o(1)}\right)\) time algorithm when the edit distance is sublinear.</p>
-                    <div class="pub-meta">June 2026<span class="pub-links">[<a href="assets/files/sublinear_edit_distance.pdf" target="_blank" rel="noopener">Manuscript</a>]</span></div>
+                        <h3 class="pub-title">A Faster 3-Approximation for Sublinear Edit Distances</h3>
+                        <p class="pub-authors">Emily Fox, <b>Ethan Mader</b>, Kent Quanrud, Borna Tavasoli, Jihan Wang</p>
+                        <p class="pub-summary">A randomized \((3+\varepsilon)\)-approximation algorithm for edit distance running in \(\tilde{O}_{\varepsilon}\mkern-2mu\left(n^{6/5}\mathrm{OPT}^{2/5}\right)\) time, improving on a prior \(\tilde{O}_{\varepsilon}\mkern-2mu\left(n^{8/5+o(1)}\right)\) time algorithm when the edit distance is sublinear.</p>
+                        <p class="pub-meta">June 2026<span class="pub-links">[<a href="assets/files/sublinear_edit_distance.pdf" target="_blank" rel="noopener">Manuscript</a>]</span></p>
                     </div>
-                    <div class="pub-figure-frame pub-figure-lower">
-                        <video class="pub-figure" autoplay loop muted playsinline
+                    <div class="pub-fig">
+                        <video class="pub-media" autoplay loop muted playsinline
                                preload="metadata" disablepictureinpicture
                                controlslist="nodownload noplaybackrate noremoteplayback"
                                tabindex="0" role="button"
@@ -80,50 +91,65 @@
                     </div>
                 </li>
             </ol>
+            <p class="pubs-note">Authors are listed alphabetically, as is the convention in theoretical computer science.</p>
         </section>
 
-        <section class="research-section">
-            <h3>Course Projects</h3>
-            <ol class="publication-list">
-                <li class="pub-item">
+        <section class="block">
+            <div class="section-head"><h2>Course Projects</h2></div>
+            <ol class="pubs">
+                <li class="pub">
+                    <span class="pub-year">2025</span>
                     <div class="pub-body">
-                        <div class="pub-title">Kolmogorov Complexity of Graph Classes</div>
-                        <div class="pub-meta"><strong>Ethan Mader</strong>, Zachary Lee</div>
+                        <h3 class="pub-title">Kolmogorov Complexity of Graph Classes</h3>
+                        <p class="pub-authors"><b>Ethan Mader</b>, Zachary Lee</p>
                         <p class="pub-summary">Upper bounds on the Kolmogorov complexity of graph classes in terms of structural parameters such as clique-width, separation number, and closure under graph products.</p>
-                        <div class="pub-meta">CS 584: Complexity Theory &middot; Spring 2025<span class="pub-links">[<a href="assets/files/complexity_theory_pres.pdf" target="_blank" rel="noopener">Slides</a>]</span></div>
+                        <p class="pub-meta">CS 584: Complexity Theory &middot; Spring 2025<span class="pub-links">[<a href="assets/files/complexity_theory_pres.pdf" target="_blank" rel="noopener">Slides</a>]</span></p>
                     </div>
-                    <a class="pub-figure-link pub-figure-lower" href="assets/files/complexity_theory_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Kolmogorov Complexity of Graph Classes slides (PDF)">
-                        <img class="pub-figure pub-figure--wide" src="assets/images/research/complexity_theory_slide.png" loading="lazy"
+                    <a class="pub-fig" href="assets/files/complexity_theory_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Kolmogorov Complexity of Graph Classes slides (PDF)">
+                        <img class="pub-media wide" src="assets/images/research/complexity_theory_slide.png" width="694" height="243" loading="lazy"
                              alt="Slide showing three graph products side by side: Kronecker, replacement, and zig-zag">
                     </a>
                 </li>
-                <li class="pub-item">
+                <li class="pub">
+                    <span class="pub-year">2024</span>
                     <div class="pub-body">
-                        <div class="pub-title">Semidefinite Programming and Approximate Pure Nash Equilibria for Cut Games</div>
-                        <div class="pub-meta"><strong>Ethan Mader</strong></div>
+                        <h3 class="pub-title">Semidefinite Programming and Approximate Pure Nash Equilibria for Cut Games</h3>
+                        <p class="pub-authors"><b>Ethan Mader</b></p>
                         <p class="pub-summary">A study of the SDP-based algorithm of <a href="https://arxiv.org/abs/2211.04117" target="_blank" rel="noopener">Caragiannis and Jiang</a> for \(\rho\)-approximate pure Nash equilibria in cut games, testing whether alternative rounding functions can improve their 2.7371 factor.</p>
-                        <div class="pub-meta">CS 593AE: Algorithmic Economics &middot; Fall 2024<span class="pub-links">[<a href="assets/files/algorithmic_economics_pres.pdf" target="_blank" rel="noopener">Slides</a>]</span></div>
+                        <p class="pub-meta">CS 593AE: Algorithmic Economics &middot; Fall 2024<span class="pub-links">[<a href="assets/files/algorithmic_economics_pres.pdf" target="_blank" rel="noopener">Slides</a>]</span></p>
                     </div>
-                    <a class="pub-figure-link pub-figure-lower" href="assets/files/algorithmic_economics_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Semidefinite Programming and Approximate Pure Nash Equilibria for Cut Games slides (PDF)">
-                        <img class="pub-figure pub-figure--square" src="assets/images/research/algorithmic_economics_slide.png" loading="lazy"
+                    <a class="pub-fig" href="assets/files/algorithmic_economics_pres.pdf" target="_blank" rel="noopener" aria-label="Open the Semidefinite Programming and Approximate Pure Nash Equilibria for Cut Games slides (PDF)">
+                        <img class="pub-media square" src="assets/images/research/algorithmic_economics_slide.png" width="395" height="395" loading="lazy"
                              alt="Slide plotting several candidate SDP rounding functions as curves">
                     </a>
                 </li>
             </ol>
         </section>
 
-        <section class="research-section">
-            <h3>Teaching</h3>
-            <ol class="publication-list">
-                <li>
-                    <div class="pub-title">CS 381: Analysis of Algorithms</div>
-                    <div class="pub-meta">Teaching Assistant &middot; Purdue University &middot; Spring 2026, <a href="/cs381">Fall 2026</a></div>
+        <section class="block">
+            <div class="section-head"><h2>Teaching</h2></div>
+            <ol class="pubs">
+                <li class="pub">
+                    <span class="pub-year">2026</span>
+                    <div class="pub-body">
+                        <h3 class="pub-title">CS 381: Analysis of Algorithms</h3>
+                        <p class="pub-authors">Teaching Assistant &middot; Purdue University &middot; Spring 2026, Fall 2026</p>
+                        <p class="pub-meta"><span class="pub-links solo">[<a href="/cs381">Fall 2026 PSO problem sets</a>]</span></p>
+                    </div>
                 </li>
             </ol>
         </section>
     </main>
-    <footer>
-        <p><span class="footer-doodles"><a class="footer-doodle" href="/breakowt" aria-label="BREAKOWT"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor" fill-rule="evenodd"><rect x="8.6" y="2.2" width="2.8" height="5" rx="1"/><rect x="20.6" y="2.2" width="2.8" height="5" rx="1"/><rect x="1.6" y="9" width="6.4" height="4.2" rx="1.4"/><rect x="24" y="9" width="6.4" height="4.2" rx="1.4"/><path d="M9.6 5.6h12.8a2.4 2.4 0 0 1 2.4 2.4v10H7.2V8a2.4 2.4 0 0 1 2.4-2.4ZM11 10.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0ZM17.2 10.6a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0Z"/><path d="M8.4 16.6h15.2a3 3 0 0 1 3 3v6.4a3 3 0 0 1-3 3H8.4a3 3 0 0 1-3-3v-6.4a3 3 0 0 1 3-3ZM10.2 21.2h3.2v3h-3.2ZM18.6 21.2h3.2v3h-3.2Z"/></g></svg></a><a class="footer-doodle" href="/400">20&sup2;</a><a class="footer-doodle" href="/ballpark" aria-label="Ballpark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9 6.5c3.2 2.6 4.8 5.8 4.8 9.5S12.2 22.9 9 25.5M23 6.5c-3.2 2.6-4.8 5.8-4.8 9.5s1.6 6.9 4.8 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a><a class="footer-doodle" href="/hardness" aria-label="Hardness"><svg viewBox="0 -0.45 32 32" aria-hidden="true"><path d="M16 9 7.5 23.5M16 9 24.5 23.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="7.5" cy="23.5" r="4.2" fill="currentColor"/><circle cx="24.5" cy="23.5" r="4.2" fill="currentColor"/><circle cx="16" cy="9" r="5.6" fill="currentColor"/></svg></a><a class="footer-doodle" href="/toolkit" aria-label="Toolkit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 26h25" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.55"/><path d="M3.5 25.4c4.5 0 6.3-1.6 8.3-6.8C13.9 12.8 14.8 6 16 6s2.1 6.8 4.2 12.6c2 5.2 3.8 6.8 8.3 6.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></span></p>
+    <footer class="site">
+        <div class="wrap">
+            <span class="marks">
+                <a href="/breakowt" aria-label="BREAKOWT"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#breakowt"></use></svg></a>
+                <a href="/400">20&sup2;</a>
+                <a href="/ballpark" aria-label="Ballpark"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#ballpark"></use></svg></a>
+                <a href="/hardness" aria-label="Hardness"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#hardness"></use></svg></a>
+                <a href="/toolkit" aria-label="Toolkit"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#toolkit"></use></svg></a>
+            </span>
+        </div>
     </footer>
 </body>
 </html>

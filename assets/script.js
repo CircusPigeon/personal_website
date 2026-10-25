@@ -29,7 +29,7 @@ function showToast(message) {
 // "reduce motion" setting: pause it and leave the poster frame showing,
 // with controls so it can still be watched deliberately.
 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll('video.pub-figure[autoplay]').forEach(function (v) {
+    document.querySelectorAll('video.pub-media[autoplay]').forEach(function (v) {
         v.removeAttribute('autoplay');
         v.removeAttribute('loop');
         v.controls = true;
@@ -40,7 +40,7 @@ if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').m
 // Click (or Enter/Space when focused) toggles playback. The element carries
 // role="button" + tabindex, so the keyboard path has to be wired by hand --
 // a <video> without native controls isn't focusable or activatable on its own.
-document.querySelectorAll('video.pub-figure').forEach(function (v) {
+document.querySelectorAll('video.pub-media').forEach(function (v) {
     function toggle() {
         if (v.paused) { v.play(); } else { v.pause(); }
     }
@@ -87,3 +87,25 @@ document.querySelectorAll('.email-copy').forEach(function (btn) {
     });
 });
 
+// ---------- Project descriptions ----------
+// A card shows three lines of its description and a "More" button that opens
+// the rest. Both are added here, so without script the whole text shows, and
+// a description short enough to fit gets no button.
+document.querySelectorAll('.card-desc').forEach(function (p) {
+    p.classList.add('is-clamped');
+    if (p.scrollHeight <= p.clientHeight + 1) {
+        p.classList.remove('is-clamped');
+        return;
+    }
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'card-more';
+    more.textContent = 'More';
+    more.setAttribute('aria-expanded', 'false');
+    p.insertAdjacentElement('afterend', more);
+    more.addEventListener('click', function () {
+        var open = p.classList.toggle('is-clamped') === false;
+        more.textContent = open ? 'Less' : 'More';
+        more.setAttribute('aria-expanded', String(open));
+    });
+});

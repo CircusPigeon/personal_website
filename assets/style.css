@@ -1,1358 +1,771 @@
-html {
-    /* Hide the scrollbar entirely. The page still scrolls via wheel,
-       keyboard, and touch -- only the visible bar is suppressed. */
-    scrollbar-width: none;        /* Firefox */
-    -ms-overflow-style: none;     /* old Edge / IE */
-    scrollbar-gutter: stable;     /* still reserve the gutter so the
-                                     centered header doesn't shift between
-                                     short and tall pages */
-}
+/* The site's own pages: home, research and projects. (CS 381 keeps the
+   original look in cs381.css; every project page brings its own styles.)
 
-html::-webkit-scrollbar {
-    display: none;                /* Chrome / Safari / new Edge */
-}
-
+   Dark unless the browser asks for light. The colours are all tokens here, so
+   the light set below is the only place the two schemes differ. */
 :root {
-    /* Roboto is the intended face, but it is a webfont: until it arrives (and
-       forever, if the request fails) the browser needs somewhere good to fall
-       back to. Plain `sans-serif` resolves to Arial on Windows and Helvetica on
-       macOS, so the page rendered noticeably differently from the project pages
-       that do load Roboto. Naming the platform UI fonts keeps the fallback
-       close to the real thing. */
-    --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-    --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --bg: #0f1114;
+    --surface: #161a1f;
+    --sunk: #1d2229;
+    --ink: #e9ebee;
+    --soft: #a6adb6;
+    --faint: #7f868f;
+    --rule: #262c34;
+    --accent: #6fa8e8;
+    --accent-ink: #9cc4f0;
+    --wash: rgba(111, 168, 232, 0.12);
+    --go: #4cc38a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    /* The figures on the research page are drawn on white, so they sit on a
+       white panel in either scheme rather than as white boxes on dark. */
+    --paper: #ffffff;
 
-    --accent: #1f66a9;
-    --ink: #333;
-    --ink-soft: #555;
-    --rule: #ddd;
-    --radius: 8px;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+    /* The EM mark is the favicon's blue in both schemes. */
+    --brand: #1f66a9;
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg: #fbfaf7;
+        --surface: #ffffff;
+        --sunk: #f1efea;
+        --ink: #1b1d21;
+        --soft: #555b63;
+        --faint: #6b7179;
+        --rule: #e5e1da;
+        --accent: #1f66a9;
+        --accent-ink: #17507f;
+        --wash: rgba(31, 102, 169, 0.08);
+        --go: #2e8b57;
+        --shadow: 0 1px 2px rgba(20, 20, 30, 0.04), 0 8px 24px rgba(20, 20, 30, 0.06);
+        color-scheme: light;
+    }
+}
+
+* { box-sizing: border-box; }
+
+html {
+    -webkit-text-size-adjust: 100%;
+    /* Reserve the scrollbar's width on short pages too, so the bar along the
+       top doesn't shift sideways between pages. */
+    scrollbar-gutter: stable;
 }
 
 body {
-    font-family: var(--font-sans);
-    line-height: 1.6;
     margin: 0;
-    padding: 0;
-    color: var(--ink);
-    background-color: #f4f4f4;
-    /* Roboto and the UI fallbacks both render a touch heavy at body sizes on
-       high-DPI screens without this. */
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-
-    /* Both properties inherit, so this governs every underline on the site.
-       Browsers default skip-ink to `auto`, which breaks an underline around
-       descenders; on a trailing one (the "g" in Jiang) the rule stops short
-       and reads as if the letter isn't part of the link. The offset keeps the
-       now-continuous rule clear of those descenders. */
-    text-decoration-skip-ink: none;
-    text-underline-offset: 2px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 1.075rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-underline-offset: 3px;
 }
 
-header {
-    background-color: #333;
-    /* Subtle skewed grid: horizontal lines stay horizontal, "vertical"
-       lines are tilted slightly to the right (like italic). 24px spacing,
-       6% white opacity -- reads as faint paper-grain. */
-    background-image:
-        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 24px),
-        repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 24px);
-    color: #fff;
-    padding: 1rem 0;
-    text-align: center;
-}
+main { flex: 1; }
 
-/* Site title and page headings share the same serif treatment so the
-   masthead and section titles read as one typographic family. */
-header h1,
-main h2 {
-    font-family: var(--font-serif);
-    font-weight: 700;
-    letter-spacing: 0.01em;
-}
-
-/* Drop the browser's default top margin: it stacks on top of main's padding
-   and leaves a band of dead space above the page title. */
-main h2 {
-    margin-top: 0;
-    margin-bottom: 0.7em;
-    /* Was the browser default (1.5em). Setting it explicitly puts the page
-       title on a deliberate step between the masthead and the card headings
-       rather than wherever the default happened to land. */
-    font-size: 1.8rem;
-    line-height: 1.25;
-}
-
-header h1 {
-    margin: 0;
-    font-size: 2.4rem; /* slightly larger than the browser default 2rem */
-}
-
-/* Scoped to the masthead nav so these rules don't leak into other <nav>
-   elements (e.g. the icon links in .inline-links, which is also a <nav>). */
-header nav a {
-    color: #fff;
-    margin: 0 1rem;
-    text-decoration: none;
-    position: relative;
-    display: inline-block;
-    transition: color 0.3s ease;
-}
-
-header nav a::after {
-    content: '';
-    position: absolute;
-    width: 100%;
-    transform: scaleX(0);
-    height: 2px;
-    bottom: -3px;
-    left: 0;
-    background-color: #1f66a9;
-    transform-origin: bottom right;
-    transition: transform 0.3s ease;
-}
-
-header nav a:hover::after {
-    transform: scaleX(1);
-    transform-origin: bottom left;
-}
-
-header nav a:hover {
-    color: #1f66a9; /* Change color on hover */
-}
-
-/* Keyboard focus was falling back to the browser default ring, which is
-   nearly invisible against the dark masthead. */
-header nav a:focus-visible {
-    outline: 2px solid #cfe0ff;
-    outline-offset: 3px;
-    border-radius: 2px;
-}
-
-/* The card is reached through its stretched link, so the ring has to be drawn
-   on the card rather than on the (zero-height) anchor. Only the stretched link
-   does this: the reference is a visible control and rings itself. */
-.project-card:has(.project-open:focus-visible) {
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
+    border-radius: 4px;
 }
 
-/* Active page marker: persistent underline + blue, so a visitor can
-   see at a glance which page they're on. */
-header nav a.active {
-    color: #1f66a9;
+img, video { display: block; max-width: 100%; }
+/* Pages give images their pixel sizes, so space is held while they load;
+   the height then follows the width set here. */
+img { height: auto; }
+
+.wrap { width: min(1080px, 100% - 48px); margin-inline: auto; }
+
+/* ---------------------------------------------------------------- top bar */
+.top {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
 }
 
-header nav a.active::after {
-    transform: scaleX(1);
-    transform-origin: bottom left;
-}
-
-main {
-    padding: 2.5rem 3.5rem;
-    padding-bottom: 3rem;
-    max-width: 880px;
-    margin: 2rem auto;
-    background: #fff;
-    border-radius: var(--radius);
-    flex: 1;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-footer {
-    text-align: center;
-    padding: 1rem 0;
-    background-color: #333;
-    /* Same skewed grid as the header so the bands feel cohesive. */
-    background-image:
-        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 24px),
-        repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 24px);
-    color: #fff;
-    width: 100%;
-    margin-top: auto;
-    position: relative;
-}
-
-/* 20 squared, faint in the footer's corner, where it passes for a mark in
-   the grid. It is a link to /400, the 20x20 times-table drill, for whoever
-   hovers it and wonders. The padding is a touch target, not a look. */
-.footer-doodles {
-    position: absolute;
-    right: 0.6rem;
-    top: 50%;
-    transform: translateY(-50%);
+.top .wrap {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    height: 62px;
 }
 
-/* Around it, just as faint, the BREAKOWT, Ballpark, Hardness and Toolkit
-   logos (BREAKOWT first, then 20 squared, then the rest), drawn in the same
-   white so they read as more marks in the grid. The footer is the only place
-   these pages are linked from. */
-.footer-doodle svg {
-    display: block;
-    width: 0.95rem;
-    height: 0.95rem;
+.wordmark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.15rem;
 }
 
-.footer-doodle {
+.wordmark:hover { text-decoration: none; }
+
+.wordmark .mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.nav { display: flex; align-items: center; gap: 4px; }
+
+.nav a {
+    padding: 6px 12px;
+    border-radius: 8px;
+    color: var(--soft);
+    font-size: 0.98rem;
+}
+
+.nav a:hover { color: var(--ink); background: var(--sunk); text-decoration: none; }
+.nav a[aria-current="page"] { color: var(--ink); background: var(--sunk); font-weight: 600; }
+
+/* ---------------------------------------------------------- shared pieces */
+.eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tag {
     display: inline-flex;
     align-items: center;
-    padding: 0.4rem 0.4rem;
-    font-family: var(--font-serif);
-    font-size: 0.85rem;
-    line-height: 1;
-    color: rgba(255, 255, 255, 0.22);
-    text-decoration: none;
-    transition: color 0.2s;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--wash);
+    color: var(--accent-ink);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: nowrap;
 }
 
-.footer-doodle:hover,
-.footer-doodle:focus-visible {
-    color: rgba(255, 255, 255, 0.75);
-}
+.tag.quiet { background: var(--sunk); color: var(--soft); }
 
-.footer-doodle:focus-visible {
-    outline: 1px solid rgba(255, 255, 255, 0.5);
-    outline-offset: 2px;
-    border-radius: 2px;
-}
-
-.projects-grid {
-    display: grid;
-    grid-template-columns: 1fr;  /* one project per row, stacked top to bottom */
-    gap: 1.5em;  /* reduced from 2em */
-    margin: 1.5em 0;  /* reduced from 2em */
-}
-
-.project-card {
-    position: relative;
-    padding: 1.2em;  /* reduced from 1.5em */
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-    font-family: 'Roboto', sans-serif;
-    display: flex;
+.btn {
+    display: inline-flex;
     align-items: center;
-    gap: 1.5em;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: border-color 0.15s ease;
+}
+
+.btn:hover { text-decoration: none; border-color: var(--faint); }
+.btn svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn.primary:hover { opacity: 0.9; }
+
+.page-head { padding-top: 64px; }
+
+.page-head h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(2.3rem, 5vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+}
+
+.page-head p { margin: 14px 0 0; max-width: 40em; color: var(--soft); font-size: 1.15rem; }
+
+.block { margin-top: 72px; }
+.page-head + .block { margin-top: 44px; }
+
+.section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 18px;
+}
+
+.section-head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.45rem;
+}
+
+.section-head a { font-size: 0.95rem; font-weight: 600; }
+
+/* A project's picture. They are all drawn on near-black, so each frame takes
+   its own picture's background (--shot) and the whole picture shows, letterboxed
+   into the frame rather than cropped to fill it. */
+.shot {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--shot, #0c0e13);
+}
+
+.shot img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------------------------------------------------------------- home */
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 64px;
+    align-items: center;
+    padding-top: 72px;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 12px 5px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--soft);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.status::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--go);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--go) 18%, transparent);
+}
+
+.hero h1 {
+    margin: 22px 0 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(2.8rem, 6.4vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+}
+
+.lead { margin: 20px 0 0; max-width: 34em; font-size: 1.24rem; line-height: 1.55; }
+.lead ~ p { margin: 12px 0 0; max-width: 36em; color: var(--soft); }
+
+.hero p a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+}
+
+.hero p a:hover { text-decoration-color: currentColor; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 30px; }
+
+/* The links that matter less than the four buttons, and the email: one quiet
+   row under them. */
+.more-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 22px;
+    margin-top: 18px;
+    font-size: 0.95rem;
+}
+
+.more-links a, .email-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--soft);
+}
+
+.more-links a:hover, .email-copy:hover { color: var(--ink); text-decoration: none; }
+.more-links svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.more-links .email-copy svg { fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* The email is a button that copies the address (see script.js), dressed as
+   one of the links. */
+.email-copy {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
     cursor: pointer;
 }
 
-.project-card-text {
-    flex: 1;
-    min-width: 0;
+.portrait { margin: 0; }
+
+.portrait img {
+    width: 100%;
+    aspect-ratio: 5 / 6;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
 }
 
-.project-card-image {
-    flex: 0 0 auto;
-    width: 220px;
-    max-width: 40%;
-    height: auto;
-    border-radius: 8px;
-    object-fit: contain;
-    background: #000;
+.portrait figcaption {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: var(--faint);
+    font-size: 0.9rem;
 }
 
-@media (max-width: 600px) {
-    .project-card {
-        flex-direction: column;
-        align-items: stretch;
-    }
+.portrait svg { width: 14px; height: 14px; fill: var(--accent); flex: none; }
 
-    .project-card-image {
-        /* A little inside the card rather than spanning it edge to edge, so
-           the thumbnail doesn't overpower the text once stacked. */
-        width: 84%;
-        max-width: 84%;
-        margin: 0 auto;
-        order: -1; /* image on top when stacked */
-    }
+/* Puzzles of the day: a line on what they are, then one card per game with
+   today's result. */
+.daily {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.05fr));
+    gap: 16px;
 }
 
-.project-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-    border-color: #c8c8c8;
+.daily-intro { padding: 22px 4px 0 0; }
+
+.daily-intro h2 {
+    margin: 8px 0 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.6rem;
+    line-height: 1.15;
 }
 
-.project-card:hover .project-card-text .project-open {
-    text-decoration: underline;
+.daily-intro p { margin: 10px 0 0; color: var(--soft); }
+
+.game {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.project-card h3 {
-    margin-top: 0;
-    margin-bottom: 0.8em;
-    font-family: var(--font-sans);
-    font-weight: 700; /* Bold */
-    /* One clear step below the page title, instead of the browser default
-       1.17em which sat almost on top of the body size. */
-    font-size: 1.25rem;
+.game:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+.game img { width: 128px; height: 128px; border-radius: 10px; flex: none; }
+.game-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.game-name { font-family: var(--serif); font-weight: 600; font-size: 1.25rem; }
+
+/* "x:xx" holds the place of the time, set like one but muted, so a board not
+   yet solved doesn't read as a result. */
+.game-time {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+}
+
+.game-time.is-done { color: var(--ink); }
+.game-streak { color: var(--soft); font-size: 0.9rem; }
+.game-play { margin-top: 8px; color: var(--accent); font-weight: 700; font-size: 0.95rem; }
+
+.news {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+}
+
+.news li {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.news time { padding-top: 3px; color: var(--faint); font-family: var(--mono); font-size: 0.82rem; }
+
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.mini { color: var(--ink); }
+.mini:hover { text-decoration: none; }
+.mini .shot { aspect-ratio: 4 / 3; padding: 8px; border-radius: 14px; }
+.mini .shot img { transition: transform 0.3s ease; }
+.mini:hover .shot img { transform: scale(1.04); }
+.mini h3 { margin: 12px 0 6px; font-size: 1.02rem; font-weight: 700; }
+.mini:hover h3 { color: var(--accent); }
+
+/* ------------------------------------------------------------- research */
+.pubs { list-style: none; margin: 0; padding: 0; }
+
+.pub {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    padding: 28px 0;
+    border-top: 1px solid var(--rule);
+}
+
+.pub:last-child { border-bottom: 1px solid var(--rule); }
+
+.pub-year {
+    flex: 0 0 44px;
+    padding-top: 4px;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+}
+
+.pub-body { flex: 1; min-width: 0; }
+
+.pub-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.24rem;
     line-height: 1.3;
 }
 
-.project-card p {
-    margin: 0.5em 0;
-    font-family: 'Roboto', sans-serif;
-}
+.pub-authors { margin: 6px 0 0; color: var(--soft); }
+.pub-authors b { color: var(--ink); font-weight: 600; }
+.pub-summary { margin: 10px 0 0; font-size: 1rem; }
+.pub-summary a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); }
+.pub-summary .katex { font-size: 1.02em; }
+.pub-meta { margin: 10px 0 0; color: var(--soft); font-size: 0.95rem; }
 
-.project-card a {
-    display: inline-block;
-    margin-top: 0.8em;
-    color: #1f66a9;
-    text-decoration: none;
-}
+/* [arXiv], [Slides]: bracketed, at the end of the venue line. */
+.pub-links { margin-left: 0.5em; color: var(--faint); white-space: nowrap; }
+.pub-links.solo { margin-left: 0; }
+.pub-links a { font-weight: 600; }
 
-.project-card a:hover {
-    text-decoration: underline;
-}
-
-/* Stretched link: make the whole card a click target for its main anchor.
-   The pseudo-element overlays the card and inherits the link's destination.
-   Scoped to .project-open -- a card can hold a second link (the reference),
-   and if that one stretched too the two would cover each other. */
-.project-card-text .project-open::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-}
-
-/* --- card actions: open the project, or open its reference ---------------
-   The two targets are pushed to opposite ends of the row, so a thumb aiming
-   for one is unlikely to catch the other.
-
-   The row itself must stay unpositioned. The stretched overlay is a child of
-   it, and `inset: 0` resolves against the nearest positioned ancestor -- give
-   the row `position: relative` and the overlay shrinks to the row instead of
-   covering the card, which quietly costs you the whole point of the pattern.
-   Only the reference is raised, and it is raised above the overlay. */
-.project-card-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6em 1em;
-    margin-top: 0.8em;
-}
-
-.project-card-actions .project-open {
-    margin-top: 0;
-}
-
-/* The reference chip.
-   Every declaration is written under .project-card so it outranks the general
-   `.project-card a` rule above (one class + one type beats a lone class). That
-   rule sets display:inline-block, and because the actions row is a flex
-   container the value gets blockified to `block` -- which silently drops
-   align-items and leaves the label jammed against the top of the chip. */
-.project-card .project-ref {
-    position: relative;
-    z-index: 2;                  /* above the card's stretched overlay */
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5em;
-    margin: 0;
-    /* 44px is the smallest comfortable touch target; the chip reaches it
-       through padding rather than a min-height, so the label stays centred
-       whatever the font does. */
-    padding: 0.72em 0.95em;
-    border: 1px solid #d7e0ea;
-    border-radius: 6px;          /* the cards use 8px; a hair tighter reads as nested */
-    background: #f5f8fb;
-    color: var(--accent);
-    font-family: var(--font-sans);
-    font-size: 0.85rem;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-    text-decoration: none;
-    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.project-card .project-ref:hover {
-    background: #fff;
-    border-color: var(--accent);
-    color: #17517f;
-    text-decoration: none;
-}
-
-.project-card .project-ref:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
-.project-ref-icon {
-    flex: 0 0 auto;
-    opacity: 0.75;
-}
-
-/* Leaving the site is worth saying out loud, quietly. */
-.project-ref--external::after {
-    content: '\2197';   /* the north-east arrow */
-    font-size: 0.95em;
-    line-height: 1;
-    opacity: 0.7;
-}
-
-/* A finger needs about 44px; a mouse pointer does not, and a chip that tall
-   sits oddly next to a plain text link. So the chip is sized for the pointer
-   actually in use rather than compromising for both. */
-@media (pointer: coarse) {
-    .project-card .project-ref {
-        padding-top: 1.05em;
-        padding-bottom: 1.05em;
-    }
-}
-
-@media (max-width: 600px) {
-    /* Stacked, the row would sit the two targets side by side and close
-       together. Give the reference the full width underneath instead. */
-    .project-card-actions {
-        justify-content: flex-start;
-    }
-
-    .project-card .project-ref {
-        width: 100%;
-    }
-}
-
-.footer-block {
-    margin-top: 2.5em;
-    padding-top: 2.5em;
-    border-top: 1px solid #ddd;
-    text-align: center;
-}
-
-.inline-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.6em 1.4em;
-    font-size: 0.97em;
-}
-
-/* Each link pairs a brand icon with its label. Muted by default, blue accent
-   + slight lift on hover/focus to match the site's interaction language. */
-.inline-links a {
-    color: #333;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    text-decoration: none;
-    transition: color 0.2s ease, transform 0.2s ease;
-}
-
-.inline-links a:hover,
-.inline-links a:focus-visible {
-    color: #1f66a9;
-    transform: translateY(-2px);
-}
-
-.inline-links svg {
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
+/* A figure keeps its own shape: each is given a height and its width follows,
+   so a wide strip and a square plot carry about the same weight and nothing is
+   cropped. An entry without one simply runs the full width. */
+.pub-fig {
+    flex: none;
     display: block;
-    flex-shrink: 0;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--paper);
+    transition: transform 0.2s ease;
 }
 
-/* Seven links fit on one line only from about 830px up. Below that, the row
-   is capped at the width of four, so it always breaks four over three --
-   left to wrap on its own, it stranded Chess.com alone on a third line on
-   most phones and on an iPad. 25em sits between four links' width and
-   five's at every size set below. */
-@media (max-width: 829px) {
-    .inline-links {
-        max-width: 25em;
-        margin-left: auto;
-        margin-right: auto;
-    }
+a.pub-fig:hover { transform: translateY(-2px); }
+.pub-media { display: block; width: auto; max-width: 100%; }
+video.pub-media { height: 176px; cursor: pointer; }   /* click toggles playback (script.js) */
+.pub-media.wide { height: 82px; }
+.pub-media.square { height: 130px; }
+
+.pubs-note { margin: 12px 0 0; color: var(--faint); font-size: 0.9rem; }
+
+/* ------------------------------------------------------------ CS 381 */
+/* One row per week: the week, its topic, then [Problems] [Solutions]. */
+.weeks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+
+.week {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
 }
 
-/* A phone's row is narrower than four links at full size, so the type, the
-   icons and the gaps come down a step -- and one more on the narrowest
-   phones, which keeps four over three down to 314px. */
-@media (max-width: 600px) {
-    .inline-links { font-size: 0.9em; column-gap: 0.75em; }
-    .inline-links a { gap: 0.35em; }
-    .inline-links svg { width: 16px; height: 16px; }
+.week-no { color: var(--faint); font-family: var(--mono); font-size: 0.85rem; }
+.week-topic { font-weight: 600; }
+.week-links { color: var(--faint); white-space: nowrap; }
+.week .pub-links { margin-left: 0; }
+.week .pub-links + .pub-links { margin-left: 0.3em; }
+
+/* A link that isn't out yet (solutions before the session) reads as pending
+   rather than broken. */
+.pub-pending { color: var(--faint); font-style: italic; }
+
+/* ------------------------------------------------------------- projects */
+.feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
 }
 
-@media (max-width: 359px) {
-    .inline-links { font-size: 0.8em; column-gap: 0.55em; }
-    .inline-links a { gap: 0.3em; }
-    .inline-links svg { width: 15px; height: 15px; }
+.boards {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 36px;
+    background: radial-gradient(ellipse at 30% 20%, #1c2433, #0b0e14 70%);
 }
 
-.inline-email {
-    margin: 0.9em 0 0;
-    font-size: 0.97em;
-    color: #555;
+.boards img { width: 46%; border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+.boards img:first-child { transform: translateY(-10px) rotate(-2deg); }
+.boards img:last-child { transform: translateY(18px) rotate(2deg); }
+
+.feature-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 36px 36px 32px;
 }
 
-.email-icon {
-    color: #888;
-    margin-right: 0.35em;
-    font-family: "Segoe UI Symbol", "Arial Unicode MS", Arial, sans-serif;
+.feature h2 {
+    margin: 12px 0 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 2rem;
+    line-height: 1.1;
 }
 
-.inline-email a {
-    color: #1f66a9;
-    text-decoration: none;
+.feature p { margin: 12px 0 0; color: var(--soft); }
+.feature .actions { margin-top: 24px; }
+
+/* align-items: start, so opening one card's description doesn't stretch the
+   card beside it. Closed, the cards in a row come out the same height anyway. */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
+    margin-top: 24px;
 }
 
-.inline-email a:hover {
-    text-decoration: underline;
+/* The whole card opens the project: the title's link stretches over it. The
+   second link (code, write-up or paper) is raised above that cover so it
+   stays its own target. */
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
-/* Email "button" styled to read as a link: strip browser button chrome
-   so it visually matches the surrounding link styling. */
-.email-copy {
-    appearance: none;
-    background: none;
+.card:hover { transform: translateY(-3px); border-color: var(--faint); }
+.card:has(.card-open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.card .shot { aspect-ratio: 4 / 3; padding: 14px; }
+.card-body { display: flex; flex: 1; flex-direction: column; padding: 20px 22px; }
+
+.card h3 {
+    margin: 10px 0 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.38rem;
+}
+
+.card-open { color: var(--ink); }
+.card-open:hover { text-decoration: none; }
+.card:hover .card-open { color: var(--accent); }
+.card-open::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.card-open:focus-visible { outline: none; }
+.card p { margin: 8px 0 0; color: var(--soft); font-size: 1rem; }
+
+/* Three lines until "More" is pressed. script.js adds the clamp and the
+   button together, so without it the whole description shows. */
+.card-desc.is-clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
+
+.card-more {
+    position: relative;
+    z-index: 2;                /* above the card's stretched link */
+    align-self: flex-start;
+    margin: 6px 0 0;
+    padding: 2px 0;
     border: 0;
-    padding: 0;
-    margin: 0;
+    background: none;
+    color: var(--accent);
     font: inherit;
-    color: #333;
+    font-size: 0.92rem;
+    font-weight: 600;
     cursor: pointer;
 }
 
-.email-copy:hover,
-.email-copy:focus-visible {
-    text-decoration: underline;
+/* The arrows are the characters themselves: written as CSS escapes they have
+   been mangled into control bytes on the way into this file before. */
+.card-more::after { content: ' ▾'; }
+.card-more[aria-expanded="true"]::after { content: ' ▴'; }
+.card-more:hover { text-decoration: underline; }
+
+.card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
 }
 
-/* Toast notification. A single element is injected into <body> by
-   script.js and re-used for every copy event. Fixed at the bottom
-   center of the viewport, slides up + fades in when shown. */
+.card-go { color: var(--ink); }
+
+.card-ref {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: -8px -10px;
+    padding: 8px 10px;     /* a bigger target than the label */
+    border-radius: 8px;
+    color: var(--soft);
+    font-weight: 600;
+}
+
+.card-ref:hover { color: var(--ink); background: var(--sunk); text-decoration: none; }
+.card-ref svg { width: 14px; height: 14px; flex: none; }
+
+/* ---------------------------------------------------------------- footer */
+footer.site { margin-top: 96px; border-top: 1px solid var(--rule); }
+
+footer.site .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 22px 0 30px;
+    color: var(--faint);
+    font-size: 0.92rem;
+}
+
+/* Faint marks in the corner, each the only link to its page: BREAKOWT, the
+   20x20 times-table drill, Ballpark, Hardness and Toolkit. They're meant to be
+   found by whoever hovers and wonders, so they stay quiet until then. */
+.marks { display: flex; align-items: center; }
+
+.marks a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem;
+    color: var(--faint);
+    opacity: 0.45;
+    font-family: var(--serif);
+    font-size: 0.85rem;
+    line-height: 1;
+    transition: opacity 0.2s ease;
+}
+
+.marks a:hover, .marks a:focus-visible { opacity: 1; text-decoration: none; }
+.marks svg { display: block; width: 0.95rem; height: 0.95rem; }
+
+/* ---------------------------------------------------------------- toast */
+/* One element, made by script.js on first use: "Copied to clipboard". */
 .toast {
     position: fixed;
     left: 50%;
     bottom: 2rem;
-    transform: translateX(-50%) translateY(12px);
-    background: #2a2a2a;
-    color: #fff;
+    z-index: 1000;
     padding: 0.7em 1.3em;
-    border-radius: 6px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
     font-size: 0.9em;
-    font-family: 'Roboto', sans-serif;
+    box-shadow: var(--shadow);
     opacity: 0;
     pointer-events: none;
+    transform: translateX(-50%) translateY(12px);
     transition: opacity 220ms ease, transform 220ms ease;
-    z-index: 1000;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 }
 
-.toast.toast--visible {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
+.toast.toast--visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 760px) {
+    body { font-size: 1.02rem; }
+    .wrap { width: calc(100% - 32px); }
+    .top .wrap { height: 56px; }
+    .wordmark .name { display: none; }
+    .nav a { padding: 6px 9px; }
+    .block { margin-top: 52px; }
+    .page-head { padding-top: 36px; }
+    .page-head + .block { margin-top: 32px; }
+
+    .hero { grid-template-columns: 1fr; gap: 0; padding-top: 32px; }
+    .portrait { order: -1; display: flex; align-items: center; gap: 14px; }
+    .portrait img { width: 76px; height: 76px; aspect-ratio: auto; border-radius: 50%; }
+    .portrait figcaption { margin: 0; }
+    .status { font-size: 0.82rem; }
+    .hero h1 { margin-top: 18px; }
+    .lead { font-size: 1.12rem; }
+    .actions .btn { height: 38px; padding: 0 13px; }
+
+    .daily { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .daily-intro { grid-column: 1 / -1; padding: 0 0 4px; }
+    .game { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px; }
+    .game img { width: 100%; height: auto; aspect-ratio: 1; }
+    .game-name { font-size: 1.1rem; }
+    .game-time { font-size: 1.2rem; }
+    .game-play { margin-top: 2px; font-size: 0.9rem; }
+    .news li { grid-template-columns: 1fr; gap: 2px; }
+    .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+    /* Stacked: year, text, then the figure across the column. */
+    .pub { flex-direction: column; gap: 10px; }
+    .pub-year { flex: none; padding: 0; }
+    .pub-fig { max-width: 100%; }
+    video.pub-media, .pub-media.wide { width: 100%; height: auto; }
+    .pub-media.square { height: 160px; }
+
+    .week { grid-template-columns: 64px minmax(0, 1fr); }
+    .week-links { grid-column: 2; }
+
+    .feature { grid-template-columns: 1fr; }
+    .boards { padding: 26px 22px 36px; }
+    .feature-body { padding: 22px; }
+    .cards { grid-template-columns: 1fr; gap: 18px; }
+
+    footer.site .wrap { padding: 16px 0 22px; }
 }
 
-.email-copy:focus {
-    outline: none;
-}
-
-.email-copy:focus-visible {
-    outline: 2px solid #1f66a9;
-    outline-offset: 2px;
-    border-radius: 2px;
-}
-
-
-.contact a {
-    color: #1f66a9;
-    text-decoration: none;
-}
-
-.contact a:hover {
-    text-decoration: underline;
-}
-
-/* Add styles for the About Me section */
-.about-container {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    margin-top: 2rem;
-}
-
-.profile-block {
-    flex: 0 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.55rem;
-}
-
-.profile-pic {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    object-fit: cover;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-/* Location label beneath the profile picture. */
-.location {
-    margin: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3em;
-    font-size: 0.9em;
-    color: #555;
-    white-space: nowrap;
-}
-
-.location-pin {
-    width: 0.95em;
-    height: 0.95em;
-    fill: #1f66a9;
-    flex-shrink: 0;
-}
-
-.about-text {
-    flex: 1;
-    font-family: 'Roboto', sans-serif;
-    line-height: 1.65;
-}
-
-/* Even paragraph rhythm; drop the leading/trailing margins so the block
-   aligns cleanly against the photo and the divider below. */
-.about-text p {
-    margin: 0 0 1.05em;
-}
-
-.about-text p:last-child {
-    margin-bottom: 0;
-}
-
-.about-text a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.about-text a:hover {
-    text-decoration: underline;
-}
-
-/* Rotate and scale down the math image on the index page */
-.math-image {
-    max-width: 80%; /* Make the image smaller */
-    height: auto;
-    display: block;
-    margin: 1.5rem auto;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    transform: rotate(90deg); /* Rotate the image 90 degrees */
-}
-
-/* Research page. Every section (Publications / Course Projects / Teaching)
-   uses the same heading + entry format so the page reads consistently:
-       .pub-title  -> what it is
-       .pub-meta   -> authors, then venue/term
-       .pub-links  -> bracketed links (PDF, slides, arXiv, ...)
-       .pub-summary -> one-line plain-language description */
-.research-section {
-    margin-top: 0.75em;
-}
-
-/* The <h2> already separates the first section from the page title. */
-.research-section:first-of-type {
-    margin-top: 1.2em;
-}
-
-.research-section h3 {
-    margin: 0 0 0.7em;
-    font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-    font-weight: 700;
-    font-size: 1.15em;
-    color: #555;
-    border-bottom: 1px solid #e0e0e0;
-    padding-bottom: 0.25em;
-}
-
-.publication-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.publication-list > li {
-    margin-bottom: 1.15em;
-    line-height: 1.5;
-}
-
-.publication-list > li:last-child {
-    margin-bottom: 0;
-}
-
-.pub-title {
-    font-weight: 600;
-    color: #333;
-}
-
-/* Author line, then venue/term line. */
-.pub-meta {
-    font-size: 0.95em;
-    color: #555;
-}
-
-/* A plain link inside a meta line (e.g. a term that points at its own page)
-   reads as body text, with the underline on hover as the only affordance.
-   Deliberately placed above .pub-links a so the bracketed [Slides]/[arXiv]
-   links -- which live inside .pub-meta too and share this specificity --
-   keep their accent colour. */
-.pub-meta a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.pub-meta a:hover {
-    text-decoration: underline;
-}
-
-/* One-line plain-language summary, sitting under the byline. */
-.pub-summary {
-    margin: 0.35em 0;
-    font-size: 0.95em;
-    color: #444;
-}
-
-/* Reads as body text; the underline on hover is the only affordance. */
-.pub-summary a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.pub-summary a:hover {
-    text-decoration: underline;
-}
-
-/* Keep KaTeX inline math at the size of the surrounding prose rather than
-   letting it set its own scale. */
-.pub-summary .katex {
-    font-size: 1.02em;
-}
-
-/* Sits inline at the end of the venue/term line, so each entry is three
-   tight lines (title / authors / venue + links) instead of four. */
-.pub-links {
-    margin-left: 0.45em;
-    color: #777;
-    white-space: nowrap;
-}
-
-.pub-links a {
-    color: #1f66a9;
-    text-decoration: none;
-}
-
-.pub-links a:hover {
-    text-decoration: underline;
-}
-
-/* A link that doesn't exist yet (e.g. arXiv id not assigned). Reads as a
-   placeholder rather than a dead link; swap in a real <a> when ready. */
-.pub-pending {
-    color: #999;
-    font-style: italic;
-}
-
-/* CS 381 PSO page: the same title-over-links entries, but here the links
-   open their line instead of trailing a venue, so the first one drops its
-   lead-in gap and sits flush under the title. */
-.pso-weeks .pub-links:first-child {
-    margin-left: 0;
-}
-
-/* Two-line weeks don't need the extra air the Research list gets on
-   phones; keep the desktop gap between them. */
-@media (max-width: 600px) {
-    .publication-list.pso-weeks > li {
-        margin-bottom: 1.15em;
-    }
-
-    .publication-list.pso-weeks > li:last-child {
-        margin-bottom: 0;
-    }
-}
-
-/* Entries that pair their text with a slide thumbnail. The whole thumbnail
-   links to the same PDF as the [Slides] bracket.
-
-   The image is absolutely positioned so it contributes nothing to the row's
-   intrinsic height: the text column alone sets the height, and the figure
-   stretches to match it. That guarantees the picture is never taller than
-   its description, whatever the title wraps to. object-fit: contain letter-
-   boxes onto the white card, so the spare width is invisible. */
-.pub-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 1.3rem;
-}
-
-.pub-body {
-    flex: 1;
-    min-width: 0;
-}
-
-/* .pub-figure-frame is the plain box (used when there's nothing to link to
-   yet); .pub-figure-link is the same box as an anchor.
-
-   Both shrink-wrap their media. Each figure carries an explicit height and
-   derives its width from its own aspect ratio, so there is never spare box
-   width sitting beside it. The previous approach -- a fixed-width box with
-   object-fit: contain -- left a wide empty strip whenever the media was
-   narrower than the box (85px beside the video, 115px beside the square
-   plot), which read as a needlessly wide figure column. */
-.pub-figure-frame,
-.pub-figure-link {
-    flex: 0 0 auto;
-    position: relative;
-    display: block;
-}
-
-.pub-figure-link {
-    transition: transform 0.2s ease;
-}
-
-.pub-figure-link:hover,
-.pub-figure-link:focus-visible {
-    transform: translateY(-2px);
-}
-
-.pub-figure {
-    display: block;
-    width: auto;
-    max-width: 100%;
-}
-
-/* Heights are set per figure, each comfortably under its entry's text
-   height; the width then follows from the aspect. This is what lets a wide
-   strip and a square plot carry similar weight without a shared box. */
-video.pub-figure {
-    /* Cropping the header/caption bands changed the aspect, so the height is
-       retuned to keep the rendered width at the ~261px that was signed off;
-       the grid inside now fills more of that frame. */
-    height: 176px;          /* 1.48 aspect -> ~261px wide */
-    cursor: pointer;        /* click toggles playback (see script.js) */
-}
-
-/* The video frame keeps ~56px of its own white margin on the right (the crop
-   had to be wide enough for the recursion-tree scene, which reaches further
-   than every other beat). The element is flush with the card's inner edge,
-   but the picture inside reads as inset next to the tightly-trimmed stills.
-   Pulling the frame right by that margin lines the *image* up with them;
-   the card's 56px padding absorbs the overhang. */
-.pub-figure-frame {
-    margin-right: -23px;
-}
-
-.pub-figure--wide {
-    height: 82px;           /* 2.86 aspect -> ~235px wide */
-}
-
-.pub-figure--square {
-    height: 130px;          /* 1.00 aspect -> 130px wide */
-}
-
-/* Nudge a figure down slightly where it otherwise sits high against its
-   text block. */
-.pub-figure-lower {
-    top: 10px;
-}
-
-
-/* Mobile: stack the profile picture above the bio so the text isn't
-   squished into a narrow column beside the image. */
-@media (max-width: 600px) {
-    main {
-        padding: 1.25rem;
-    }
-
-    .about-container {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 1.5rem; /* tighter than desktop now that image sits above text */
-    }
-
-    .about-text {
-        width: 100%;
-        text-align: left;
-    }
-
-    .links-contact-row {
-        flex-direction: column;
-        gap: 1em;
-    }
-
-    /* Stacked: the figure returns to normal flow (the absolute positioning
-       above has no height to stretch to once the row becomes a column). */
-    .pub-item {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.75rem;
-    }
-
-    /* Stacked, each entry ends in a full-width figure and the next one opens
-       with a title, so the desktop 1.15em reads as almost no separation.
-       Give consecutive entries real air. */
-    .publication-list > li {
-        margin-bottom: 2.4em;
-    }
-
-    .publication-list > li:last-child {
-        margin-bottom: 0;
-    }
-
-    .pub-figure-frame,
-    .pub-figure-link {
-        flex: none;
-        position: static;
-        width: 100%;
-        /* The desktop pull-right would push a full-width figure past the
-           card edge and cause horizontal overflow. */
-        margin-right: 0;
-        /* Must be cleared: the desktop cap exists to balance the two figures
-           against the text column, but here the image is back in normal flow
-           at full width, so a 120px clamp makes it overflow onto the next
-           section instead of shrinking it. */
-        max-height: none;
-    }
-
-    /* Clear the per-figure heights so each spans the column at its own
-       aspect. These selectors have to match the desktop specificity
-       (video.pub-figure is 0,1,1) or the explicit height wins. */
-    .pub-figure,
-    video.pub-figure,
-    .pub-figure--wide,
-    .pub-figure--square {
-        position: static;
-        width: 100%;
-        height: auto;
-        max-width: 100%;
-    }
-
-    /* The square plot would otherwise fill the column as a 335x335 block,
-       which dwarfs everything around it. Cap it and centre it instead.
-       Needs the tag qualifier to outrank the rule above. */
-    img.pub-figure--square {
-        width: auto;
-        height: 160px;
-        margin: 0 auto;
-    }
-
-    /* Stacked, the figure is static so `top` is inert; zero it anyway so the
-       nudge can never leak into the single-column layout. */
-    .pub-figure-lower {
-        top: 0;
-        margin-bottom: 0;
-    }
-}
-/* Everything that moves on this site is decorative -- card lift, link nudge,
-   nav underline sweep, toast slide. For visitors who have asked their OS to
-   reduce motion, hold the end state instead of animating into it. */
+/* Everything that moves here is decoration. For visitors who have asked their
+   system to reduce motion, hold the end state instead of animating into it. */
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
     }
 
-    .project-card:hover,
-    .inline-links a:hover,
-    .inline-links a:focus-visible,
-    .pub-figure-link:hover,
-    .pub-figure-link:focus-visible {
-        transform: none;
-    }
-}
-
-/* ---- puzzle of the day -------------------------------------------------
-   A single link rather than a card with a button inside it: the whole block
-   goes to the same place, and one target is easier to hit than two. It sits
-   above the introduction because its whole purpose is to be found by someone
-   returning for the day's board, not read once. */
-.daily-block {
-    display: flex;
-    align-items: center;
-    gap: 1.15em;
-    margin: 0 0 2em;
-    padding: 0.8em 1.1em;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    background: #fff;
-    color: inherit;
-    text-decoration: none;
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-}
-
-.daily-block:hover,
-.daily-block:focus-visible {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
-}
-
-.daily-board {
-    /* Big enough to read as a board. At 62px it was a favicon sitting in a
-       row of its own whitespace; at 74 the regions and the pieces are
-       legible and the block looks like it is showing you something. */
-    width: 74px;
-    height: 74px;
-    flex: 0 0 auto;
-    border-radius: 6px;
-}
-
-/* One board per game, each with its own result beside it. The block used to
-   be text on the left and a single decorative board, with a stretch of
-   nothing in between; the pair of results fills that and says "two games"
-   without needing to. */
-/* A grid of two equal columns, so both games occupy the same width and the
-   second board starts exactly as far from the first as its label does. Sized
-   to content, the pair with the longer streak was pushing its neighbour in. */
-.daily-games {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    gap: 1.15em;
-    flex: 0 0 auto;
-}
-
-.daily-game {
-    display: flex;
-    align-items: center;
-    gap: 0.7em;
-}
-
-.daily-game-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-}
-
-.daily-run-time {
-    font-size: 1.3rem;
-    font-weight: 600;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-}
-
-/* "x:xx" holds the place the time will go and is set like one -- the same
-   size and weight -- but muted, so a day not yet solved does not read as a
-   result. */
-.daily-run-time.is-todo { color: var(--ink-soft); }
-
-.daily-run-streak {
-    font-size: 0.76rem;
-    color: var(--ink-soft);
-    font-variant-numeric: tabular-nums;
-}
-
-.daily-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.12em;
-    min-width: 0;      /* so a long state line wraps instead of stretching the row */
-    flex: 1 1 auto;
-}
-
-.daily-eyebrow {
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-}
-
-.daily-title {
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
-    font-weight: 600;
-    line-height: 1.2;
-}
-
-/* The break is placed rather than left to the width: the sentence reads
-   better split after "puzzle" than wherever the column happens to run out. */
-.daily-break { display: inline; }
-
-.daily-state {
-    font-size: 0.9rem;
-    color: var(--ink-soft);
-    line-height: 1.45;
-}
-
-/* The description stays a description. What changes when a board is done is
-   the pair of results on the right, which say it better than recolouring a
-   sentence did. */
-
-/* The game's name is a tag rather than a heading: it labels its board without
-   competing with the eyebrow above, which is already small uppercase type. */
-.daily-run-tag {
-    font-size: 0.64rem;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: rgba(31, 102, 169, 0.09);   /* --accent at a tenth */
-    border-radius: 999px;
-    padding: 0.14em 0.55em;
-    align-self: flex-start;
-    line-height: 1.5;
-}
-
-/* Play is the last thing in the row, past the two boards and hard against the
-   right edge -- the place a call to action goes, and out of the way of the
-   title and the results both. */
-
-.daily-cta {
-    flex: 0 0 auto;
-    align-self: center;
-    margin-left: 0.3em;
-    font-weight: 500;
-    color: var(--accent);
-    white-space: nowrap;
-}
-
-.daily-block:hover .daily-cta { text-decoration: underline; }
-
-/* The single board is the phone's, and only the phone's: on a wider screen
-   each game carries one of its own. */
-.daily-solo { display: none; }
-
-/* On a phone the block is an explicit grid rather than a wrapping row: board
-   and name on the first line, the two results across both columns on the
-   second. Left to flex-wrap the board kept jumping to a line of its own and
-   the results picked up an indent from nothing. */
-
-/* The description stays a description. What changes when a board is done is
-   the pair of results on the right, which say it better than recolouring a
-   sentence did. */
-
-/* The game's name is a tag rather than a heading: it labels its board without
-   competing with the eyebrow above, which is already small uppercase type. */
-.daily-run-tag {
-    font-size: 0.64rem;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: rgba(31, 102, 169, 0.09);   /* --accent at a tenth */
-    border-radius: 999px;
-    padding: 0.14em 0.55em;
-    align-self: flex-start;
-    line-height: 1.5;
-}
-
-/* Play is the last thing in the row, past the two boards and hard against the
-   right edge -- the place a call to action goes, and out of the way of the
-   title and the results both. */
-
-.daily-cta {
-    flex: 0 0 auto;
-    align-self: center;
-    margin-left: 0.3em;
-    font-weight: 500;
-    color: var(--accent);
-    white-space: nowrap;
-}
-
-.daily-block:hover .daily-cta { text-decoration: underline; }
-
-/* The single board is the phone's, and only the phone's: on a wider screen
-   each game carries one of its own. */
-.daily-solo { display: none; }
-
-/* On a phone: one board beside the name, then the two results across the full
-   width underneath. Two boards down here is too much in 375 pixels, and
-   indenting the results past a single one left them in a column narrower than
-   the text above them for no reason -- there is nothing to their left. */
-
-/* The description stays a description. What changes when a board is done is
-   the pair of results on the right, which say it better than recolouring a
-   sentence did. */
-
-/* The game's name is a tag rather than a heading: it labels its board without
-   competing with the eyebrow above, which is already small uppercase type. */
-.daily-run-tag {
-    font-size: 0.64rem;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: rgba(31, 102, 169, 0.09);   /* --accent at a tenth */
-    border-radius: 999px;
-    padding: 0.14em 0.55em;
-    align-self: flex-start;
-    line-height: 1.5;
-}
-
-/* Play is the last thing in the row, past the two boards and hard against the
-   right edge -- the place a call to action goes, and out of the way of the
-   title and the results both. */
-
-.daily-cta {
-    flex: 0 0 auto;
-    align-self: center;
-    margin-left: 0.3em;
-    font-weight: 500;
-    color: var(--accent);
-    white-space: nowrap;
-}
-
-.daily-block:hover .daily-cta { text-decoration: underline; }
-
-/* The single board is the phone's, and only the phone's: on a wider screen
-   each game carries one of its own. */
-.daily-solo { display: none; }
-
-/* On a phone the block stacks. Squeezing a title and two results beside a
-   thumbnail gave a text column six characters wide at 320px, and a 62px board
-   next to four lines of text read as a stray icon. So: what it is on top,
-   then the two games side by side underneath, each with its own board -- the
-   same shape as the wide layout, turned ninety degrees. */
-
-/* The description stays a description. What changes when a board is done is
-   the pair of results on the right, which say it better than recolouring a
-   sentence did. */
-
-/* The game's name is a tag rather than a heading: it labels its board without
-   competing with the eyebrow above, which is already small uppercase type. */
-.daily-run-tag {
-    font-size: 0.64rem;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: rgba(31, 102, 169, 0.09);   /* --accent at a tenth */
-    border-radius: 999px;
-    padding: 0.14em 0.55em;
-    align-self: flex-start;
-    line-height: 1.5;
-}
-
-/* Play is the last thing in the row, past the two boards and hard against the
-   right edge -- the place a call to action goes, and out of the way of the
-   title and the results both. */
-
-.daily-cta {
-    flex: 0 0 auto;
-    align-self: center;
-    margin-left: 0.3em;
-    font-weight: 500;
-    color: var(--accent);
-    white-space: nowrap;
-}
-
-.daily-block:hover .daily-cta { text-decoration: underline; }
-
-/* The board beside the text is the phone layout, and only the phone's: on a
-   wider screen each game carries a board of its own. */
-.daily-solo { display: none; }
-
-/* On a phone the block goes back to one row -- a board, then the text --
-   which is what it was before each game got its own. Two boards and a column
-   of text do not fit in 375 pixels: tried it, and the text column came out
-   six characters wide. */
-
-/* ------------------------------------------------------- on a phone ---- */
-/* One block, written once. There were four copies of this at one point, each
-   from a rework that replaced the first it found and left the rest, and the
-   later ones quietly won -- which is why edits to the rules above had no
-   effect on the page.
-   
-   The layout: the board and the name on one line, the two results across the
-   full width beneath. The results are one grid of three columns with the
-   pairs flattened into it, so there is no inner box to introduce an offset of
-   its own. */
-@media (max-width: 560px) {
-    .daily-block {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: center;
-        gap: 0 0.75em;
-        padding: 0.75em 0.9em;
-        margin-bottom: 1.4em;
-    }
-    .daily-solo { display: block; width: 58px; height: 58px; }
-    .daily-text { min-width: 0; }
-    .daily-eyebrow { font-size: 0.64rem; }
-    /* One line at 320, where 1.05rem was a pixel or two over and wrapped. */
-    .daily-title { font-size: 1rem; }
-    /* A non-breaking space so the arrow can never be left on a line of its
-       own, written as the characters themselves -- as CSS escapes they have
-       been mangled into control bytes twice. */
-    .daily-title::after { content: " →"; color: var(--accent); }
-    .daily-state { font-size: 0.8rem; line-height: 1.35; }
-    /* The whole block is a link and the title carries the arrow, so a separate
-       call to action is one thing too many here. */
-    .daily-cta { display: none; }
-
-    /* Both games on one line, one pushed to each end. Stacked they left a
-       band of empty card down the middle of the row; side by side in columns
-       they left it between the columns. Pushed apart there is nothing left
-       over -- the width is the gap. */
-    .daily-block .daily-games {
-        display: none;
-        grid-column: 1 / -1;
-        grid-template-columns: none;
-        justify-content: space-between;
-        align-items: center;
-        /* Wrapping is allowed, but only between the two games -- never inside
-           one. At 320px the pair does not fit on a line, and the choice is
-           either two clean rows or a row with "streak:" on one line and its
-           number on the next. */
-        flex-wrap: wrap;
-        gap: 0.3em 0.4em;
-        margin-top: 0.5rem;
-        padding-top: 0.5rem;
-        border-top: 1px solid var(--rule);
-        /* The row's one size. The label, the time, the streak and the gaps
-           are all set in proportion to it below, so the three parts read as
-           a set at any width. It follows the screen: the most that two
-           solved times with double-digit streaks can take and still leave
-           the row a couple of percent to spare -- 16px on the widest phones,
-           about 15 on an iPhone 16, 12 at 320. */
-        font-size: clamp(12px, 4.7vw - 3.3px, 16px);
-    }
-    /* Shown once the player has a record of their own -- a time today, or a
-       run still going from yesterday. Keyed on having played rather than on
-       having solved today, so a live streak is not hidden for the hours
-       before the day's board is done. */
-    .daily-block.is-played .daily-games { display: flex; }
-    /* Centred, not baseline-aligned. The three parts are set at three sizes
-       and the label is a padded pill, so lining up their baselines left the
-       pill riding high and the streak sitting low -- about two pixels of drift
-       across the row. Centring the boxes closes it. */
-    .daily-block .daily-game {
-        display: flex;
-        align-items: center;
-        gap: 0.3em;
-        white-space: nowrap;
-    }
-    .daily-block .daily-game-text { display: contents; }
-    /* The break belongs to the wide layout; here the sentence wraps to the
-       column it is given. */
-    .daily-break { display: none; }
-    .daily-block .daily-games .daily-board { display: none; }
-    /* The label's capitals come out the height of the streak's lowercase.
-       It is centred on the row as well: the wide layout hangs it from the
-       top of its column with flex-start, which here left it riding a few
-       pixels above the time. */
-    .daily-run-tag { font-size: 0.6em; padding: 0.14em 0.4em; letter-spacing: 0.05em; align-self: center; }
-    /* The streak sits beside the time on one line here, not under it as a
-       caption, so it is set close to the time's size. */
-    .daily-run-time { font-size: 1em; }
-    .daily-run-streak { font-size: 0.85em; }
+    .game:hover, .card:hover, a.pub-fig:hover, .mini:hover .shot img { transform: none; }
 }
