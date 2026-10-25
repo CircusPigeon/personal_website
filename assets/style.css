@@ -493,10 +493,9 @@ img { height: auto; }
 a.pub-fig:hover { transform: translateY(-2px); }
 .pub-media { display: block; width: auto; max-width: 100%; }
 video.pub-media { height: 176px; cursor: pointer; }   /* click toggles playback (script.js) */
-.pub-media.wide { height: 82px; }
+.pub-media.wide { height: 110px; }
 .pub-media.square { height: 130px; }
 
-.pubs-note { margin: 12px 0 0; color: var(--faint); font-size: 0.9rem; }
 
 /* ------------------------------------------------------------ CS 381 */
 /* One row per week: the week, its topic, then [Problems] [Solutions]. */
