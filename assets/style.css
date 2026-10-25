@@ -522,7 +522,10 @@ video.pub-media { height: 176px; cursor: pointer; }   /* click toggles playback 
 .pub-pending { color: var(--faint); font-style: italic; }
 
 /* ------------------------------------------------------------- projects */
+/* Like the cards below it, the whole feature opens its project: the title's
+   link stretches over it, and the buttons are raised above that cover. */
 .feature {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     overflow: hidden;
@@ -562,6 +565,15 @@ video.pub-media { height: 176px; cursor: pointer; }   /* click toggles playback 
 
 .feature p { margin: 12px 0 0; color: var(--soft); }
 .feature .actions { margin-top: 24px; }
+.feature .actions .btn { position: relative; z-index: 2; }
+.feature { transition: transform 0.2s ease, border-color 0.2s ease; }
+.feature:hover { transform: translateY(-3px); border-color: var(--faint); }
+.feature:has(.feature-open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.feature-open { color: var(--ink); }
+.feature-open:hover { text-decoration: none; }
+.feature:hover .feature-open { color: var(--accent); }
+.feature-open::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.feature-open:focus-visible { outline: none; }
 
 /* align-items: start, so opening one card's description doesn't stretch the
    card beside it. Closed, the cards in a row come out the same height anyway. */
@@ -830,5 +842,5 @@ footer.site .email-copy svg { width: 15px; height: 15px; fill: none; stroke: cur
         animation-iteration-count: 1 !important;
     }
 
-    .game:hover, .card:hover, .app:hover, a.pub-fig:hover, .mini:hover .shot img { transform: none; }
+    .game:hover, .card:hover, .feature:hover, .app:hover, a.pub-fig:hover, .mini:hover .shot img { transform: none; }
 }
