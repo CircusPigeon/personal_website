@@ -450,11 +450,11 @@ body.peek .scrim{background:rgba(var(--ground-rgb),.05)}
   .caret{opacity:1}
 }
 
-/* ---- site chrome: back link, mirroring the top-right controls ---- */
+/* ---- site chrome: back link, the same "back to site" the other projects open with ---- */
 .backlink{
-  position:fixed;top:0;left:0;padding:12px 15px;z-index:7;text-decoration:none;
-  font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--ink-faint);transition:color .15s ease,opacity .3s ease;
+  position:fixed;top:6px;left:8px;padding:12px 14px;z-index:7;text-decoration:none;
+  font-family:var(--f-ui);font-size:.9rem;
+  color:var(--ink-dim);transition:color .15s ease,opacity .3s ease;
 }
 .backlink:hover{color:var(--ink);text-decoration:underline}
 /* Hidden mid-round: a stray click would navigate away and bin the run. */
@@ -1520,6 +1520,6 @@ syncSegs(); syncSound();
 show("home"); refreshHome();
 })();
 </script>
-<a class="backlink" href="/">&larr; ethan-mader.com</a>
+<a class="backlink" href="/projects">&larr; back to site</a>
 </body>
 </html>

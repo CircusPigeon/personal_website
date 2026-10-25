@@ -1,9 +1,9 @@
-import { Bank, CATEGORIES, store } from "/projects/ballpark/js/bank.js?v=800e08fb7618";
-import { settings, formatValue, unitLabel, parseInput, fromDisplay, localize, describeError } from "/projects/ballpark/js/format.js?v=800e08fb7618";
-import { guessScore, rangeScore, threshold } from "/projects/ballpark/js/scale.js?v=800e08fb7618";
-import { sfx, unlock, isMuted, setMuted } from "/projects/ballpark/js/sound.js?v=800e08fb7618";
-import { CUSTOM_TOPIC_ENDPOINT } from "./config.js?v=800e08fb7618";
-import { findSavedTopic, researchTopic } from "./topics.js?v=800e08fb7618";
+import { Bank, CATEGORIES, store } from "/projects/ballpark/js/bank.js?v=9e9088d114d8";
+import { settings, formatValue, unitLabel, parseInput, fromDisplay, localize, describeError } from "/projects/ballpark/js/format.js?v=9e9088d114d8";
+import { guessScore, rangeScore, threshold } from "/projects/ballpark/js/scale.js?v=9e9088d114d8";
+import { sfx, unlock, isMuted, setMuted } from "/projects/ballpark/js/sound.js?v=9e9088d114d8";
+import { CUSTOM_TOPIC_ENDPOINT } from "./config.js?v=9e9088d114d8";
+import { findSavedTopic, researchTopic } from "./topics.js?v=9e9088d114d8";
 
 const $ = (s, root = document) => root.querySelector(s);
 const screen = $("#screen");
@@ -179,7 +179,7 @@ async function connect(code, host) {
   screen.innerHTML = '<div class="loading"><div class="spinner"></div>Connecting to room ' + esc(roomCode) + '...</div>';
   try {
     if (!bank) {
-      const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=800e08fb7618", import.meta.url));
+      const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=9e9088d114d8", import.meta.url));
       if (!response.ok) throw new Error("Question bank did not load");
       bank = new Bank(await response.json());
     }
@@ -823,7 +823,7 @@ setInterval(() => {
 
 async function boot() {
   try {
-  const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=800e08fb7618", import.meta.url));
+  const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=9e9088d114d8", import.meta.url));
     bank = new Bank(await response.json());
     renderHome();
   } catch (_) {

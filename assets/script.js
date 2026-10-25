@@ -35,6 +35,11 @@ if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').m
         v.controls = true;
         v.pause();
     });
+    // The BREAKOWT clip on the projects page is only decoration: just hold its poster.
+    document.querySelectorAll('.feature-media video[autoplay]').forEach(function (v) {
+        v.removeAttribute('autoplay');
+        v.pause();
+    });
 }
 
 // Click (or Enter/Space when focused) toggles playback. The element carries

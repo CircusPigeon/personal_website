@@ -27,6 +27,21 @@ body {
 
 a { color: var(--cream); }
 
+/* The way back to the rest of the site, in the corner over the hero like the other projects'. */
+.back {
+    position: absolute;
+    top: 18px;
+    left: 22px;
+    z-index: 3;
+    color: var(--cream);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+    opacity: 0.85;
+}
+.back:hover, .back:focus-visible { opacity: 1; text-decoration: underline; }
+
 /* ------------------------------------------------------------ hero: the farm behind the title */
 .hero {
     position: relative;

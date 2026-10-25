@@ -53,8 +53,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
 
-    <link rel="stylesheet" href="assets/style.css?v=3e28c1cb">
-    <script defer src="assets/script.js?v=a45f7f85"></script>
+    <link rel="stylesheet" href="assets/style.css?v=9e97da1f">
+    <script defer src="assets/script.js?v=6f47c646"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
@@ -156,7 +156,7 @@
             <div class="section-head"><h2>Recently</h2></div>
             <ul class="news">
                 <li><time datetime="2026-09">Sep 2026</time><span>New preprint on arXiv: a strongly subquadratic (3+&epsilon;)-approximation for weighted edit distance over arbitrary metrics. <a href="https://arxiv.org/abs/2609.14873">arXiv</a></span></li>
-                <li><time datetime="2026-08">Fall 2026</time><span>TA for CS 381, Analysis of Algorithms. My PSO problem sets are <a href="/cs381">here</a>.</span></li>
+                <li><time datetime="2026-08">Fall 2026</time><span>TA for CS 381, Analysis of Algorithms. The PSO problem sets are <a href="/cs381">here</a>.</span></li>
                 <li><time datetime="2026-06">Jun 2026</time><span>Manuscript: a faster 3-approximation for sublinear edit distances. <a href="assets/files/sublinear_edit_distance.pdf">PDF</a></span></li>
             </ul>
         </section>
@@ -173,12 +173,17 @@
     </main>
     <footer class="site">
         <div class="wrap">
+            <button type="button" class="email-copy" data-user="emader" data-domain="purdue.edu"
+                    title="Click to copy" aria-label="Copy email address to clipboard">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+                <span>emader@purdue.edu</span>
+            </button>
             <span class="marks">
-                <a href="/breakowt" aria-label="BREAKOWT"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#breakowt"></use></svg></a>
-                <a href="/400">20&sup2;</a>
-                <a href="/ballpark" aria-label="Ballpark"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#ballpark"></use></svg></a>
-                <a href="/hardness" aria-label="Hardness"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#hardness"></use></svg></a>
-                <a href="/toolkit" aria-label="Toolkit"><svg aria-hidden="true"><use href="/assets/marks.svg?v=5d4b776e#toolkit"></use></svg></a>
+                <a href="/400" title="20&sup2;: times-table drills">20&sup2;</a>
+                <a href="/card_count" aria-label="Card counting trainer" title="Card counting trainer"><svg aria-hidden="true"><use href="/assets/marks.svg?v=6b36269a#cards"></use></svg></a>
+                <a href="/ballpark" aria-label="Ballpark" title="Ballpark"><svg aria-hidden="true"><use href="/assets/marks.svg?v=6b36269a#ballpark"></use></svg></a>
+                <a href="/hardness" aria-label="Hardness" title="Hardness"><svg aria-hidden="true"><use href="/assets/marks.svg?v=6b36269a#hardness"></use></svg></a>
+                <a href="/toolkit" aria-label="Toolkit" title="Toolkit"><svg aria-hidden="true"><use href="/assets/marks.svg?v=6b36269a#toolkit"></use></svg></a>
             </span>
         </div>
     </footer>

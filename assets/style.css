@@ -226,15 +226,24 @@ img { height: auto; }
 
 /* A project's picture. They are all drawn on near-black, so each frame takes
    its own picture's background (--shot) and the whole picture shows, letterboxed
-   into the frame rather than cropped to fill it. */
+   into the frame rather than cropped to fill it. The picture is placed against
+   the frame, --pad in from each edge: sized as a percentage of a frame whose
+   height comes from aspect-ratio, it took its own height instead and the frame
+   cut off its top and bottom. */
 .shot {
-    display: grid;
-    place-items: center;
+    position: relative;
     overflow: hidden;
     background: var(--shot, #0c0e13);
 }
 
-.shot img { width: 100%; height: 100%; object-fit: contain; }
+.shot img {
+    position: absolute;
+    top: var(--pad, 0px);
+    left: var(--pad, 0px);
+    width: calc(100% - 2 * var(--pad, 0px));
+    height: calc(100% - 2 * var(--pad, 0px));
+    object-fit: contain;
+}
 
 /* ---------------------------------------------------------------- home */
 .hero {
@@ -419,7 +428,7 @@ img { height: auto; }
 .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .mini { color: var(--ink); }
 .mini:hover { text-decoration: none; }
-.mini .shot { aspect-ratio: 4 / 3; padding: 8px; border-radius: 14px; }
+.mini .shot { aspect-ratio: 4 / 3; --pad: 10px; border-radius: 14px; }
 .mini .shot img { transition: transform 0.3s ease; }
 .mini:hover .shot img { transform: scale(1.04); }
 .mini h3 { margin: 12px 0 6px; font-size: 1.02rem; font-weight: 700; }
@@ -580,7 +589,7 @@ video.pub-media { height: 176px; cursor: pointer; }   /* click toggles playback 
 
 .card:hover { transform: translateY(-3px); border-color: var(--faint); }
 .card:has(.card-open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-.card .shot { aspect-ratio: 4 / 3; padding: 14px; }
+.card .shot { aspect-ratio: 4 / 3; --pad: 18px; }
 .card-body { display: flex; flex: 1; flex-direction: column; padding: 20px 22px; }
 
 .card h3 {
@@ -640,21 +649,65 @@ video.pub-media { height: 176px; cursor: pointer; }   /* click toggles playback 
 
 .card-go { color: var(--ink); }
 
+/* The second link is a button of its own: "Read the write-up", "See the code"
+   or "Relevant paper" (someone else's, worth reading alongside). */
 .card-ref {
     position: relative;
-    z-index: 2;
+    z-index: 2;            /* above the card's stretched link */
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    margin: -8px -10px;
-    padding: 8px 10px;     /* a bigger target than the label */
-    border-radius: 8px;
-    color: var(--soft);
+    gap: 7px;
+    height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.9rem;
     font-weight: 600;
+    white-space: nowrap;
+    transition: border-color 0.15s ease;
 }
 
-.card-ref:hover { color: var(--ink); background: var(--sunk); text-decoration: none; }
+.card-ref:hover { border-color: var(--faint); text-decoration: none; }
 .card-ref svg { width: 14px; height: 14px; flex: none; }
+
+/* A write-up is the one thing here I wrote to be read, so it takes the accent. */
+.card-ref.writeup {
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    background: var(--wash);
+    color: var(--accent-ink);
+}
+
+.card-ref.writeup:hover { border-color: var(--accent); }
+
+/* BREAKOWT: the feature card again, its clip on the right. */
+.feature.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); margin-top: 24px; }
+.feature.flip .feature-media { order: 2; }
+.feature-media { display: block; min-height: 300px; background: #000; }
+.feature-media video { width: 100%; height: 100%; object-fit: cover; }
+
+/* The smaller projects: each one's app icon, its name and a line. */
+.shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+.app {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.app:hover { text-decoration: none; transform: translateY(-3px); border-color: var(--faint); }
+.app img { width: 52px; height: 52px; margin-bottom: 8px; border-radius: 13px; }
+.app-name { font-family: var(--serif); font-weight: 600; font-size: 1.2rem; }
+.app:hover .app-name { color: var(--accent); }
+.app-desc { color: var(--soft); font-size: 0.95rem; line-height: 1.5; }
 
 /* ---------------------------------------------------------------- footer */
 footer.site { margin-top: 96px; border-top: 1px solid var(--rule); }
@@ -662,16 +715,21 @@ footer.site { margin-top: 96px; border-top: 1px solid var(--rule); }
 footer.site .wrap {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 16px;
     padding: 22px 0 30px;
     color: var(--faint);
     font-size: 0.92rem;
 }
 
-/* Faint marks in the corner, each the only link to its page: BREAKOWT, the
-   20x20 times-table drill, Ballpark, Hardness and Toolkit. They're meant to be
-   found by whoever hovers and wonders, so they stay quiet until then. */
+/* The email on the left, copied on click like the one on the home page. */
+footer.site .email-copy { color: var(--faint); font-size: 0.92rem; }
+footer.site .email-copy:hover { color: var(--ink); }
+footer.site .email-copy svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+
+/* Faint marks on the right, shortcuts from any page: the 20x20 times-table
+   drill, the card counting trainer, Ballpark, Hardness and Toolkit. They stay
+   quiet until hovered, and name themselves when they are. */
 .marks { display: flex; align-items: center; }
 
 .marks a {
@@ -754,6 +812,10 @@ footer.site .wrap {
     .boards { padding: 26px 22px 36px; }
     .feature-body { padding: 22px; }
     .cards { grid-template-columns: 1fr; gap: 18px; }
+    .feature.flip { grid-template-columns: 1fr; margin-top: 18px; }
+    .feature.flip .feature-media { order: -1; min-height: 0; aspect-ratio: 16 / 9; }
+    .shelf { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .app { padding: 14px; }
 
     footer.site .wrap { padding: 16px 0 22px; }
 }
@@ -767,5 +829,5 @@ footer.site .wrap {
         animation-iteration-count: 1 !important;
     }
 
-    .game:hover, .card:hover, a.pub-fig:hover, .mini:hover .shot img { transform: none; }
+    .game:hover, .card:hover, .app:hover, a.pub-fig:hover, .mini:hover .shot img { transform: none; }
 }
