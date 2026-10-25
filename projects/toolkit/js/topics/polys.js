@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=fc38b4110aca";
-import { controls, stats, div } from "../widgets.js?v=fc38b4110aca";
+import { rng as makeRng } from "../num.js?v=ac5c25fe3506";
+import { controls, stats, div } from "../widgets.js?v=ac5c25fe3506";
 
 const T = String.raw;
 const mod = (a, p) => ((a % p) + p) % p;

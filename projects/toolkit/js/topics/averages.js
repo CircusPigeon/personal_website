@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=fc38b4110aca";
-import { fmt, fmtTex } from "../format.js?v=fc38b4110aca";
-import { chart } from "../plot.js?v=fc38b4110aca";
-import { controls, stats, div } from "../widgets.js?v=fc38b4110aca";
+import { rng as makeRng, normalPdf } from "../num.js?v=ac5c25fe3506";
+import { fmt, fmtTex } from "../format.js?v=ac5c25fe3506";
+import { chart } from "../plot.js?v=ac5c25fe3506";
+import { controls, stats, div } from "../widgets.js?v=ac5c25fe3506";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -31,6 +31,7 @@ export default {
     facts: [
       { name: "The average", tex: T`$$\E[\bar X] = \mu, \qquad \Var[\bar X] = \frac{\sigma^2}{n}, \qquad \text{standard error } \frac{\sigma}{\sqrt n}$$`, when: T`For independent, or just pairwise uncorrelated, samples with mean $\mu$ and variance $\sigma^2$.` },
       { name: "Law of large numbers", tex: T`$$\Pr\big[|\bar X - \mu| \ge \eps\big] \le \frac{\sigma^2}{n\eps^2} \to 0$$`, when: T`This weak law is Chebyshev's inequality applied to the average. The strong law says $\bar X \to \mu$ with probability $1$, and it needs only a finite mean, not a finite variance.` },
+      { name: "A yes-or-no sample", tex: T`$$X \sim \Ber(p) \implies \sigma = \sqrt{p(1 - p)} \le \tfrac12$$`, when: T`Since $X^2 = X$, $\E[X^2] = p$ and $\Var[X] = p - p^2 = p(1 - p)$. The maximum is at $p = \tfrac12$, and $\sigma$ stays above $0.45$ for any $p$ between $0.3$ and $0.7$, so polls use $\tfrac12$. A $\pm1$ step is $2X - 1$, with twice the standard deviation, which is $1$ for a fair coin.` },
       { name: "The sum", tex: T`$$S_n = \sum_{i=1}^n X_i, \qquad \Var[S_n] = n\sigma^2, \qquad \text{standard deviation } \sigma\sqrt n$$`, when: T`The total drifts by about $\sqrt n$ while the average settles down. A fair $\pm1$ random walk is typically $\sqrt n$ from where it started.` },
       { name: "Central limit theorem", tex: T`$$\frac{\bar X - \mu}{\sigma/\sqrt n} \to N(0, 1), \qquad \Pr\Big[|\bar X - \mu| \le 1.96\,\tfrac{\sigma}{\sqrt n}\Big] \approx 95\%$$`, when: "The 68, 95, 99.7 rule for 1, 2 and 3 standard errors. The approximation is good near the middle and poor far out in the tails, where Chernoff bounds are the right tool." },
       { name: "How many samples", tex: T`$$n \approx \Big(\frac{z\,\sigma}{\eps}\Big)^2, \qquad z \approx 2 \text{ for } 95\%$$`, when: T`To get within $\eps$ of $\mu$. Halving $\eps$ takes four times as many samples.` },
@@ -39,7 +40,7 @@ export default {
     sections: [
       {
         title: "Worked example, a poll",
-        body: T`Poll $2{,}500$ people, and record $1$ for yes and $0$ for no. If support is near $50\%$, each answer has $\sigma \approx \tfrac12$.
+        body: T`Poll $2{,}500$ people, and record $1$ for yes and $0$ for no. If the true support is $p$, each answer is a Bernoulli variable with standard deviation $\sqrt{p(1 - p)}$. Near $50\%$ that's $\sqrt{\tfrac12\cdot\tfrac12} = \tfrac12$.
         <ul>
           <li>The standard error of the fraction of yes answers is $\frac{0.5}{\sqrt{2500}} = \frac{0.5}{50} = 0.01$, one percentage point.</li>
           <li>About $95\%$ of the time the poll lands within $1.96$ standard errors, so the margin of error is about $\pm2$ points.</li>
@@ -171,7 +172,7 @@ export default {
       gen: (r) => ({ n: r.pick([400, 1600, 2500, 10000]) }),
       prompt: (p) => T`A poll asks $${comma(p.n)}$ random people a yes or no question, and about half say yes. What is the $95\%$ margin of error for the fraction saying yes? Give a fraction like $0.05$, or a percentage like 5%.`,
       answer: { type: "number", approx: true, value: (p) => 0.98 / Math.sqrt(p.n), traps: [{ value: (p) => 0.49 / Math.sqrt(p.n), say: "That's one standard error. The 95% margin is about two." }] },
-      hints: [T`Each answer is $0$ or $1$ with $\sigma \approx \tfrac12$.`, (p) => T`The standard error is $\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmtTex(0.5 / Math.sqrt(p.n), 3)}$. Multiply by about $2$.`],
+      hints: [T`Each answer is $0$ or $1$, with standard deviation $\sqrt{p(1 - p)} \approx \sqrt{\tfrac12\cdot\tfrac12} = \tfrac12$.`, (p) => T`The standard error is $\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmtTex(0.5 / Math.sqrt(p.n), 3)}$. Multiply by about $2$.`],
       solution: (p) => T`The standard error is $\frac{0.5}{${Math.sqrt(p.n)}} = ${fmt(0.5 / Math.sqrt(p.n), 3)}$, and $1.96$ of them is about $${fmt(0.98 / Math.sqrt(p.n), 3)}$, so roughly $\pm${fmt(100 / Math.sqrt(p.n), 3)}$ percentage points. A handy rule is that the margin is about $1/\sqrt n$.`,
       takeaway: T`A 50/50 poll of $n$ people has a 95% margin of about $1/\sqrt n$.`,
       followups: [
@@ -206,8 +207,8 @@ export default {
           teaser: "Same flips, now divided by n.",
           level: 1,
           prompt: () => T`What is the standard deviation of the fraction of flips that came up heads?`,
-          answer: { type: "number", value: (p) => 0.5 / Math.sqrt(p.n), traps: [{ value: (p) => 1 / Math.sqrt(p.n), say: "Each flip is 0 or 1 with standard deviation 1/2, not 1." }] },
-          hints: [T`Each flip is $0$ or $1$, with standard deviation $\tfrac12$.`],
+          answer: { type: "number", value: (p) => 0.5 / Math.sqrt(p.n), traps: [{ value: (p) => 1 / Math.sqrt(p.n), say: T`A flip recorded as $0$ or $1$ has standard deviation $\sqrt{\tfrac12\cdot\tfrac12} = \tfrac12$, not $1$.` }] },
+          hints: [T`Each flip is $0$ or $1$, with standard deviation $\sqrt{p(1 - p)} = \sqrt{\tfrac12\cdot\tfrac12} = \tfrac12$.`],
           solution: (p) => T`$\frac{0.5}{\sqrt{${comma(p.n)}}} = ${fmtTex(0.5 / Math.sqrt(p.n), 3)}$. The number of excess heads grows like $\sqrt n$, but the fraction of heads closes in on $\tfrac12$.`,
           takeaway: T`Counts drift like $\sqrt n$ while proportions settle like $1/\sqrt n$.`,
         },

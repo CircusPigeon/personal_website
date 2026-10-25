@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=fc38b4110aca";
-import { fmtTex as N, fmt } from "../format.js?v=fc38b4110aca";
-import { chart } from "../plot.js?v=fc38b4110aca";
-import { curves, pairedBars } from "../viz/pics.js?v=fc38b4110aca";
-import { controls, stats } from "../widgets.js?v=fc38b4110aca";
-import { pow10, fromLog10 } from "../viz/tails.js?v=fc38b4110aca";
+import { binomTailGE, binomLogPmf } from "../num.js?v=ac5c25fe3506";
+import { fmtTex as N, fmt } from "../format.js?v=ac5c25fe3506";
+import { chart } from "../plot.js?v=ac5c25fe3506";
+import { curves, pairedBars } from "../viz/pics.js?v=ac5c25fe3506";
+import { controls, stats } from "../widgets.js?v=ac5c25fe3506";
+import { pow10, fromLog10 } from "../viz/tails.js?v=ac5c25fe3506";
 
 const T = String.raw;
 
@@ -29,7 +29,7 @@ export default {
     sections: [
       {
         title: "A worked example, and how loose it is",
-        body: T`Flip $100$ fair coins and let $X$ be the number of heads. Then $\E[X] = 50$ and $\Var[X] = 100\cdot\tfrac14 = 25$, so $\sigma = 5$.
+        body: T`Flip $100$ fair coins and let $X$ be the number of heads. Each flip contributes a $0$ or $1$ with variance $p(1 - p) = \tfrac14$, so $\E[X] = 50$ and $\Var[X] = 100\cdot\tfrac14 = 25$, giving $\sigma = 5$.
 
         Chebyshev says $\Pr[|X - 50| \ge 10] \le 25/10^2 = 0.25$. The true probability is about $0.057$. Twenty heads away from the mean, Chebyshev gives $25/400 \approx 0.06$ while the truth is about $8\times 10^{-5}$.
 

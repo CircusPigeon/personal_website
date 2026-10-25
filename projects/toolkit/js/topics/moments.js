@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=fc38b4110aca";
-import { fmt } from "../format.js?v=fc38b4110aca";
-import { chart } from "../plot.js?v=fc38b4110aca";
-import { controls, stats, div } from "../widgets.js?v=fc38b4110aca";
+import { rng as makeRng } from "../num.js?v=ac5c25fe3506";
+import { fmt } from "../format.js?v=ac5c25fe3506";
+import { chart } from "../plot.js?v=ac5c25fe3506";
+import { controls, stats, div } from "../widgets.js?v=ac5c25fe3506";
 
 const T = String.raw;
 
@@ -25,6 +25,7 @@ export default {
     Geometrically, centred random variables are vectors, covariance is their inner product, standard deviation is length, and correlation is the cosine of the angle between them. That picture explains most of the rules, from $|\Corr| \le 1$, which is Cauchy–Schwarz, to the fact that variances add for uncorrelated variables, which is Pythagoras.`,
     facts: [
       { name: "Variance", tex: T`$$\Var[X] = \E[X^2] - \E[X]^2, \qquad \Var[aX + b] = a^2\,\Var[X]$$`, when: "Adding a constant doesn't change the spread, and scaling by a multiplies the standard deviation by |a|." },
+      { name: "Indicators", tex: T`$$\E[\one_A] = p, \qquad \Var[\one_A] = p(1 - p) \le \tfrac14$$`, when: T`Here $p = \Pr[A]$, and the variance follows from $\one_A^2 = \one_A$, so $\E[\one_A^2] = p$. A fair coin flip recorded as $0$ or $1$ has variance $\tfrac14$ and standard deviation $\tfrac12$, and $n$ independent flips have standard deviation $\tfrac12\sqrt n$.` },
       { name: "Covariance", tex: T`$$\Cov[X, Y] = \E[XY] - \E[X]\E[Y], \qquad \Cov[aX + bY, Z] = a\Cov[X, Z] + b\Cov[Y, Z]$$`, when: T`It is bilinear and symmetric, and $\Cov[X, X] = \Var[X]$. Independent variables have covariance $0$.` },
       { name: "Variance of a sum", tex: T`$$\Var\Big[\sum_i X_i\Big] = \sum_i\Var[X_i] + \sum_{i \ne j}\Cov[X_i, X_j]$$`, when: T`In matrix form $\Var[a^\top X] = a^\top\Sigma a$ for the covariance matrix $\Sigma$, which is why covariance matrices are positive semidefinite.` },
       { name: "Correlation", tex: T`$$\Corr[X, Y] = \frac{\Cov[X, Y]}{\sigma_X\,\sigma_Y} \in [-1, 1]$$`, when: T`It is $\pm1$ exactly when $Y = aX + b$. It measures only linear dependence, so $\Corr = 0$ does not mean independent.` },
