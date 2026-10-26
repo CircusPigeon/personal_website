@@ -1,10 +1,10 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=92b1660ac5ce";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=92b1660ac5ce";
-import { tex, escapeHtml } from "./tex.js?v=92b1660ac5ce";
-import { store, progress } from "./store.js?v=92b1660ac5ce";
-import { watchMath } from "./fitmath.js?v=92b1660ac5ce";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=be4c49ae5fd0";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=be4c49ae5fd0";
+import { tex, escapeHtml } from "./tex.js?v=be4c49ae5fd0";
+import { store, progress } from "./store.js?v=be4c49ae5fd0";
+import { watchMath } from "./fitmath.js?v=be4c49ae5fd0";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -144,7 +144,7 @@ function renderTopic(t, tab) {
         </div>`).join("")}</div></section>` : ""}
       ${(L.sections || []).map((s, i) => `
         <details class="card sec"${s.open || i === 0 ? " open" : ""}>
-          <summary>${tex(s.title)}</summary>
+          <summary><span>${tex(s.title)}</span></summary>
           <div class="sec-body">${rich(s.body)}</div>
         </details>`).join("")}
       ${L.playground ? `<section class="card playground">

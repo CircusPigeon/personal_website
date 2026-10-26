@@ -8,12 +8,12 @@
 //           | { type: "choice", options(p), correct(p), why: [..] or why(p) => [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=92b1660ac5ce";
-import { evaluate } from "./expr.js?v=92b1660ac5ce";
-import { fmt } from "./format.js?v=92b1660ac5ce";
-import { rng } from "./num.js?v=92b1660ac5ce";
-import { record } from "./store.js?v=92b1660ac5ce";
-import { isRight, isClose } from "./grade.js?v=92b1660ac5ce";
+import { tex, escapeHtml } from "./tex.js?v=be4c49ae5fd0";
+import { evaluate } from "./expr.js?v=be4c49ae5fd0";
+import { fmt } from "./format.js?v=be4c49ae5fd0";
+import { rng } from "./num.js?v=be4c49ae5fd0";
+import { record } from "./store.js?v=be4c49ae5fd0";
+import { isRight, isClose } from "./grade.js?v=be4c49ae5fd0";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };

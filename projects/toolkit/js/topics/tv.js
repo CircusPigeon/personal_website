@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=92b1660ac5ce";
-import { fmtTex as N, fmt } from "../format.js?v=92b1660ac5ce";
-import { chart } from "../plot.js?v=92b1660ac5ce";
-import { curves, pairedBars } from "../viz/pics.js?v=92b1660ac5ce";
-import { controls, stats } from "../widgets.js?v=92b1660ac5ce";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=be4c49ae5fd0";
+import { fmtTex as N, fmt } from "../format.js?v=be4c49ae5fd0";
+import { chart } from "../plot.js?v=be4c49ae5fd0";
+import { curves, pairedBars } from "../viz/pics.js?v=be4c49ae5fd0";
+import { controls, stats } from "../widgets.js?v=be4c49ae5fd0";
 
 const T = String.raw;
 
@@ -59,8 +59,18 @@ export default {
         </ul>`,
       },
       {
-        title: "Why ½‖P − Q‖₁ is the best advantage",
-        body: T`A randomized test outputs "P" with probability $f(x) \in [0,1]$ on sample $x$. With equal priors its success probability is $\tfrac12\E_P[f] + \tfrac12\E_Q[1 - f] = \tfrac12 + \tfrac12(\E_P[f] - \E_Q[f])$. The difference $\E_P[f] - \E_Q[f] = \sum_x f(x)(P(x) - Q(x))$ is maximized by $f = \one[P(x) > Q(x)]$, giving $\sum_{x: P > Q}(P(x) - Q(x)) = \tfrac12\|P - Q\|_1$. The optimal test is the likelihood ratio test. No cleverness is needed, only knowledge of $P$ and $Q$.`,
+        title: T`Why the best event gives half of $\|P - Q\|_1$`,
+        body: T`Write $\Delta(x) = P(x) - Q(x)$, and split any number into its positive and negative parts, $t^+ = \max(t, 0)$ and $t^- = \max(-t, 0)$, so that $t = t^+ - t^-$ and $|t| = t^+ + t^-$.
+
+        For an event $A$, $P(A) - Q(A) = \sum_{x \in A}\Delta(x)$. Outcomes with $\Delta(x) > 0$ add to this and outcomes with $\Delta(x) < 0$ subtract, so it is largest when $A$ holds exactly the first kind, $A^* = \{x : P(x) > Q(x)\}$. That gives
+        $$\max_A\,\big(P(A) - Q(A)\big) = \sum_x\Delta(x)^+.$$
+        The other sign, $Q(A) - P(A)$, is largest on the complement of $A^*$, where it equals $\sum_x\Delta(x)^-$. These two sums are equal. Their difference is $\sum_x\Delta(x)$, which is $1 - 1 = 0$ because both distributions add up to $1$. They also add up to $\sum_x|\Delta(x)| = \|P - Q\|_1$. Two equal numbers that add up to $\|P - Q\|_1$ are each half of it, so with either sign
+        $$\max_A|P(A) - Q(A)| = \tfrac12\|P - Q\|_1.$$
+        In earth-mover terms, $\Delta^+$ is the sand $P$ has to spare and $\Delta^-$ is the sand $Q$ is missing. The spare sand exactly fills the gaps, and $\|P - Q\|_1$ counts every unit that moves twice, once where it leaves and once where it arrives. That is where the $\tfrac12$ comes from, and it is why TV is the earth-mover distance below.`,
+      },
+      {
+        title: "Why no test does better",
+        body: T`A randomized test outputs "P" with probability $f(x) \in [0,1]$ on sample $x$. With equal priors its success probability is $\tfrac12\E_P[f] + \tfrac12\E_Q[1 - f] = \tfrac12 + \tfrac12(\E_P[f] - \E_Q[f])$. The difference $\E_P[f] - \E_Q[f] = \sum_x f(x)(P(x) - Q(x))$ is maximized by $f = \one[P(x) > Q(x)]$, giving $\sum_{x: P > Q}(P(x) - Q(x)) = \TV(P, Q)$ by the section above. The optimal test is the likelihood ratio test. No cleverness is needed, only knowledge of $P$ and $Q$.`,
       },
       {
         title: "The coupling inequality, and why it's tight",
