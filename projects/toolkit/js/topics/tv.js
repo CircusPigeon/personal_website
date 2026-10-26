@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=2aea9053d58e";
-import { fmtTex as N, fmt } from "../format.js?v=2aea9053d58e";
-import { chart } from "../plot.js?v=2aea9053d58e";
-import { curves, pairedBars } from "../viz/pics.js?v=2aea9053d58e";
-import { controls, stats } from "../widgets.js?v=2aea9053d58e";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=92b1660ac5ce";
+import { fmtTex as N, fmt } from "../format.js?v=92b1660ac5ce";
+import { chart } from "../plot.js?v=92b1660ac5ce";
+import { curves, pairedBars } from "../viz/pics.js?v=92b1660ac5ce";
+import { controls, stats } from "../widgets.js?v=92b1660ac5ce";
 
 const T = String.raw;
 
@@ -30,17 +30,18 @@ export default {
   name: "Total variation & distinguishers",
   short: "TV distance",
   area: "info",
-  blurb: "How well can any test tell two distributions apart? Total variation, couplings, Hellinger and KL, sample complexity, and the Fourier view.",
+  blurb: "How well can any test tell two distributions apart? Total variation, couplings and earth-mover distance, Hellinger and KL, sample complexity, and the Fourier view.",
   seeAlso: ["info", "fourier", "chernoff", "poisson"],
   learn: {
-    intro: T`The total variation distance between distributions $P$ and $Q$ on the same space is
-    $$\TV(P, Q) = \max_A\,|P(A) - Q(A)| = \tfrac12\sum_x|P(x) - Q(x)|.$$
-    Its meaning is operational. It is the **best advantage of any distinguisher**. Given one sample, drawn from $P$ or $Q$ with equal probability, the best possible guess is right with probability $\tfrac12 + \tfrac12\TV(P,Q)$, and no test, however clever or computationally expensive, does better. That is why cryptography, pseudorandomness, property testing and lower bounds all speak in TV.
+    intro: T`The total variation distance between distributions $P$ and $Q$ on the same space $\Omega$ is
+    $$\TV(P, Q) = \max_{A \subseteq \Omega}\,|P(A) - Q(A)| = \tfrac12\sum_{x \in \Omega}|P(x) - Q(x)|.$$
+    The maximum is over **events** $A$, which are sets of outcomes, and $P(A) = \sum_{x \in A}P(x)$ is the probability that a sample from $P$ lands in $A$. Its meaning is operational. It is the **best advantage of any distinguisher**. Given one sample, drawn from $P$ or $Q$ with equal probability, the best possible guess is right with probability $\tfrac12 + \tfrac12\TV(P,Q)$, and no test, however clever or computationally expensive, does better. That is why cryptography, pseudorandomness, property testing and lower bounds all speak in TV.
 
-    Three tools make TV usable. **Couplings** show that $\TV(P, Q)$ is the smallest possible $\Pr[X \ne Y]$ over joint distributions with $X \sim P$ and $Y \sim Q$. **Data processing** says no function of the sample can increase TV. And **other divergences** help with many samples, because TV of $n$ independent samples is awkward to compute while Hellinger distance and KL divergence tensorize and sandwich TV. Finally, for distributions on $\{0,1\}^n$, the **Fourier view** bounds TV to uniform by the biases of parities.`,
+    Three tools make TV usable. **Couplings** show that $\TV(P, Q)$ is the smallest possible $\Pr[X \ne Y]$ over joint distributions with $X \sim P$ and $Y \sim Q$, which makes TV the earth-mover distance when every move costs $1$. **Data processing** says no function of the sample can increase TV. And **other divergences** help with many samples, because TV of $n$ independent samples is awkward to compute while Hellinger distance and KL divergence tensorize and sandwich TV. Finally, for distributions on $\{0,1\}^n$, the **Fourier view** bounds TV to uniform by the biases of parities.`,
     facts: [
-      { name: "Two definitions, one distance", tex: T`$$\TV(P,Q) = \max_A |P(A) - Q(A)| = \tfrac12\|P - Q\|_1 = \max_{f : \Omega \to [0,1]}\big|\E_P[f] - \E_Q[f]\big|$$`, when: T`The maximizing event is $A = \{x : P(x) > Q(x)\}$, so the best test guesses "$P$" exactly when the likelihood ratio favours it.` },
-      { name: "Coupling", tex: T`$$|P(A) - Q(A)| \le \Pr[X \ne Y] \ \text{ for every event } A, \qquad \TV(P, Q) = \min_{(X,Y):\ X\sim P,\ Y\sim Q}\Pr[X \ne Y]$$`, when: T`The inequality holds for every coupling of $X \sim P$ and $Y \sim Q$ (proof below). The maximal coupling makes $X = Y$ with probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, so the minimum is attained.` },
+      { name: "Two definitions, one distance", tex: T`$$\TV(P,Q) = \max_{A \subseteq \Omega} |P(A) - Q(A)| = \tfrac12\|P - Q\|_1 = \max_{f : \Omega \to [0,1]}\big|\E_P[f] - \E_Q[f]\big|$$`, when: T`Here $A$ ranges over events, sets of outcomes. The maximizing event is $A = \{x : P(x) > Q(x)\}$, so the best test guesses "$P$" exactly when the likelihood ratio favours it.` },
+      { name: "Coupling", tex: T`$$|P(A) - Q(A)| \le \Pr[X \ne Y] \ \text{ for every event } A \subseteq \Omega, \qquad \TV(P, Q) = \min_{(X,Y):\ X\sim P,\ Y\sim Q}\Pr[X \ne Y]$$`, when: T`The inequality holds for every coupling of $X \sim P$ and $Y \sim Q$ (proof below). The maximal coupling makes $X = Y$ with probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, so the minimum is attained.` },
+      { name: "Earth-mover distance", tex: T`$$W_d(P, Q) = \min_{(X,Y)}\E[d(X, Y)], \qquad W_d = \TV \text{ when } d(x, y) = \one[x \ne y]$$`, when: T`Transport plans are couplings, so under the metric that charges $1$ for every move the cost is $\Pr[X \ne Y]$. If distinct points are between $\delta$ and $D$ apart, then $\delta\,\TV \le W_d \le D\,\TV$.` },
       { name: "Data processing and hybrids", tex: T`$$\TV(f(X), f(Y)) \le \TV(X, Y), \qquad \TV(P_1\otimes\cdots\otimes P_n,\ Q_1\otimes\cdots\otimes Q_n) \le \sum_i \TV(P_i, Q_i)$$`, when: "The second is the hybrid argument, which changes one coordinate at a time." },
       { name: "Sandwiches", tex: T`$$H^2 \le \TV \le \sqrt{1 - (1 - H^2)^2} \le \sqrt2\,H, \qquad \TV \le \sqrt{\tfrac12\KL(P\|Q)}\ \ \text{(Pinsker)}$$`, when: T`Here $H^2(P,Q) = 1 - \sum_x\sqrt{P(x)Q(x)}$. They tensorize, with $1 - H^2(P^{\otimes n}, Q^{\otimes n}) = (1 - H^2(P,Q))^n$ and $\KL(P^{\otimes n}\|Q^{\otimes n}) = n\KL(P\|Q)$.` },
       { name: "Fourier view on the cube", tex: T`$$\tfrac12\max_{S\ne\emptyset}|\hat\mu(S)| \;\le\; \TV(\mu, U) \;\le\; \tfrac12\Big(\sum_{S\ne\emptyset}\hat\mu(S)^2\Big)^{1/2}, \qquad \hat\mu(S) = \E_{x\sim\mu}\big[(-1)^{\sum_{i\in S}x_i}\big]$$`, when: T`$\hat\mu(S)$ is the bias of the parity of the bits in $S$. By Vazirani's XOR lemma, if every bias is at most $\eps$ then $\TV(\mu, U) \le \tfrac12\,2^{n/2}\eps$.` },
@@ -70,6 +71,20 @@ export default {
         Taking the best $A$ gives $\TV(P, Q) \le \Pr[X \ne Y]$. For two Bernoullis, $A = \{1\}$ gives $$\Pr[X \ne Y] \ge \big|\Pr[X = 1] - \Pr[Y = 1]\big|.$$
 
         The **maximal coupling** shows the bound can't be improved. With probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, draw one value from the overlap $\min(P, Q)$, normalized, and set both $X$ and $Y$ to it. Otherwise draw $X$ from the normalized excess $(P - Q)^+$ and $Y$ from $(Q - P)^+$. Those two have disjoint supports, so $X \ne Y$ exactly in the second case, and $\Pr[X \ne Y] = \TV(P, Q)$. You can check that $X$ and $Y$ have the right marginals by adding the two cases.`,
+      },
+      {
+        title: "TV is earth-mover distance",
+        body: T`Think of $P$ as a pile of sand on the points of $\Omega$ and $Q$ as the shape you want. Moving one unit of sand from $x$ to $y$ costs $d(x, y)$ for some metric $d$. A **transport plan** says how much sand $\pi(x, y)$ goes from each $x$ to each $y$. Everything at $x$ has to go somewhere, and everything $y$ needs has to come from somewhere, so
+        $$\sum_y \pi(x, y) = P(x), \quad \sum_x \pi(x, y) = Q(y).$$
+        Those are exactly the conditions for $\pi(x, y) = \Pr[X = x, Y = y]$ to be a coupling of $X \sim P$ and $Y \sim Q$, and the cost of the plan is $\sum_{x,y}\pi(x, y)\,d(x, y) = \E[d(X, Y)]$. The **earth-mover distance**, also called the Wasserstein-1 distance, is the cheapest plan,
+        $$W_d(P, Q) = \min_{(X, Y)}\E[d(X, Y)].$$
+        Now charge $1$ for every move, $d(x, y) = \one[x \ne y]$. Then $\E[d(X, Y)] = \Pr[X \ne Y]$, and the coupling inequality and the maximal coupling above give
+        $$W_{\one[x \ne y]} = \min\Pr[X \ne Y] = \TV(P, Q).$$
+        In sand terms, the overlap $\min(P(x), Q(x))$ can stay where it is for free, so the sand that must move is the excess $\sum_x(P(x) - Q(x))^+ = \TV(P, Q)$, and each unit of it costs $1$ wherever it goes.
+
+        The same argument compares TV with earth-mover distance for any metric. If any two distinct points are at least $\delta$ and at most $D$ apart, then $\delta\,\one[x \ne y] \le d(x, y) \le D\,\one[x \ne y]$. Every coupling has $\E[d(X, Y)] \ge \delta\Pr[X \ne Y] \ge \delta\,\TV(P, Q)$, and the maximal coupling has $\E[d(X, Y)] \le D\Pr[X \ne Y] = D\,\TV(P, Q)$. So
+        $$\delta\,\TV(P, Q) \le W_d(P, Q) \le D\,\TV(P, Q).$$
+        For the worked example's pair on the points $0, 1, 2$ of a line, with $d(x, y) = |x - y|$, the excess $\tfrac16$ at $0$ has to reach $2$, so $W_d = 2\cdot\tfrac16 = \tfrac13$ while $\TV = \tfrac16$. The gap can be huge. Point masses at $0$ and at $\eps$ have $\TV = 1$, since one sample tells them apart, but $W_d = \eps$. TV ignores geometry and earth-mover distance measures it.`,
       },
       {
         title: "Why more samples help slowly",
