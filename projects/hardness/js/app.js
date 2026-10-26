@@ -81,15 +81,15 @@ const SHORT = {
 // --------------------------------------------------------------- per-graph state
 // One context per tab; switchTab() copies a context into these variables, so the
 // rest of the code always works on the graph that is showing.
-let tab, categories, nodes, edges, CAT_ORDER, ROOT, ROOTS, isRoot, byId, edgeById, outE, inE, parentEdge, y2026, STATUS;
+let tab, categories, nodes, edges, CAT_ORDER, ROOT, ROOTS, isRoot, byId, edgeById, outE, inE, parentEdge, papers, together, VIEWS, VIEW, STATUS;
 let implied, impliedById, pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group;
 const CTX = {};
 function snapshot() {
-  return { tab, categories, nodes, edges, CAT_ORDER, ROOT, ROOTS, isRoot, byId, edgeById, outE, inE, parentEdge, y2026, STATUS,
+  return { tab, categories, nodes, edges, CAT_ORDER, ROOT, ROOTS, isRoot, byId, edgeById, outE, inE, parentEdge, papers, together, VIEWS, VIEW, STATUS,
     implied, impliedById, pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group };
 }
 function restore(c) {
-  ({ tab, categories, nodes, edges, CAT_ORDER, ROOT, ROOTS, isRoot, byId, edgeById, outE, inE, parentEdge, y2026, STATUS,
+  ({ tab, categories, nodes, edges, CAT_ORDER, ROOT, ROOTS, isRoot, byId, edgeById, outE, inE, parentEdge, papers, together, VIEWS, VIEW, STATUS,
     implied, impliedById, pos, nodeObj, edgeObj, edgeLines, nodeMeshes, impliedAll, ambient, hot, sphere, center, group } = c);
 }
 
@@ -97,7 +97,8 @@ function restore(c) {
 function prepareGraph(key, data) {
   tab = key;
   ({ categories, nodes, edges } = data);
-  y2026 = data.y2026 || null;
+  papers = data.papers || [];
+  together = data.together || '';
   CAT_ORDER = Object.keys(categories);
   byId = new Map(nodes.map(n => [n.id, n]));
   for (const e of edges) e.id = `${e.from}>${e.to}`;
@@ -142,18 +143,24 @@ function prepareGraph(key, data) {
     const p = pathFrom(bfs(e.from, e), e.to);
     if (p.length >= 2) e.alsoPath = p;
   }
-  STATUS = y2026 ? statuses() : new Map();
+  // One view per 2026 paper, plus one for all of them together.
+  VIEWS = new Map();
+  for (const p of papers) VIEWS.set(p.key, statuses(p.key, [p]));
+  if (papers.length > 1) VIEWS.set('both', statuses('both', papers));
+  VIEW = VIEWS.get(nowKey()) || null;
+  STATUS = VIEW ? VIEW.st : new Map();
   layout();
 }
 
-// What the 2026 refutation of 3SUM and APSP did to each problem, read off the
-// arrows: a problem with a path of reductions into something the paper solves
-// gets a faster algorithm (a refuted hypothesis, if it is one); a problem whose
-// hardness came only from refuted hypotheses loses its lower bound; a problem
-// that also hangs below a standing hypothesis keeps one ("kept").
-function statuses() {
-  const st = new Map();
-  const solved = new Set(y2026.solved);
+// What the 2026 papers did to each problem, read off the arrows: a problem with
+// a path of reductions into something a paper solves gets a faster algorithm (a
+// refuted hypothesis, if it is one); a problem whose hardness came only from
+// refuted hypotheses loses its lower bound; a problem that also hangs below a
+// hypothesis that still stands keeps one ("kept"). A hypothesis with arrows into
+// it (OV, CNF-SAT) counts on its own, so it can outlive the ones above it.
+function statuses(key, list) {
+  const st = new Map(), why = new Map();
+  const solved = new Set(list.flatMap(p => p.solved));
   const fast = new Set(solved);
   const q = [...solved];
   while (q.length) {
@@ -165,14 +172,22 @@ function statuses() {
     if (fast.has(n.id)) { st.set(n.id, n.hypothesis ? 'refuted' : 'faster'); continue; }
     const anc = new Set([n.id]), stack = [n.id];
     while (stack.length) for (const e of inE.get(stack.pop())) if (e.transfer !== false && !anc.has(e.from)) { anc.add(e.from); stack.push(e.from); }
-    const roots = [...anc].filter(id => isRoot(id));
-    const standing = roots.filter(id => !fast.has(id));
-    if (roots.length && !standing.length) st.set(n.id, 'lost');
-    else if (roots.some(id => fast.has(id))) st.set(n.id, 'kept');
+    const hyps = [...anc].filter(id => isRoot(id) || byId.get(id).hypothesis);
+    const gone = hyps.filter(id => fast.has(id)), left = hyps.filter(id => !fast.has(id));
+    if (!gone.length) continue;
+    st.set(n.id, left.length ? 'kept' : 'lost');
+    why.set(n.id, { gone, left: left.filter(id => id !== n.id) });
   }
-  return st;
+  return { key, papers: list, solved, fast, st, why };
 }
-const refutedNow = id => STATUS.get(id) === 'refuted' || (STATUS.get(id) === 'solved' && byId.get(id).hypothesis);
+// The view that stands for what is known now: every paper at once.
+const nowKey = () => papers.length > 1 ? 'both' : papers.length ? papers[0].key : null;
+function refutedNow(id) {
+  const s = VIEWS.get(nowKey())?.st.get(id);
+  return s === 'refuted' || (s === 'solved' && byId.get(id).hypothesis);
+}
+// Which of the view's papers solve or refute a node directly or through arrows.
+const papersFor = id => VIEW.papers.filter(p => VIEWS.get(p.key).fast.has(id));
 
 function chainTo(id) {                         // canonical edges root -> ... -> id
   const out = [];
@@ -729,10 +744,11 @@ let hoverTarget = null;
 let showImplied = false;
 
 let overlay = false;                          // the 2026 view on the P map
+let paperView = 'both';                       // which of its tabs: one paper, or all of them
 const STATUS_COLORS = { solved: '#ffe066', refuted: '#ff6b6b', faster: '#7fd49a', lost: '#7c86a8' };
 const STATUS_TEXT = {
-  solved: 'Solved directly by the 2026 paper', refuted: 'Hypothesis refuted', faster: 'Faster algorithm follows',
-  lost: 'Lower bound lost', kept: 'Lost one lower bound, kept another', none: 'Unaffected',
+  solved: 'Solved directly by a 2026 paper', refuted: 'Hypothesis refuted', faster: 'Faster algorithm follows',
+  lost: 'Lower bound lost', kept: 'Still hard under another hypothesis', none: 'Unaffected',
 };
 function overlaySets() {                       // what the 2026 view lights up
   const hotNodes = new Set(), hotEdges = new Set(), back = new Set();
@@ -823,7 +839,7 @@ function refreshImplied(h) {
 }
 
 function hashFor(s) {
-  if (s && s.type === 'paper') return `#${tab}/2026`;
+  if (s && s.type === 'paper') return `#${tab}/2026${VIEW.key === nowKey() ? '' : '/' + VIEW.key}`;
   if (!s || s.type === 'cat') return tab === 'np' ? '' : '#' + tab;
   return '#' + (tab === 'np' ? '' : tab + '/') + s.id;
 }
@@ -955,9 +971,13 @@ function nodePanel(id) {
   const cat = categories[n.cat];
   const chips = [`<span class="chip cat">${dot(id)}${esc(cat.name)}</span>`];
   if (n.gj) chips.push(`<span class="chip" title="Garey & Johnson (1979) appendix code">G&amp;J ${esc(n.gj)}</span>`);
-  if (isRoot(n.id) && n.hypothesis) chips.push(`<span class="chip">${n.proven ? 'unconditional bound' : 'hypothesis'}</span>`);
+  if (n.hypothesis) chips.push(`<span class="chip">${n.proven ? 'unconditional bound' : 'hypothesis'}</span>`);
   const st = STATUS.get(id);
-  if (st) chips.push(`<button class="chip status" data-paper="1" style="color:${STATUS_COLORS[st] || 'var(--muted)'}">${esc(st === 'refuted' || (st === 'solved' && n.hypothesis) ? 'refuted in 2026' : st === 'solved' || st === 'faster' ? 'faster since 2026' : st === 'lost' ? 'lower bound lost in 2026' : 'one lower bound lost in 2026')}</button>`);
+  if (st) {
+    const text = st === 'refuted' || (st === 'solved' && n.hypothesis) ? 'refuted in 2026' : st === 'solved' || st === 'faster' ? 'faster since 2026'
+      : st === 'lost' ? 'lower bound lost in 2026' : n.hypothesis ? 'survives 2026' : 'bound survives 2026';
+    chips.push(`<button class="chip status" data-paper="1" style="color:${STATUS_COLORS[st] || 'var(--muted)'}">${text}</button>`);
+  }
   if (n.karp) chips.push(`<span class="chip" title="Number in Karp's 1972 list of 21">Karp #${n.karp}</span>`);
   const h = [];
   h.push(`<div class="chips">${chips.join('')}</div>`);
@@ -1034,43 +1054,73 @@ function impliedPanel(id) {
   return h.join('');
 }
 
-// The 2026 view: how the refutation of 3SUM and APSP spreads through the map.
-function pathToSolved(id) {                    // arrows from id to something the paper solves
+// The 2026 views: how the refutations spread through the map, one paper at a
+// time or all of them together.
+function pathToSolved(id) {                    // arrows from id to something the view's papers solve
   const prev = bfs(id);
   let best = null;
-  for (const s of y2026.solved) if (prev.has(s) && (!best || pathFrom(prev, s).length < best.length)) best = pathFrom(prev, s);
+  for (const s of VIEW.solved) if (prev.has(s) && (!best || pathFrom(prev, s).length < best.length)) best = pathFrom(prev, s);
   return best || [];
+}
+const andList = arr => arr.length < 2 ? arr.join('') : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`;
+const byPapers = id => VIEW.papers.length > 1 ? ` (${papersFor(id).map(p => esc(p.label)).join(' and ')})` : '';
+// Keep only the hypotheses nearest the problem: drop one that implies another on the list.
+function nearest(ids) {
+  return ids.filter(a => !ids.some(b => b !== a && bfs(a).has(b)));
 }
 function statusCard(id, st) {
   const n = byId.get(id);
+  const papersText = andList(papersFor(id).map(p => esc(p.label)));
   let body;
-  if (st === 'solved') body = `${n.hypothesis ? 'Refuted: the' : 'The'} 2026 paper gives a truly faster algorithm for this problem directly.`;
+  if (st === 'solved') body = `${n.hypothesis ? 'Refuted directly by the' : 'Solved faster directly by the'} ${papersText} paper.`;
   else if (st === 'refuted' || st === 'faster') {
-    const path = pathToSolved(id);
-    body = `${st === 'refuted' ? 'Refuted in 2026.' : 'Gets a truly faster algorithm from the 2026 paper.'} It reduces to a problem the paper solves, so the new algorithm runs back along these arrows:${chainHTML(path)}`;
-  } else if (st === 'lost') body = `Its lower bound came only from hypotheses that were refuted in 2026. No faster algorithm follows, since reductions carry algorithms only backwards, so its complexity is open again.`;
-  else body = `One of the hypotheses behind it was refuted in 2026, but it also hangs below a hypothesis that still stands, so it keeps a conditional lower bound.`;
-  return `<div class="status-card" style="border-color:${STATUS_COLORS[st] || 'var(--line)'}"><b>2026:</b> ${body} <button class="nlink" data-paper="1">About the paper</button></div>`;
+    body = `${st === 'refuted' ? 'Refuted through' : 'Gets a truly faster algorithm from'} the ${papersText} paper. It reduces to a problem the paper solves, so the new algorithm runs back along these arrows:${chainHTML(pathToSolved(id))}`;
+  } else {
+    const { gone, left } = VIEW.why.get(id);
+    const goneRoots = gone.filter(h => isRoot(h));
+    const goneIds = nearest(goneRoots.length ? goneRoots : gone);
+    const goneText = andList(goneIds.map(h => nlink(h) + byPapers(h)));
+    const leftIds = nearest(left);
+    const leftText = andList(leftIds.map(h => nlink(h)));
+    if (st === 'lost') body = `Its lower bound came only from ${goneText}, now refuted. No faster algorithm follows, since reductions carry algorithms only backwards, so its complexity is open again.`;
+    else if (n.hypothesis) body = `${goneText} implied it and fell, but this hypothesis did not${leftIds.length ? `, and ${leftText} still ${leftIds.length > 1 ? 'imply' : 'implies'} it` : ''}.`;
+    else body = `It loses the ${goneIds.length > 1 ? 'bounds' : 'bound'} from ${goneText}, but keeps its bound under ${leftText}, which still ${leftIds.length > 1 ? 'stand' : 'stands'}.`;
+  }
+  return `<div class="status-card" style="border-color:${STATUS_COLORS[st] || 'var(--line)'}"><b>2026:</b> ${body} <button class="nlink" data-paper="1">${VIEW.papers.length > 1 ? 'About the papers' : 'About the paper'}</button></div>`;
 }
+const viewName = key => key === 'both' ? 'Both' : papers.find(p => p.key === key).label;
 function paperPanel() {
-  const by = st => nodes.filter(n => STATUS.get(n.id) === st || (st === 'refuted' && STATUS.get(n.id) === 'solved' && n.hypothesis));
-  const list = arr => arr.map(n => `<li>${dot(n.id)}${nlink(n.id)}</li>`).join('');
-  const refuted = by('refuted'), faster = nodes.filter(n => STATUS.get(n.id) === 'faster' || (STATUS.get(n.id) === 'solved' && !n.hypothesis));
-  const lost = by('lost'), kept = by('kept');
-  const standing = ROOTS.filter(id => !STATUS.has(id)).map(id => byId.get(id));
+  const multi = VIEW.papers.length > 1;
+  const st = id => VIEW.st.get(id);
+  const refuted = nodes.filter(n => st(n.id) === 'refuted' || (st(n.id) === 'solved' && n.hypothesis));
+  const faster = nodes.filter(n => st(n.id) === 'faster' || (st(n.id) === 'solved' && !n.hypothesis));
+  const lost = nodes.filter(n => st(n.id) === 'lost'), kept = nodes.filter(n => st(n.id) === 'kept');
+  const standing = nodes.filter(n => n.hypothesis && !VIEW.fast.has(n.id));
+  const list = (arr, tag) => arr.map(n => `<li>${dot(n.id)}${nlink(n.id)}${tag ? `<span class="by">${byPapers(n.id)}</span>` : ''}</li>`).join('');
   const h = [];
-  h.push(`<div class="chips"><span class="chip">preprint</span><span class="chip">${esc(y2026.date)}</span></div>`);
-  h.push(`<h2>What the 2026 paper changed</h2>`);
-  h.push(`<p class="full"><a href="${y2026.url}" target="_blank" rel="noopener">${esc(y2026.title)}</a>, by ${esc(y2026.authors)}.</p>`);
-  h.push(`<p>The paper solves Exact Triangle in truly subcubic time by pruning Coppersmith's algorithm for multiplying thin rectangular matrices. 3SUM and APSP already reduced to Exact Triangle, so both get truly faster algorithms ($O(n^{1.9992})$ and $O(n^{2.9995})$), and so does everything that reduces to them. On the map, the green particles carry the new algorithm backwards along the arrows.</p>`);
-  h.push(`<p class="meta">The exponent savings are tiny and the algorithms are impractical; the point is that the exponents 2 and 3 were not the truth. The authors credit Claude, an AI model, with finding the core algorithm. The paper is a preprint.</p>`);
-  h.push(`<h3>Why the direction of an arrow matters</h3><p>A reduction from A to B carries algorithms backwards, from B to A, and hardness forwards, from A to B. So when 3SUM fell, the problems that reduce to it became faster, while the problems 3SUM had been reduced to only lost the reason they were believed hard. Three collinear points in the plane is the standard example: still no faster algorithm, and no lower bound either.</p>`);
-  h.push(`<h3>Hypotheses refuted (${refuted.length})</h3><ul class="plain">${list(refuted)}</ul>`);
-  h.push(`<h3>Faster algorithms (${faster.length})</h3><ul class="plain cols">${list(faster)}</ul>`);
-  h.push(`<h3>Lower bounds lost (${lost.length})</h3><ul class="plain cols">${list(lost)}</ul>`);
-  if (kept.length) h.push(`<h3>Lost one bound, kept another (${kept.length})</h3><ul class="plain">${list(kept)}</ul>`);
-  h.push(`<h3>Still standing</h3><p>${standing.map(n => nlink(n.id)).join(', ')}, and everything that rests on them. SETH in particular is untouched: a fine-grained reduction from OV to 3SUM or APSP would now refute it.</p>`);
-  h.push(`<h3>Source</h3><ol class="refs">${refList(['av2026'])}</ol>`);
+  h.push(`<div class="view-tabs" role="tablist">${[...VIEWS.keys()].map(k =>
+    `<button type="button" role="tab" data-view="${k}" class="${k === VIEW.key ? 'on' : ''}" aria-selected="${k === VIEW.key}">${esc(viewName(k))}</button>`).join('')}</div>`);
+  if (multi) {
+    h.push(`<h2>What the 2026 papers changed</h2>`);
+    for (const p of VIEW.papers) h.push(`<p><button class="nlink" data-view="${p.key}">${esc(p.label)}.</button> ${esc(p.blurb)}</p>`);
+    h.push(`<p>${esc(together.text)}</p>`);
+  } else {
+    const p = VIEW.papers[0];
+    h.push(`<div class="chips"><span class="chip">preprint</span><span class="chip">${esc(p.date)}</span></div>`);
+    h.push(`<h2>${esc(p.label)}: ${esc(p.short)}</h2>`);
+    h.push(`<p class="full"><a href="${p.url}" target="_blank" rel="noopener">${esc(p.title)}</a>, by ${esc(p.authors)}.</p>`);
+    for (const para of p.intro) h.push(`<p>${esc(para)}</p>`);
+    h.push(`<p class="meta">${esc(p.meta)}</p>`);
+  }
+  const arrows = VIEW.papers.find(p => p.arrows);
+  if (arrows) h.push(`<h3>Why the direction of an arrow matters</h3><p>${esc(arrows.arrows)}</p>`);
+  if (refuted.length) h.push(`<h3>Hypotheses refuted (${refuted.length})</h3><ul class="plain">${list(refuted, true)}</ul>`);
+  if (faster.length) h.push(`<h3>Faster algorithms (${faster.length})</h3><ul class="plain cols">${list(faster)}</ul>`);
+  else h.push(`<h3>Faster algorithms</h3><p>None on this map.</p>`);
+  if (lost.length) h.push(`<h3>Lower bounds lost (${lost.length})</h3><ul class="plain cols">${list(lost)}</ul>`);
+  if (kept.length) h.push(`<h3>Still hard under another hypothesis (${kept.length})</h3><ul class="plain cols">${list(kept)}</ul>`);
+  h.push(`<h3>${multi ? 'Still standing' : 'Not touched by this paper'}</h3><p>${standing.map(n => nlink(n.id)).join(', ')}, and everything that rests on them. ${esc(multi ? together.standing : VIEW.papers[0].standing)}</p>`);
+  h.push(`<h3>${multi ? 'Sources' : 'Source'}</h3><ol class="refs">${refList(VIEW.papers.map(p => p.ref))}</ol>`);
   return h.join('');
 }
 
@@ -1095,9 +1145,10 @@ function closePanel(clearSel) {
   updateViewOffset(false);
 }
 panelBody.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-node],[data-edge],[data-implied],[data-paper]');
+  const t = ev.target.closest('[data-node],[data-edge],[data-implied],[data-paper],[data-view]');
   if (!t) return;
   ev.preventDefault();
+  if (t.dataset.view) { setOverlay(true, t.dataset.view); panelBody.scrollTop = 0; return; }
   if (t.dataset.paper) { setOverlay(true); return; }
   if (t.dataset.node) select({ type: 'node', id: t.dataset.node }, true);
   else if (t.dataset.edge) select({ type: 'edge', id: t.dataset.edge }, true);
@@ -1257,7 +1308,7 @@ document.getElementById('legend-toggle').addEventListener('click', () => {
 const legendCats = document.getElementById('legend-cats');
 function renderLegend() {
   if (overlay) {
-    legendCats.innerHTML = ['solved', 'refuted', 'faster', 'lost', 'kept', 'none'].map(st => {
+    legendCats.innerHTML = `<li class="static view">2026: ${VIEW.key === 'both' ? 'both papers' : esc(viewName(VIEW.key))}</li>` + ['solved', 'refuted', 'faster', 'lost', 'kept', 'none'].map(st => {
       const count = st === 'none' ? nodes.filter(n => !STATUS.has(n.id)).length : nodes.filter(n => STATUS.get(n.id) === st).length;
       if (!count) return '';
       const color = STATUS_COLORS[st] || (st === 'kept' ? 'var(--muted)' : 'var(--faint)');
@@ -1296,7 +1347,7 @@ function switchTab(key, animate = true) {
     b.setAttribute('aria-selected', String(on));
   }
   document.getElementById('tagline-text').textContent = TABS[key].tagline;
-  btn2026.hidden = !y2026;
+  btn2026.hidden = !papers.length;
   btn2026.classList.remove('on');
   btn2026.setAttribute('aria-pressed', 'false');
   document.getElementById('counts').textContent = `${nodes.length} problems, ${edges.length} reductions, ${implied.length} implied.`;
@@ -1312,11 +1363,15 @@ function switchTab(key, animate = true) {
 }
 for (const b of tabButtons) b.addEventListener('click', () => { if (b.dataset.tab !== tab) switchTab(b.dataset.tab); });
 
-// The 2026 button (P map only): color every problem by what the refutation of
-// 3SUM and APSP did to it, and explain the paper in the panel.
+// The 2026 button (P map only): color every problem by what the 2026 papers did
+// to it, and explain them in the panel, which has a tab for each paper and one
+// for all of them.
 const btn2026 = document.getElementById('btn-2026');
-function setOverlay(on) {
+function setOverlay(on, key) {
   overlay = on;
+  if (key && VIEWS.has(key)) paperView = key;
+  VIEW = VIEWS.get(on && VIEWS.has(paperView) ? paperView : nowKey()) || null;
+  STATUS = VIEW ? VIEW.st : new Map();
   btn2026.classList.toggle('on', on);
   btn2026.setAttribute('aria-pressed', String(on));
   document.body.classList.toggle('overlay-2026', on);
@@ -1418,7 +1473,7 @@ function fromHash() {
   if (m && CTX[m[1]]) { key = m[1]; id = m[2] || ''; }
   if (key !== tab) switchTab(key, false);
   if (!id) { if (sel) select(null); return; }
-  if (id === '2026' && y2026) { setOverlay(true); return; }
+  if (/^2026(\/|$)/.test(id) && papers.length) { setOverlay(true, id.split('/')[1] || nowKey()); return; }
   if (byId.has(id)) select({ type: 'node', id }, true);
   else if (edgeById.has(id)) select({ type: 'edge', id }, true);
   else if (impliedById.has(id)) select({ type: 'implied', id }, true);

@@ -1,6 +1,6 @@
 // Written by tools/verify_reductions.py; do not edit by hand.
 window.HARDNESS_CHECKS = {
- "date": "2026-10-19",
+ "date": "2026-10-26",
  "checks": {
   "clause gadgets": {
    "name": "clause gadgets",
@@ -977,6 +977,30 @@ window.HARDNESS_CHECKS = {
    "trials": 200,
    "yes": 158,
    "no": 42
+  },
+  "CNF-SAT of any clause width -> Orthogonal Vectors (split and list, no sparsification)": {
+   "name": "CNF-SAT of any clause width -> Orthogonal Vectors (split and list, no sparsification)",
+   "ok": true,
+   "kind": "random",
+   "trials": 200,
+   "yes": 154,
+   "no": 46
+  },
+  "CNF-SAT -> Longest Common Substring with don't cares (AVWW14 Lemma 1)": {
+   "name": "CNF-SAT -> Longest Common Substring with don't cares (AVWW14 Lemma 1)",
+   "ok": true,
+   "kind": "random",
+   "trials": 150,
+   "yes": 110,
+   "no": 40
+  },
+  "Set Cover -> Set Partitioning -> Subset Sum (Cygan et al. Thms 4.11-4.12)": {
+   "name": "Set Cover -> Set Partitioning -> Subset Sum (Cygan et al. Thms 4.11-4.12)",
+   "ok": true,
+   "kind": "random",
+   "trials": 300,
+   "yes": 189,
+   "no": 111
   }
  }
 };

@@ -9,13 +9,16 @@
 // with `transfer: false` is a valid reduction that carries no running-time
 // savings (a special case of a harder problem, or a reduction that matters only
 // in a decision-tree model), so the 2026 view does not follow it.
-// `y2026` lists what Alman & Vassilevska Williams (arXiv 2610.06783) solve
-// directly; the app colors everything else by following the arrows from them.
+// `papers` lists what each 2026 paper solves directly (Alman & Vassilevska
+// Williams, arXiv 2610.06783; OpenAI's "The Exponential Time Hypothesis is
+// False"); the app colors everything else by following the arrows from them.
+// A node with `hypothesis: true` counts as a hypothesis in its own right even
+// when it has arrows into it (OV, CNF-SAT), so it can outlive the ones above it.
 (function () {
   const r = String.raw;
 
   const categories = {
-    seth: { name: "SETH and Orthogonal Vectors", color: "#5fa8ff" },
+    seth: { name: "SAT and Orthogonal Vectors", color: "#5fa8ff" },
     approx: { name: "Gap problems and approximation", color: "#ffa94d" },
     sum:  { name: "3SUM", color: "#ff7f6e" },
     conv: { name: "(min,+) convolution and knapsack", color: "#36d1b0" },
@@ -28,17 +31,19 @@
   const nodes = [
     // ------------------------------------------------------------------ hypotheses
     {
-      id: "seth", name: "SETH", full: "CNF-SAT under the Strong Exponential Time Hypothesis", cat: "seth", hypothesis: true,
-      instance: r`A CNF formula with $n$ variables and $m$ clauses.`,
+      id: "seth", name: "SETH", full: "k-SAT under the Strong Exponential Time Hypothesis", cat: "seth", hypothesis: true,
+      instance: r`A $k$-CNF formula (at most $k$ literals per clause) with $n$ variables and $m$ clauses.`,
       question: r`Is it satisfiable?`,
-      best: r`For $k$-CNF, about $2^{(1-c/k)n}$ time for a constant $c>0$ (PPSZ and its successors). As $k$ grows this tends to $2^n$; for general CNF nothing like $2^{(1-\varepsilon)n}$ is known.`,
-      hyp: r`For every $\varepsilon>0$ there is a $k$ such that $k$-SAT on $n$ variables has no $O(2^{(1-\varepsilon)n})$ algorithm, even randomized (Impagliazzo & Paturi 2001).`,
+      best: r`About $2^{(1-c/k)n}$ time for a constant $c>0$ (PPSZ and its successors), which tends to $2^n$ as $k$ grows. In 2026: deterministic $2^{n/(\log n)^{1/2+o(1)}}$ for every fixed $k$, even for counting the satisfying assignments (OpenAI, preprint).`,
+      hyp: r`For every $\varepsilon>0$ there is a $k$ such that $k$-SAT on $n$ variables has no $O(2^{(1-\varepsilon)n})$ algorithm, even randomized (Impagliazzo & Paturi 2001). Refuted in 2026, together with ETH.`,
       notes: [
         r`Most SETH-based bounds for problems in P pass through Orthogonal Vectors, which keeps the reductions about vectors rather than formulas.`,
-        r`NSETH (Carmosino et al. 2016) says that even nondeterministic algorithms cannot certify unsatisfiability much faster than $2^n$. If it holds, there is no deterministic fine-grained reduction from SETH to 3SUM or to APSP, because both have fast nondeterministic algorithms. That is why the SETH part of this map is not connected to the 3SUM and APSP parts.`,
-        r`Now that 3SUM and APSP have truly faster algorithms (2026), any fine-grained reduction from OV to either one would refute SETH outright.`,
+        r`SETH was the strongest of several SAT hypotheses, and the 2026 algorithm needs the clause width $k$ fixed. The weaker ones are untouched: CNF-SAT with clauses of any width, and satisfiability of shallow circuits and branching programs (NC-SETH, BP-SETH). Most of the bounds below SETH also follow from one of them or from the OV hypothesis.`,
+        r`The bounds that go missing are the ones that needed the sparsification lemma, which works only for fixed $k$, and had no second route: the tight Subset Sum bound and the SETH bound for Triangle Collection.`,
+        r`NSETH (Carmosino et al. 2016) said that even nondeterministic algorithms cannot certify unsatisfiability much faster than $2^n$. If it held, there could be no deterministic fine-grained reduction from SETH to 3SUM or to APSP, because both have fast nondeterministic algorithms; that is why the SETH part of this map is not connected to the 3SUM and APSP parts. The 2026 algorithm is deterministic, so it refutes NSETH too and this barrier is gone.`,
+        r`With 3SUM and APSP now truly faster as well, a fine-grained reduction from OV to either one would refute the OV hypothesis.`,
       ],
-      refs: ["ip2001", "ipz2001", "ppsz2005", "cgimps2016", "vw_icm2018", "av2026"],
+      refs: ["ip2001", "ipz2001", "ppsz2005", "openai2026", "cdl2016", "cgimps2016", "vw_icm2018", "av2026"],
     },
     {
       id: "hs", name: "Hitting Set", full: "Hitting Set (the ∃∀ form of Orthogonal Vectors)", cat: "seth", hypothesis: true,
@@ -51,6 +56,18 @@
         r`The Hitting Set hypothesis implies the OV hypothesis (the arrow to OV); the converse is open.`,
       ],
       refs: ["avww2016", "awy2015", "vw_icm2018"],
+    },
+    {
+      id: "cnfsat", name: "CNF-SAT", full: "CNF-SAT with clauses of any width", cat: "seth", hypothesis: true,
+      instance: r`A CNF formula with $n$ variables and $m$ clauses, which may be arbitrarily long.`,
+      question: r`Is it satisfiable?`,
+      best: r`$2^n\mathrm{poly}(m)$ by exhaustive search, up to lower-order savings. The 2026 algorithm for $k$-SAT does not help: the constant in its exponent grows with the clause width.`,
+      hyp: r`No $2^{(1-\varepsilon)n}\mathrm{poly}(m)$ algorithm for any $\varepsilon>0$. SETH implies it, since a $k$-CNF is a CNF; whether it implies SETH back was open (Cygan et al. 2016).`,
+      notes: [
+        r`Since the refutation of SETH, this is the SAT hypothesis that bounds inside P can still start from. The OpenAI paper points out that the bounds for Fréchet distance and for approximating the diameter follow from it, and so do the ones for edit distance, LCS and the rest of the OV family, through split and list without sparsification.`,
+        r`Weaker still, and also untouched: NC-SETH and BP-SETH, about shallow circuits and branching programs. Abboud, Hansen, Vassilevska Williams & Williams (2016) base the edit distance and LCS bounds on them, and Chen et al. (2019) the bounds for BP Satisfying Pair and the problems below it.`,
+      ],
+      refs: ["cdl2016", "openai2026", "williams2005", "ahvww2016", "cglrr2019"],
     },
     {
       id: "threesum", name: "3SUM", full: "3SUM on integers", cat: "sum", hypothesis: true,
@@ -137,16 +154,18 @@
 
     // ------------------------------------------------------------------ SETH and OV
     {
-      id: "ov", name: "Orthogonal Vectors", full: "Orthogonal Vectors (OV)", cat: "seth",
+      id: "ov", name: "Orthogonal Vectors", full: "Orthogonal Vectors (OV)", cat: "seth", hypothesis: true,
       instance: r`Sets $A,B\subseteq\{0,1\}^d$ of $n$ vectors each, with $d=c\log n$.`,
       question: r`Are there $a\in A$ and $b\in B$ with $a\cdot b=0$?`,
       best: r`$O(n^2d)$ by brute force; $n^{2-1/O(\log c)}$ with the polynomial method (Abboud, Williams & Yu 2015; deterministic by Chan & Williams 2016).`,
-      lower: r`Under SETH, no $n^{2-\varepsilon}\,\mathrm{poly}(d)$ algorithm (Williams 2005). The OV hypothesis states this directly and could survive even if SETH fails.`,
+      hyp: r`No $n^{2-\varepsilon}\,\mathrm{poly}(d)$ algorithm, for $d=c\log n$ with $c$ large enough (the OV hypothesis).`,
+      lower: r`SETH implies it (Williams 2005), and so does the Hitting Set hypothesis. CNF-SAT with clauses of any width implies it for $d$ polylogarithmic in $n$, which is enough for the reductions out of OV that cost a factor $\mathrm{poly}(d)$.`,
       notes: [
         r`Nearly every SETH-based lower bound for a problem in P is a reduction from OV.`,
+        r`The OV hypothesis survives the 2026 refutation of SETH: no reduction from OV to $k$-SAT with few variables is known. The OpenAI paper names it as the basis that remains for LCS and regular-expression matching.`,
         r`Over $\mathbb{Z}_m$ for prime powers $m$ the problem gets easier (Williams & Yu 2014).`,
       ],
-      refs: ["williams2005", "awy2015", "cw2016", "wy2014", "vw_icm2018"],
+      refs: ["williams2005", "awy2015", "cw2016", "wy2014", "vw_icm2018", "openai2026"],
     },
     {
       id: "diameter", name: "Diameter (sparse)", full: "Diameter of a sparse graph, 2 versus 3", cat: "seth",
@@ -227,9 +246,9 @@
       instance: r`Two strings of length $n$ and a scoring scheme for matches, mismatches and gaps.`,
       question: r`What is the highest score of an alignment between a substring of one and a substring of the other?`,
       best: r`$O(n^2)$ (Smith & Waterman 1981).`,
-      lower: r`$n^{2-o(1)}$ under SETH, and separately under the 3SUM hypothesis and the Max-Weight 4-Clique hypothesis (Abboud, Vassilevska Williams & Weimann 2014).`,
+      lower: r`$n^{2-o(1)}$ under SETH, indeed under CNF-SAT with clauses of any width, and separately under the 3SUM hypothesis and the Max-Weight 4-Clique hypothesis (Abboud, Vassilevska Williams & Weimann 2014).`,
       notes: [
-        r`One of the few problems hard under two unrelated hypotheses. The 3SUM bound is gone after 2026, but the SETH bound stands, so the problem is still conditionally quadratic.`,
+        r`One of the few problems hard under two unrelated hypotheses. The 3SUM bound is gone after 2026. The SAT bound survives the refutation of SETH, because the reduction is split and list and never uses the clause width.`,
       ],
       refs: ["sw1981", "avww2014"],
     },
@@ -238,12 +257,24 @@
       instance: r`Positive integers $a_1,\dots,a_n$ and a target $t$.`,
       question: r`Does some subset sum to exactly $t$?`,
       best: r`$\tilde O(n+t)$ (Bringmann 2017), improving Bellman's $O(nt)$.`,
-      lower: r`Under SETH, no $t^{1-\varepsilon}2^{o(n)}$ algorithm, so the near-linear algorithm is optimal (Abboud, Bringmann, Hermelin & Shabtay 2019).`,
+      lower: r`Under SETH, no $t^{1-\varepsilon}2^{o(n)}$ algorithm, so the near-linear algorithm is optimal (Abboud, Bringmann, Hermelin & Shabtay 2019). Earlier and weaker: no $t^{1-\varepsilon}\mathrm{poly}(n)$ algorithm under the Set Cover Conjecture (Cygan et al. 2016).`,
       notes: [
         r`NP-hard in general; the bound is about the dependence on $t$.`,
-        r`The reduction starts from $k$-SAT directly rather than from OV.`,
+        r`The SETH reduction starts from $k$-SAT directly rather than from OV, and uses the sparsification lemma, so it does not survive the 2026 refutation of SETH. The Set Cover bound does, though the main evidence Cygan et al. gave for that conjecture, Parity-SETH, was refuted by the same paper.`,
       ],
-      refs: ["bringmann2017", "kx2017", "abhs2022"],
+      refs: ["bringmann2017", "kx2017", "abhs2022", "cdl2016"],
+    },
+    {
+      id: "setcover", name: "Set Cover", full: "Set Cover with small sets (the Set Cover Conjecture)", cat: "seth", hypothesis: true, near: "subsetsum",
+      instance: r`A universe $U$ of $n$ elements, a family $\mathcal F$ of $m$ subsets of $U$, each of size at most $k$, and an integer $t$.`,
+      question: r`Do some $t$ sets of $\mathcal F$ cover $U$?`,
+      best: r`$2^n\mathrm{poly}(m)$ by dynamic programming over the subsets of $U$.`,
+      hyp: r`For every $\varepsilon>0$ there is a $k$ such that Set Cover with sets of size at most $k$ has no $2^{(1-\varepsilon)n}\mathrm{poly}(m)$ algorithm (Cygan et al. 2016).`,
+      notes: [
+        r`Cygan et al. asked whether SETH implies it. Their evidence for it was Parity-SETH: counting set covers modulo 2 is exactly as hard as counting $k$-SAT solutions modulo 2. The 2026 OpenAI algorithm counts $k$-SAT solutions exactly, so that evidence is gone, but the conjecture itself is untouched.`,
+        r`It also gives tight bounds for Steiner Tree, Connected Vertex Cover and Set Partitioning.`,
+      ],
+      refs: ["cdl2016", "openai2026"],
     },
     {
       id: "tricoll", name: "Triangle Collection", full: "Triangle Collection", cat: "seth",
@@ -252,7 +283,8 @@
       best: r`$O(n^3)$.`,
       lower: r`An $O(n^{3-\varepsilon})$ algorithm would refute SETH, the APSP hypothesis and the 3SUM hypothesis all at once (Abboud, Vassilevska Williams & Yu 2015).`,
       notes: [
-        r`Designed to rest on the safest assumption available: that at least one of the three main hypotheses holds. With APSP and 3SUM refuted in 2026, its lower bound now rests on SETH alone.`,
+        r`Designed to rest on the safest assumption available: that at least one of the three main hypotheses holds. All three were refuted in 2026, APSP and 3SUM in one paper and SETH in another, so its lower bound is gone.`,
+        r`The SETH reduction makes the formula sparse first, which needs fixed clause width, so it does not start from CNF-SAT with clauses of any width.`,
       ],
       refs: ["avwy2015"],
     },
@@ -340,8 +372,9 @@
       notes: [
         r`The only hypothesis on this map that is false for randomized algorithms. It is really about derandomization: can a deterministic algorithm tell "no good pairs" from "almost every pair good" faster than by checking them all?`,
         r`With $K=1$ and no gap it is Orthogonal Vectors.`,
+        r`The circuit lower bound that made it look hard to refute now holds anyway: the 2026 OpenAI paper proves that $\mathsf{E}^{\mathsf{NP}}$ has no linear-size circuits of any kind, through Williams' connection between SAT algorithms and circuit lower bounds. The hypothesis itself is untouched.`,
       ],
-      refs: ["ab2017"],
+      refs: ["ab2017", "openai2026", "williams2013"],
     },
     {
       id: "lcsapprox", name: "Approx. LCS (deterministic)", full: "Deterministic (1+ε)-approximation of LCS", cat: "approx",
@@ -704,7 +737,7 @@
       question: r`After each update: can $s$ reach $t$?`,
       best: r`Recompute in $O(m)$ per update, or maintain with fast matrix multiplication.`,
       lower: r`Under OMv: no polynomial preprocessing with update time $n^{1-\varepsilon}$ and query time $n^{2-\varepsilon}$ (Henzinger, Krinninger, Nanongkai & Saranurak 2015). Earlier bounds of a similar kind came from 3SUM, SETH and BMM (Abboud & Vassilevska Williams 2014).`,
-      notes: [r`The 3SUM-based bound is gone after 2026; the OMv bound stands.`],
+      notes: [r`Of the earlier bounds, the 3SUM ones are gone after the Alman–Vassilevska Williams paper and the SETH ones after the OpenAI paper (both 2026). The OMv bound stands.`],
       refs: ["hkns2015", "avw2014"],
     },
 
@@ -784,6 +817,28 @@
       ],
       time: r`OV in $n^{2-\varepsilon}\mathrm{poly}(d)$ $\Rightarrow$ CNF-SAT in $2^{(1-\varepsilon/2)n}\mathrm{poly}(m)$.`,
       check: "CNF-SAT -> Orthogonal Vectors (Williams split and list)",
+    },
+    {
+      from: "seth", to: "cnfsat", primary: true, technique: "special case",
+      title: "A k-CNF is a CNF",
+      refs: ["cdl2016", "openai2026"],
+      idea: r`Every $k$-CNF formula is a CNF formula, so a fast algorithm for CNF-SAT would refute SETH.`,
+      steps: [r`No construction: the formula is passed on unchanged.`],
+      why: [r`The converse was open (Cygan et al. 2016), and it matters now: the 2026 algorithm refutes SETH but needs the clause width fixed, so CNF-SAT with clauses of any width may still need $2^{(1-o(1))n}$ time.`],
+      time: r`CNF-SAT in $2^{(1-\varepsilon)n}\mathrm{poly}(m)$ $\Rightarrow$ $k$-SAT in $2^{(1-\varepsilon)n}\mathrm{poly}(m)$ for every $k$.`,
+    },
+    {
+      from: "cnfsat", to: "ov", technique: "split and list",
+      title: "Split and list, without sparsifying",
+      refs: ["williams2005", "openai2026"],
+      idea: r`The split-and-list construction never looks at the clause width. Without the sparsification lemma, the dimension is the number of clauses $m$, polynomial in $n$ and so polylogarithmic in $N=2^{n/2}$.`,
+      steps: [r`The same vectors as from SETH: one per half-assignment, with a 1 in the coordinate of every clause the half-assignment leaves unsatisfied.`],
+      why: [
+        r`Most reductions out of OV on this map cost a factor $\mathrm{poly}(d)$, which is $N^{o(1)}$ here, so their lower bounds follow from this hypothesis too: edit distance, LCS, DTW, Fréchet distance, diameter and regular expressions.`,
+        r`Reductions that need $d=O(\log N)$, like the one to PCP-Vectors, rest on the OV hypothesis itself.`,
+      ],
+      time: r`OV in $N^{2-\varepsilon}\mathrm{poly}(d)$ $\Rightarrow$ CNF-SAT in $2^{(1-\varepsilon/2)n}\mathrm{poly}(m)$.`,
+      check: "CNF-SAT of any clause width -> Orthogonal Vectors (split and list, no sparsification)",
     },
     {
       from: "hs", to: "ov", technique: "self-reduction",
@@ -903,12 +958,21 @@
       time: r`Pattern matching in $O((mn)^{1-\varepsilon})$ for a hard pattern type $\Rightarrow$ OV in $n^{2-\varepsilon'}$.`,
     },
     {
-      from: "seth", to: "localalign", primary: true, technique: "gadgets",
-      title: "Assignment gadgets scored by alignment",
+      from: "cnfsat", to: "localalign", primary: true, technique: "split and list",
+      title: "Half-assignments as string segments",
       refs: ["avww2014"],
-      idea: r`Local alignment may start and end anywhere, so it can pick one gadget from each string; scores are set so that the best local alignment is high exactly when two half-assignments together satisfy the formula.`,
-      steps: [r`The same reduction shows that the longest common substring of binary strings with don't-care symbols is SETH-hard. Abboud, Vassilevska Williams & Weimann also reduce 3SUM and Max-Weight 4-Clique to local alignment.`],
-      time: r`Local alignment in $O(n^{2-\varepsilon})$ $\Rightarrow$ CNF-SAT in $O((2-\delta)^n)$.`,
+      idea: r`Split the variables in half, as for OV, and write each half-assignment as a segment of a string. A common substring as long as a whole segment exists exactly when two half-assignments together satisfy the formula (Lemma 1, for the longest common substring with don't-care symbols).`,
+      steps: [
+        r`For each half-assignment $\alpha$ of the first half, the segment $S_\alpha$ has the block $0\,1\,x_j\,0\,1$ for each clause $C_j$, with $x_j=1$ if $\alpha$ satisfies $C_j$ and $0$ otherwise. For each $\beta$ of the second half, $T_\beta$ has the block $*\,1\,y_j\,*\,1$, with $y_j=*$ if $\beta$ satisfies $C_j$ and $1$ otherwise. The symbol $*$ matches anything.`,
+        r`$S$ joins all the $S_\alpha$ with $000$ between them, and $T$ joins all the $T_\beta$ with $111$ between them. Both have length $O(2^{n/2}m)$.`,
+      ],
+      why: [
+        r`Block $j$ of $S_\alpha$ matches block $j$ of $T_\beta$ unless $x_j=0$ and $y_j=1$, that is, unless neither half satisfies $C_j$. So the longest common substring has length $5m$ exactly when the formula is satisfiable; the separators keep it from straddling segments (Claim 1).`,
+        r`Nothing here uses the clause width, so the bound needs only CNF-SAT, not SETH. The full version of the paper turns this into local alignment of binary strings, and also reduces 3SUM and Max-Weight 4-Clique to local alignment.`,
+      ],
+      time: r`Local alignment in $O(n^{2-\varepsilon})$ $\Rightarrow$ CNF-SAT in $2^{(1-\varepsilon/2)n}\mathrm{poly}(m)$.`,
+      note: r`The program checks Lemma 1, including Claim 1, whose proof the paper leaves to its full version. The step from there to local alignment is not checked.`,
+      check: "CNF-SAT -> Longest Common Substring with don't cares (AVWW14 Lemma 1)",
     },
     {
       from: "seth", to: "subsetsum", primary: true, technique: "gadgets",
@@ -917,13 +981,33 @@
       idea: r`Reduce a $k$-SAT formula to subexponentially many constraint satisfaction problems with a restricted structure, then each of those to a Subset Sum instance, using Behrend's average-free sets.`,
       steps: [r`Theorem 5: for any $\varepsilon>0$, a $k$-SAT formula on $n$ variables becomes $2^{\varepsilon n}$ Subset Sum instances on $O(n)$ items with targets at most $2^{(1+2\varepsilon)n}$, one of which is a yes-instance iff the formula is satisfiable. It starts from $k$-SAT directly rather than from OV.`],
       time: r`Subset Sum in $t^{1-\varepsilon}2^{o(n)}$ $\Rightarrow$ $k$-SAT in $2^{(1-\varepsilon')n}$ for all $k$.`,
+      note: r`The reduction relies on the sparsification lemma, which needs $k$ fixed, so it does not survive the 2026 refutation of SETH.`,
+    },
+    {
+      from: "setcover", to: "subsetsum", technique: "encoding",
+      title: "Through Set Partitioning, with sets written as numbers",
+      refs: ["cdl2016"],
+      idea: r`Make the cover exact first, then write each set as a number whose low bits mark its elements, so that a subset summing to the target is a partition of the universe.`,
+      steps: [
+        r`Set Cover to Set Partitioning (Theorem 4.11): add every subset of every set to the family. A cover by at most $t$ sets can be trimmed to a partition by at most $t$ sets, and the sets have size at most $k$, so each adds at most $2^k$ sets.`,
+        r`Set Partitioning to Subset Sum (Theorem 4.12), once for each size $t_0\le t$. The target has three fields, separated by $\log t_0$ bits of padding: $t_0$ at the top, $n$ in the middle and $n$ ones at the bottom. A set $S_i$ becomes the number with 1 in the top field, $|S_i|$ in the middle and the indicator vector of $S_i$ at the bottom.`,
+      ],
+      why: [
+        r`The top field forces exactly $t_0$ numbers, so the padding stops carries between fields. The middle field forces the chosen sets to have $n$ elements in total, and $n$ one-bits add up to $n$ ones only if no two collide, so the chosen sets partition $U$.`,
+        r`The target has $n+O(\log n)$ bits, so a $t^{1-\varepsilon}\mathrm{poly}(n)$ algorithm for Subset Sum would solve Set Partitioning, and with it Set Cover, in $2^{(1-\varepsilon)n}\mathrm{poly}(m)$.`,
+      ],
+      time: r`Subset Sum in $t^{1-\varepsilon}\mathrm{poly}(n)$ $\Rightarrow$ Set Cover with sets of size at most $k$ in $2^{(1-\varepsilon)n}\mathrm{poly}(m)$, for every $k$.`,
+      check: "Set Cover -> Set Partitioning -> Subset Sum (Cygan et al. Thms 4.11-4.12)",
     },
     {
       from: "seth", to: "tricoll", primary: true, technique: "gadgets",
       title: "k-SAT reduces to it",
       refs: ["avwy2015"],
       idea: r`Triangle Collection asks whether every triple of colors has a triangle: a $\forall\exists$ question, the shape that lets $k$-SAT, APSP and 3SUM all reduce to it.`,
-      steps: [r`Their main theorem: an $O(n^{3-\varepsilon})$ algorithm would refute SETH, the 3SUM hypothesis and the APSP hypothesis together.`],
+      steps: [
+        r`Their main theorem: an $O(n^{3-\varepsilon})$ algorithm would refute SETH, the 3SUM hypothesis and the APSP hypothesis together.`,
+        r`The SAT reduction (Lemma 2.3) splits the variables into three parts and its graph grows exponentially in the number of clauses per group, so Corollary 2.2 first applies the sparsification lemma to make $m=O(n)$. That needs $k$ fixed, so this arrow does not survive the 2026 refutation of SETH.`,
+      ],
       time: r`Triangle Collection in $O(n^{3-\varepsilon})$ $\Rightarrow$ SETH fails.`,
     },
 
@@ -939,6 +1023,19 @@
       ],
       why: [r`A satisfying assignment gives a pair with $s=1$; if the formula is unsatisfiable, every pair has $s\le 2^{-(\log N)^{1-o(1)}}$ (Theorem 5.2).`],
       time: r`PCP-Vectors in $O(N^{2-\varepsilon})$ $\Rightarrow$ CNF-SAT in $2^{(1-\varepsilon')n}$.`,
+      note: r`The proof of Theorem 5.2 first makes the formula sparse, $m=O(n)$, which needs $k$ fixed. The bound survives the 2026 refutation of SETH through the arrow from OV.`,
+    },
+    {
+      from: "ov", to: "pcpvectors", technique: "distributed PCP",
+      title: "The protocol only sees which clauses each half misses",
+      refs: ["arw2017"],
+      idea: r`The distributed PCP (Theorem 4.1) uses the formula only through the sets $S,T\subseteq[m]$ of clauses that Alice's and Bob's half-assignments leave unsatisfied: the whole assignment satisfies the formula iff $S\cap T=\emptyset$, and the protocol is a Merlin–Arthur protocol for Set Disjointness on these sets.`,
+      steps: [
+        r`So the same construction starts from OV: take $S$ and $T$ to be the supports of $a$ and $b$, which are disjoint exactly when $a\cdot b=0$.`,
+        r`With $d=c\log N$ coordinates this is the setting of Theorem 5.2, where sparsification gives $m=O(n)=O(\log N)$: Merlin's advice and the verifier's coins stay $o(\log N)$ bits, so the vectors stay $N^{o(1)}$ long.`,
+      ],
+      time: r`PCP-Vectors in $O(N^{2-\varepsilon})$ $\Rightarrow$ OV in $N^{2-\varepsilon'}$ for $d=c\log N$.`,
+      note: r`The paper states its results under SETH; reading them from OV is our reading of the proof of Theorem 4.1, not a claim of the paper. Chen & Williams (2019) reach approximate closest pair from OV directly.`,
     },
     {
       from: "pcpvectors", to: "maxip", primary: true, technique: "encoding",
@@ -980,10 +1077,13 @@
       time: r`Subquadratic.`,
     },
     {
-      from: "seth", to: "bpsatpair", primary: true, technique: "split and list",
+      from: "cnfsat", to: "bpsatpair", primary: true, technique: "split and list",
       title: "A CNF formula is a branching program",
       refs: ["cglrr2019"],
-      steps: [r`Split the variables in half and list the half-assignments, as for OV; the formula, written as a branching program, is $P$.`],
+      steps: [
+        r`Split the variables in half and list the half-assignments, as for OV; the formula, written as a branching program, is $P$.`,
+        r`Chen et al. need much less than CNF-SAT: their bounds hold under BP-SETH for branching programs of size $2^{n^{o(1)}}$ (Theorem 1.7), and a CNF formula of any width is a small branching program. The refutation of SETH does not reach them.`,
+      ],
       time: r`BP Satisfying Pair in $N^{2-\varepsilon}$ $\Rightarrow$ CNF-SAT in $2^{(1-\varepsilon/2)n}$.`,
     },
     {
@@ -1055,7 +1155,7 @@
       title: "Unit costs are a metric",
       refs: ["wf1974", "bi2015"],
       steps: [r`Keep the strings; give every insertion, deletion and substitution of distinct symbols cost 1.`],
-      time: r`No overhead, so the SETH bound for edit distance carries over.`,
+      time: r`No overhead, so the quadratic bound for edit distance carries over.`,
       check: "Edit Distance -> Weighted ED (unit costs)",
     },
     {
@@ -1094,7 +1194,7 @@
       title: "Unit costs with k = n",
       refs: ["ckw2023", "bi2015"],
       steps: [r`Unit costs satisfy $w(a,b)\ge1$, and unit-cost edit distance is at most $n$, so the threshold $k=n$ is no restriction.`],
-      time: r`Gives the quadratic SETH bound at $k=n$.`,
+      time: r`Gives the quadratic bound for edit distance at $k=n$.`,
     },
 
     // ------------------------------------------------------------------ easy special cases
@@ -1746,19 +1846,55 @@
     },
   ];
 
-  // What the 2026 paper solves directly. Everything with a path of arrows into
+  // What each 2026 paper solves directly. Everything with a path of arrows into
   // one of these gets faster too; the app works that out from the edges.
-  const y2026 = {
-    solved: ["exacttri", "ted"],
-    title: "Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs",
-    authors: "Josh Alman and Virginia Vassilevska Williams",
-    date: "October 5, 2026",
-    url: "https://arxiv.org/abs/2610.06783",
+  const papers = [
+    {
+      key: "anthropic", label: "Anthropic", short: "3SUM and APSP",
+      solved: ["exacttri", "ted"],
+      title: "Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs",
+      authors: "Josh Alman and Virginia Vassilevska Williams",
+      date: "October 5, 2026",
+      url: "https://arxiv.org/abs/2610.06783",
+      ref: "av2026",
+      blurb: r`Alman and Vassilevska Williams, with the core algorithm found by Claude, solve Exact Triangle in truly subcubic time, which refutes the 3SUM and APSP hypotheses and speeds up everything that reduces to them.`,
+      intro: [
+        r`The paper solves Exact Triangle in truly subcubic time by pruning Coppersmith's algorithm for multiplying thin rectangular matrices. 3SUM and APSP already reduced to Exact Triangle, so both get truly faster algorithms ($O(n^{1.9992})$ and $O(n^{2.9995})$), and so does everything that reduces to them. On the map, the green particles carry the new algorithm backwards along the arrows.`,
+      ],
+      meta: r`The exponent savings are tiny and the algorithms are impractical; the point is that the exponents 2 and 3 were not the truth. The authors credit Claude, an AI model made by Anthropic, with finding the core algorithm. The paper is a preprint.`,
+      arrows: r`A reduction from A to B carries algorithms backwards, from B to A, and hardness forwards, from A to B. So when 3SUM fell, the problems that reduce to it became faster, while the problems 3SUM had been reduced to only lost the reason they were believed hard. Three collinear points in the plane is the standard example: still no faster algorithm, and no lower bound either.`,
+      standing: r`SETH was untouched by this paper: a fine-grained reduction from OV to 3SUM or APSP would have refuted it.`,
+    },
+    {
+      key: "openai", label: "OpenAI", short: "ETH and SETH",
+      solved: ["seth"],
+      title: "The Exponential Time Hypothesis is False",
+      authors: "OpenAI",
+      date: "October 17, 2026, revised October 25",
+      url: "https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf",
+      ref: "openai2026",
+      blurb: r`Counting the solutions of a $k$-CNF formula in subexponential time, which refutes ETH and SETH. Nothing in P gets faster, but the bounds that rested on SETH alone are lost.`,
+      intro: [
+        r`The paper counts the satisfying assignments of a $k$-CNF formula exactly, deterministically and in polynomial space, in time $2^{n/(\log n)^{1/2+o(1)}}$ for every fixed $k$. A nonzero count decides satisfiability, so 3-SAT takes subexponential time: ETH is false, and with it SETH, NSETH, Gap-ETH and the counting version #ETH.`,
+        r`The algorithm is algebraic. It writes the count as a sum, over all assignments, of a product of clause polynomials, after splitting the formula into sparse ones in which each variable occurs in few clauses. It then replaces the clause inputs by polynomials in a new parameter $T$ so that, at a few nonzero values of $T$, groups of variables interact only through a few shared linear summaries, built from the parity checks of an expander code. Once those summaries are fixed, the sum splits into small independent sums, and interpolation in $T$ recovers the count at $T=0$.`,
+        r`On this map only SETH falls, and nothing gets faster: to speed up a problem in P, it would need a reduction to $k$-SAT with few variables, and none of these problems has one. What changes is what the lower bounds rest on. The algorithm needs the clause width $k$ fixed, so CNF-SAT with clauses of any width, the OV hypothesis, and the versions for shallow circuits and branching programs (NC-SETH, BP-SETH) are untouched, and most of the SETH family follows from one of them. The bounds that needed the sparsification lemma and had no second route are lost.`,
+      ],
+      meta: r`Beyond this map, the paper gives subexponential algorithms for counting independent sets, graph colorings and perfect matchings, and proves that $\mathsf{E}^{\mathsf{NP}}$ has no linear-size circuits. It is a preprint and has not yet been checked independently.`,
+      standing: r`With NSETH refuted, nothing rules out a fine-grained reduction from SAT to 3SUM or APSP any more; since those two are now faster as well, such a reduction from OV would refute the OV hypothesis.`,
+    },
+  ];
+  // Both papers at once.
+  const together = {
+    text: r`Triangle Collection was built to be hard if any one of SETH, 3SUM and APSP held. All three fell, in two papers twelve days apart, so its lower bound is gone. Most of SETH's family survives on CNF-SAT and the OV hypothesis, and neither paper touches combinatorial BMM, unweighted $k$-Clique or OMv.`,
+    standing: r`With NSETH refuted, nothing rules out a fine-grained reduction from SAT to 3SUM or APSP any more; since those two are now faster too, such a reduction from OV would refute the OV hypothesis.`,
   };
 
   const refs = {
     vw_icm2018: { text: r`V. Vassilevska Williams. On some fine-grained questions in algorithms and complexity. Proc. International Congress of Mathematicians (ICM) 2018.`, url: "https://people.csail.mit.edu/virgi/eccentri.pdf" },
     av2026: { text: r`J. Alman, V. Vassilevska Williams. Truly subquadratic 3SUM and truly subcubic APSP via triangles in sparse lopsided graphs. arXiv:2610.06783, October 2026 (preprint).`, url: "https://arxiv.org/abs/2610.06783" },
+    openai2026: { text: r`OpenAI. The Exponential Time Hypothesis is false. OpenAI math preprint, October 17, 2026, revised October 25.`, url: "https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf" },
+    cdl2016: { text: r`M. Cygan, H. Dell, D. Lokshtanov, D. Marx, J. Nederlof, Y. Okamoto, R. Paturi, S. Saurabh, M. Wahlström. On problems as hard as CNF-SAT. CCC 2012; ACM Trans. Algorithms 12(3) (2016).`, url: "https://arxiv.org/abs/1112.2275" },
+    williams2013: { text: r`R. Williams. Improving exhaustive search implies superpolynomial lower bounds. SIAM J. Comput. 42(3) (2013).` },
     ip2001: { text: r`R. Impagliazzo, R. Paturi. On the complexity of k-SAT. J. Comput. Syst. Sci. 62(2) (2001).` },
     ipz2001: { text: r`R. Impagliazzo, R. Paturi, F. Zane. Which problems have strongly exponential complexity? J. Comput. Syst. Sci. 63(4) (2001).` },
     ppsz2005: { text: r`R. Paturi, P. Pudlák, M. E. Saks, F. Zane. An improved exponential-time algorithm for k-SAT. J. ACM 52(3) (2005).` },
@@ -1873,5 +2009,5 @@
     ph1977: { text: r`F. P. Preparata, S. J. Hong. Convex hulls of finite sets of points in two and three dimensions. Comm. ACM 20(2) (1977).` },
   };
 
-  window.HARDNESS_P = { categories, nodes, edges, refs, y2026 };
+  window.HARDNESS_P = { categories, nodes, edges, refs, papers, together };
 })();

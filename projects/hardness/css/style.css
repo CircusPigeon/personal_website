@@ -125,9 +125,30 @@ body.no-labels .label:not(.sel):not(.hot):not(.root) { opacity: 0 !important; po
   color: var(--muted);
   cursor: pointer;
 }
-#tabs button + button { border-left: 1px solid var(--line); }
-#tabs button:hover { color: var(--text); }
-#tabs button.on { color: var(--text); background: #262d45; }
+#tabs button + button, .view-tabs button + button { border-left: 1px solid var(--line); }
+#tabs button:hover, .view-tabs button:hover { color: var(--text); }
+#tabs button.on, .view-tabs button.on { color: var(--text); background: #262d45; }
+
+/* the 2026 panel: one tab per paper, and one for both */
+.view-tabs {
+  display: inline-flex;
+  margin: 2px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.view-tabs button {
+  border: 0;
+  background: none;
+  padding: 5px 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  font-size: .85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+ul.plain li .by { color: var(--faint); font-size: .85em; }
+#legend-cats li.view { color: var(--text); font-weight: 500; }
 
 /* -------------------------------------------------------------- controls */
 #controls {
