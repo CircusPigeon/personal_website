@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { rng as makeRng } from "../num.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 const mod = (a, p) => ((a % p) + p) % p;
@@ -270,6 +270,22 @@ export default {
           takeaway: "The k-th share takes you from no information to full information.",
         },
       ],
+    },
+    {
+      id: "irreducible",
+      title: "Quadratics with no roots",
+      level: 3,
+      gen: (r) => ({ p: r.pick([5, 7, 11]) }),
+      prompt: (p) => T`How many monic quadratics $x^2 + bx + c$ over $\F_{${p.p}}$ have no root in $\F_{${p.p}}$?`,
+      answer: {
+        type: "number", int: true,
+        value: (p) => (p.p * (p.p - 1)) / 2,
+        traps: [{ value: (p) => (p.p * (p.p + 1)) / 2, say: "That's the number that do have a root." }],
+      },
+      hints: [T`Count the ones with a root instead. Each is $(x - a)(x - b)$ for an unordered pair $\{a, b\}$, possibly with $a = b$.`, (p) => T`There are $\binom{${p.p}}{2} + ${p.p}$ such pairs, out of $${p.p}^2$ monic quadratics.`],
+      solution: (p) => T`$${p.p}^2 - \frac{${p.p}\cdot${p.p + 1}}{2} = \frac{${p.p}\cdot${p.p - 1}}{2} = ${(p.p * (p.p - 1)) / 2}$. A quadratic with no root is irreducible, and any one of them builds the field $\F_{${p.p * p.p}}$ as $\F_{${p.p}}[x]/(x^2 + bx + c)$. In general about a $\frac1d$ fraction of monic polynomials of degree $d$ are irreducible, the polynomial version of the prime number theorem, so random search finds them fast.`,
+      takeaway: "About half of monic quadratics over F_p are irreducible, and about 1/d in degree d.",
+      check: (p) => { let c = 0; for (let b = 0; b < p.p; b++) for (let cc = 0; cc < p.p; cc++) { let root = false; for (let x = 0; x < p.p; x++) if ((x * x + b * x + cc) % p.p === 0) root = true; if (!root) c++; } return { value: c, tol: 1e-9 }; },
     },
   ],
 };

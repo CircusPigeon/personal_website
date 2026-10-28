@@ -1,8 +1,8 @@
-import { walsh, popcount, logChoose } from "../num.js?v=bd58b4de4d01";
-import { fmtTex as N, fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { curves, pairedBars } from "../viz/pics.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { walsh, popcount, logChoose } from "../num.js?v=db18a110a206";
+import { fmtTex as N, fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { curves, pairedBars } from "../viz/pics.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -329,6 +329,36 @@ export default {
       ],
       solution: (p) => T`$2\cdot ${p.acc} - 1 = ${N(2 * p.acc - 1, 3)} \le \sum_S\hat f(S)^3 \le \max_S\hat f(S)$, so some $\hat f(S) \ge ${N(2 * p.acc - 1, 3)}$ and $\mathrm{dist}(f, \chi_S) = \frac{1 - \hat f(S)}{2} \le ${N(1 - p.acc, 3)}$. Rejection probability $\eps$ implies distance at most $\eps$, with a three-query test and no dependence on $n$. This is the prototype of every PCP soundness analysis.`,
       takeaway: T`If BLR passes with probability $1 - \eps$, the function is $\eps$-close to a parity.`,
+    },
+    {
+      id: "sheppard",
+      title: "How noise-stable is an election?",
+      level: 3,
+      prompt: () => T`An election with very many voters is decided by majority, and the votes are uniformly random. Each vote is recorded wrongly with probability $0.1$, independently. In the limit of many voters, what is the probability that the recorded outcome differs from the true one?`,
+      answer: {
+        type: "number",
+        value: () => Math.acos(0.8) / Math.PI,
+        traps: [
+          { value: () => 0.1, say: "Majority isn't as stable as a single vote. Small errors in many votes add up." },
+          { value: () => 0.5, say: "The recorded votes are still correlated with the true ones." },
+        ],
+      },
+      hints: [
+        T`Each recorded vote is $\rho$-correlated with the true one, $\rho = 1 - 2\cdot0.1 = 0.8$.`,
+        T`By the central limit theorem, the two vote totals are like correlated Gaussians, and $\Pr[\operatorname{sgn}X \ne \operatorname{sgn}Y] = \frac{\arccos\rho}{\pi}$ (Sheppard's formula).`,
+      ],
+      solution: () => T`$\frac{\arccos 0.8}{\pi} = \frac{0.6435}{\pi} \approx ${N(Math.acos(0.8) / Math.PI, 3)}$. So $10\%$ recording errors flip about one close-to-random election in five. For small error rates $\delta$ this is about $\frac2\pi\sqrt\delta$, and the Majority Is Stablest theorem says no balanced function with small influences does better.`,
+      takeaway: "Majority's noise sensitivity is arccos(ρ)/π, about (2/π)√δ for error rate δ.",
+      check: (p, r) => {
+        let diff = 0;
+        const m = 20000, n = 1001;
+        for (let t = 0; t < m; t++) {
+          let a = 0, b = 0;
+          for (let i = 0; i < n; i++) { const v = r() < 0.5 ? 1 : -1; a += v; b += r() < 0.1 ? -v : v; }
+          if (Math.sign(a) !== Math.sign(b)) diff++;
+        }
+        return { value: diff / m, tol: 0.05 };
+      },
     },
   ],
 };

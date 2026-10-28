@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { rng as makeRng } from "../num.js?v=db18a110a206";
+import { fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -242,6 +242,20 @@ export default {
           takeaway: "Only bipartite graphs can have every edge cut.",
         },
       ],
+    },
+    {
+      id: "dinur",
+      title: "Amplifying the gap",
+      level: 3,
+      prompt: () => T`Dinur's proof of the PCP theorem starts from a constraint graph with $m = 2^{20}$ constraints, where an unsatisfiable instance violates at least a $\frac1m$ fraction of them. Each round of gap amplification doubles the violated fraction, as long as it is below a fixed constant, and multiplies the size of the instance by a constant. How many rounds bring the violated fraction to $\tfrac12$?`,
+      answer: {
+        type: "number", int: true,
+        value: () => 19,
+        traps: [{ value: () => 20, say: T`Doubling $2^{-20}$ nineteen times gives $2^{-1}$.` }],
+      },
+      hints: [T`After $r$ rounds the violated fraction is $\frac{2^r}{m} = 2^{r - 20}$.`],
+      solution: () => T`$2^{r - 20} = \tfrac12$ at $r = 19$. In general it takes $O(\log m)$ rounds, and since each multiplies the size by a constant $C$, the final instance has size $C^{O(\log m)}\cdot m = m^{O(1)}$. That is the PCP theorem in combinatorial form. Satisfiable instances stay satisfiable, and unsatisfiable ones end up violating a constant fraction of constraints.`,
+      takeaway: "Constant-factor gap amplification for O(log m) rounds costs only a polynomial blowup.",
     },
   ],
 };

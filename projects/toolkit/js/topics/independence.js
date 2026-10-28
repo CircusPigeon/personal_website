@@ -1,4 +1,4 @@
-import { stats, controls, div } from "../widgets.js?v=bd58b4de4d01";
+import { stats, controls, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -284,6 +284,28 @@ export default {
           takeaway: T`$\E[X^2] - \E[X]^2 = \Var[X]$, the price of a variable not being independent of itself.`,
         },
       ],
+    },
+    {
+      id: "berkson",
+      title: "Talented or lucky",
+      level: 3,
+      prompt: () => T`Two independent events $A$ and $B$ each have probability $\tfrac12$, say "talented" and "lucky". You only ever see people for whom $A$ or $B$ happened. Among them, what is $\Pr[A \cap B] - \Pr[A]\Pr[B]$, the covariance of the two indicators?`,
+      answer: { type: "number", value: () => -1 / 9, traps: [{ value: () => 0, say: T`Independence doesn't survive conditioning on $A \cup B$.` }, { value: () => 1 / 3, say: T`That's $\Pr[A \cap B \mid A \cup B]$. Subtract the product of the conditional marginals.` }] },
+      hints: [
+        T`Condition on $C = A \cup B$, which has probability $\tfrac34$.`,
+        T`$\Pr[A \cap B \mid C] = \frac{1/4}{3/4} = \tfrac13$, and $\Pr[A \mid C] = \Pr[B \mid C] = \frac{1/2}{3/4} = \tfrac23$.`,
+      ],
+      solution: () => T`$\tfrac13 - \tfrac23\cdot\tfrac23 = -\tfrac19$. Selecting on an outcome makes its independent causes negatively correlated, which is Berkson's paradox. Among successful people, the talented look less lucky, and among hospital patients, two unrelated diseases look anticorrelated.`,
+      takeaway: "Conditioning on A ∪ B makes independent A and B negatively correlated.",
+      check: (p, r) => {
+        let n = 0, a = 0, b = 0, ab = 0;
+        for (let i = 0; i < 400000; i++) {
+          const A = r() < 0.5, B = r() < 0.5;
+          if (!(A || B)) continue;
+          n++; if (A) a++; if (B) b++; if (A && B) ab++;
+        }
+        return { value: ab / n - (a / n) * (b / n), tol: 0.06 };
+      },
     },
   ],
 };

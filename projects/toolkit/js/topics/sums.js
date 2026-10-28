@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { curves, pairedBars } from "../viz/pics.js?v=bd58b4de4d01";
-import { controls, stats } from "../widgets.js?v=bd58b4de4d01";
+import { fmtTex as N, fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { curves, pairedBars } from "../viz/pics.js?v=db18a110a206";
+import { controls, stats } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -308,6 +308,24 @@ export default {
         series: [{ label: "sift-down work at height j", color: "var(--s1)", type: "bars", step: 1, data: Array.from({ length: p.h + 1 }, (_, j) => [j, j * 2 ** (p.h - j)]) }],
       }),
       takeaway: T`$\sum_h h\cdot n/2^{h+1} = O(n)$, because you weight by how many nodes sit at each height.`,
+    },
+    {
+      id: "loglog",
+      title: "A recurrence the master theorem misses",
+      level: 3,
+      prompt: () => T`Solve $T(n) = 2T(n/2) + \frac{n}{\log_2 n}$, with $T$ of a constant equal to a constant.`,
+      answer: {
+        type: "choice",
+        options: () => [T`$\Theta(n\log\log n)$`, T`$\Theta(n)$`, T`$\Theta(n\log n)$`, T`$\Theta\big(\frac{n\log n}{\log\log n}\big)$`],
+        correct: () => 0,
+        why: [null, T`The level costs don't shrink geometrically. Level $i$ costs $\frac{n}{\log_2 n - i}$.`, T`Each level costs less than $n$, by a factor that grows toward the leaves.`, "Add up the level costs exactly. It's a harmonic sum."],
+      },
+      hints: [
+        T`At depth $i$ there are $2^i$ subproblems of size $n/2^i$, which together cost $2^i\cdot\frac{n/2^i}{\log_2 n - i} = \frac{n}{\log_2 n - i}$.`,
+        T`Summing over $0 \le i < \log_2 n$ gives $n$ times a harmonic sum with $\log_2 n$ terms.`,
+      ],
+      solution: () => T`$T(n) = n\sum_{j=1}^{\log_2 n}\frac1j = n\,H_{\log_2 n} = \Theta(n\log\log n)$. This is the gap the basic master theorem leaves open, $f(n) = n^{\log_b a}/\log n$. The extended version says $f(n) = n^{\log_b a}\log^k n$ gives $n^{\log_b a}\log^{k+1}n$ for $k > -1$, $n^{\log_b a}\log\log n$ for $k = -1$, and $n^{\log_b a}$ for $k < -1$.`,
+      takeaway: "When every level costs about the same up to a 1/(depth) factor, you get a harmonic sum and log log n.",
     },
   ],
 };

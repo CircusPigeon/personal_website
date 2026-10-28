@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { fmtTex as N, fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=bd58b4de4d01";
-import { stats } from "../widgets.js?v=bd58b4de4d01";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=db18a110a206";
+import { fmtTex as N, fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=db18a110a206";
+import { stats } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -611,6 +611,20 @@ export default {
           takeaway: "For a sanity check of a moderate deviation, the normal approximation beats every bound.",
         },
       ],
+    },
+    {
+      id: "discrepancy",
+      title: "Balancing many sets at once",
+      level: 3,
+      prompt: () => T`You colour each of $n = 1000$ elements red or blue by a fair coin flip. There are $n$ given sets, each with at most $n$ elements, and a set's imbalance is $|\#\text{red} - \#\text{blue}|$. A sum of at most $n$ random signs has $\Pr[|S| \ge t] \le 2e^{-t^2/2n}$. Using a union bound, what imbalance $t$ can you guarantee for every set at once, with positive probability?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => Math.sqrt(2000 * Math.log(2000)),
+        traps: [{ value: () => Math.sqrt(1000), say: "That's one set's standard deviation. A thousand sets need a union bound, which costs a log factor." }],
+      },
+      hints: [T`You need $n\cdot2e^{-t^2/2n} < 1$.`, T`So $t > \sqrt{2n\ln(2n)}$, and $\ln 2000 \approx 7.6$.`],
+      solution: () => T`$t \approx \sqrt{2\cdot1000\cdot7.6} \approx ${N(Math.sqrt(2000 * Math.log(2000)), 3)}$, that is $O(\sqrt{n\log n})$. Spencer's "six standard deviations" theorem removes the log, guaranteeing $6\sqrt n$ with a cleverer colouring. That only beats the random bound once $2\ln 2n > 36$, for $n$ above about $3\times10^7$, but asymptotically it is the truth.`,
+      takeaway: "Random colourings give discrepancy O(√(n log n)), and Spencer's theorem gives O(√n).",
     },
   ],
 };

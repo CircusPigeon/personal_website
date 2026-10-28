@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { fmtTex as N, fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { curves, pairedBars } from "../viz/pics.js?v=bd58b4de4d01";
-import { controls, div } from "../widgets.js?v=bd58b4de4d01";
+import { lgamma, rng as makeRng } from "../num.js?v=db18a110a206";
+import { fmtTex as N, fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { curves, pairedBars } from "../viz/pics.js?v=db18a110a206";
+import { controls, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -317,6 +317,20 @@ export default {
           takeaway: "JL depends on the number of points, never on the ambient dimension.",
         },
       ],
+    },
+    {
+      id: "ballvol",
+      title: "The biggest unit ball",
+      level: 3,
+      prompt: () => T`The unit ball in $\R^d$ has volume $V_d = \frac{\pi^{d/2}}{\Gamma(d/2 + 1)}$, so $V_1 = 2$, $V_2 = \pi$ and $V_3 = \frac43\pi$. For which dimension $d$ is the volume largest?`,
+      answer: {
+        type: "number", int: true,
+        value: () => { const V = [1, 2]; for (let d = 2; d <= 40; d++) V.push(((2 * Math.PI) / d) * V[d - 2]); let b = 1; for (let d = 1; d <= 40; d++) if (V[d] > V[b]) b = d; return b; },
+        traps: [{ value: () => 6, say: T`$V_6 = \pi^3/6 \approx 5.17$ is just below $V_5 = 8\pi^2/15 \approx 5.26$.` }, { value: () => 3, say: "It keeps growing for a while after three dimensions." }],
+      },
+      hints: [T`Use $V_d = \frac{2\pi}{d}V_{d-2}$.`, T`The factor $\frac{2\pi}{d}$ is above $1$ while $d \le 6$, so the even and odd sequences grow up to $V_6$ and $V_5$. Compare those two.`],
+      solution: () => T`$V_4 = \pi^2/2 \approx 4.93$, $V_5 = 8\pi^2/15 \approx 5.26$ and $V_6 = \pi^3/6 \approx 5.17$, so the peak is at $d = 5$. After that $V_d$ falls to $0$ faster than exponentially, because the unit cube's corners, at distance $\sqrt d/2$, run far outside the ball. The peak itself is an accident of the unit radius. For radius $r$ it moves to about $2\pi r^2$.`,
+      takeaway: "Unit-ball volume peaks at d = 5 and then vanishes superexponentially.",
     },
   ],
 };

@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=bd58b4de4d01";
-import { fmtTex as N, fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { curves, pairedBars } from "../viz/pics.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=bd58b4de4d01";
+import { symEigen } from "../num.js?v=db18a110a206";
+import { fmtTex as N, fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { curves, pairedBars } from "../viz/pics.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -305,6 +305,20 @@ export default {
           takeaway: T`The cycle's relaxation time is about $n^2/\pi^2$.`,
         },
       ],
+    },
+    {
+      id: "independent",
+      title: "Independent sets in an expander",
+      level: 3,
+      prompt: () => T`A $d$-regular graph on $n$ vertices has every eigenvalue other than $d$ at most $\lambda$ in absolute value. The expander mixing lemma says $\big|e(S, T) - \frac{d|S||T|}{n}\big| \le \lambda\sqrt{|S||T|}$. With $n = 10^6$, $d = 10$ and $\lambda = 6$, how large must a set $S$ be for the lemma to guarantee an edge inside it?`,
+      answer: {
+        type: "number",
+        value: () => 600000,
+        traps: [{ value: () => 375000, say: T`That's Hoffman's sharper bound $\frac{n\lambda}{d + \lambda}$, from a different argument. Use the mixing lemma with $T = S$.` }],
+      },
+      hints: [T`Take $T = S$ with $|S| = s$. The lemma guarantees $e(S, S) \ge \frac{ds^2}{n} - \lambda s$.`, T`That is positive when $s > \frac{\lambda n}{d}$.`],
+      solution: () => T`$s > \frac{\lambda n}{d} = \frac{6\cdot10^6}{10} = 600{,}000$. So every independent set has at most $60\%$ of the vertices. For Ramanujan graphs $\lambda \approx 2\sqrt{d - 1}$, so independent sets are at most about a $2/\sqrt d$ fraction, and the chromatic number is at least about $\sqrt d/2$. Hoffman's bound $\frac{n\lambda}{d + \lambda} = 375{,}000$ is sharper here.`,
+      takeaway: "In a spectral expander, independent sets have at most a λ/d fraction of the vertices.",
     },
   ],
 };

@@ -1,9 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { fmtTex as N, fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { curves, pairedBars } from "../viz/pics.js?v=bd58b4de4d01";
-import { controls, stats } from "../widgets.js?v=bd58b4de4d01";
-import { pow10, fromLog10 } from "../viz/tails.js?v=bd58b4de4d01";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=db18a110a206";
+import { fmtTex as N, fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { curves, pairedBars } from "../viz/pics.js?v=db18a110a206";
+import { controls, stats } from "../widgets.js?v=db18a110a206";
+import { pow10, fromLog10 } from "../viz/tails.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -617,6 +617,20 @@ export default {
           takeaway: "Two-choice cuckoo hashing works up to about half full, the random-graph giant-component threshold.",
         },
       ],
+    },
+    {
+      id: "triple",
+      title: "Three people, one birthday",
+      level: 3,
+      prompt: () => T`People have independent uniform birthdays among $365$ days. With how many people does the expected number of triples sharing a birthday reach $1$?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => { let k = 3; while ((k * (k - 1) * (k - 2)) / 6 / 365 ** 2 < 1) k += 0.01; return k; },
+        traps: [{ value: () => 28, say: "That's for pairs. Triples need many more people." }],
+      },
+      hints: [T`A given triple shares a birthday with probability $\frac{1}{365^2}$.`, T`So you need $\binom k3 \approx \frac{k^3}{6} = 365^2$.`],
+      solution: () => T`$k \approx (6\cdot365^2)^{1/3} \approx 93$, or about $94$ solving $\binom k3 = 365^2$ exactly, compared with about $28$ for pairs. In general $j$-way collisions among $k$ throws into $N$ bins start when $k \approx N^{1 - 1/j}$, which is why multicollisions in hash functions cost much more than collisions.`,
+      takeaway: "j-way collisions in N bins appear around N^{1 − 1/j} throws.",
     },
   ],
 };

@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=bd58b4de4d01";
-import { fmt, fmtTex } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { rng as makeRng, normalPdf } from "../num.js?v=db18a110a206";
+import { fmt, fmtTex } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -297,6 +297,24 @@ export default {
         return { value: tot / M };
       },
       takeaway: T`Deviations from the sample mean add up to $(n - 1)\sigma^2$ on average, one $\sigma^2$ short.`,
+    },
+    {
+      id: "abtest",
+      title: "Sizing an A/B test",
+      level: 3,
+      prompt: () => T`An A/B test compares a web page whose conversion rate is about $10\%$ with a variant. Each version is shown to $n$ users, and you want the standard error of the difference between the two conversion rates to be at most half a percentage point, $0.005$. How large must $n$ be?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => 7200,
+        traps: [{ value: () => 3600, say: "That's the sample size for one rate. The difference of two independent averages has twice the variance." }],
+      },
+      hints: [
+        T`Each user converts or not, a Bernoulli with $p \approx 0.1$, so one version's rate has variance $\frac{p(1 - p)}{n}$.`,
+        T`The difference of two independent averages has variance $\frac{2p(1 - p)}{n}$, and you need its square root to be at most $0.005$.`,
+      ],
+      solution: () => T`$n \ge \frac{2\cdot0.1\cdot0.9}{0.005^2} = \frac{0.18}{0.000025} = 7{,}200$ per version. That is what it takes to detect a one-point lift at two standard errors. Halving the lift you want to detect quadruples $n$, which is why most A/B tests are underpowered.`,
+      takeaway: "A difference of two averages has twice the variance of one.",
+      check: () => ({ value: (2 * 0.1 * 0.9) / 0.005 ** 2, tol: 1e-9 }),
     },
   ],
 };

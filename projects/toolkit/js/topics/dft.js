@@ -1,6 +1,6 @@
-import { fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -376,6 +376,24 @@ export default {
           takeaway: "Shift in time is a phase in frequency, and a phase in time is a shift in frequency.",
         },
       ],
+    },
+    {
+      id: "rootsfilter",
+      title: "Subsets with sum divisible by 3",
+      level: 3,
+      prompt: () => T`How many subsets of $\{1, 2, \dots, 12\}$ have a sum divisible by $3$? The empty set counts.`,
+      answer: {
+        type: "number", int: true,
+        value: () => 1376,
+        traps: [{ value: () => 1365, say: T`Close to a third of $4096$, but not exactly. The Fourier terms at the other frequencies aren't zero.` }],
+      },
+      hints: [
+        T`With $\omega = e^{2\pi i/3}$, the count is $\frac13\sum_{j=0}^{2}\prod_{k=1}^{12}\big(1 + \omega^{jk}\big)$, the inverse DFT on $\Z_3$ at $0$ of the subset-sum distribution.`,
+        T`Four of the numbers are in each residue class mod $3$, and $(1 + \omega)(1 + \omega^2) = 1$.`,
+      ],
+      solution: () => T`For $j = 0$ the product is $2^{12} = 4096$. For $j = 1$ it is $2^4\big((1 + \omega)(1 + \omega^2)\big)^4 = 16$, and the same for $j = 2$. So the count is $\frac{4096 + 16 + 16}{3} = 1376$. This roots-of-unity filter is the DFT on $\Z_3$ applied to a generating function, and the same trick counts subsets by sum mod any $m$.`,
+      takeaway: "Roots-of-unity filters count by residue using the DFT.",
+      check: () => { let c = 0; for (let s = 0; s < 4096; s++) { let t = 0; for (let k = 0; k < 12; k++) if (s >> k & 1) t += k + 1; if (t % 3 === 0) c++; } return { value: c, tol: 1e-9 }; },
     },
   ],
 };

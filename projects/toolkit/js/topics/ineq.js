@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { curves } from "../viz/pics.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { fmtTex as N, fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { curves } from "../viz/pics.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -274,6 +274,24 @@ export default {
       ],
       solution: (p) => T`$\frac{${p.s}}{3} = \frac{\frac x2 + \frac x2 + y}{3} \ge \sqrt[3]{\frac{x^2y}{4}}$, so $x^2y \le 4\left(\frac{${p.s}}{3}\right)^3 = ${N((4 * p.s ** 3) / 27)}$, with equality when $\frac x2 = y$, that is $x = ${(2 * p.s) / 3}$ and $y = ${p.s / 3}$. The exponent of each variable tells you how many equal pieces to split it into.`,
       takeaway: T`To maximize $x^ay^b$ on $x + y = s$, split $x$ into $a$ pieces and $y$ into $b$. The optimum has $x : y = a : b$.`,
+    },
+    {
+      id: "product",
+      title: "A product of reciprocals",
+      level: 3,
+      prompt: () => T`For $x, y > 0$ with $x + y = 1$, what is the minimum of $\big(1 + \frac1x\big)\big(1 + \frac1y\big)$?`,
+      answer: {
+        type: "number",
+        value: () => 9,
+        traps: [{ value: () => 4, say: T`$1 + \frac1x \ge 2$ is true, but with $x + y = 1$ both factors can't be close to $2$ at once.` }],
+      },
+      hints: [
+        T`Expand. $\big(1 + \frac1x\big)\big(1 + \frac1y\big) = 1 + \frac{x + y + 1}{xy} = 1 + \frac{2}{xy}$.`,
+        T`AM–GM gives $xy \le \big(\frac{x + y}{2}\big)^2 = \tfrac14$.`,
+      ],
+      solution: () => T`$1 + \frac{2}{xy} \ge 1 + \frac{2}{1/4} = 9$, with equality at $x = y = \tfrac12$. The trap is to bound each factor separately. Bounds that are tight at different points don't combine into a tight bound, so first rewrite the expression in terms of one symmetric quantity, here $xy$.`,
+      takeaway: "Reduce to a symmetric quantity before applying AM–GM.",
+      check: () => { let m = Infinity; for (let i = 1; i < 100000; i++) { const x = i / 100000; m = Math.min(m, (1 + 1 / x) * (1 + 1 / (1 - x))); } return { value: m, tol: 1e-6 }; },
     },
   ],
 };

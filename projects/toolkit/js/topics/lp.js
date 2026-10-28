@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { fmt } from "../format.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -301,6 +301,21 @@ export default {
       hints: [T`No pure strategy is safe. Let Row play row 1 with probability $p$ and make Column indifferent, $3p - 2(1-p) = -p + (1-p)$.`],
       solution: () => T`Against column 1, Row gets $5p - 2$, and against column 2, $1 - 2p$. Setting them equal gives $p = 3/7$ and value $1/7$. Column's best mix, found the same way, puts $2/7$ on column 1 and holds Row to at most $1/7$. That the two guarantees meet is von Neumann's minimax theorem, which is strong duality for the LP "maximize $v$ subject to $p^\top A \ge v\one$".`,
       takeaway: "Minimax is LP duality. Row's best guarantee equals Column's best guarantee.",
+    },
+    {
+      id: "oddcycle",
+      title: "Fractional matchings on an odd cycle",
+      level: 3,
+      gen: (r) => ({ n: r.pick([5, 7, 9]) }),
+      prompt: (p) => T`The matching LP maximizes $\sum_ex_e$ subject to $\sum_{e\ni v}x_e \le 1$ at every vertex $v$ and $x \ge 0$. What is its optimum on the cycle $C_{${p.n}}$?`,
+      answer: {
+        type: "number",
+        value: (p) => p.n / 2,
+        traps: [{ value: (p) => (p.n - 1) / 2, say: "That's the largest actual matching. The LP can use halves." }],
+      },
+      hints: [T`Each vertex is in two edges. Try $x_e = \tfrac12$ on every edge.`, T`Adding up all the vertex constraints counts each edge twice, so $2\sum_ex_e \le n$.`],
+      solution: (p) => T`$x_e = \tfrac12$ everywhere is feasible with value $\frac{${p.n}}{2}$, and summing the vertex constraints shows nothing does better. The largest matching has only $${(p.n - 1) / 2}$ edges, so the LP has a fractional optimum. Edmonds' blossom inequalities $\sum_{e\subseteq S}x_e \le \frac{|S| - 1}{2}$ for odd sets $S$ cut off exactly these points, and with them the matching LP has integral optima. For bipartite graphs, which have no odd cycles, the plain LP is already integral.`,
+      takeaway: "Odd cycles are what make the plain matching LP fractional.",
     },
   ],
 };

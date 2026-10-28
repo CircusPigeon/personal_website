@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { fmt } from "../format.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -262,6 +262,33 @@ export default {
         return { value: s / 20000, abs: 0.3 };
       },
       takeaway: T`$\E[x^\top Ax] = \tr A$ for random sign vectors, by the cyclic trace rule.`,
+    },
+    {
+      id: "rank3",
+      title: "The rank of a distance table",
+      level: 3,
+      prompt: () => T`The $100\times100$ matrix $A$ has entries $A_{ij} = (i - j)^2$. What is its rank?`,
+      answer: {
+        type: "number", int: true,
+        value: () => 3,
+        traps: [{ value: () => 100, say: T`The entries follow a simple formula. Expand $(i - j)^2$.` }, { value: () => 2, say: T`Count all three terms of $i^2 - 2ij + j^2$.` }],
+      },
+      hints: [T`$(i - j)^2 = i^2 - 2ij + j^2$.`, T`Each term is a rank-one matrix, such as $u\one^\top$ with $u_i = i^2$, or $vv^\top$ with $v_i = i$.`],
+      solution: () => T`$A = u\one^\top - 2vv^\top + \one u^\top$ with $u_i = i^2$ and $v_i = i$, a sum of three rank-one matrices, so the rank is at most $3$, and it is exactly $3$ because $u$, $v$ and $\one$ are independent. Squared distances of points on a line always give rank $3$, and points in $\R^k$ give rank at most $k + 2$, which is the starting point of classical multidimensional scaling.`,
+      takeaway: "Entries that are a sum of k products f(i)g(j) give rank at most k.",
+      check: () => {
+        const n = 12, A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i - j) ** 2));
+        let rank = 0;
+        for (let c = 0; c < n && rank < n; c++) {
+          let piv = -1, best = 1e-9;
+          for (let r2 = rank; r2 < n; r2++) if (Math.abs(A[r2][c]) > best) { best = Math.abs(A[r2][c]); piv = r2; }
+          if (piv < 0) continue;
+          [A[rank], A[piv]] = [A[piv], A[rank]];
+          for (let r2 = 0; r2 < n; r2++) if (r2 !== rank) { const f = A[r2][c] / A[rank][c]; for (let k = 0; k < n; k++) A[r2][k] -= f * A[rank][k]; }
+          rank++;
+        }
+        return { value: rank, tol: 1e-9 };
+      },
     },
   ],
 };

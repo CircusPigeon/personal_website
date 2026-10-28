@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { controls, div } from "../widgets.js?v=bd58b4de4d01";
+import { rng as makeRng } from "../num.js?v=db18a110a206";
+import { controls, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -336,6 +336,20 @@ export default {
       ],
       solution: () => T`If some computable $f$ had $f(n) \ge S(n)$ for all $n$, you could decide whether an $n$-state machine halts on a blank tape by simulating it for $f(n)$ steps, contradicting the undecidability of that problem. So no computable function bounds $S$, and a slightly sharper version of the argument shows $S(n) > f(n)$ for all large $n$. The value $S(5) = 47{,}176{,}870$ was only confirmed in 2024, by a large collaborative proof checked in Coq, and $S(6)$ is known to be far larger than $10\uparrow\uparrow 15$.`,
       takeaway: "Uncomputable functions can be perfectly well defined. The busy beaver outgrows every computable function.",
+    },
+    {
+      id: "kolmogorov",
+      title: "Most strings can't be compressed",
+      level: 3,
+      prompt: () => T`Fix a programming language. At most what fraction of the $2^{100}$ binary strings of length $100$ have a program shorter than $90$ bits that prints them?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => (2 ** 90 - 1) / 2 ** 100,
+        traps: [{ value: () => 0.9, say: "Programs are bit strings too. Count them." }],
+      },
+      hints: [T`There are at most $2^0 + 2^1 + \dots + 2^{89} = 2^{90} - 1$ programs shorter than $90$ bits.`, T`Each program prints at most one string.`],
+      solution: () => T`At most $\frac{2^{90} - 1}{2^{100}} < 2^{-10} \approx 0.001$. So almost every string is incompressible, with Kolmogorov complexity close to its length, yet no algorithm can certify that a particular long string is incompressible, because Kolmogorov complexity is uncomputable. Incompressible strings make slick lower-bound proofs, for example that a one-tape Turing machine needs $\Omega(n^2)$ steps to recognize palindromes.`,
+      takeaway: "Fewer than a 2^{−k} fraction of strings compress by k bits.",
     },
   ],
 };

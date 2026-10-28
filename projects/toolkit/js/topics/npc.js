@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
-import { drawGraph } from "../viz/graphs.js?v=bd58b4de4d01";
+import { rng as makeRng } from "../num.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
+import { drawGraph } from "../viz/graphs.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -436,6 +436,23 @@ export default {
           takeaway: T`Problems in $\cls{NP} \cap \cls{coNP}$ are unlikely to be $\cls{NP}$-complete. Factoring is the famous example.`,
         },
       ],
+    },
+    {
+      id: "branching",
+      title: "Branching on a vertex",
+      level: 3,
+      prompt: () => T`A branching algorithm for maximum independent set picks a vertex $v$ of degree at least $3$ and tries both cases. Either $v$ is left out, leaving $n - 1$ vertices, or $v$ is put in and its neighbours are deleted, leaving at most $n - 4$. So $T(n) = T(n - 1) + T(n - 4)$, and the running time is $O(c^n)$ for the largest root $c$ of $x^4 = x^3 + 1$. What is $c$, to two decimal places?`,
+      answer: {
+        type: "number", tol: 0.005,
+        value: () => { let lo = 1, hi = 2; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (m ** 4 - m ** 3 - 1 > 0) hi = m; else lo = m; } return lo; },
+        traps: [
+          { value: () => 2, say: "That's brute force over all subsets." },
+          { value: () => (1 + Math.sqrt(5)) / 2, say: T`That's the root for $T(n - 1) + T(n - 2)$, branching on a vertex of degree $1$.` },
+        ],
+      },
+      hints: [T`Plug $T(n) = c^n$ into the recurrence. $c^n = c^{n-1} + c^{n-4}$ gives $c^4 = c^3 + 1$.`, T`$c$ is between $1.3$ and $1.4$. At $1.38$, $c^4 \approx 3.63$ and $c^3 + 1 \approx 3.63$.`],
+      solution: () => T`$c \approx 1.380$, so the algorithm runs in $O(1.381^n)$ time instead of $2^n$. Careful case analysis, called measure and conquer, gets maximum independent set down to about $1.2^n$. For years the exponential time hypothesis, that 3SAT needs $2^{\Omega(n)}$ time, was the reason to think only the base could improve, since by sparsification it would apply to independent set too. OpenAI announced a refutation of ETH in October 2026, still being checked, and even if it holds it doesn't directly give faster algorithms for independent set.`,
+      takeaway: "A branching recurrence T(n) = Σ T(n − a_i) runs in c^n, where c is the largest root of 1 = Σ x^{−a_i}.",
     },
   ],
 };

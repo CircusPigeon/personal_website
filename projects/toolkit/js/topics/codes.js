@@ -1,4 +1,4 @@
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -258,6 +258,24 @@ export default {
           takeaway: "Large alphabets make Singleton reachable. Binary codes pay for small symbols.",
         },
       ],
+    },
+    {
+      id: "plotkin",
+      title: "Distance beyond half the length",
+      level: 3,
+      prompt: () => T`A binary code of length $n = 10$ has minimum distance $d = 6$, more than half the length. At most how many codewords can it have?`,
+      answer: {
+        type: "number", int: true,
+        value: () => 6,
+        traps: [{ value: () => 32, say: T`That's the Singleton bound $2^{n - d + 1}$, which is far from tight for binary codes.` }],
+      },
+      hints: [
+        T`Add up the distances over all $\binom M2$ pairs of codewords, one coordinate at a time. Each pair contributes at least $d$.`,
+        T`A coordinate where $w$ of the $M$ codewords have a $1$ contributes $w(M - w) \le \frac{M^2}{4}$ to that sum.`,
+      ],
+      solution: () => T`$\binom M2 d \le n\frac{M^2}{4}$ gives $(M - 1)d \le \frac{nM}{2}$, so $M(2d - n) \le 2d$ and $M \le \frac{2d}{2d - n} = \frac{12}{2} = 6$. Six is achievable. This is the Plotkin bound, and it says that codes with relative distance above $\tfrac12$ have bounded size, which is why the interesting regime for binary codes, where the Gilbert–Varshamov bound lives, is $\delta < \tfrac12$.`,
+      takeaway: "Binary codes with distance above n/2 have at most 2d/(2d − n) codewords.",
+      check: () => ({ value: Math.floor((2 * 6) / (2 * 6 - 10)), tol: 1e-9 }),
     },
   ],
 };

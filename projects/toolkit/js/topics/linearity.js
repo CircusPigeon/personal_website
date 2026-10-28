@@ -1,8 +1,8 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { fmtTex as N, fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { curves, pairedBars } from "../viz/pics.js?v=bd58b4de4d01";
-import { controls, stats } from "../widgets.js?v=bd58b4de4d01";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=db18a110a206";
+import { fmtTex as N, fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { curves, pairedBars } from "../viz/pics.js?v=db18a110a206";
+import { controls, stats } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -488,6 +488,29 @@ export default {
           takeaway: T`Quicksort makes about $1.39\, n\log_2 n$ comparisons on average.`,
         },
       ],
+    },
+    {
+      id: "squarefix",
+      title: "Fixed points of a permutation squared",
+      level: 3,
+      gen: (r) => ({ n: r.pick([10, 100, 1000]) }),
+      prompt: (p) => T`Let $\sigma$ be a uniformly random permutation of $\{1, \dots, ${p.n}\}$. What is the expected number of $i$ with $\sigma(\sigma(i)) = i$?`,
+      answer: { type: "number", value: () => 2, traps: [{ value: () => 1, say: T`That counts the fixed points of $\sigma$. Points in $2$-cycles also come back after two steps.` }] },
+      hints: [
+        T`$\sigma(\sigma(i)) = i$ exactly when $i$ is a fixed point of $\sigma$ or lies in a $2$-cycle.`,
+        (p) => T`$\Pr[i \text{ is in a } 2\text{-cycle}] = \sum_{j\ne i}\Pr[\sigma(i) = j,\ \sigma(j) = i] = (${p.n} - 1)\cdot\frac{1}{${p.n}\cdot${p.n - 1}}$.`,
+      ],
+      solution: () => T`Fixed points contribute $1$ in expectation. A given point lies in a $2$-cycle with probability $(n - 1)\cdot\frac{1}{n(n - 1)} = \frac1n$, so $2$-cycles contribute another $1$, for a total of $2$ whatever $n \ge 2$ is. In general a random permutation has $\frac1k$ expected $k$-cycles, so $1$ expected point on $k$-cycles, and the expected number of points with $\sigma^k(i) = i$ is the number of divisors of $k$, once $n \ge k$.`,
+      takeaway: "A random permutation has 1 expected point on cycles of each length k ≤ n.",
+      check: (p, r) => {
+        let tot = 0;
+        const m = 4000, a = Array.from({ length: p.n }, (_, i) => i);
+        for (let t = 0; t < m; t++) {
+          for (let i = p.n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+          for (let i = 0; i < p.n; i++) if (a[a[i]] === i) tot++;
+        }
+        return { value: tot / m, tol: 0.06 };
+      },
     },
   ],
 };

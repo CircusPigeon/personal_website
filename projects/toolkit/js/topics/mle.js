@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { fmtTex as N, fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { curves, pairedBars } from "../viz/pics.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=db18a110a206";
+import { fmtTex as N, fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { curves, pairedBars } from "../viz/pics.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -412,6 +412,31 @@ export default {
           takeaway: T`The unbiased estimate is the maximum plus the average gap, $m(1 + 1/k) - 1$.`,
         },
       ],
+    },
+    {
+      id: "censored",
+      title: "Bulbs that haven't failed yet",
+      level: 3,
+      prompt: () => T`Lightbulb lifetimes are exponential with unknown mean $\mu$. You test $10$ bulbs. Eight burn out, after a total of $400$ hours between them, and the other two are still working when you stop the test at $100$ hours. What is the maximum likelihood estimate of $\mu$, in hours?`,
+      answer: {
+        type: "number",
+        value: () => 75,
+        traps: [
+          { value: () => 50, say: "That throws away the two working bulbs, which lasted at least 100 hours each." },
+          { value: () => 60, say: "That treats the two working bulbs as if they had failed at 100 hours." },
+        ],
+      },
+      hints: [
+        T`A failure at time $t$ contributes the density $\frac1\mu e^{-t/\mu}$. A bulb still working at $100$ hours contributes $\Pr[T > 100] = e^{-100/\mu}$.`,
+        T`The log-likelihood is $-8\ln\mu - \frac{400 + 2\cdot100}{\mu}$.`,
+      ],
+      solution: () => T`Setting the derivative $-\frac8\mu + \frac{600}{\mu^2}$ to zero gives $\mu = \frac{600}{8} = 75$ hours, the total time on test divided by the number of failures. Ignoring censored items biases lifetimes down, and treating them as failures does too. Survival analysis in medicine handles patients still alive at the end of a study the same way.`,
+      takeaway: "With censoring, the exponential MLE is total time on test over the number of failures.",
+      check: () => {
+        let best = 0, arg = 0;
+        for (let m = 10; m <= 200; m += 0.01) { const ll = -8 * Math.log(m) - 600 / m; if (arg === 0 || ll > best) { best = ll; arg = m; } }
+        return { value: arg, tol: 0.001 };
+      },
     },
   ],
 };

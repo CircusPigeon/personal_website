@@ -1,4 +1,4 @@
-import { controls, stats, div, animate } from "../widgets.js?v=bd58b4de4d01";
+import { controls, stats, div, animate } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -374,6 +374,23 @@ export default {
           takeaway: "Arithmetization gets past relativization, which is how IP = PSPACE was proved.",
         },
       ],
+    },
+    {
+      id: "padding",
+      title: "Padding a collapse upward",
+      level: 3,
+      prompt: () => T`Suppose $\cls{NTIME}(n) \subseteq \cls{DTIME}(n^2)$. Padding inputs of length $n$ to length $n^3$ then shows $\cls{NTIME}(n^3) \subseteq \cls{DTIME}(n^k)$. What is $k$?`,
+      answer: {
+        type: "number", int: true,
+        value: () => 6,
+        traps: [{ value: () => 5, say: T`The padded input has length $m = n^3$, and the assumption gives time $m^2$.` }, { value: () => 3, say: "Padding doesn't come for free. The deterministic simulation is quadratic in the padded length." }],
+      },
+      hints: [
+        T`For $L \in \cls{NTIME}(n^3)$, let $L' = \{x\#1^{|x|^3} : x \in L\}$. On inputs of length $m \approx n^3$, $L'$ is in $\cls{NTIME}(m)$.`,
+        T`So $L' \in \cls{DTIME}(m^2)$, and to decide $x$ you pad it and run that algorithm.`,
+      ],
+      solution: () => T`$L'$ is in $\cls{NTIME}(m)$, hence in $\cls{DTIME}(m^2)$, and deciding $x \in L$ by padding takes time $(n^3)^2 = n^6$, so $k = 6$. Padding pushes collapses upward. If two classes coincide at a small resource bound they coincide at larger ones, which is why $\cls P = \cls{NP}$ would give $\cls{EXP} = \cls{NEXP}$. It can't push collapses downward.`,
+      takeaway: "Padding transfers inclusions upward, e.g. P = NP implies EXP = NEXP.",
     },
   ],
 };

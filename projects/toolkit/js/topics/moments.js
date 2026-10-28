@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=bd58b4de4d01";
-import { fmt } from "../format.js?v=bd58b4de4d01";
-import { chart } from "../plot.js?v=bd58b4de4d01";
-import { controls, stats, div } from "../widgets.js?v=bd58b4de4d01";
+import { rng as makeRng } from "../num.js?v=db18a110a206";
+import { fmt } from "../format.js?v=db18a110a206";
+import { chart } from "../plot.js?v=db18a110a206";
+import { controls, stats, div } from "../widgets.js?v=db18a110a206";
 
 const T = String.raw;
 
@@ -288,6 +288,34 @@ export default {
           takeaway: "Independent sums multiply MGFs.",
         },
       ],
+    },
+    {
+      id: "recordvar",
+      title: "How variable is the number of records?",
+      level: 3,
+      gen: (r) => ({ n: r.pick([10, 100]) }),
+      prompt: (p) => T`You see $${p.n}$ distinct values in uniformly random order, and the $k$-th one is a record if it beats all the earlier ones. What is the variance of the number of records?`,
+      answer: {
+        type: "number",
+        value: (p) => { let v = 0; for (let k = 1; k <= p.n; k++) v += (1 / k) * (1 - 1 / k); return v; },
+        traps: [{ value: (p) => { let h = 0; for (let k = 1; k <= p.n; k++) h += 1 / k; return h; }, say: "That's the expected number of records, not the variance." }],
+      },
+      hints: [
+        T`The $k$-th value is a record with probability $\frac1k$.`,
+        T`The record indicators are independent. Whether the $k$-th value is a record depends only on where it ranks among the first $k$, which is independent of how the first $k - 1$ are ordered among themselves.`,
+      ],
+      solution: (p) => { let h = 0, h2 = 0; for (let k = 1; k <= p.n; k++) { h += 1 / k; h2 += 1 / (k * k); } return T`With independent indicators, $\Var = \sum_{k=1}^{${p.n}}\frac1k\big(1 - \frac1k\big) = H_{${p.n}} - \sum_k\frac1{k^2} \approx ${(+h.toFixed(3))} - ${(+h2.toFixed(3))} = ${(+(h - h2).toFixed(3))}$. For large $n$ it is about $\ln n - 1.07$, so the count of records concentrates around $\ln n$ with fluctuations of order $\sqrt{\ln n}$.`; },
+      takeaway: "Record indicators are independent, so their variances simply add.",
+      check: (p, r) => {
+        let s = 0, s2 = 0;
+        const m = 20000;
+        for (let t = 0; t < m; t++) {
+          let best = -1, c = 0;
+          for (let k = 0; k < p.n; k++) { const x = r(); if (x > best) { best = x; c++; } }
+          s += c; s2 += c * c;
+        }
+        return { value: s2 / m - (s / m) ** 2, tol: 0.06 };
+      },
     },
   ],
 };
