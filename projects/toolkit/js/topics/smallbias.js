@@ -1,7 +1,7 @@
-import { popcount } from "../num.js?v=016794c37b4b";
-import { fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { popcount } from "../num.js?v=0c357d3dd2ff";
+import { fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -229,7 +229,7 @@ export default {
     {
       id: "samples",
       title: "How many random points?",
-      level: 3,
+      level: 2,
       gen: (r) => r.pick([{ n: 100, inv: 10 }, { n: 50, inv: 10 }, { n: 200, inv: 10 }, { n: 100, inv: 20 }]),
       prompt: (p) => T`Draw $m$ uniform random points of $\{0,1\}^{${p.n}}$. For each fixed nonempty $S$, Hoeffding's inequality says the sample's bias exceeds $\eps$ in absolute value with probability at most $2e^{-\eps^2m/2}$. With $\eps = ${fmt(1 / p.inv, 3)}$, roughly how large must $m$ be for a union bound over all $2^{${p.n}} - 1$ tests to show the sample is $\eps$-biased with positive probability?`,
       answer: {
@@ -331,6 +331,19 @@ export default {
           takeaway: T`Large bias in absolute value means an eigenvalue near $1$ or $-1$.`,
         },
       ],
+    },
+    {
+      id: "aghp",
+      title: "Small bias from powers",
+      level: 3,
+      prompt: () => T`The powering construction picks $x, y$ uniformly from the field $\F_{2^m}$ and outputs the bits $b_i = \langle x^i, y\rangle$ for $i = 0, 1, \dots, n - 1$, the inner product of the two field elements written as $m$-bit vectors. You want $n = 1000$ bits that are $0.01$-biased. How many random seed bits, $2m$, does the construction need?`,
+      answer: { type: "number", int: true, value: () => 34, traps: [{ value: () => 20, say: T`The bias is about $n/2^m$, so $2^m$ must be about $100{,}000$, not $1000$.` }] },
+      hints: [
+        T`For a test $S$, the parity of the bits in $S$ is $\langle p_S(x), y\rangle$ with $p_S(z) = \sum_{i\in S}z^i$. If $p_S(x) \ne 0$, this is a fair coin, because $y$ is uniform.`,
+        T`So the bias is at most $\Pr[p_S(x) = 0]$, and $p_S$ is a nonzero polynomial of degree at most $n - 1$.`,
+      ],
+      solution: () => T`The bias is at most $\frac{n - 1}{2^m} = \frac{999}{2^m}$, which is at most $0.01$ once $2^m \ge 99{,}900$, so $m = 17$ and the seed has $34$ bits. In general this needs $2\log_2\frac n\eps$ seed bits, against $n$ for truly random bits. Alon, Goldreich, Håstad and Peralta gave this construction, and it has the same root-counting core as Schwartz–Zippel.`,
+      takeaway: "The powering construction gives ε-bias from 2 log(n/ε) seed bits, by counting roots.",
     },
   ],
 };

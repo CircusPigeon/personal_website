@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=016794c37b4b";
-import { stats } from "../widgets.js?v=016794c37b4b";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=0c357d3dd2ff";
+import { stats } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -615,8 +615,8 @@ export default {
     {
       id: "discrepancy",
       title: "Balancing many sets at once",
-      level: 3,
-      prompt: () => T`You colour each of $n = 1000$ elements red or blue by a fair coin flip. There are $n$ given sets, each with at most $n$ elements, and a set's imbalance is $|\#\text{red} - \#\text{blue}|$. A sum of at most $n$ random signs has $\Pr[|S| \ge t] \le 2e^{-t^2/2n}$. Using a union bound, what imbalance $t$ can you guarantee for every set at once, with positive probability?`,
+      level: 2,
+      prompt: () => T`You colour each of $n = 1000$ elements red or blue by a fair coin flip. There are $n$ given sets, each with at most $n$ elements, and a set's imbalance is $|\#\text{red} - \#\text{blue}|$. A sum of at most $n$ random signs has $\Pr[|S| \ge t] \le 2e^{-t^2/2n}$. What is the smallest $t$ for which a union bound shows that, with positive probability, every set has imbalance below $t$?`,
       answer: {
         type: "number", approx: true,
         value: () => Math.sqrt(2000 * Math.log(2000)),
@@ -625,6 +625,20 @@ export default {
       hints: [T`You need $n\cdot2e^{-t^2/2n} < 1$.`, T`So $t > \sqrt{2n\ln(2n)}$, and $\ln 2000 \approx 7.6$.`],
       solution: () => T`$t \approx \sqrt{2\cdot1000\cdot7.6} \approx ${N(Math.sqrt(2000 * Math.log(2000)), 3)}$, that is $O(\sqrt{n\log n})$. Spencer's "six standard deviations" theorem removes the log, guaranteeing $6\sqrt n$ with a cleverer colouring. That only beats the random bound once $2\ln 2n > 36$, for $n$ above about $3\times10^7$, but asymptotically it is the truth.`,
       takeaway: "Random colourings give discrepancy O(√(n log n)), and Spencer's theorem gives O(√n).",
+    },
+    {
+      id: "rareprob",
+      title: "Estimating a rare probability",
+      level: 3,
+      prompt: () => T`You estimate a probability $p \approx 0.001$ by the fraction of successes in $n$ independent trials, and you want the estimate within $10\%$ of $p$, multiplicatively, with probability at least $99\%$. Using the multiplicative Chernoff bound $\Pr\big[|X - \mu| \ge \delta\mu\big] \le 2e^{-\delta^2\mu/3}$ for the number of successes $X$, about how many trials do you need?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => (3 * Math.log(200)) / (0.01 * 0.001),
+        traps: [{ value: () => Math.log(200) / (2 * 1e-8), say: T`That's Hoeffding with additive error $\eps = 10^{-4}$. It ignores how small $p$ is and asks for about $166$ times too many trials.` }],
+      },
+      hints: [T`The mean is $\mu = np$, and you need $2e^{-\delta^2\mu/3} \le 0.01$ with $\delta = 0.1$.`, T`That gives $\mu \ge \frac{3\ln200}{0.01} \approx 1590$ expected successes. Then divide by $p$.`],
+      solution: () => T`You need about $1590$ expected successes, whatever $p$ is, so $n \approx \frac{1590}{0.001} \approx ${N((3 * Math.log(200)) / (0.01 * 0.001), 3)}$ trials. Hoeffding treats the error additively and would need $\frac{\ln 200}{2(10^{-4})^2} \approx 2.6\times10^8$. For rare events, a multiplicative bound counts successes rather than trials, which is the right currency.`,
+      takeaway: "Estimating p to within a multiplicative ε needs about log(1/δ)/(ε² p) trials, roughly the same number of successes for any p.",
     },
   ],
 };

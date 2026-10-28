@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, stats } from "../widgets.js?v=016794c37b4b";
-import { pow10, fromLog10 } from "../viz/tails.js?v=016794c37b4b";
+import { binomTailGE, binomLogPmf } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { pow10, fromLog10 } from "../viz/tails.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 

@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { rng as makeRng } from "../num.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { controls, stats } from "../widgets.js?v=016794c37b4b";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 const klBern = (p, q) => p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q));
@@ -167,7 +167,7 @@ export default {
     {
       id: "worstgap",
       title: "The worst gap",
-      level: 3,
+      level: 2,
       prompt: () => T`With two arms, UCB's regret is at most about $\min\big(T\Delta, \frac{8\ln T}{\Delta}\big)$, since it can't lose more than $\Delta$ per round. For $T = 10^6$, what is the largest this can be, over all gaps $\Delta$?`,
       answer: { type: "number", approx: true, value: () => Math.sqrt(8e6 * Math.log(1e6)), traps: [{ value: () => 1e6, say: T`A large gap is found quickly. Only gaps around $\sqrt{\ln T/T}$ are expensive.` }] },
       hints: [T`The two terms are equal when $T\Delta^2 = 8\ln T$.`, T`Then the regret is $T\Delta = \sqrt{8T\ln T}$, and $\ln 10^6 \approx 13.8$.`],
@@ -178,7 +178,7 @@ export default {
     {
       id: "laibound",
       title: "The Lai–Robbins constant",
-      level: 3,
+      level: 2,
       prompt: () => T`Two Bernoulli arms have means $0.6$ and $0.5$. The Lai–Robbins bound says every consistent algorithm has regret at least about $c\ln T$ with $c = \frac{\Delta}{\KL(0.5\,\|\,0.6)}$. What is $c$?`,
       answer: { type: "number", approx: true, value: () => 0.1 / klBern(0.5, 0.6), traps: [{ value: () => 10, say: T`That uses $\KL \approx \Delta^2$. Near $\tfrac12$ the divergence between Bernoullis is about $2\Delta^2$.` }] },
       hints: [T`$\KL(0.5\|0.6) = 0.5\ln\frac{0.5}{0.6} + 0.5\ln\frac{0.5}{0.4}$.`, T`$\ln\frac56 \approx -0.182$ and $\ln\frac54 \approx 0.223$.`],
@@ -212,6 +212,27 @@ export default {
       hints: [T`With probability $0.05$, $\hat r_i = 0.8/0.05 = 16$, and otherwise it's $0$.`],
       solution: () => T`$0.05\cdot16^2 = 12.8 = \frac{r_i^2}{p_i}$, while $\E[\hat r_i] = 0.8$ exactly. The second moment of rarely pulled arms is large, and summed over arms it's about $K$, which is where EXP3's extra $\sqrt K$ over the experts bound comes from.`,
       takeaway: "Importance weighting is unbiased, with second moment r²/p.",
+    },
+    {
+      id: "greedystuck",
+      title: "When greedy gets stuck",
+      level: 3,
+      prompt: () => T`Arm A pays $1$ with probability $0.6$ and arm B with probability $0.4$, and $0$ otherwise. The greedy algorithm pulls each arm once, then always pulls the arm with the higher average so far, breaking ties in favour of A. What is the probability that it never pulls arm A again after its first pull?`,
+      answer: { type: "number", value: () => 0.16, traps: [{ value: () => 0.24, say: T`That's $\Pr[\text{A pays } 0]\cdot\Pr[\text{B pays } 0]$, and then the tie goes to A.` }] },
+      hints: [T`If A's first pull pays $0$ and B's pays $1$, A's average is $0$ and B's average can never fall back to $0$.`, T`In every other case, A gets pulled again at some point.`],
+      solution: () => T`Only when A pays $0$ and B pays $1$, probability $0.4\cdot0.4 = 0.16$, does greedy lock onto B forever, since B's average stays positive and A's stays at $0$. In those runs the regret grows like $0.2T$, so greedy has linear regret in expectation. Some exploration, through $\eps$-greedy, confidence bounds or posterior sampling, is needed to escape an unlucky start.`,
+      takeaway: "Without exploration, an unlucky first sample can trap greedy on the worse arm forever.",
+      check: (p, r) => {
+        let stuck = 0;
+        const m = 20000;
+        for (let t = 0; t < m; t++) {
+          const n = [1, 1], s = [r() < 0.6 ? 1 : 0, r() < 0.4 ? 1 : 0];
+          let pulledA = false;
+          for (let k = 0; k < 300; k++) { const a = s[0] / n[0] >= s[1] / n[1] ? 0 : 1; if (a === 0) { pulledA = true; break; } n[1]++; s[1] += r() < 0.4 ? 1 : 0; }
+          if (!pulledA) stuck++;
+        }
+        return { value: stuck / m, tol: 0.06 };
+      },
     },
   ],
 };

@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=016794c37b4b";
+import { symEigen } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -309,8 +309,8 @@ export default {
     {
       id: "independent",
       title: "Independent sets in an expander",
-      level: 3,
-      prompt: () => T`A $d$-regular graph on $n$ vertices has every eigenvalue other than $d$ at most $\lambda$ in absolute value. The expander mixing lemma says $\big|e(S, T) - \frac{d|S||T|}{n}\big| \le \lambda\sqrt{|S||T|}$. With $n = 10^6$, $d = 10$ and $\lambda = 6$, how large must a set $S$ be for the lemma to guarantee an edge inside it?`,
+      level: 2,
+      prompt: () => T`A $d$-regular graph on $n$ vertices has every eigenvalue other than $d$ at most $\lambda$ in absolute value. The expander mixing lemma says $\big|e(S, T) - \frac{d|S||T|}{n}\big| \le \lambda\sqrt{|S||T|}$. With $n = 10^6$, $d = 10$ and $\lambda = 6$, how large must a set $S$ be for the lemma to guarantee an edge with both ends in $S$?`,
       answer: {
         type: "number",
         value: () => 600000,
@@ -319,6 +319,34 @@ export default {
       hints: [T`Take $T = S$ with $|S| = s$. The lemma guarantees $e(S, S) \ge \frac{ds^2}{n} - \lambda s$.`, T`That is positive when $s > \frac{\lambda n}{d}$.`],
       solution: () => T`$s > \frac{\lambda n}{d} = \frac{6\cdot10^6}{10} = 600{,}000$. So every independent set has at most $60\%$ of the vertices. For Ramanujan graphs $\lambda \approx 2\sqrt{d - 1}$, so independent sets are at most about a $2/\sqrt d$ fraction, and the chromatic number is at least about $\sqrt d/2$. Hoffman's bound $\frac{n\lambda}{d + \lambda} = 375{,}000$ is sharper here.`,
       takeaway: "In a spectral expander, independent sets have at most a λ/d fraction of the vertices.",
+    },
+    {
+      id: "bipartitetrees",
+      title: "Spanning trees of a complete bipartite graph",
+      level: 3,
+      gen: (r) => r.pick([{ a: 3, b: 4 }, { a: 2, b: 5 }, { a: 3, b: 3 }]),
+      prompt: (p) => T`How many spanning trees does the complete bipartite graph $K_{${p.a},${p.b}}$ have?`,
+      answer: { type: "number", int: true, value: (p) => p.b ** (p.a - 1) * p.a ** (p.b - 1), traps: [{ value: (p) => (p.a + p.b) ** (p.a + p.b - 2), say: "That's Cayley's formula for the complete graph on all the vertices." }] },
+      hints: [
+        T`By the matrix-tree theorem, the count is $\frac1n$ times the product of the nonzero Laplacian eigenvalues.`,
+        (p) => T`The Laplacian of $K_{m,n}$, with parts of sizes $m$ and $n$, has eigenvalues $0$, $m + n$, then $n$ with multiplicity $m - 1$ (vectors on the first part summing to zero) and $m$ with multiplicity $n - 1$.`,
+      ],
+      solution: (p) => T`The count is $\frac{1}{m + n}(m + n)\,n^{m-1}m^{n-1} = n^{m-1}m^{n-1}$, here $${p.b}^{${p.a - 1}}\cdot${p.a}^{${p.b - 1}} = ${p.b ** (p.a - 1) * p.a ** (p.b - 1)}$. The eigenvectors come from symmetry. Vectors on one side that sum to zero aren't seen by the other side, so the Laplacian just multiplies them by their degree.`,
+      takeaway: T`$K_{m,n}$ has $n^{m-1}m^{n-1}$ spanning trees, read off its Laplacian spectrum.`,
+      check: (p) => {
+        const n = p.a + p.b, L = Array.from({ length: n }, () => new Array(n).fill(0));
+        for (let i = 0; i < p.a; i++) for (let j = p.a; j < n; j++) { L[i][j] = L[j][i] = -1; L[i][i]++; L[j][j]++; }
+        const M = L.slice(1).map((r2) => r2.slice(1));
+        let det = 1;
+        for (let c = 0; c < M.length; c++) {
+          let piv = c;
+          for (let r2 = c; r2 < M.length; r2++) if (Math.abs(M[r2][c]) > Math.abs(M[piv][c])) piv = r2;
+          if (piv !== c) { [M[c], M[piv]] = [M[piv], M[c]]; det = -det; }
+          det *= M[c][c];
+          for (let r2 = c + 1; r2 < M.length; r2++) { const f = M[r2][c] / M[c][c]; for (let k = c; k < M.length; k++) M[r2][k] -= f * M[c][k]; }
+        }
+        return { value: det, tol: 1e-6 };
+      },
     },
   ],
 };

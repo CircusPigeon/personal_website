@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { controls, stats } from "../widgets.js?v=016794c37b4b";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -194,6 +194,30 @@ export default {
           check: (p, r) => { let s = 0; const m = 400000; for (let i = 0; i < m; i++) s += Math.max(r(), 0.5) - 0.1; return { value: s / m, tol: 0.01 }; },
         },
       ],
+    },
+    {
+      id: "longshot",
+      title: "Open the long shot first",
+      level: 3,
+      prompt: () => T`Box A costs $0.05$ to open and always holds $0.5$. Box B costs $0.1$ to open and holds $1$ with probability $0.3$, otherwise $0$. You may open boxes in any order, stop whenever you like, and keep the best prize found. What is your expected payoff, prize minus costs, under the optimal policy?`,
+      answer: {
+        type: "number",
+        value: () => 0.515,
+        traps: [
+          { value: () => 0.5, say: "Opening A first and then B is close but not optimal. Compare the boxes' reservation values." },
+          { value: () => 0.45, say: "That opens only A. Box B's upside is worth checking first." },
+        ],
+      },
+      hints: [
+        T`Reservation values solve $\E[(X - \sigma)^+] = c$. For A, $(0.5 - \sigma)^+ = 0.05$ gives $\sigma_A = 0.45$. For B, $0.3(1 - \sigma) = 0.1$ gives $\sigma_B = \tfrac23$.`,
+        T`Weitzman's rule opens B first, stops if it finds $1$, and otherwise opens A, since $\sigma_A = 0.45$ beats the $0$ you hold.`,
+      ],
+      solution: () => T`Open B for $0.1$. With probability $0.3$ you get $1$ and stop, and otherwise you open A for $0.05$ and take $0.5$. That's $-0.1 + 0.3\cdot1 + 0.7\,(0.5 - 0.05) = 0.515$. Opening A first earns at most $0.5$. B has the lower mean and the higher cost, but its reservation value is higher, because only the upside above what you already hold matters. That's why risky options should be explored early.`,
+      takeaway: "Pandora's rule can open a riskier, costlier box first, because only its upside counts.",
+      check: () => {
+        const pol = [0, -0.05 + 0.5, -0.1 + 0.3, -0.15 + 0.3 * 1 + 0.7 * 0.5, -0.1 + 0.3 * 1 + 0.7 * (0.5 - 0.05)];
+        return { value: Math.max(...pol), tol: 1e-9 };
+      },
     },
   ],
 };

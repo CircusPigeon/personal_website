@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=016794c37b4b";
-import { fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -246,7 +246,7 @@ export default {
     {
       id: "dinur",
       title: "Amplifying the gap",
-      level: 3,
+      level: 2,
       prompt: () => T`Dinur's proof of the PCP theorem starts from a constraint graph with $m = 2^{20}$ constraints, where an unsatisfiable instance violates at least a $\frac1m$ fraction of them. Each round of gap amplification doubles the violated fraction, as long as it is below a fixed constant, and multiplies the size of the instance by a constant. How many rounds bring the violated fraction to $\tfrac12$?`,
       answer: {
         type: "number", int: true,
@@ -256,6 +256,43 @@ export default {
       hints: [T`After $r$ rounds the violated fraction is $\frac{2^r}{m} = 2^{r - 20}$.`],
       solution: () => T`$2^{r - 20} = \tfrac12$ at $r = 19$. In general it takes $O(\log m)$ rounds, and since each multiplies the size by a constant $C$, the final instance has size $C^{O(\log m)}\cdot m = m^{O(1)}$. That is the PCP theorem in combinatorial form. Satisfiable instances stay satisfiable, and unsatisfiable ones end up violating a constant fraction of constraints.`,
       takeaway: "Constant-factor gap amplification for O(log m) rounds costs only a polynomial blowup.",
+    },
+    {
+      id: "pcpgap",
+      title: "From a PCP to a gap for MAX-3SAT",
+      level: 3,
+      gen: (r) => r.pick([{ s: 0.5, st: T`\tfrac12` }, { s: 0.25, st: T`\tfrac14` }]),
+      prompt: (p) => T`A PCP verifier for an NP language uses $r$ random bits, and for each random string it reads $3$ bits of the proof and accepts or rejects by some fixed rule. A false claim is accepted with probability at most $${p.st}$, whatever the proof. Write each random string's rule as a 3CNF formula on the proof bits, with at most $8$ clauses. If the claim is false, every assignment to the proof bits must violate at least what fraction of all the clauses?`,
+      answer: {
+        type: "number",
+        value: (p) => (1 - p.s) / 8,
+        traps: [{ value: (p) => 1 - p.s, say: "A rejecting test might violate only one of its 8 clauses." }],
+      },
+      hints: [
+        (p) => T`Whatever the proof, at least a $1 - ${p.st}$ fraction of the $2^r$ tests reject.`,
+        T`A rejecting test's formula has at least one violated clause, out of at most $8$. A rule on $3$ bits needs at most $8$ clauses, one for each rejected setting of the bits.`,
+      ],
+      solution: (p) => T`At least $(1 - ${p.st})\,2^r$ tests reject, each violating at least one of at most $8\cdot2^r$ clauses, so at least a $\frac{1 - ${p.st}}{8} = ${(1 - p.s) / 8}$ fraction is violated. When the claim is true, the right proof satisfies everything. So it's NP-hard to tell satisfiable 3CNFs from ones where every assignment violates a constant fraction of clauses, which is the PCP theorem's hardness of approximation. Håstad sharpened the gap to $\tfrac78 + \eps$, matching a random assignment.`,
+      takeaway: "Each PCP test becomes a few clauses, so constant soundness gives a constant MAX-3SAT gap.",
+    },
+
+    {
+      id: "c5gap",
+      title: "The SDP on a pentagon",
+      level: 3,
+      prompt: () => T`On the $5$-cycle the largest cut has $4$ of the $5$ edges. The Goemans–Williamson relaxation replaces each vertex by a unit vector and maximizes $\sum_{uv}\frac{1 - \langle v_u, v_v\rangle}{2}$ over the edges. What is the ratio of the largest cut to the relaxation's optimum?`,
+      answer: {
+        type: "number", tol: 0.002,
+        value: () => 4 / ((5 * (1 - Math.cos((4 * Math.PI) / 5))) / 2),
+        traps: [{ value: () => 0.878, say: "That's the worst case over all graphs. Compute this graph's relaxation." }, { value: () => 0.8, say: "The relaxation's optimum is not 5. Antipodal vectors on an odd cycle can't all alternate." }],
+      },
+      hints: [
+        T`By symmetry the best vectors can be taken in a plane, with each edge spanning the same angle $\theta$. Going around the cycle returns to the start, so $5\theta$ is a multiple of $360°$.`,
+        T`The best choice is $\theta = 144°$, a pentagram, giving each edge $\frac{1 - \cos144°}{2} \approx 0.905$.`,
+      ],
+      solution: () => T`The relaxation's optimum is $\frac{5}{2}(1 - \cos144°) = \frac52(1 + 0.809) \approx 4.52$, so the ratio is $\frac{4}{4.52} \approx 0.884$. That is close to $\alpha_{\mathrm{GW}} \approx 0.878$, and Feige and Schechtman found graphs whose ratio approaches it. Khot, Kindler, Mossel and O'Donnell showed that, assuming the unique games conjecture, beating $0.878$ for MAX-CUT is NP-hard.`,
+      takeaway: "The 5-cycle's integrality gap is about 0.884, nearly the Goemans–Williamson constant.",
+      check: () => { let best = 0; for (let k = 0; k < 5; k++) { const th = (2 * Math.PI * k) / 5; best = Math.max(best, (5 * (1 - Math.cos(th))) / 2); } return { value: 4 / best, tol: 1e-9 }; },
     },
   ],
 };

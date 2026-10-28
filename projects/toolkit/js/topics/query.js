@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { fmtTex as N } from "../format.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -158,7 +158,7 @@ export default {
       title: "Finding the one",
       level: 1,
       gen: (r) => ({ n: r.pick([300, 600, 900]) }),
-      prompt: (p) => T`An array of $n = ${p.n}$ bits has at most one $1$. A randomized algorithm queries distinct positions chosen uniformly at random and must find the $1$, when there is one, with probability at least $\tfrac23$. If the $1$ is in a uniformly random position, how many queries does it need?`,
+      prompt: (p) => T`An array of $n = ${p.n}$ bits has at most one $1$. A randomized algorithm queries distinct positions chosen uniformly at random and must find the $1$, when there is one, with probability at least $\tfrac23$. If the $1$ is in a uniformly random position, how many queries must it make?`,
       answer: { type: "number", int: true, value: (p) => (2 * p.n) / 3, traps: [{ value: (p) => p.n, say: T`It may give up early and miss with probability $\tfrac13$.` }] },
       hints: [T`$q$ distinct random queries hit a uniformly placed $1$ with probability $\frac qn$.`],
       solution: (p) => T`You need $\frac{q}{${p.n}} \ge \tfrac23$, so $q = ${(2 * p.n) / 3}$. Against a uniformly random position every deterministic strategy also finds the $1$ with probability $\frac qn$, so by Yao's principle no randomized algorithm does better, and $R(\mathrm{OR}_n) = \Theta(n)$. Grover needs only about $\frac\pi4\sqrt{${p.n}} \approx ${N((Math.PI / 4) * Math.sqrt(p.n), 2)}$ queries.`,

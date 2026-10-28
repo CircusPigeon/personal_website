@@ -1,8 +1,8 @@
-import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -444,7 +444,7 @@ export default {
             T`A surviving gambler whose overlap has length $\ell$ holds $26^\ell$ chips.`,
           ],
           solution: () => T`The prefixes that are also suffixes are A, ABRA and the whole word, so
-          $$\E[\tau] = 26^{11} + 26^{4} + 26 \approx ${N(patternWait("ABRACADABRA", 26), 6)}.$$
+          $$\E[\tau] = 26^{11} + 26^{4} + 26 \approx ${N(patternWait("ABRACADABRA", 26), 4)}.$$
           The correction terms are tiny here, but they matter conceptually. ABRACADABRA takes longer than a non-overlapping 11-letter word, even though every 11-letter string appears at a given position with the same probability $26^{-11}$. Overlapping occurrences cluster, so they are rarer as first occurrences.`,
           takeaway: "Same frequency, different waiting time, because self-overlap makes occurrences clump.",
         },

@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -196,7 +196,7 @@ export default {
     {
       id: "coins",
       title: "Twelve coins and a balance",
-      level: 3,
+      level: 2,
       gen: (r) => ({ n: r.pick([12, 13, 39]) }),
       prompt: (p) => T`Among $${p.n}$ coins one is fake, either heavier or lighter than the others. With a balance scale (three outcomes per weighing), you must identify the fake <b>and</b> whether it is heavy or light. What lower bound on the number of weighings does counting give?`,
       answer: { type: "number", int: true, value: (p) => Math.ceil(Math.log(2 * p.n) / Math.log(3) - 1e-12) },
@@ -285,6 +285,23 @@ export default {
           takeaway: T`Erasures are cheaper than errors, with capacity $1 - \eps$ against $1 - h(p)$.`,
         },
       ],
+    },
+    {
+      id: "cascade",
+      title: "Two noisy channels in a row",
+      level: 3,
+      prompt: () => T`A bit passes through two independent binary symmetric channels in a row, each flipping it with probability $0.1$. What is the capacity of the combined channel, in bits per use?`,
+      answer: {
+        type: "number",
+        value: () => 1 - h2(0.18),
+        traps: [
+          { value: () => (1 - h2(0.1)) ** 2, say: "Capacities don't multiply. Find the combined channel's flip probability." },
+          { value: () => 1 - h2(0.2), say: "Flip probabilities don't add. Two flips cancel each other." },
+        ],
+      },
+      hints: [T`The combined channel flips the bit when exactly one of the two channels flips it.`, T`That's a binary symmetric channel with $p = 2\cdot0.1\cdot0.9 = 0.18$, and $h(0.18) \approx 0.68$.`],
+      solution: () => T`The combined channel is a BSC with crossover $0.18$, so its capacity is $1 - h(0.18) \approx ${N(1 - h2(0.18), 3)}$ bits per use, well below the $1 - h(0.1) \approx 0.53$ of either channel alone. That's the data processing inequality at work, since post-processing can't add information. Relays that decode and re-encode, rather than forward the noisy bit, avoid this loss.`,
+      takeaway: "Cascading channels composes their noise, here flip probability 2p(1 − p).",
     },
   ],
 };

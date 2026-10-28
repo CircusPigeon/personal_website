@@ -1,4 +1,4 @@
-import { controls, stats, div, animate } from "../widgets.js?v=016794c37b4b";
+import { controls, stats, div, animate } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -378,7 +378,7 @@ export default {
     {
       id: "padding",
       title: "Padding a collapse upward",
-      level: 3,
+      level: 2,
       prompt: () => T`Suppose $\cls{NTIME}(n) \subseteq \cls{DTIME}(n^2)$. Padding inputs of length $n$ to length $n^3$ then shows $\cls{NTIME}(n^3) \subseteq \cls{DTIME}(n^k)$. What is $k$?`,
       answer: {
         type: "number", int: true,
@@ -391,6 +391,24 @@ export default {
       ],
       solution: () => T`$L'$ is in $\cls{NTIME}(m)$, hence in $\cls{DTIME}(m^2)$, and deciding $x \in L$ by padding takes time $(n^3)^2 = n^6$, so $k = 6$. Padding pushes collapses upward. If two classes coincide at a small resource bound they coincide at larger ones, which is why $\cls P = \cls{NP}$ would give $\cls{EXP} = \cls{NEXP}$. It can't push collapses downward.`,
       takeaway: "Padding transfers inclusions upward, e.g. P = NP implies EXP = NEXP.",
+    },
+    {
+      id: "savitchtime",
+      title: "How slow is Savitch's algorithm?",
+      level: 3,
+      gen: (r) => ({ k: r.pick([8, 10, 16]) }),
+      prompt: (p) => T`Savitch's algorithm decides whether there is a path of length at most $L$ from $u$ to $v$ in a graph with $N$ vertices by trying every vertex $w$ as a midpoint and recursing on both halves with $L/2$. Let $T(L)$ be the number of single-edge checks it makes in the worst case, with $T(1) = 1$. For $N = 2^{${p.k}}$ and $L = N$, $T(N) = 2^e$. What is $e$?`,
+      answer: {
+        type: "number", int: true,
+        value: (p) => (p.k + 1) * p.k,
+        traps: [
+          { value: (p) => p.k * p.k, say: (p) => T`Each level multiplies by $2N = 2^{${p.k + 1}}$, not $N$. Both halves are recursed on.` },
+          { value: (p) => 2 * p.k, say: "That's the space, in units of vertex names. The time multiplies at every level." },
+        ],
+      },
+      hints: [T`Each call tries $N$ midpoints, each with two recursive calls on half the length, so $T(L) = 2N\,T(L/2)$.`, (p) => T`There are $\log_2 N = ${p.k}$ levels of halving.`],
+      solution: (p) => T`$T(N) = (2N)^{\log_2 N} = (2^{${p.k + 1}})^{${p.k}} = 2^{${(p.k + 1) * p.k}}$. So Savitch's algorithm, which uses only $O(\log^2 N)$ bits of space, takes $N^{O(\log N)}$ time, quasi-polynomial. Breadth-first search takes polynomial time but linear space, and whether one algorithm can have polynomial time and polylog space at once is open. The best known, by Barnes, Buss, Ruzzo and Schieber, uses polynomial time and space $N/2^{\Theta(\sqrt{\log N})}$.`,
+      takeaway: "Savitch trades time for space. Its O(log² N) space costs N^{O(log N)} time.",
     },
   ],
 };

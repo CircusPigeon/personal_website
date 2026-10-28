@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { controls, stats } from "../widgets.js?v=016794c37b4b";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 const comma = (x) => Math.round(x).toLocaleString("en-US").replace(/,/g, "{,}");
@@ -446,7 +446,7 @@ export default {
     {
       id: "collision",
       title: "Finding a collision faster than search",
-      level: 3,
+      level: 2,
       prompt: () => T`A function on $N = 10^9$ inputs is two-to-one, and you want a collision. A quantum strategy queries $k$ random inputs classically and stores their outputs, then runs Grover's search over the other inputs for one whose output is already stored, which takes about $\sqrt{N/k}$ queries. Choose $k$ so that the two parts cost the same. What is $k$?`,
       answer: {
         type: "number", approx: true,

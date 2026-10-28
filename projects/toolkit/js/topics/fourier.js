@@ -1,8 +1,8 @@
-import { walsh, popcount, logChoose } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { walsh, popcount, logChoose } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -334,7 +334,7 @@ export default {
       id: "sheppard",
       title: "How noise-stable is an election?",
       level: 3,
-      prompt: () => T`An election with very many voters is decided by majority, and the votes are uniformly random. Each vote is recorded wrongly with probability $0.1$, independently. In the limit of many voters, what is the probability that the recorded outcome differs from the true one?`,
+      prompt: () => T`An election with very many voters is decided by majority, and each vote is an independent fair coin flip between the two candidates. Each vote is recorded wrongly with probability $0.1$, independently. In the limit of many voters, what is the probability that the recorded outcome differs from the true one?`,
       answer: {
         type: "number",
         value: () => Math.acos(0.8) / Math.PI,

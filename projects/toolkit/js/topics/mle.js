@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -417,7 +417,7 @@ export default {
       id: "censored",
       title: "Bulbs that haven't failed yet",
       level: 3,
-      prompt: () => T`Lightbulb lifetimes are exponential with unknown mean $\mu$. You test $10$ bulbs. Eight burn out, after a total of $400$ hours between them, and the other two are still working when you stop the test at $100$ hours. What is the maximum likelihood estimate of $\mu$, in hours?`,
+      prompt: () => T`Lightbulb lifetimes are exponential with unknown mean $\mu$. You test $10$ bulbs. Eight burn out, and their lifetimes add up to $400$ hours, while the other two are still working when you stop the test at $100$ hours. What is the maximum likelihood estimate of $\mu$, in hours?`,
       answer: {
         type: "number",
         value: () => 75,

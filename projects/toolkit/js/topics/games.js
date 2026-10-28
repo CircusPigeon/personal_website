@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { controls, stats } from "../widgets.js?v=016794c37b4b";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -170,7 +170,7 @@ export default {
     {
       id: "ppad",
       title: "Why isn't Nash NP-complete?",
-      level: 3,
+      level: 2,
       prompt: () => T`Finding a Nash equilibrium of a two-player game is believed to be hard, yet it is not considered NP-complete. Why?`,
       answer: {
         type: "choice",

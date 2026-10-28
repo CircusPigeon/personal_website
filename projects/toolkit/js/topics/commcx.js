@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { fmtTex as N } from "../format.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -141,7 +141,7 @@ export default {
       title: "Equality with shared randomness",
       level: 2,
       gen: (r) => ({ e: r.pick([6, 9, 12]) }),
-      prompt: (p) => T`Now Alice and Bob share random strings $r_1, r_2, \dots$, and Alice sends the parities $\langle x, r_i\rangle \bmod 2$ for $i = 1, \dots, k$. Bob says "equal" if they all match his own. How many bits make the error at most $10^{-${p.e}}$, however long $x$ is?`,
+      prompt: (p) => T`Alice and Bob hold $n$-bit strings $x$ and $y$ and share random strings $r_1, r_2, \dots \in \{0,1\}^n$. To test whether $x = y$, Alice sends the parities $\langle x, r_i\rangle \bmod 2$ for $i = 1, \dots, k$. Bob says "equal" if they all match his own. How many bits make the error at most $10^{-${p.e}}$, however long $x$ is?`,
       answer: { type: "number", int: true, value: (p) => Math.ceil(p.e * Math.log2(10)), traps: [{ value: (p) => p.e, say: (p) => T`Each parity halves the error, so you need $2^{-k} \le 10^{-${p.e}}$, not $10^{-k}$.` }] },
       hints: [T`If $x \ne y$, then $\langle x, r\rangle \ne \langle y, r\rangle$ exactly when $\langle x \oplus y, r\rangle = 1$, which has probability $\tfrac12$.`, (p) => T`You need $2^{-k} \le 10^{-${p.e}}$, and $\log_2 10 \approx 3.32$.`],
       solution: (p) => T`$k \ge ${p.e}\log_2 10 \approx ${N(p.e * Math.log2(10), 3)}$, so $k = ${Math.ceil(p.e * Math.log2(10))}$ bits, independent of $n$. Equal strings always agree, so the error is one-sided. This exponential gap between $D(\mathrm{EQ}) = n + 1$ and $R(\mathrm{EQ}) = O(1)$ is the largest possible.`,
@@ -177,7 +177,7 @@ export default {
     {
       id: "iprect",
       title: "No big rectangles in inner product",
-      level: 3,
+      level: 2,
       prompt: () => T`For inner product mod $2$ on $n = 20$ bits, Lindsey's lemma says every rectangle $A\times B$ has $\big|\sum_{x\in A, y\in B}(-1)^{x\cdot y}\big| \le \sqrt{|A||B|\,2^{n}}$. What lower bound on deterministic communication does it give?`,
       answer: { type: "number", int: true, slack: 1, value: () => 20, traps: [{ value: () => 10, say: T`A monochromatic rectangle has area at most $2^{20}$, but there are $2^{40}$ entries to cover.` }, { value: () => 40, say: "Each monochromatic rectangle can have area up to 2^n, not 1." }] },
       hints: [T`In a monochromatic rectangle every term is $+1$ or every term is $-1$, so the sum is $\pm|A||B|$.`, T`So $|A||B| \le 2^{20}$, while the matrix has $2^{40}$ entries.`],
@@ -188,7 +188,7 @@ export default {
     {
       id: "streaming",
       title: "Memory for a repeated element",
-      level: 3,
+      level: 2,
       prompt: () => T`A streaming algorithm makes $p$ passes over a stream of numbers from $\{1, \dots, n\}$ and decides whether any number appears twice. Disjointness needs $\Omega(n)$ bits of randomized communication. What does that say about the algorithm's memory $s$?`,
       answer: {
         type: "choice",
@@ -199,6 +199,51 @@ export default {
       hints: [T`Alice's set goes first in the stream and Bob's second. A repeat exists exactly when the sets intersect.`, T`Each pass, Alice hands the memory to Bob in the middle, and Bob hands it back at the end for the next pass.`],
       solution: () => T`Alice simulates the algorithm on her half and sends the memory, $s$ bits, to Bob, who continues. Each pass costs one transfer each way, except the last needs only one, so $p$ passes give a protocol with $(2p - 1)s$ bits. Disjointness then forces $(2p - 1)s = \Omega(n)$, so $s = \Omega(n/p)$. Sorting-based algorithms show this is tight up to log factors.`,
       takeaway: "p-pass streaming algorithms with s bits give (2p − 1)s-bit protocols, so disjointness forces s = Ω(n/p).",
+    },
+    {
+      id: "disjrank",
+      title: "The rank of disjointness",
+      level: 3,
+      gen: (r) => ({ n: r.pick([6, 10]) }),
+      prompt: (p) => T`The disjointness matrix for $${p.n}$-bit inputs has $M_{xy} = 1$ when $x$ and $y$ have no position where both are $1$, and $0$ otherwise. What is its rank over the reals?`,
+      answer: { type: "number", int: true, value: (p) => 2 ** p.n, traps: [{ value: (p) => p.n + 1, say: "The matrix has a product structure, one factor per coordinate." }] },
+      hints: [T`Disjointness is an AND over coordinates of "not both $1$". For one coordinate the matrix is $D = \begin{pmatrix}1 & 1\\ 1 & 0\end{pmatrix}$.`, T`So $M = D^{\otimes n}$, and the rank of a tensor product is the product of the ranks.`],
+      solution: (p) => T`$D$ has rank $2$, so $M = D^{\otimes ${p.n}}$ has rank $2^{${p.n}}$, full rank, and the rank bound gives $D(\mathrm{DISJ}_n) \ge n$. The same structure shows the fooling set $\{(x, \bar x)\}$ works. The randomized lower bound $\Omega(n)$ is much harder and needs information complexity or Razborov's corruption bound.`,
+      takeaway: "Disjointness is a tensor power of a 2×2 matrix of rank 2, so it has full rank.",
+      check: (p) => {
+        if (p.n > 6) return { value: 2 ** p.n, tol: 1e-9 };
+        const n = 2 ** p.n, A = Array.from({ length: n }, (_, x) => Array.from({ length: n }, (_, y) => +((x & y) === 0)));
+        let rk = 0;
+        for (let c = 0; c < n && rk < n; c++) {
+          let piv = -1;
+          for (let r2 = rk; r2 < n; r2++) if (Math.abs(A[r2][c]) > 1e-9) { piv = r2; break; }
+          if (piv < 0) continue;
+          [A[rk], A[piv]] = [A[piv], A[rk]];
+          for (let r2 = 0; r2 < n; r2++) if (r2 !== rk && A[r2][c]) { const f = A[r2][c] / A[rk][c]; for (let k = c; k < n; k++) A[r2][k] -= f * A[rk][k]; }
+          rk++;
+        }
+        return { value: rk, tol: 1e-9 };
+      },
+    },
+
+    {
+      id: "neq",
+      title: "Certifying that two strings differ",
+      level: 3,
+      prompt: () => T`The nondeterministic complexity of $f$ is $\log_2$ of the fewest rectangles, each containing only $1$s of $M_f$, that together cover every $1$ of $M_f$. For non-equality on $64$-bit strings, $f(x, y) = 1$ when $x \ne y$, what is it, rounded up to a whole number of bits?`,
+      answer: { type: "number", int: true, value: () => 7, traps: [{ value: () => 64, say: "That's equality. A certificate that two strings differ can be much shorter than one that they agree." }, { value: () => 6, say: "64 rectangles aren't enough. The sets of rectangles that contain each x must form an antichain." }] },
+      hints: [
+        T`A certificate can name a position $i$ where the strings differ, and the bit $x_i$. That gives the $128$ rectangles $\{x : x_i = b\}\times\{y : y_i \ne b\}$.`,
+        T`For the lower bound, let $S(x)$ be the set of rectangles whose row set contains $x$. Covering $(x, y)$ but never $(x, x)$ forces $S(x) \not\subseteq S(y)$ for $x \ne y$, so the $S(x)$ form an antichain of $2^{64}$ sets, and Sperner's theorem needs $\binom{k}{k/2} \ge 2^{64}$.`,
+      ],
+      solution: () => T`The position-and-bit cover uses $128 = 2^7$ rectangles. Sperner's theorem says at least $68$ are needed, since $\binom{66}{33} < 2^{64} \le \binom{68}{34}$, and $68$ is achievable by giving each string its own half-size subset of $[68]$. Either way the answer rounds up to $7$ bits, against $64$ for certifying equality. So nondeterministic communication can be exponentially smaller for a function than for its complement, and $D(f) = O(N^0(f)\,N^1(f))$ shows the two sides together pin down deterministic complexity.`,
+      takeaway: "Inequality has short certificates (log n bits). Equality doesn't (n bits).",
+      check: () => {
+        const lc = (k) => { let s = 0; for (let i = 1; i <= k; i++) s += Math.log2(i); return s; };
+        let k = 1;
+        while (lc(k) - lc(Math.floor(k / 2)) - lc(k - Math.floor(k / 2)) < 64) k++;
+        return { value: Math.ceil(Math.log2(k)), tol: 1e-9 };
+      },
     },
   ],
 };

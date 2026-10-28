@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
-import { drawGraph } from "../viz/graphs.js?v=016794c37b4b";
+import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { drawGraph } from "../viz/graphs.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -440,7 +440,7 @@ export default {
     {
       id: "branching",
       title: "Branching on a vertex",
-      level: 3,
+      level: 2,
       prompt: () => T`A branching algorithm for maximum independent set picks a vertex $v$ of degree at least $3$ and tries both cases. Either $v$ is left out, leaving $n - 1$ vertices, or $v$ is put in and its neighbours are deleted, leaving at most $n - 4$. So $T(n) = T(n - 1) + T(n - 4)$, and the running time is $O(c^n)$ for the largest root $c$ of $x^4 = x^3 + 1$. What is $c$, to two decimal places?`,
       answer: {
         type: "number", tol: 0.005,
@@ -453,6 +453,25 @@ export default {
       hints: [T`Plug $T(n) = c^n$ into the recurrence. $c^n = c^{n-1} + c^{n-4}$ gives $c^4 = c^3 + 1$.`, T`$c$ is between $1.3$ and $1.4$. At $1.38$, $c^4 \approx 3.63$ and $c^3 + 1 \approx 3.63$.`],
       solution: () => T`$c \approx 1.380$, so the algorithm runs in $O(1.381^n)$ time instead of $2^n$. Careful case analysis, called measure and conquer, gets maximum independent set down to about $1.2^n$. For years the exponential time hypothesis, that 3SAT needs $2^{\Omega(n)}$ time, was the reason to think only the base could improve, since by sparsification it would apply to independent set too. OpenAI announced a refutation of ETH in October 2026, still being checked, and even if it holds it doesn't directly give faster algorithms for independent set.`,
       takeaway: "A branching recurrence T(n) = Σ T(n − a_i) runs in c^n, where c is the largest root of 1 = Σ x^{−a_i}.",
+    },
+    {
+      id: "schoning",
+      title: "Schöning's random walk for 3SAT",
+      level: 3,
+      gen: (r) => ({ n: r.pick([20, 30, 40]) }),
+      prompt: (p) => T`Schöning's algorithm for 3SAT starts from a uniformly random assignment to $n$ variables and then runs a short random walk. Fix a satisfying assignment, and suppose the walk reaches it with probability $2^{-j}$ when the starting assignment differs from it in $j$ variables. For $n = ${p.n}$, what is the overall success probability of one try?`,
+      answer: {
+        type: "number", approx: true,
+        value: (p) => 0.75 ** p.n,
+        traps: [{ value: (p) => 2 ** (-p.n / 2), say: T`That's $2^{-\E[j]}$. The average of $2^{-j}$ is pulled up by the lucky starts close to the solution, so by Jensen it is larger.` }],
+      },
+      hints: [
+        T`$j$ counts the variables where a uniform assignment disagrees with the fixed one, so $j$ is a sum of $n$ independent fair bits.`,
+        T`For a sum of independent bits $b_i$, $\E[t^{j}] = \prod_i\E[t^{b_i}] = \big(\tfrac{1 + t}{2}\big)^n$. Take $t = \tfrac12$.`,
+      ],
+      solution: (p) => T`$\E[2^{-j}] = \big(\tfrac{1 + 1/2}{2}\big)^{${p.n}} = (3/4)^{${p.n}} \approx ${(0.75 ** p.n).toPrecision(3)}$. Repeating about $(4/3)^n$ times finds a solution with constant probability, so the algorithm runs in $O(1.334^n)$ time up to polynomial factors, against $2^n$ for brute force. Generating functions like $\E[t^j]$ are the clean way to average an exponential.`,
+      takeaway: "Averaging 2^{−j} over a binomial j gives (3/4)^n, so Schöning's algorithm runs in about (4/3)^n.",
+      check: (p) => { let s = 0, c = 1; for (let j = 0; j <= p.n; j++) { s += c * 2 ** -p.n * 2 ** -j; c = (c * (p.n - j)) / (j + 1); } return { value: s, tol: 1e-9 }; },
     },
   ],
 };

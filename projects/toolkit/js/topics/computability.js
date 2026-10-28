@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=016794c37b4b";
-import { controls, div } from "../widgets.js?v=016794c37b4b";
+import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { controls, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -340,7 +340,7 @@ export default {
     {
       id: "kolmogorov",
       title: "Most strings can't be compressed",
-      level: 3,
+      level: 2,
       prompt: () => T`Fix a programming language. At most what fraction of the $2^{100}$ binary strings of length $100$ have a program shorter than $90$ bits that prints them?`,
       answer: {
         type: "number", approx: true,
@@ -350,6 +350,33 @@ export default {
       hints: [T`There are at most $2^0 + 2^1 + \dots + 2^{89} = 2^{90} - 1$ programs shorter than $90$ bits.`, T`Each program prints at most one string.`],
       solution: () => T`At most $\frac{2^{90} - 1}{2^{100}} < 2^{-10} \approx 0.001$. So almost every string is incompressible, with Kolmogorov complexity close to its length, yet no algorithm can certify that a particular long string is incompressible, because Kolmogorov complexity is uncomputable. Incompressible strings make slick lower-bound proofs, for example that a one-tape Turing machine needs $\Omega(n^2)$ steps to recognize palindromes.`,
       takeaway: "Fewer than a 2^{−k} fraction of strings compress by k bits.",
+    },
+    {
+      id: "pcpdominoes",
+      title: "Solving a Post correspondence instance",
+      level: 3,
+      prompt: () => T`Post's correspondence problem is undecidable in general, but small instances can be solved by hand. There are four kinds of domino, each with a top and a bottom string, $\frac{b}{ca}$, $\frac{a}{ab}$, $\frac{ca}{a}$ and $\frac{abc}{c}$, and each may be used any number of times. A match is a sequence of dominoes whose top strings, written in order, spell the same string as their bottom strings. How many dominoes are in the shortest match?`,
+      answer: { type: "number", int: true, value: () => 5, traps: [{ value: () => 4, say: "Track how far the bottom row is ahead of the top. Every step is forced, so count them." }] },
+      hints: [
+        T`The first domino's top and bottom must agree as far as the shorter one goes. Only $\frac{a}{ab}$ works.`,
+        T`After $\frac{a}{ab}$ the bottom row is ahead by $b$, so the next top must start with $b$. Keep going, always matching what the bottom row has left over.`,
+      ],
+      solution: () => T`The moves are forced. Start with $\frac{a}{ab}$ (bottom ahead by $b$), then $\frac{b}{ca}$ (ahead by $ca$), then $\frac{ca}{a}$ (ahead by $a$), then $\frac{a}{ab}$ (ahead by $ab$), and $\frac{abc}{c}$ closes it, with both rows reading $abcaaabc$. That's $5$ dominoes. Undecidability means no algorithm can bound the search in general, and there are instances with only three or four dominoes whose shortest match uses more than a hundred.`,
+      takeaway: "Undecidable problems still have easy instances. What fails is any general bound on the search.",
+      check: () => {
+        const dom = [["b", "ca"], ["a", "ab"], ["ca", "a"], ["abc", "c"]];
+        let frontier = [["", ""]];
+        for (let len = 1; len <= 8; len++) {
+          const next = [];
+          for (const [t, b] of frontier) for (const [dt, db] of dom) {
+            const T2 = t + dt, B2 = b + db;
+            if (T2 === B2) return { value: len, tol: 1e-9 };
+            if (T2.startsWith(B2) || B2.startsWith(T2)) next.push([T2, B2]);
+          }
+          frontier = next;
+        }
+        return { value: NaN };
+      },
     },
   ],
 };

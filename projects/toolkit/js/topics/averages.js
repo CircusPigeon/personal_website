@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=016794c37b4b";
-import { fmt, fmtTex } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { rng as makeRng, normalPdf } from "../num.js?v=0c357d3dd2ff";
+import { fmt, fmtTex } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -301,8 +301,8 @@ export default {
     {
       id: "abtest",
       title: "Sizing an A/B test",
-      level: 3,
-      prompt: () => T`An A/B test compares a web page whose conversion rate is about $10\%$ with a variant. Each version is shown to $n$ users, and you want the standard error of the difference between the two conversion rates to be at most half a percentage point, $0.005$. How large must $n$ be?`,
+      level: 2,
+      prompt: () => T`An A/B test compares a web page with a variant, and both convert about $10\%$ of visitors. Each version is shown to its own $n$ users, independently, and you want the standard error of the difference between the two conversion rates to be at most half a percentage point, $0.005$. How large must $n$ be?`,
       answer: {
         type: "number", approx: true,
         value: () => 7200,
@@ -315,6 +315,35 @@ export default {
       solution: () => T`$n \ge \frac{2\cdot0.1\cdot0.9}{0.005^2} = \frac{0.18}{0.000025} = 7{,}200$ per version. That is what it takes to detect a one-point lift at two standard errors. Halving the lift you want to detect quadruples $n$, which is why most A/B tests are underpowered.`,
       takeaway: "A difference of two averages has twice the variance of one.",
       check: () => ({ value: (2 * 0.1 * 0.9) / 0.005 ** 2, tol: 1e-9 }),
+    },
+    {
+      id: "median",
+      title: "The median against the mean",
+      level: 3,
+      prompt: () => T`For normally distributed data, both the sample mean and the sample median estimate the centre. For large $n$, how many times as many samples does the median need to be as precise as the mean?`,
+      answer: {
+        type: "number",
+        value: () => Math.PI / 2,
+        traps: [{ value: () => 1, say: "For normal data the median is noticeably less efficient than the mean." }, { value: () => Math.sqrt(Math.PI / 2), say: "That's the ratio of standard deviations. Sample sizes scale with variances." }],
+      },
+      hints: [
+        T`For large $n$ the sample median has variance about $\frac{1}{4nf(m)^2}$, where $f(m)$ is the density at the median.`,
+        T`For $N(0, \sigma^2)$, $f(0) = \frac{1}{\sigma\sqrt{2\pi}}$, so the median's variance is $\frac{\pi\sigma^2}{2n}$.`,
+      ],
+      solution: () => T`The median's variance is $\frac{\pi}{2}\cdot\frac{\sigma^2}{n}$, so it needs $\frac\pi2 \approx 1.57$ times as many samples. The trade can still be worth it. For heavy-tailed data such as the Cauchy distribution the mean doesn't converge at all, while the median keeps its $\frac1{\sqrt n}$ rate, which is why robust statistics prefer medians.`,
+      takeaway: "For normal data the median needs π/2 times as many samples as the mean.",
+      check: (p, r) => {
+        const n = 201, m = 20000;
+        let vm = 0, vd = 0;
+        const xs = new Array(n);
+        for (let t = 0; t < m; t++) {
+          let s = 0;
+          for (let i = 0; i < n; i++) { xs[i] = r.normal(); s += xs[i]; }
+          xs.sort((a, b) => a - b);
+          vm += (s / n) ** 2; vd += xs[(n - 1) / 2] ** 2;
+        }
+        return { value: vd / vm, tol: 0.06 };
+      },
     },
   ],
 };

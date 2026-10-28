@@ -1,9 +1,9 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, stats, div, animate } from "../widgets.js?v=016794c37b4b";
-import { GRAPHS, drawGraph } from "../viz/graphs.js?v=016794c37b4b";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, stats, div, animate } from "../widgets.js?v=0c357d3dd2ff";
+import { GRAPHS, drawGraph } from "../viz/graphs.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -358,62 +358,81 @@ export default {
     },
 
     {
-      id: "last-vertex",
-      title: "The last vertex on the cycle",
+      id: "cover-cycle",
+      title: "Cover time of the cycle",
       level: 3,
       gen: (r) => ({ n: r.pick([6, 10, 20]) }),
-      prompt: (p) => T`A random walk starts at vertex $0$ of the cycle $C_{${p.n}}$ and runs until every vertex has been visited. What is the probability that vertex $1$, a neighbour of the start, is the last vertex visited?`,
-      answer: { type: "number", tol: 0.002, value: (p) => 1 / (p.n - 1), traps: [{ value: () => 0, say: "It's adjacent, but the walk might go the other way round first." }] },
+      prompt: (p) => T`A random walk starts at vertex $0$ of the cycle $C_{${p.n}}$ and moves to a uniformly random neighbour at each step. What is the expected number of steps until every vertex has been visited?`,
+      answer: {
+        type: "number", tol: 0.002,
+        value: (p) => (p.n * (p.n - 1)) / 2,
+        traps: [
+          { value: (p) => p.n * p.n, say: "Right order of growth, but too big. Track the visited arc as it grows one vertex at a time." },
+          { value: (p) => (p.n - 1) * harmonic(p.n - 1), say: "That's the complete graph, where every unvisited vertex is one step away." },
+        ],
+      },
       hints: [
-        T`For vertex $k$ to be last, the walk must reach one of $k$'s neighbours, then go all the way around to the other neighbour before stepping on $k$.`,
-        T`Here the walk starts at vertex $0$, which is already a neighbour of vertex $1$.`,
-        T`It is gambler's ruin. From one neighbour of $k$, reaching the other neighbour (distance $n - 2$ the long way) before $k$ (distance $1$) has probability $\frac{1}{n-1}$.`,
+        T`The visited vertices always form an arc, and the walk is at one end of it when the arc grows.`,
+        T`With $j$ vertices visited, reaching a new one is gambler's ruin on an interval of $j + 1$ edges, starting $1$ step from one end and $j$ from the other.`,
+        T`Gambler's ruin from $a$ on $[0, N]$ takes $a(N - a)$ steps on average, so this stage takes $1\cdot j = j$ steps. Add up over $j = 1, \dots, n - 1$.`,
       ],
-      solution: (p) => T`Fix $k \ne 0$. At the first moment the walk reaches a neighbour of $k$ (on either side), $k$ hasn't been visited. Now $k$ is last exactly when the walk reaches $k$'s other neighbour before $k$, which is gambler's ruin on a path of length $n - 1$ starting at distance $1$, with probability $\frac{1}{n-1}$. This doesn't depend on $k$, so every vertex is equally likely to be the last, including the start's immediate neighbours, with probability $\frac1{${p.n - 1}}$.`,
+      solution: (p) => T`When $j$ vertices are visited they form an arc, and the walk stands at an end of it. The next new vertex is one of the two vertices just beyond the ends, so the time to reach one is gambler's ruin starting $1$ from one barrier and $j$ from the other, which takes $1\cdot j = j$ steps on average. Summing over $j = 1, \dots, n - 1$ gives $\frac{n(n-1)}{2} = ${(p.n * (p.n - 1)) / 2}$. The cover time grows like $n^2$, because a walk needs about $k^2$ steps to wander distance $k$.`,
+      takeaway: T`The cover time of $C_n$ is $n(n-1)/2$, from gambler's ruin on a growing arc.`,
       check: (p, r) => {
-        let hit = 0;
-        const trials = 8000;
+        let tot = 0;
+        const trials = 6000;
         for (let t = 0; t < trials; t++) {
           const seen = new Uint8Array(p.n);
           seen[0] = 1;
-          let x = 0, cnt = 1, last = 0;
-          while (cnt < p.n) { x = (x + (r() < 0.5 ? 1 : p.n - 1)) % p.n; if (!seen[x]) { seen[x] = 1; cnt++; last = x; } }
-          if (last === 1) hit++;
+          let x = 0, cnt = 1, steps = 0;
+          while (cnt < p.n) { x = (x + (r() < 0.5 ? 1 : p.n - 1)) % p.n; steps++; if (!seen[x]) { seen[x] = 1; cnt++; } }
+          tot += steps;
         }
-        return { value: hit / trials, abs: 0.02 };
+        return { value: tot / trials, tol: 0.04 };
       },
-      visual: (el, p) => {
-        const r = makeRng(9), counts = new Array(p.n).fill(0), M = 4000;
-        for (let t = 0; t < M; t++) {
-          const seen = new Uint8Array(p.n);
-          seen[0] = 1;
-          let x = 0, cnt = 1, last = 0;
-          while (cnt < p.n) { x = (x + (r() < 0.5 ? 1 : p.n - 1)) % p.n; if (!seen[x]) { seen[x] = 1; cnt++; last = x; } }
-          counts[last]++;
-        }
-        chart(el, {
-          height: 200,
-          x: { min: 0.4, max: p.n - 0.4, int: true, label: "last new vertex (the walk starts at 0)", name: "vertex" },
-          y: { min: 0, max: (Math.max(...counts) / M) * 1.3, label: "fraction of 4,000 walks" },
-          series: [{ label: "simulated", color: "var(--s1)", type: "bars", step: 1, data: counts.map((c, i) => [i, c / M]).slice(1) }],
-          marks: [{ type: "hline", y: 1 / (p.n - 1), label: "1/(n − 1)", color: "var(--s2)" }],
-        });
-      },
-      takeaway: T`On a cycle, the last vertex covered is uniform over the other $n - 1$ vertices.`,
       followups: [
         {
-          id: "cover-cycle",
-          title: "Cover time of the cycle",
-          teaser: "How long does covering take?",
+          id: "last-vertex",
+          title: "The last vertex on the cycle",
+          teaser: "Which vertex is visited last?",
           level: 2,
-          prompt: (p) => T`What is the expected number of steps to visit every vertex of $C_{${p.n}}$?`,
-          answer: { type: "number", tol: 0.002, value: (p) => (p.n * (p.n - 1)) / 2 },
+          prompt: (p) => T`Same walk on $C_{${p.n}}$, starting at $0$. What is the probability that vertex $1$, a neighbour of the start, is the last vertex to be visited?`,
+          answer: { type: "number", tol: 0.002, value: (p) => 1 / (p.n - 1), traps: [{ value: () => 0, say: "It's adjacent, but the walk might go the other way round first." }] },
           hints: [
-            T`When $j$ vertices have been visited they form an arc, and the walk sits at one end of it. Reaching a new vertex is gambler's ruin on an interval of length $j + 1$, starting $1$ from the end.`,
-            T`Gambler's ruin from $1$ on $[0, j+1]$ takes $1\cdot j$ steps on average. Add these up for $j = 1, \dots, n - 1$.`,
+            T`For vertex $k$ to be last, the walk must reach one of $k$'s neighbours, then go all the way around to the other neighbour before stepping on $k$.`,
+            T`From one neighbour of $k$, reaching the other neighbour the long way, $n - 2$ steps, before $k$, $1$ step, is gambler's ruin with probability $\frac{1}{n-1}$.`,
           ],
-          solution: (p) => T`Going from $j$ to $j+1$ visited vertices takes $1\cdot j = j$ expected steps, by the gambler's ruin duration $k(N-k)$ with $k = 1$ and $N = j + 1$. Summing over $j = 1, \dots, n-1$ gives $\frac{n(n-1)}{2} = ${(p.n * (p.n - 1)) / 2}$.`,
-          takeaway: T`The cover time of $C_n$ is $n(n-1)/2$.`,
+          solution: (p) => T`Fix $k \ne 0$. At the first moment the walk reaches a neighbour of $k$, $k$ hasn't been visited. Now $k$ is last exactly when the walk reaches $k$'s other neighbour before $k$, which is gambler's ruin with probability $\frac{1}{n-1}$. This doesn't depend on $k$, so every vertex other than the start is equally likely to be last, even its immediate neighbours, with probability $\frac1{${p.n - 1}}$.`,
+          check: (p, r) => {
+            let hit = 0;
+            const trials = 8000;
+            for (let t = 0; t < trials; t++) {
+              const seen = new Uint8Array(p.n);
+              seen[0] = 1;
+              let x = 0, cnt = 1, last = 0;
+              while (cnt < p.n) { x = (x + (r() < 0.5 ? 1 : p.n - 1)) % p.n; if (!seen[x]) { seen[x] = 1; cnt++; last = x; } }
+              if (last === 1) hit++;
+            }
+            return { value: hit / trials, abs: 0.02 };
+          },
+          visual: (el, p) => {
+            const r = makeRng(9), counts = new Array(p.n).fill(0), M = 4000;
+            for (let t = 0; t < M; t++) {
+              const seen = new Uint8Array(p.n);
+              seen[0] = 1;
+              let x = 0, cnt = 1, last = 0;
+              while (cnt < p.n) { x = (x + (r() < 0.5 ? 1 : p.n - 1)) % p.n; if (!seen[x]) { seen[x] = 1; cnt++; last = x; } }
+              counts[last]++;
+            }
+            chart(el, {
+              height: 200,
+              x: { min: 0.4, max: p.n - 0.4, int: true, label: "last new vertex (the walk starts at 0)", name: "vertex" },
+              y: { min: 0, max: (Math.max(...counts) / M) * 1.3, label: "fraction of 4,000 walks" },
+              series: [{ label: "simulated", color: "var(--s1)", type: "bars", step: 1, data: counts.map((c, i) => [i, c / M]).slice(1) }],
+              marks: [{ type: "hline", y: 1 / (p.n - 1), label: "1/(n − 1)", color: "var(--s2)" }],
+            });
+          },
+          takeaway: T`On a cycle, the last vertex covered is uniform over the other $n - 1$ vertices.`,
         },
         {
           id: "cover-complete",

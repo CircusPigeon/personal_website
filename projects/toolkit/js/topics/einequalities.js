@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=016794c37b4b";
-import { pow10, fromLog10 } from "../viz/tails.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, div } from "../widgets.js?v=016794c37b4b";
+import { choose, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { pow10, fromLog10 } from "../viz/tails.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -178,7 +178,7 @@ export default {
     {
       id: "secretary",
       title: "The secretary problem",
-      level: 3,
+      level: 2,
       prompt: () => T`$n$ candidates arrive in random order. You see their relative ranks and must hire or reject each on the spot. The strategy is to reject the first $r$ candidates, then hire the first one better than all of them. With $r = xn$, the success probability is about $x\ln(1/x)$ for large $n$. What is the best possible success probability as $n \to \infty$?`,
       answer: { type: "number", approx: true, tol: 0.003, value: () => 1 / Math.E },
       hints: [
@@ -212,19 +212,22 @@ export default {
     },
 
     {
-      id: "mantel",
-      title: "Triangle-free graphs",
+      id: "ramseylower",
+      title: "A lower bound for Ramsey numbers",
       level: 2,
-      gen: (r) => ({ n: r.pick([10, 100, 1000]) }),
-      prompt: (p) => T`What is the maximum number of edges in a triangle-free graph on $${p.n}$ vertices?`,
-      answer: { type: "number", int: true, value: (p) => Math.floor((p.n * p.n) / 4) },
+      gen: (r) => ({ k: r.pick([10, 20]) }),
+      prompt: (p) => T`Colour each edge of $K_n$ red or blue by a fair coin. The expected number of $${p.k}$-cliques with all edges one colour is $\binom n{${p.k}}2^{1 - \binom{${p.k}}{2}}$, and if that is below $1$, some colouring has none, so the Ramsey number $R(${p.k}, ${p.k})$ is larger than $n$. Using $\binom nk \le \big(\frac{en}{k}\big)^k$, about how large can $n$ be?`,
+      answer: {
+        type: "number", approx: true,
+        value: (p) => (p.k / Math.E) * 2 ** ((choose(p.k, 2) - 1) / p.k),
+        traps: [{ value: (p) => 2 ** (p.k / 2), say: T`That's the usual rough form $2^{k/2}$. Keep the $\frac ek$ from the binomial bound.` }],
+      },
       hints: [
-        T`In a triangle-free graph, adjacent vertices $u, v$ have no common neighbour, so $d(u) + d(v) \le n$.`,
-        T`Sum $d(u) + d(v) \le n$ over all $m$ edges. Each vertex $v$ appears $d(v)$ times, so the left side is $\sum_v d(v)^2$.`,
-        T`That gives $\sum_v d(v)^2 \le mn$. Cauchy–Schwarz gives $\sum_v d(v)^2 \ge (2m)^2/n$. Combine the two.`,
+        T`You need $\big(\frac{en}{k}\big)^k2^{1 - \binom k2} < 1$, which says $\frac{en}{k} < 2^{(\binom k2 - 1)/k}$.`,
+        (p) => T`Here $\binom{${p.k}}{2} = ${choose(p.k, 2)}$, so the exponent is $\frac{${choose(p.k, 2) - 1}}{${p.k}} = ${(choose(p.k, 2) - 1) / p.k}$.`,
       ],
-      solution: (p) => T`Summing $d(u) + d(v) \le n$ over the $m$ edges gives $\sum_v d(v)^2 \le mn$. Cauchy–Schwarz gives $\sum_v d(v)^2 \ge \frac{(\sum_v d(v))^2}{n} = \frac{4m^2}{n}$. So $\frac{4m^2}{n} \le mn$, which means $m \le n^2/4 = ${N(Math.floor((p.n * p.n) / 4))}$. The complete bipartite graph $K_{n/2,n/2}$ achieves it, and this is Mantel's theorem.`,
-      takeaway: "Cauchy–Schwarz on the degree sequence is the basic move of extremal graph theory.",
+      solution: (p) => T`$n < \frac{${p.k}}{e}\,2^{${(choose(p.k, 2) - 1) / p.k}} \approx ${N((p.k / Math.E) * 2 ** ((choose(p.k, 2) - 1) / p.k), 3)}$, so $R(${p.k}, ${p.k})$ is larger than about $${N((p.k / Math.E) * 2 ** ((choose(p.k, 2) - 1) / p.k), 3)}$. This is Erdős's 1947 argument, and in general it gives $R(k, k) > \frac{k}{e\sqrt2}2^{k/2}$. Nobody has found an explicit colouring that does as well, and the upper bound $4^k$ was only improved to $(4 - \eps)^k$ in 2023, by Campos, Griffiths, Morris and Sahasrabudhe.`,
+      takeaway: T`$\binom nk \le (en/k)^k$ turns a union bound over $k$-sets into an explicit number.`,
       followups: [
         {
           id: "cherries",

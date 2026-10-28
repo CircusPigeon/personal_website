@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=016794c37b4b";
-import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
+import { fmt } from "../format.js?v=0c357d3dd2ff";
+import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -305,7 +305,7 @@ export default {
     {
       id: "oddcycle",
       title: "Fractional matchings on an odd cycle",
-      level: 3,
+      level: 2,
       gen: (r) => ({ n: r.pick([5, 7, 9]) }),
       prompt: (p) => T`The matching LP maximizes $\sum_ex_e$ subject to $\sum_{e\ni v}x_e \le 1$ at every vertex $v$ and $x \ge 0$. What is its optimum on the cycle $C_{${p.n}}$?`,
       answer: {
@@ -316,6 +316,24 @@ export default {
       hints: [T`Each vertex is in two edges. Try $x_e = \tfrac12$ on every edge.`, T`Adding up all the vertex constraints counts each edge twice, so $2\sum_ex_e \le n$.`],
       solution: (p) => T`$x_e = \tfrac12$ everywhere is feasible with value $\frac{${p.n}}{2}$, and summing the vertex constraints shows nothing does better. The largest matching has only $${(p.n - 1) / 2}$ edges, so the LP has a fractional optimum. Edmonds' blossom inequalities $\sum_{e\subseteq S}x_e \le \frac{|S| - 1}{2}$ for odd sets $S$ cut off exactly these points, and with them the matching LP has integral optima. For bipartite graphs, which have no odd cycles, the plain LP is already integral.`,
       takeaway: "Odd cycles are what make the plain matching LP fractional.",
+    },
+    {
+      id: "fracchrom",
+      title: "Colouring an odd cycle fractionally",
+      level: 3,
+      gen: (r) => ({ n: r.pick([5, 7, 9]) }),
+      prompt: (p) => T`The fractional chromatic number of a graph is the optimum of the LP that puts weight $x_I \ge 0$ on each independent set $I$, requires $\sum_{I\ni v}x_I \ge 1$ at every vertex $v$, and minimizes $\sum_Ix_I$. What is it for the cycle $C_{${p.n}}$?`,
+      answer: {
+        type: "number",
+        value: (p) => (2 * p.n) / (p.n - 1),
+        traps: [{ value: () => 3, say: "That's the chromatic number. The LP can split colours." }, { value: () => 2, say: "An odd cycle can't be covered by two independent sets, even fractionally." }],
+      },
+      hints: [
+        (p) => T`Every independent set of $C_{${p.n}}$ has at most $${(p.n - 1) / 2}$ vertices. Summing the vertex constraints gives $\sum_Ix_I|I| \ge ${p.n}$.`,
+        T`For the matching upper bound, put equal weight on the largest independent sets. By symmetry each vertex is in the same number of them.`,
+      ],
+      solution: (p) => T`The lower bound is $\sum_Ix_I \ge \frac{${p.n}}{(n - 1)/2} = \frac{${2 * p.n}}{${p.n - 1}}$. There are $${p.n}$ independent sets of size $${(p.n - 1) / 2}$, each vertex lies in $${(p.n - 1) / 2}$ of them, and weight $\frac{2}{${p.n - 1}}$ on each covers every vertex exactly, so the optimum is $\frac{${2 * p.n}}{${p.n - 1}} \approx ${((2 * p.n) / (p.n - 1)).toFixed(3)}$. The dual LP is the fractional clique number, and for vertex-transitive graphs like cycles the answer is always $n/\alpha$.`,
+      takeaway: "Odd cycles have fractional chromatic number 2n/(n − 1), strictly between 2 and 3.",
     },
   ],
 };

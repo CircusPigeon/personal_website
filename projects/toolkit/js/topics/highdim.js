@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, div } from "../widgets.js?v=016794c37b4b";
+import { lgamma, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -321,7 +321,7 @@ export default {
     {
       id: "ballvol",
       title: "The biggest unit ball",
-      level: 3,
+      level: 2,
       prompt: () => T`The unit ball in $\R^d$ has volume $V_d = \frac{\pi^{d/2}}{\Gamma(d/2 + 1)}$, so $V_1 = 2$, $V_2 = \pi$ and $V_3 = \frac43\pi$. For which dimension $d$ is the volume largest?`,
       answer: {
         type: "number", int: true,
@@ -331,6 +331,29 @@ export default {
       hints: [T`Use $V_d = \frac{2\pi}{d}V_{d-2}$.`, T`The factor $\frac{2\pi}{d}$ is above $1$ while $d \le 6$, so the even and odd sequences grow up to $V_6$ and $V_5$. Compare those two.`],
       solution: () => T`$V_4 = \pi^2/2 \approx 4.93$, $V_5 = 8\pi^2/15 \approx 5.26$ and $V_6 = \pi^3/6 \approx 5.17$, so the peak is at $d = 5$. After that $V_d$ falls to $0$ faster than exponentially, because the unit cube's corners, at distance $\sqrt d/2$, run far outside the ball. The peak itself is an accident of the unit radius. For radius $r$ it moves to about $2\pi r^2$.`,
       takeaway: "Unit-ball volume peaks at d = 5 and then vanishes superexponentially.",
+    },
+    {
+      id: "cubedist",
+      title: "How far apart are two random points?",
+      level: 3,
+      prompt: () => T`Two independent uniform random points lie in the cube $[0, 1]^d$ with $d = 10^4$. Their distance is close to $\sqrt{d/6} \approx 40.8$. About what is its standard deviation?`,
+      answer: {
+        type: "number", approx: true, tol: 0.05,
+        value: () => Math.sqrt(7 / 120),
+        traps: [{ value: () => 1 / Math.sqrt(6), say: "That's the typical gap in one coordinate. The distance concentrates much more tightly than that." }, { value: () => 40.8 / 100, say: "Standard deviations don't simply scale with the mean here. Use the delta method." }],
+      },
+      hints: [
+        T`The squared distance $S = \sum_i(x_i - y_i)^2$ is a sum of $d$ independent terms, each with mean $\frac16$ and variance $\E[(x - y)^4] - \frac1{36} = \frac{1}{15} - \frac1{36} = \frac{7}{180}$.`,
+        T`The distance is $\sqrt S$, and a small change in $S$ changes $\sqrt S$ by about $\frac{1}{2\sqrt{\E[S]}}$ times as much.`,
+      ],
+      solution: () => T`$S$ has standard deviation $\sqrt{7d/180}$, so the distance has standard deviation about $\frac{\sqrt{7d/180}}{2\sqrt{d/6}} = \sqrt{\frac{7}{120}} \approx 0.24$, whatever $d$ is. In $10{,}000$ dimensions almost every pair of random points is $40.8 \pm 0.24$ apart, so the nearest and farthest neighbours are almost equally far, which is why exact nearest-neighbour search degrades in high dimension.`,
+      takeaway: "Distances between random points concentrate with constant spread, while the mean grows like √d.",
+      check: (p, r) => {
+        const d = 10000, m = 2500;
+        let s = 0, s2 = 0;
+        for (let t = 0; t < m; t++) { let q = 0; for (let i = 0; i < d; i++) { const z = r() - r(); q += z * z; } const dist = Math.sqrt(q); s += dist; s2 += dist * dist; }
+        return { value: Math.sqrt(s2 / m - (s / m) ** 2), tol: 0.08 };
+      },
     },
   ],
 };

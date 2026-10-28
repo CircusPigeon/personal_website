@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { div } from "../widgets.js?v=016794c37b4b";
+import { harmonic, lfact, logChoose } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { div } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -431,7 +431,7 @@ export default {
     {
       id: "stack",
       title: "Stacking blocks over the edge",
-      level: 3,
+      level: 2,
       gen: (r) => ({ over: r.pick([2, 3]) }),
       prompt: (p) => T`Stacking identical blocks of length $1$, one per level, the best overhang with $n$ blocks is $\frac12 H_n$ (block $k$ from the top sticks out $\frac{1}{2k}$ beyond the one below). How many blocks do you need for an overhang of $${p.over}$ block lengths? Use $H_n \approx \ln n + 0.577$. Being off by a couple is fine.`,
       answer: { type: "number", approx: true, int: true, slack: 2, value: (p) => { let n = 0, h = 0; while (h < 2 * p.over) { n++; h += 1 / n; } return n; } },
@@ -499,6 +499,21 @@ export default {
           takeaway: T`$\log^* n \le 5$ for all practical $n$.`,
         },
       ],
+    },
+    {
+      id: "quasipoly",
+      title: "Two quasi-polynomials",
+      level: 3,
+      prompt: () => T`How do $n^{\log_2\log_2 n}$ and $(\log_2 n)^{\log_2 n}$ compare as $n \to \infty$?`,
+      answer: {
+        type: "choice",
+        options: () => ["They are equal for every n", "The first grows faster", "The second grows faster", "They differ by a constant factor but aren't equal"],
+        correct: () => 0,
+        why: [null, T`Take $\log_2$ of both.`, T`Take $\log_2$ of both. The exponents look different but aren't.`, "Check the logarithms exactly. There's no constant left over."],
+      },
+      hints: [T`$\log_2\big(n^{\log_2\log_2 n}\big) = \log_2\log_2 n\cdot\log_2 n$. What is $\log_2\big((\log_2 n)^{\log_2 n}\big)$?`],
+      solution: () => T`Both have logarithm $\log_2 n\cdot\log_2\log_2 n$, so they are the same function, $2^{\log n\log\log n}$. It grows faster than every polynomial and slower than $2^{n^\eps}$ for every $\eps > 0$, which is the quasi-polynomial range where Babai's graph isomorphism algorithm runs.`,
+      takeaway: "Swap base and exponent with a^{log b} = b^{log a}. It makes many growth rates coincide.",
     },
   ],
 };

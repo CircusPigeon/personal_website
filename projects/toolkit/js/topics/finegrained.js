@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { controls, stats } from "../widgets.js?v=016794c37b4b";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 // dimension at which N random vectors per side (each coordinate 1 with probability 1/2) expect one orthogonal pair
@@ -162,12 +162,23 @@ export default {
     {
       id: "clique",
       title: "Finding a 6-clique",
-      level: 3,
+      level: 2,
       prompt: () => T`Nešetřil and Poljak find a $6$-clique in an $n$-vertex graph by building a new graph whose vertices are the edges of the original, joining two of them when their four endpoints are distinct and form a $4$-clique. A triangle in the new graph is a $6$-clique in the original, and fast matrix multiplication finds a triangle in an $m$-vertex graph in $m^\omega$ time, with $\omega \approx 2.37$. What is the exponent of $n$ in the running time?`,
       answer: { type: "number", approx: true, value: () => 2 * 2.37, traps: [{ value: () => 2.37, say: T`The new graph has up to $n^2$ vertices, so $m^\omega = n^{2\omega}$.` }, { value: () => 6, say: "That's brute force over all 6-tuples." }] },
       hints: [T`A $6$-clique is a triangle of three disjoint edges that are pairwise fully joined.`, T`The new graph has $m \le n^2$ vertices.`],
       solution: () => T`$m^\omega \le (n^2)^\omega = n^{2\omega} \approx n^{4.74}$, against $n^6$ for brute force. In general a $3t$-clique takes $n^{t\omega}$ time, and no better exponent is known. The $k$-clique hypothesis says none exists. The 2026 paper on 3SUM and APSP refuted a different, zero-weight version of $k$-clique, not this one.`,
       takeaway: "k-clique reduces to triangle detection on n^{k/3} vertices, giving n^{ωk/3}.",
+    },
+    {
+      id: "lowdim",
+      title: "Small dimension is easy",
+      level: 3,
+      gen: (r) => ({ lg: r.pick([20, 30]) }),
+      prompt: (p) => T`Orthogonal vectors is only conjectured to be hard when $d$ is at least about $c\log N$. Take $N = 2^{${p.lg}}$ vectors per side. If you first remove duplicate vectors and then compare every remaining pair, what is the largest dimension $d$ for which the number of pairs you compare is guaranteed to be at most $N^{1.5}$?`,
+      answer: { type: "number", int: true, value: (p) => Math.floor(0.75 * p.lg), traps: [{ value: (p) => Math.floor(1.5 * p.lg), say: T`Count distinct pairs. Each side has at most $2^d$ distinct vectors, so there are up to $4^d$ pairs, not $2^d$.` }] },
+      hints: [T`In $d$ dimensions there are only $2^d$ distinct $0/1$ vectors, so each side has at most $2^d$ after removing duplicates.`, (p) => T`So at most $4^d$ pairs remain. You need $4^d \le N^{1.5} = 2^{${1.5 * p.lg}}$.`],
+      solution: (p) => T`$4^d = 2^{2d} \le 2^{${1.5 * p.lg}}$ means $d \le ${0.75 * p.lg}$, so the largest is $d = ${Math.floor(0.75 * p.lg)}$. With a subset-sum table over all $2^d$ masks you can do even better, $O(N d + 2^dd)$ time, which is near-linear when $d \le \log_2 N$. That's why the hypothesis needs $d = c\log N$ with $c$ large. The best known algorithms then run in $N^{2 - 1/O(\log c)}$, slowly approaching quadratic as $c$ grows.`,
+      takeaway: "OV is easy when d is below about log N, so its hardness lives at d = c log N.",
     },
   ],
 };

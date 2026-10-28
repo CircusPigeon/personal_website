@@ -1,9 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=016794c37b4b";
-import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
-import { chart } from "../plot.js?v=016794c37b4b";
-import { curves, pairedBars } from "../viz/pics.js?v=016794c37b4b";
-import { controls, stats } from "../widgets.js?v=016794c37b4b";
-import { pow10, fromLog10 } from "../viz/tails.js?v=016794c37b4b";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
+import { chart } from "../plot.js?v=0c357d3dd2ff";
+import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
+import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { pow10, fromLog10 } from "../viz/tails.js?v=0c357d3dd2ff";
 
 const T = String.raw;
 
@@ -621,8 +621,8 @@ export default {
     {
       id: "triple",
       title: "Three people, one birthday",
-      level: 3,
-      prompt: () => T`People have independent uniform birthdays among $365$ days. With how many people does the expected number of triples sharing a birthday reach $1$?`,
+      level: 2,
+      prompt: () => T`People have independent uniform birthdays among $365$ days. With how many people does the expected number of triples of people who all share one birthday reach $1$?`,
       answer: {
         type: "number", approx: true,
         value: () => { let k = 3; while ((k * (k - 1) * (k - 2)) / 6 / 365 ** 2 < 1) k += 0.01; return k; },
@@ -631,6 +631,24 @@ export default {
       hints: [T`A given triple shares a birthday with probability $\frac{1}{365^2}$.`, T`So you need $\binom k3 \approx \frac{k^3}{6} = 365^2$.`],
       solution: () => T`$k \approx (6\cdot365^2)^{1/3} \approx 93$, or about $94$ solving $\binom k3 = 365^2$ exactly, compared with about $28$ for pairs. In general $j$-way collisions among $k$ throws into $N$ bins start when $k \approx N^{1 - 1/j}$, which is why multicollisions in hash functions cost much more than collisions.`,
       takeaway: "j-way collisions in N bins appear around N^{1 − 1/j} throws.",
+    },
+    {
+      id: "chainsquares",
+      title: "Squared chain lengths",
+      level: 3,
+      gen: (r) => ({ n: r.pick([1000, 1000000]) }),
+      prompt: (p) => T`You hash $n = ${N(p.n)}$ keys into $n$ buckets with an ideal random hash function. Let $L_i$ be the number of keys in bucket $i$. What is $\E\big[\sum_iL_i^2\big]$?`,
+      answer: { type: "number", int: true, value: (p) => 2 * p.n - 1, traps: [{ value: (p) => p.n, say: "Each bucket holds one key on average, but squaring weights the crowded buckets more." }] },
+      hints: [T`$\sum_iL_i^2$ counts ordered pairs of keys, a key with itself included, that land in the same bucket.`, T`There are $n$ pairs of a key with itself, and $n(n - 1)$ ordered pairs of distinct keys, each colliding with probability $\frac1n$.`],
+      solution: (p) => T`$n + n(n - 1)\cdot\frac1n = 2n - 1 = ${N(2 * p.n - 1)}$. This is what FKS perfect hashing pays. It stores bucket $i$ in a collision-free table of size $L_i^2$, so the expected total space is under $2n$, and by Markov a random first-level hash keeps it under $4n$ with probability at least $\tfrac12$.`,
+      takeaway: "Σ Lᵢ² counts colliding ordered pairs, so its expectation is 2n − 1.",
+      check: (p, r) => {
+        if (p.n > 1000) return { value: 2 * p.n - 1, tol: 1e-9 };
+        let tot = 0;
+        const m = 3000, L = new Int32Array(p.n);
+        for (let t = 0; t < m; t++) { L.fill(0); for (let k = 0; k < p.n; k++) L[Math.floor(r() * p.n)]++; let s = 0; for (let i = 0; i < p.n; i++) s += L[i] * L[i]; tot += s; }
+        return { value: tot / m, tol: 0.01 };
+      },
     },
   ],
 };
