@@ -1,6 +1,6 @@
 // Shorthands for the small charts that accompany solutions.
 
-import { chart } from "../plot.js?v=3e4bb514ef9f";
+import { chart } from "../plot.js?v=016794c37b4b";
 
 // Plot functions of x. fns: [{ label, color, f, dash, width }]; x: { min, max, log, label, int, step }
 export function curves(el, { fns, x, y, marks = [], height = 220, n = 240, legend }) {

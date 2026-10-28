@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=3e4bb514ef9f";
-import { chart } from "../plot.js?v=3e4bb514ef9f";
-import { curves } from "../viz/pics.js?v=3e4bb514ef9f";
-import { controls, stats, div } from "../widgets.js?v=3e4bb514ef9f";
+import { fmtTex as N, fmt } from "../format.js?v=016794c37b4b";
+import { chart } from "../plot.js?v=016794c37b4b";
+import { curves } from "../viz/pics.js?v=016794c37b4b";
+import { controls, stats, div } from "../widgets.js?v=016794c37b4b";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
