@@ -10,6 +10,7 @@ export const MACROS = {
   "\\R": "\\mathbb{R}",
   "\\N": "\\mathbb{N}",
   "\\Z": "\\mathbb{Z}",
+  "\\C": "\\mathbb{C}",
   "\\F": "\\mathbb{F}",
   "\\Bin": "\\operatorname{Bin}",
   "\\Poi": "\\operatorname{Poi}",

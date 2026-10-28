@@ -1,10 +1,10 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=be4c49ae5fd0";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=be4c49ae5fd0";
-import { tex, escapeHtml } from "./tex.js?v=be4c49ae5fd0";
-import { store, progress } from "./store.js?v=be4c49ae5fd0";
-import { watchMath } from "./fitmath.js?v=be4c49ae5fd0";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=bd58b4de4d01";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=bd58b4de4d01";
+import { tex, escapeHtml } from "./tex.js?v=bd58b4de4d01";
+import { store, progress } from "./store.js?v=bd58b4de4d01";
+import { watchMath } from "./fitmath.js?v=bd58b4de4d01";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -89,7 +89,8 @@ function renderHome() {
       <h1>Learn the core tools of theory by solving problems.</h1>
       <p>Probability basics from independence to the √n law, concentration bounds, distributions and their limits, estimation, asymptotics, random walks and spectra,
       Fourier analysis from Boolean functions to the FFT, information theory, polynomials and error-correcting codes, online learning and sketching,
-      linear algebra, linear and semidefinite programming, and complexity from decidability and NP-completeness to PCP.
+      linear algebra, linear and semidefinite programming, complexity from decidability and NP-completeness to PCP,
+      and quantum computing from Hilbert spaces and channels to Shor's algorithm.
       Each topic has a short explainer with a worked example and an interactive plot, then problems that make
       you use it. Most problems end in follow-ups that show something you would only notice by working examples.</p>
       <div class="hero-actions">

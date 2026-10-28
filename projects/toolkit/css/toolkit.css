@@ -47,6 +47,7 @@
   --a-conc: #9a6a3a;
   --a-algebra: #74850f;
   --a-info: #a5409f;
+  --a-quantum: #4f6d8f;
 
   --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -77,7 +78,7 @@
     --chart-grid: #262a33; --chart-axis: #3a3f4b; --chart-text: #8d909a;
     --neg: #e66767; --pos: #3987e5;
     --a-prob: #e2662f; --a-dist: #23b07f; --a-stat: #e0679a; --a-asym: #4b91e8;
-    --a-graph: #9085e9; --a-four: #d9a21c; --a-alg: #2ea043; --a-opt: #2bb0c9; --a-cplx: #ee6b69; --a-conc: #c99a6b; --a-algebra: #b0c24a; --a-info: #d17fcb;
+    --a-graph: #9085e9; --a-four: #d9a21c; --a-alg: #2ea043; --a-opt: #2bb0c9; --a-cplx: #ee6b69; --a-conc: #c99a6b; --a-algebra: #b0c24a; --a-info: #d17fcb; --a-quantum: #8fb0d4;
     color-scheme: dark;
   }
 }
