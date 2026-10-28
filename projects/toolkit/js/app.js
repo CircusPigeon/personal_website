@@ -1,10 +1,10 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=db18a110a206";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=db18a110a206";
-import { tex, escapeHtml } from "./tex.js?v=db18a110a206";
-import { store, progress } from "./store.js?v=db18a110a206";
-import { watchMath } from "./fitmath.js?v=db18a110a206";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=33c6ede383d0";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=33c6ede383d0";
+import { tex, escapeHtml } from "./tex.js?v=33c6ede383d0";
+import { store, progress } from "./store.js?v=33c6ede383d0";
+import { watchMath } from "./fitmath.js?v=33c6ede383d0";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -86,10 +86,9 @@ function renderHome() {
   screen.innerHTML = `
     <section class="hero">
       <p class="eyebrow">Problems for CS theory students</p>
-      <h1>Review and sharpen the tools theory runs on.</h1>
-      <p>Each topic recaps the key facts with a worked example and a plot, then gives problems that make you use them,
-      from probability and Fourier analysis to optimization, complexity and quantum computing.
-      It works best once you've met the material in a course or a book.</p>
+      <h1>Review and practice the core tools of theory.</h1>
+      <p>Each topic is a quick refresher on one tool, from Chernoff bounds and Fourier analysis to LP duality and Shor's algorithm,
+      followed by problems that make you use it. It's meant for things you've already seen in a class or a book.</p>
       <div class="hero-actions">
         <a class="btn primary big" href="#/practice">Mixed practice ${ICONS.arrow}</a>
       </div>
