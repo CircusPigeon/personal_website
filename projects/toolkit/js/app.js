@@ -1,10 +1,10 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=33c6ede383d0";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=33c6ede383d0";
-import { tex, escapeHtml } from "./tex.js?v=33c6ede383d0";
-import { store, progress } from "./store.js?v=33c6ede383d0";
-import { watchMath } from "./fitmath.js?v=33c6ede383d0";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=3e4bb514ef9f";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=3e4bb514ef9f";
+import { tex, escapeHtml } from "./tex.js?v=3e4bb514ef9f";
+import { store, progress } from "./store.js?v=3e4bb514ef9f";
+import { watchMath } from "./fitmath.js?v=3e4bb514ef9f";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -87,8 +87,9 @@ function renderHome() {
     <section class="hero">
       <p class="eyebrow">Problems for CS theory students</p>
       <h1>Review and practice the core tools of theory.</h1>
-      <p>Each topic is a quick refresher on one tool, from Chernoff bounds and Fourier analysis to LP duality and Shor's algorithm,
-      followed by problems that make you use it. It's meant for things you've already seen in a class or a book.</p>
+      <p>Each topic recaps the key facts with a worked example and a plot, then gives problems that make you use them,
+      from probability, concentration and Fourier analysis to information theory, codes, online learning, optimization,
+      complexity and quantum computing. It assumes you've already seen the material in a course or a book.</p>
       <div class="hero-actions">
         <a class="btn primary big" href="#/practice">Mixed practice ${ICONS.arrow}</a>
       </div>

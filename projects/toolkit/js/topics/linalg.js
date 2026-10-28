@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=33c6ede383d0";
-import { controls, stats, div } from "../widgets.js?v=33c6ede383d0";
+import { fmt } from "../format.js?v=3e4bb514ef9f";
+import { controls, stats, div } from "../widgets.js?v=3e4bb514ef9f";
 
 const T = String.raw;
 
