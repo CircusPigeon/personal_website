@@ -247,8 +247,6 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; line-height: 
 .tile-count { font-size: 0.75rem; color: var(--ink-3); white-space: nowrap; }
 .tile-name { flex: 1; font-family: var(--display); font-weight: 700; font-size: 1rem; line-height: 1.22; letter-spacing: -0.015em; }
 .tile-peek { display: none; }
-.tile-meter { height: 4px; border-radius: 999px; background: var(--track); overflow: hidden; }
-.tile-meter i { display: block; height: 100%; border-radius: inherit; background: var(--c); }
 @media (min-width: 640px) {
   .area-grid { grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; }
   .area-tile { min-height: 158px; }
@@ -284,10 +282,9 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; line-height: 
 .topic-name { font-family: var(--display); font-weight: 700; font-size: 1.06rem; letter-spacing: -0.015em; line-height: 1.25; }
 .topic-blurb { color: var(--ink-2); font-size: 0.88rem; line-height: 1.45; flex: 1; }
 .topic-foot { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 0.78rem; color: var(--ink-3); }
-.meter { flex: 1; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; display: flex; gap: 0; }
-.meter i { display: block; height: 100%; background: var(--good); }
-.meter i.h { background: var(--warn); }
-.meter i.r { background: var(--ink-3); opacity: 0.5; }
+.meter { flex: 1; min-width: 0; height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.meter-count { white-space: nowrap; }
 
 /* ------------------------------------------------------------ practice setup */
 

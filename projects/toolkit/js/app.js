@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=1a05cd696a3f";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=1a05cd696a3f";
-import { tex, escapeHtml } from "./tex.js?v=1a05cd696a3f";
-import { store, progress } from "./store.js?v=1a05cd696a3f";
-import { watchMath } from "./fitmath.js?v=1a05cd696a3f";
-import { AREA_ICONS } from "./viz/areaicons.js?v=1a05cd696a3f";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=d6b4539e646e";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=d6b4539e646e";
+import { tex, escapeHtml } from "./tex.js?v=d6b4539e646e";
+import { store, progress } from "./store.js?v=d6b4539e646e";
+import { watchMath } from "./fitmath.js?v=d6b4539e646e";
+import { AREA_ICONS } from "./viz/areaicons.js?v=d6b4539e646e";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -66,29 +66,21 @@ function setTitle(s) {
 
 // ------------------------------------------------------------ home
 
-function topicProgress(t) {
+// Problems answered correctly, with or without hints. Seeing the solution doesn't count.
+function solvedCount(t) {
   const prog = progress();
-  const c = { solved: 0, hinted: 0, revealed: 0 };
-  for (const pr of t.problems) {
-    const s = prog[keyOf(t, pr)];
-    if (s) c[s]++;
-  }
-  return c;
+  return t.problems.filter((pr) => ["solved", "hinted"].includes(prog[keyOf(t, pr)])).length;
 }
 
-function meter(t) {
-  const c = topicProgress(t);
-  const n = t.problems.length || 1;
-  const w = (x) => `${(100 * x) / n}%`;
-  const done = c.solved + c.hinted + c.revealed;
-  return `<span class="meter" aria-label="${done} of ${t.problems.length} done"><i style="width:${w(c.solved)}"></i><i class="h" style="width:${w(c.hinted)}"></i><i class="r" style="width:${w(c.revealed)}"></i></span><span>${done}/${t.problems.length}</span>`;
+function meter(solved, total) {
+  return `<span class="meter" role="img" aria-label="${solved} of ${total} problems solved"><i style="width:${total ? (100 * solved) / total : 0}%"></i></span><span class="meter-count">${solved}/${total} solved</span>`;
 }
 
 const topicCard = (t) => `
   <a class="topic-card" href="#/t/${t.id}" style="--c:var(--a-${t.area})">
     <span class="topic-name">${tex(t.name)}</span>
     <span class="topic-blurb">${tex(t.blurb)}</span>
-    <span class="topic-foot">${meter(t)}</span>
+    <span class="topic-foot">${meter(solvedCount(t), t.problems.length)}</span>
   </a>`;
 
 // What a search can match, with the TeX markup taken out.
@@ -100,15 +92,6 @@ function renderHome() {
   const nProblems = TOPICS.reduce((s, t) => s + t.problems.length, 0);
   const nFollow = TOPICS.reduce((s, t) => s + t.problems.reduce((a, pr) => a + (pr.followups || []).length, 0), 0);
   const areas = AREAS.map((a) => ({ ...a, topics: TOPICS.filter((t) => t.area === a.id) })).filter((a) => a.topics.length);
-  const doneShare = (a) => {
-    let done = 0, all = 0;
-    for (const t of a.topics) {
-      const c = topicProgress(t);
-      done += c.solved + c.hinted + c.revealed;
-      all += t.problems.length;
-    }
-    return all ? (100 * done) / all : 0;
-  };
   const last = byId[store.get("last", "")];
   screen.innerHTML = `
     <section class="hero">
@@ -121,10 +104,10 @@ function renderHome() {
         <a class="btn primary big" href="#/practice">Mixed practice ${ICONS.arrow}</a>
         ${last ? `<a class="btn ghost big" href="#/t/${last.id}">Back to ${tex(last.name)}</a>` : ""}
       </div>
-      <p class="small muted" style="margin-top:14px">${TOPICS.length} topics · ${nProblems} problems · ${nFollow} follow-ups</p>
+      <p class="small muted" style="margin-top:14px">${areas.length} areas · ${TOPICS.length} topics · ${nProblems} problems · ${nFollow} follow-ups</p>
     </section>
     <div class="areas-bar">
-      <h2>Topics</h2>
+      <h2>Areas</h2>
       <input class="topic-search" id="topic-search" type="search" placeholder="Search topics" aria-label="Search topics">
     </div>
     <div class="area-grid" id="area-grid">
@@ -133,7 +116,7 @@ function renderHome() {
           <span class="tile-top"><span class="tile-glyph"><svg viewBox="0 0 32 32" aria-hidden="true">${AREA_ICONS[a.id] || ""}</svg></span><span class="tile-count">${a.topics.length} topics</span></span>
           <span class="tile-name">${a.name}</span>
           <span class="tile-peek">${a.topics.map((t) => tex(t.name)).join(", ")}</span>
-          <span class="tile-meter"><i style="width:${doneShare(a)}%"></i></span>
+          <span class="topic-foot">${meter(a.topics.reduce((n, t) => n + solvedCount(t), 0), a.topics.reduce((n, t) => n + t.problems.length, 0))}</span>
         </button>`).join("")}
       <section class="area-panel" id="area-panel" hidden></section>
     </div>
@@ -203,7 +186,7 @@ function renderTopic(t, tab) {
   const area = areaOf(t);
   const L = t.learn;
   screen.innerHTML = `
-    <nav class="crumbs"><a href="#/">Topics</a><span>›</span><span>${area.name}</span></nav>
+    <nav class="crumbs"><a href="#/">Areas</a><span>›</span><span>${area.name}</span></nav>
     <header class="topic-head" style="--c:var(--a-${t.area})">
       <span class="area-tag"><span class="area-dot"></span>${area.name}</span>
       <h1>${tex(t.name)}</h1>
@@ -287,7 +270,7 @@ function renderSingle(t, probId, seed) {
   setTitle(pr.title.replace(/\$/g, ""));
   const next = order[idx + 1];
   screen.innerHTML = `
-    <nav class="crumbs"><a href="#/">Topics</a><span>›</span><a href="#/t/${t.id}">${tex(t.name)}</a><span>›</span><a href="#/t/${t.id}/problems">Problems</a></nav>
+    <nav class="crumbs"><a href="#/">Areas</a><span>›</span><a href="#/t/${t.id}">${tex(t.name)}</a><span>›</span><a href="#/t/${t.id}/problems">Problems</a></nav>
     <div id="phost"></div>
     <div class="next-row">
       <a class="btn ghost" href="#/t/${t.id}">Read the explainer</a>
@@ -518,7 +501,7 @@ function renderSummary() {
       </ul>
       <div class="actions">
         <button class="btn primary" id="again">Another set ${ICONS.arrow}</button>
-        <a class="btn ghost" href="#/">Topics</a>
+        <a class="btn ghost" href="#/">Areas</a>
       </div>
     </section>`;
   document.getElementById("again").addEventListener("click", () => {
