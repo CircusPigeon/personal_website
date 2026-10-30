@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=ece9f5fb9a59";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=ece9f5fb9a59";
-import { tex, escapeHtml } from "./tex.js?v=ece9f5fb9a59";
-import { store, progress } from "./store.js?v=ece9f5fb9a59";
-import { watchMath } from "./fitmath.js?v=ece9f5fb9a59";
-import { AREA_ICONS } from "./viz/areaicons.js?v=ece9f5fb9a59";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=61fb7d8f4a29";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=61fb7d8f4a29";
+import { tex, escapeHtml } from "./tex.js?v=61fb7d8f4a29";
+import { store, progress } from "./store.js?v=61fb7d8f4a29";
+import { watchMath } from "./fitmath.js?v=61fb7d8f4a29";
+import { AREA_ICONS } from "./viz/areaicons.js?v=61fb7d8f4a29";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -92,7 +92,6 @@ function renderHome() {
   const nProblems = TOPICS.reduce((s, t) => s + t.problems.length, 0);
   const nFollow = TOPICS.reduce((s, t) => s + t.problems.reduce((a, pr) => a + (pr.followups || []).length, 0), 0);
   const areas = AREAS.map((a) => ({ ...a, topics: TOPICS.filter((t) => t.area === a.id) })).filter((a) => a.topics.length);
-  const last = byId[store.get("last", "")];
   screen.innerHTML = `
     <section class="hero">
       <p class="eyebrow">Problems for CS theory students</p>
@@ -102,7 +101,6 @@ function renderHome() {
       complexity and quantum computing. It assumes you've already seen the material in a course or a book.</p>
       <div class="hero-actions">
         <a class="btn primary big" href="#/practice">Mixed practice ${ICONS.arrow}</a>
-        ${last ? `<a class="btn ghost big" href="#/t/${last.id}">Back to ${tex(last.name)}</a>` : ""}
       </div>
       <p class="small muted" style="margin-top:14px">${areas.length} areas · ${TOPICS.length} topics · ${nProblems} problems · ${nFollow} follow-ups</p>
     </section>
@@ -182,7 +180,6 @@ function renderHome() {
 
 function renderTopic(t, tab) {
   setTitle(t.name);
-  store.set("last", t.id);
   const area = areaOf(t);
   const L = t.learn;
   screen.innerHTML = `

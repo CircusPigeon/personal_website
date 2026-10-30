@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=ece9f5fb9a59";
-import { chart } from "../plot.js?v=ece9f5fb9a59";
-import { controls, stats } from "../widgets.js?v=ece9f5fb9a59";
+import { fmtTex as N, fmt } from "../format.js?v=61fb7d8f4a29";
+import { chart } from "../plot.js?v=61fb7d8f4a29";
+import { controls, stats } from "../widgets.js?v=61fb7d8f4a29";
 
 const T = String.raw;
 const comma = (x) => Math.round(x).toLocaleString("en-US").replace(/,/g, "{,}");
