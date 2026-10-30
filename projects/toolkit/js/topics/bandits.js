@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=28c4db8f06be";
-import { rng as makeRng } from "../num.js?v=28c4db8f06be";
-import { chart } from "../plot.js?v=28c4db8f06be";
-import { controls, stats } from "../widgets.js?v=28c4db8f06be";
+import { fmtTex as N, fmt } from "../format.js?v=7dcd7f56ba16";
+import { rng as makeRng } from "../num.js?v=7dcd7f56ba16";
+import { chart } from "../plot.js?v=7dcd7f56ba16";
+import { controls, stats } from "../widgets.js?v=7dcd7f56ba16";
 
 const T = String.raw;
 const klBern = (p, q) => p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q));

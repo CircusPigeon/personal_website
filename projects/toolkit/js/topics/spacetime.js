@@ -1,4 +1,4 @@
-import { controls, stats, div, animate } from "../widgets.js?v=28c4db8f06be";
+import { controls, stats, div, animate } from "../widgets.js?v=7dcd7f56ba16";
 
 const T = String.raw;
 

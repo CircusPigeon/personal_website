@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=28c4db8f06be";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=28c4db8f06be";
-import { tex, escapeHtml } from "./tex.js?v=28c4db8f06be";
-import { store, progress } from "./store.js?v=28c4db8f06be";
-import { watchMath } from "./fitmath.js?v=28c4db8f06be";
-import { AREA_ICONS } from "./viz/areaicons.js?v=28c4db8f06be";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=7dcd7f56ba16";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=7dcd7f56ba16";
+import { tex, escapeHtml } from "./tex.js?v=7dcd7f56ba16";
+import { store, progress } from "./store.js?v=7dcd7f56ba16";
+import { watchMath } from "./fitmath.js?v=7dcd7f56ba16";
+import { AREA_ICONS } from "./viz/areaicons.js?v=7dcd7f56ba16";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -115,7 +115,8 @@ function renderHome(focus = null) {
     <div class="area-grid" id="area-grid">
       ${areas.map((a, i) => `
         <button type="button" class="area-tile" data-area="${a.id}" style="--c:var(--a-${a.id});order:${2 * i}" aria-expanded="false" aria-controls="area-panel">
-          <span class="tile-top"><span class="tile-glyph"><svg viewBox="0 0 32 32" aria-hidden="true">${AREA_ICONS[a.id] || ""}</svg></span><span class="tile-count">${a.topics.length} topics</span></span>
+          <span class="tile-glyph"><svg viewBox="0 0 32 32" aria-hidden="true">${AREA_ICONS[a.id] || ""}</svg></span>
+          <span class="tile-count">${a.topics.length} topics</span>
           <span class="tile-name">${a.name}</span>
           <span class="tile-peek">${a.topics.map((t) => tex(t.name)).join(", ")}</span>
           <span class="topic-foot">${meter(a.topics.reduce((n, t) => n + solvedCount(t), 0), a.topics.reduce((n, t) => n + t.problems.length, 0))}</span>
