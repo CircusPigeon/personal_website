@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=69901bbe7993";
-import { fmtTex as N } from "../format.js?v=69901bbe7993";
-import { controls, stats, div } from "../widgets.js?v=69901bbe7993";
+import { rng as makeRng } from "../num.js?v=28c4db8f06be";
+import { fmtTex as N } from "../format.js?v=28c4db8f06be";
+import { controls, stats, div } from "../widgets.js?v=28c4db8f06be";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -42,7 +42,7 @@ export default {
   short: "Comp. geometry",
   area: "geom",
   blurb: "Euler's formula, hulls, Voronoi diagrams and Delaunay triangulations, duality, and the backwards analysis behind randomized incremental algorithms.",
-  seeAlso: ["vcdim", "lp", "linearity"],
+  seeAlso: ["highdim", "vcdim", "lp", "linearity"],
   learn: {
     intro: T`Geometry in the plane is unusually well behaved, and a few facts explain why. **Euler's formula** $V - E + F = 2$ forces every planar graph to have at most $3V - 6$ edges, so structures built from $n$ points, like Voronoi diagrams and triangulations, have size $O(n)$ rather than $n^2$.
 

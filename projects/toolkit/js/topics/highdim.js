@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=69901bbe7993";
-import { fmtTex as N, fmt } from "../format.js?v=69901bbe7993";
-import { chart } from "../plot.js?v=69901bbe7993";
-import { curves, pairedBars } from "../viz/pics.js?v=69901bbe7993";
-import { controls, div } from "../widgets.js?v=69901bbe7993";
+import { lgamma, rng as makeRng } from "../num.js?v=28c4db8f06be";
+import { fmtTex as N, fmt } from "../format.js?v=28c4db8f06be";
+import { chart } from "../plot.js?v=28c4db8f06be";
+import { curves, pairedBars } from "../viz/pics.js?v=28c4db8f06be";
+import { controls, div } from "../widgets.js?v=28c4db8f06be";
 
 const T = String.raw;
 
@@ -20,9 +20,9 @@ export default {
   id: "highdim",
   name: "High-dimensional geometry",
   short: "High dimensions",
-  area: "dist",
+  area: "geom",
   blurb: "Volume lives near the surface, random vectors are nearly orthogonal, and n points fit in O(log n) dimensions.",
-  seeAlso: ["chernoff", "distributions", "spectral"],
+  seeAlso: ["compgeom", "chernoff", "distributions", "spectral"],
   learn: {
     intro: T`Pictures drawn in two or three dimensions mislead badly in dimension $d = 1000$. Almost all of a ball's volume is in a thin shell at its surface, and also in a thin slab around any equator. Two random directions are almost exactly perpendicular. A Gaussian vector has length $\sqrt d$ give or take a constant, so a cloud of Gaussian points looks like a thin spherical shell in which every pair is at nearly the same distance.
 
