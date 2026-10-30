@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
-import { pow10, fromLog10 } from "../viz/tails.js?v=0c357d3dd2ff";
+import { binomTailGE, binomLogPmf } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { pow10, fromLog10 } from "../viz/tails.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -315,7 +315,7 @@ export default {
     {
       id: "pairwise",
       title: "Pairwise-independent coin flips",
-      level: 3,
+      level: 2,
       gen: (r) => ({ k: r.pick([8, 10, 16, 20]) }),
       prompt: (p) => T`Pick a uniformly random seed $s \in \{0,1\}^{${p.k}}$. For each of the $n = 2^{${p.k}} - 1$ nonzero vectors $a \in \{0,1\}^{${p.k}}$, output the bit $b_a = \langle s, a\rangle \bmod 2$. Each $b_a$ is a fair coin and any two are independent. What is the probability that all $n$ output bits are $0$?`,
       answer: { type: "number", tol: 0.001, value: (p) => 2 ** -p.k, traps: [{ value: (p) => 2 ** -(2 ** p.k - 1), say: "That would be right for fully independent bits. These are only pairwise independent." }] },
@@ -398,6 +398,25 @@ export default {
           takeaway: T`The threshold for triangles is $p = \Theta(1/n)$.`,
         },
       ],
+    },
+    {
+      id: "cantelli",
+      title: "A one-sided Chebyshev bound",
+      level: 3,
+      gen: (r) => ({ k: r.pick([2, 3]) }),
+      prompt: (p) => T`A random variable $X$ has mean $0$ and variance $1$. What is the largest possible value of $\Pr[X \ge ${p.k}]$?`,
+      answer: {
+        type: "number",
+        value: (p) => 1 / (1 + p.k * p.k),
+        traps: [{ value: (p) => 1 / (p.k * p.k), say: "That's Chebyshev, which bounds both tails together. One tail alone can't be that large." }, { value: (p) => 1 / (2 * p.k * p.k), say: "Halving Chebyshev isn't valid, since all the mass could be in one tail." }],
+      },
+      hints: [
+        (p) => T`For any $s \ge 0$, $X \ge ${p.k}$ implies $(X + s)^2 \ge (${p.k} + s)^2$, so Markov gives $\Pr[X \ge ${p.k}] \le \frac{1 + s^2}{(${p.k} + s)^2}$.`,
+        (p) => T`Minimize over $s$. The best is $s = \frac1{${p.k}}$. Then look for a two-point distribution that attains the bound.`,
+      ],
+      solution: (p) => T`With $s = \frac1{${p.k}}$ the bound is $\frac{1 + 1/${p.k * p.k}}{(${p.k} + 1/${p.k})^2} = \frac{1}{1 + ${p.k * p.k}} = ${(1 / (1 + p.k * p.k)).toFixed(3)}$. It's attained by $X = ${p.k}$ with probability $\frac1{${1 + p.k * p.k}}$ and $X = -\frac1{${p.k}}$ otherwise, which has mean $0$ and variance $1$. This is Cantelli's inequality, $\Pr[X - \mu \ge t] \le \frac{\sigma^2}{\sigma^2 + t^2}$. Shifting before squaring is the trick behind many sharpened moment bounds.`,
+      takeaway: "One tail obeys Pr[X − μ ≥ t] ≤ σ²/(σ² + t²), tighter than Chebyshev's σ²/t².",
+      check: (p) => { let best = 1; for (let i = 0; i <= 100000; i++) { const s = i / 10000; best = Math.min(best, (1 + s * s) / (p.k + s) ** 2); } return { value: best, tol: 1e-6 }; },
     },
   ],
 };

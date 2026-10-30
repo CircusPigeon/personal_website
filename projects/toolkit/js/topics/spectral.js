@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=0c357d3dd2ff";
+import { symEigen } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -64,6 +64,14 @@ export default {
         body: T`<b>The easy direction.</b> Given a cut $(S, \bar S)$, the vector that is $\frac{1}{|S|}$ on $S$ and $-\frac{1}{|\bar S|}$ on $\bar S$ is orthogonal to $\one$ and changes only across cut edges, so its Rayleigh quotient is small when the cut is sparse. Hence a sparse cut forces a small $\lambda_2$.
 
         <b>The hard direction.</b> Given an eigenvector with small $\lambda_2$, sort the vertices by their value and try every prefix as $S$ (the sweep). Cheeger's inequality says one of these cuts has conductance at most $\sqrt{2\lambda_2}$. The square root is necessary. The cycle has $\lambda_2 \approx 2\pi^2/n^2$ but conductance $2/n$.`,
+      },
+      {
+        title: "Getting spectra from symmetry",
+        body: T`On a graph with enough symmetry, you can write the eigenvectors down. The cycle $C_n$ is a Cayley graph of $\Z_n$, and with $\omega = e^{2\pi i/n}$ the vectors $x_j = \omega^{jk}$ are eigenvectors, because $(Lx)_j = 2x_j - x_{j-1} - x_{j+1} = (2 - \omega^k - \omega^{-k})x_j$. That gives the eigenvalues $2 - 2\cos\frac{2\pi k}{n}$.
+
+        The hypercube $Q_d$ is a Cayley graph of $\F_2^d$, and the parities $\chi_S$ are eigenvectors, because flipping bit $i$ negates $\chi_S$ exactly when $i \in S$. So $(L\chi_S)(x) = \sum_{i\in S}2\chi_S(x)$, and the eigenvalue is $2|S|$.
+
+        In general, every Cayley graph of an abelian group has the group's characters as eigenvectors, with eigenvalues given by sums of a character over the generators. This turns expansion into a question about character sums, which is the link between small-bias sets and expanders.`,
       },
       {
         title: "Slips to watch for",

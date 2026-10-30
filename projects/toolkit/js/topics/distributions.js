@@ -1,8 +1,8 @@
-import { harmonic, normalTail, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { harmonic, normalTail, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -224,7 +224,7 @@ export default {
     {
       id: "bus",
       title: "Waiting for the bus",
-      level: 3,
+      level: 2,
       gen: (r) => ({ g: r.pick([10, 12, 15, 20]) }),
       prompt: (p) => T`Buses arrive at a stop as a Poisson process, on average once every $${p.g}$ minutes. You arrive at the stop at a uniformly random time, independent of the buses. What is your expected wait in minutes?`,
       answer: { type: "number", tol: 0.005, value: (p) => p.g, traps: [{ value: (p) => p.g / 2, say: "That's right for buses on a fixed schedule. Poisson gaps are random, and you tend to land in long ones." }] },
@@ -299,7 +299,7 @@ export default {
     {
       id: "hh",
       title: "HH versus HT",
-      level: 3,
+      level: 2,
       prompt: () => T`You flip a fair coin until you see two heads in a row. What is the expected number of flips?`,
       answer: { type: "number", tol: 0.001, value: () => 6, traps: [{ value: () => 4, say: "That's the answer for HT. Does HH behave the same way?" }] },
       hints: [

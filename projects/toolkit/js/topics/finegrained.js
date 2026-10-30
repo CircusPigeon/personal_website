@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 // dimension at which N random vectors per side (each coordinate 1 with probability 1/2) expect one orthogonal pair
@@ -172,13 +172,30 @@ export default {
     {
       id: "lowdim",
       title: "Small dimension is easy",
-      level: 3,
+      level: 2,
       gen: (r) => ({ lg: r.pick([20, 30]) }),
       prompt: (p) => T`Orthogonal vectors is only conjectured to be hard when $d$ is at least about $c\log N$. Take $N = 2^{${p.lg}}$ vectors per side. If you first remove duplicate vectors and then compare every remaining pair, what is the largest dimension $d$ for which the number of pairs you compare is guaranteed to be at most $N^{1.5}$?`,
       answer: { type: "number", int: true, value: (p) => Math.floor(0.75 * p.lg), traps: [{ value: (p) => Math.floor(1.5 * p.lg), say: T`Count distinct pairs. Each side has at most $2^d$ distinct vectors, so there are up to $4^d$ pairs, not $2^d$.` }] },
       hints: [T`In $d$ dimensions there are only $2^d$ distinct $0/1$ vectors, so each side has at most $2^d$ after removing duplicates.`, (p) => T`So at most $4^d$ pairs remain. You need $4^d \le N^{1.5} = 2^{${1.5 * p.lg}}$.`],
       solution: (p) => T`$4^d = 2^{2d} \le 2^{${1.5 * p.lg}}$ means $d \le ${0.75 * p.lg}$, so the largest is $d = ${Math.floor(0.75 * p.lg)}$. With a subset-sum table over all $2^d$ masks you can do even better, $O(N d + 2^dd)$ time, which is near-linear when $d \le \log_2 N$. That's why the hypothesis needs $d = c\log N$ with $c$ large. The best known algorithms then run in $N^{2 - 1/O(\log c)}$, slowly approaching quadratic as $c$ grows.`,
       takeaway: "OV is easy when d is below about log N, so its hardness lives at d = c log N.",
+    },
+    {
+      id: "diameter",
+      title: "Approximating the diameter",
+      level: 3,
+      prompt: () => T`Breadth-first search from every vertex finds the diameter of a sparse graph in about $m^2$ time, and a single search from any vertex gives a factor-$2$ approximation in linear time. Under the OV hypothesis, what is the largest $\alpha$ such that approximating the diameter within any factor below $\alpha$ needs $m^{2 - o(1)}$ time?`,
+      answer: {
+        type: "number",
+        value: () => 1.5,
+        traps: [{ value: () => 2, say: "A single breadth-first search already gives a factor 2 in linear time, so no hypothesis can make that hard." }],
+      },
+      hints: [
+        T`From an OV instance, aim for a graph with $\tilde O(n)$ edges whose diameter is $2$ when no pair of vectors is orthogonal and $3$ when some pair is.`,
+        T`Make a vertex for each vector and each coordinate, joining a vector to the coordinates where it has a $1$. Add a hub joined to all of $A$ and all coordinates, a second hub joined to all of $B$ and all coordinates, and an edge between the hubs.`,
+      ],
+      solution: () => T`In that graph $a \in A$ and $b \in B$ are at distance $2$ exactly when some coordinate is $1$ in both, and otherwise at distance $3$ through the hubs. Every other pair is within distance $2$ through a hub. The graph has $O(nd) = \tilde O(n)$ edges. Any approximation within a factor below $\tfrac32$ separates diameter $2$ from $3$, so doing it in $m^{2 - \epsilon}$ time would solve OV in $n^{2 - \epsilon}$ times a polylog. Roditty and Vassilevska Williams gave an almost-$\tfrac32$ approximation in $\tilde O(m^{3/2})$ time, so $\tfrac32$ is exactly where subquadratic algorithms start.`,
+      takeaway: "OV makes diameter 2 versus 3 hard in sparse graphs, so beating a 3/2 approximation takes quadratic time.",
     },
   ],
 };

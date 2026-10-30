@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
@@ -285,7 +285,7 @@ export default {
     {
       id: "game",
       title: "Rock, paper, scissors with a bonus",
-      level: 3,
+      level: 2,
       prompt: () => T`Play rock, paper, scissors, except that winning with rock pays $2$ instead of $1$. Other wins pay $1$, the loser pays what the winner gets, and ties pay $0$. Both players play the equilibrium. How often does each player throw rock?`,
       answer: { type: "number", value: () => 0.25, traps: [{ value: () => 1 / 3, say: "That's ordinary rock, paper, scissors. The bonus changes the equilibrium, and not in the obvious direction." }] },
       hints: [T`In equilibrium your mix $(r, p, s)$ must leave the opponent indifferent between rock, paper and scissors.`, T`Against your mix, the opponent's rock earns $2s - p$, paper earns $r - s$ and scissors earns $p - 2r$. Set them equal, with $r + p + s = 1$.`],
@@ -328,6 +328,27 @@ export default {
           takeaway: "With no-regret learners, the averages converge to equilibrium, and the current strategies need not.",
         },
       ],
+    },
+    {
+      id: "coinadversary",
+      title: "Regret no algorithm can avoid",
+      level: 3,
+      prompt: () => T`There are two experts and $T = 10^4$ rounds. In each round a fair coin decides which expert suffers loss $1$, and the other suffers loss $0$. Your algorithm picks an expert, possibly at random, before the coin is flipped. What is the expected regret against the best expert in hindsight, for any algorithm?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => Math.sqrt(1e4 / (2 * Math.PI)),
+        traps: [
+          { value: () => 50, say: T`That's the standard deviation of one expert's total loss. The regret is a mean absolute deviation, which is smaller.` },
+          { value: () => Math.sqrt((1e4 * Math.LN2) / 2), say: T`That's Hedge's upper bound $\sqrt{(T\ln 2)/2}$. The question asks what every algorithm must suffer.` },
+        ],
+      },
+      hints: [
+        T`Whatever the algorithm does, it can't predict the coin, so its expected loss is exactly $\frac T2$. Every algorithm is equally good here.`,
+        T`If expert $1$ has total loss $L \sim \mathrm{Bin}(T, \frac12)$, the best expert has loss $\min(L, T - L) = \frac T2 - |L - \frac T2|$.`,
+      ],
+      solution: () => T`The regret is $\E\big[|L - \frac T2|\big]$, where $L$ has standard deviation $\frac{\sqrt T}{2} = 50$. By the normal approximation it's $50\sqrt{2/\pi} \approx 39.9$. An algorithm's expected regret on the worst fixed sequence is at least its average over these random ones, so no algorithm can guarantee regret below about $0.4\sqrt T$. Hedge guarantees $\sqrt{(T\ln2)/2} \approx 58.9$, so the $\sqrt T$ rate is the truth. Making the adversary random, so that every algorithm does equally badly, is Yao's principle applied to regret.`,
+      takeaway: "Random losses make every algorithm equally bad, and the best expert's luck alone forces regret of order √T.",
+      check: () => { const m = 5000; let l = 0; for (let k = 1; k <= m; k++) l += Math.log((m + k) / (4 * k)); return { value: m * Math.exp(l), tol: 0.01 }; },
     },
   ],
 };

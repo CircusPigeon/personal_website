@@ -1,10 +1,10 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=0c357d3dd2ff";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=0c357d3dd2ff";
-import { tex, escapeHtml } from "./tex.js?v=0c357d3dd2ff";
-import { store, progress } from "./store.js?v=0c357d3dd2ff";
-import { watchMath } from "./fitmath.js?v=0c357d3dd2ff";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=3b68b8217d97";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=3b68b8217d97";
+import { tex, escapeHtml } from "./tex.js?v=3b68b8217d97";
+import { store, progress } from "./store.js?v=3b68b8217d97";
+import { watchMath } from "./fitmath.js?v=3b68b8217d97";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -83,6 +83,7 @@ function renderHome() {
   setTitle("");
   const nProblems = TOPICS.reduce((s, t) => s + t.problems.length, 0);
   const nFollow = TOPICS.reduce((s, t) => s + t.problems.reduce((a, pr) => a + (pr.followups || []).length, 0), 0);
+  const openAreas = new Set(store.get("home.open", []));
   screen.innerHTML = `
     <section class="hero">
       <p class="eyebrow">Problems for CS theory students</p>
@@ -95,19 +96,37 @@ function renderHome() {
       </div>
       <p class="small muted" style="margin-top:14px">${TOPICS.length} topics · ${nProblems} problems · ${nFollow} follow-ups</p>
     </section>
-    ${AREAS.map((a) => {
+    <div class="areas-bar"><h2>Topics</h2><button type="button" class="btn ghost small" id="all-areas"></button></div>
+    <div class="areas">${AREAS.map((a) => {
       const ts = TOPICS.filter((t) => t.area === a.id);
       if (!ts.length) return "";
-      return `<section class="area-block">
-        <div class="area-head"><span class="area-dot" style="--c:var(--a-${a.id})"></span><h2>${a.name}</h2></div>
+      return `<details class="area-block" data-area="${a.id}"${openAreas.has(a.id) ? " open" : ""}>
+        <summary class="area-head"><span class="area-dot" style="--c:var(--a-${a.id})"></span><h2>${a.name}</h2>
+          <span class="area-peek">${ts.map((t) => tex(t.name)).join(", ")}</span><span class="count">${ts.length}</span></summary>
         <div class="topic-grid">${ts.map((t) => `
           <a class="topic-card" href="#/t/${t.id}" style="--c:var(--a-${t.area})">
             <span class="topic-name">${tex(t.name)}</span>
             <span class="topic-blurb">${tex(t.blurb)}</span>
             <span class="topic-foot">${meter(t)}</span>
           </a>`).join("")}
-        </div></section>`;
-    }).join("")}`;
+        </div></details>`;
+    }).join("")}</div>`;
+
+  // Areas start closed. Which ones are open is remembered, so coming back from a topic keeps the page as it was.
+  const blocks = [...screen.querySelectorAll(".area-block")];
+  const allBtn = screen.querySelector("#all-areas");
+  const sync = () => {
+    const open = blocks.filter((b) => b.open).map((b) => b.dataset.area);
+    store.set("home.open", open);
+    allBtn.textContent = open.length === blocks.length ? "Collapse all" : "Expand all";
+  };
+  blocks.forEach((b) => b.addEventListener("toggle", sync));
+  allBtn.addEventListener("click", () => {
+    const to = !blocks.every((b) => b.open);
+    blocks.forEach((b) => { b.open = to; });
+    sync();
+  });
+  sync();
 }
 
 // ------------------------------------------------------------ topic page

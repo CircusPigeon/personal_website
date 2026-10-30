@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { fmt } from "../format.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -120,6 +120,14 @@ export default {
         body: T`At an optimal vertex some constraints are tight. The objective vector $c$ must be a nonnegative combination of their normals, $c = \sum_i y_ia_i$, since otherwise you could slide along the boundary and improve. Those coefficients are the dual solution, and $\sum_i y_ib_i$ equals the optimum. Geometrically, $c$ lies in the cone spanned by the normals of the constraints that meet at the optimal vertex.
 
         The $y_i$ are also **shadow prices**. Increasing $b_i$ a little raises the optimum by $y_i$ per unit, as long as the same vertex stays optimal.`,
+      },
+      {
+        title: "How to write a dual without memorizing rules",
+        body: T`Take a maximization with constraints $a_i^\top x \le b_i$ and $x \ge 0$. Any nonnegative combination of the constraints is a valid inequality, so for multipliers $y \ge 0$,
+        $$\sum_iy_i(a_i^\top x) \le \sum_iy_ib_i.$$
+        If the combination dominates the objective coordinate by coordinate, meaning $\sum_iy_ia_{ij} \ge c_j$ for every $j$, then $c^\top x \le y^\top Ax \le y^\top b$ for every feasible $x$. The dual asks for the best such bound, which is to minimize $b^\top y$ subject to $A^\top y \ge c$ and $y \ge 0$. That's weak duality, derived from nothing.
+
+        The same reasoning handles the variants. An equality constraint can be multiplied by a number of either sign, so its $y_i$ is free. A free variable $x_j$ has no sign to exploit, so its dual constraint becomes an equality. And reading $c^\top x \le y^\top Ax \le y^\top b$ at an optimum, where both are equalities, gives complementary slackness. A positive $y_i$ forces constraint $i$ to be tight, and a positive $x_j$ forces dual constraint $j$ to be tight.`,
       },
       {
         title: "Slips to watch for",
@@ -320,7 +328,7 @@ export default {
     {
       id: "fracchrom",
       title: "Colouring an odd cycle fractionally",
-      level: 3,
+      level: 2,
       gen: (r) => ({ n: r.pick([5, 7, 9]) }),
       prompt: (p) => T`The fractional chromatic number of a graph is the optimum of the LP that puts weight $x_I \ge 0$ on each independent set $I$, requires $\sum_{I\ni v}x_I \ge 1$ at every vertex $v$, and minimizes $\sum_Ix_I$. What is it for the cycle $C_{${p.n}}$?`,
       answer: {
@@ -334,6 +342,43 @@ export default {
       ],
       solution: (p) => T`The lower bound is $\sum_Ix_I \ge \frac{${p.n}}{(n - 1)/2} = \frac{${2 * p.n}}{${p.n - 1}}$. There are $${p.n}$ independent sets of size $${(p.n - 1) / 2}$, each vertex lies in $${(p.n - 1) / 2}$ of them, and weight $\frac{2}{${p.n - 1}}$ on each covers every vertex exactly, so the optimum is $\frac{${2 * p.n}}{${p.n - 1}} \approx ${((2 * p.n) / (p.n - 1)).toFixed(3)}$. The dual LP is the fractional clique number, and for vertex-transitive graphs like cycles the answer is always $n/\alpha$.`,
       takeaway: "Odd cycles have fractional chromatic number 2n/(n − 1), strictly between 2 and 3.",
+    },
+    {
+      id: "birkhoff",
+      title: "How many permutations?",
+      level: 3,
+      prompt: () => T`By the Birkhoff–von Neumann theorem, every $4 \times 4$ doubly stochastic matrix is a convex combination of permutation matrices. What is the smallest $k$ such that every one of them is a convex combination of at most $k$ permutation matrices?`,
+      answer: {
+        type: "number", int: true,
+        value: () => 10,
+        traps: [
+          { value: () => 17, say: T`Carathéodory in all of $\mathbb R^{16}$ gives $17$, but the doubly stochastic matrices lie in a much smaller affine subspace.` },
+          { value: () => 24, say: T`Using all $4! = 24$ permutations is never necessary.` },
+          { value: () => 4, say: T`That's enough for some matrices, such as the one with every entry $\tfrac14$, but not for all of them.` },
+        ],
+      },
+      hints: [
+        T`Carathéodory's theorem says a point of a polytope of dimension $D$ is a convex combination of at most $D + 1$ vertices. What is $D$ here?`,
+        T`All $8$ row and column sums are fixed at $1$. How many of those conditions are independent? For the other direction, the hull of $D$ or fewer vertices has dimension below $D$.`,
+      ],
+      solution: () => T`The $8$ conditions have one dependency, since the row sums and the column sums both add up to the total. So the polytope lies in an affine space of dimension $16 - 7 = 9$, and it fills it, because a matrix with all entries near $\tfrac14$ stays doubly stochastic under small perturbations. Carathéodory gives at most $10$. Fewer can't always work, since the hull of $9$ permutation matrices has dimension at most $8$, and finitely many such pieces can't cover a $9$-dimensional body. For $n \times n$ the answer is $(n - 1)^2 + 1$, a bound due to Marcus and Ree. Both directions are just dimension counting.`,
+      takeaway: "Count dimensions first. The Birkhoff polytope has dimension (n − 1)², so (n − 1)² + 1 permutations suffice and are sometimes needed.",
+      check: () => {
+        const perms = [];
+        const rec = (a, used) => { if (a.length === 4) { perms.push(a.slice()); return; } for (let i = 0; i < 4; i++) if (!used[i]) { used[i] = 1; a.push(i); rec(a, used); a.pop(); used[i] = 0; } };
+        rec([], [0, 0, 0, 0]);
+        const vec = (pm) => { const v = new Array(16).fill(0); pm.forEach((j, i) => { v[4 * i + j] = 1; }); return v; };
+        const v0 = vec(perms[0]); const M = perms.slice(1).map((pm) => vec(pm).map((x, i) => x - v0[i]));
+        let rank = 0;
+        for (let c = 0; c < 16 && rank < M.length; c++) {
+          let piv = -1; for (let i = rank; i < M.length; i++) if (Math.abs(M[i][c]) > 1e-9) { piv = i; break; }
+          if (piv < 0) continue;
+          [M[rank], M[piv]] = [M[piv], M[rank]];
+          for (let i = 0; i < M.length; i++) if (i !== rank) { const f = M[i][c] / M[rank][c]; for (let j = 0; j < 16; j++) M[i][j] -= f * M[rank][j]; }
+          rank++;
+        }
+        return { value: rank + 1, tol: 1e-9 };
+      },
     },
   ],
 };

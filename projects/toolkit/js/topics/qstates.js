@@ -1,8 +1,8 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
-import { binomLogPmf } from "../num.js?v=0c357d3dd2ff";
-import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { binomLogPmf } from "../num.js?v=3b68b8217d97";
+import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=3b68b8217d97";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -236,7 +236,7 @@ export default {
           id: "entropy-conditional",
           title: "Less than nothing",
           teaser: "Conditional entropy, quantum style.",
-          level: 3,
+          level: 2,
           prompt: () => T`The quantum conditional entropy is $S(A|B) = S(AB) - S(B)$. What is it for this state?`,
           answer: { type: "number", value: (p) => -h2(p.c2), traps: [{ value: (p) => h2(p.c2), say: T`$S(AB)$ is $0$ here, since the pair is pure.` }, { value: () => 0, say: "Classically conditional entropy can't go below zero. Quantumly it can." }] },
           hints: [T`$S(AB) = 0$ because the two-qubit state is pure, and $S(B) = S(A)$.`],

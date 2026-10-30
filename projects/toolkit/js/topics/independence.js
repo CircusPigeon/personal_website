@@ -1,4 +1,4 @@
-import { stats, controls, div } from "../widgets.js?v=0c357d3dd2ff";
+import { stats, controls, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -288,7 +288,7 @@ export default {
     {
       id: "berkson",
       title: "Talented or lucky",
-      level: 3,
+      level: 2,
       prompt: () => T`Two independent events $A$ and $B$ each have probability $\tfrac12$, say "talented" and "lucky". You only ever see people for whom $A$ or $B$ happened. Among them, what is $\Pr[A \cap B] - \Pr[A]\Pr[B]$, the covariance of the two indicators?`,
       answer: { type: "number", value: () => -1 / 9, traps: [{ value: () => 0, say: T`Independence doesn't survive conditioning on $A \cup B$.` }, { value: () => 1 / 3, say: T`That's $\Pr[A \cap B \mid A \cup B]$. Subtract the product of the conditional marginals.` }] },
       hints: [
@@ -306,6 +306,25 @@ export default {
         }
         return { value: ab / n - (a / n) * (b / n), tol: 0.06 };
       },
+    },
+    {
+      id: "sameheads",
+      title: "The same number of heads",
+      level: 3,
+      gen: (r) => ({ n: r.pick([10, 20]) }),
+      prompt: (p) => T`Alice and Bob each flip $${p.n}$ fair coins, independently. What is the probability that they get the same number of heads?`,
+      answer: {
+        type: "number",
+        value: (p) => { let c = 1; for (let k = 1; k <= p.n; k++) c *= (p.n + k) / (4 * k); return c; },
+        traps: [{ value: (p) => 1 / (p.n + 1), say: "That would be right if the number of heads were uniform. Counts near the middle are much more likely." }],
+      },
+      hints: [
+        (p) => T`The probability is $\sum_k\binom{${p.n}}{k}^2/4^{${p.n}}$. There's a way to avoid the sum.`,
+        T`Count Alice's heads plus Bob's tails. They have the same number of heads exactly when this total is $n$, and Bob's tails are distributed just like his heads.`,
+      ],
+      solution: (p) => { let c = 1; for (let k = 1; k <= p.n; k++) c *= (p.n + k) / (4 * k); return T`Alice's heads plus Bob's tails is a sum of $${2 * p.n}$ fair coins, so it equals $${p.n}$ with probability $\binom{${2 * p.n}}{${p.n}}/4^{${p.n}} \approx ${c.toFixed(4)}$. The same argument proves Vandermonde's identity $\sum_k\binom nk^2 = \binom{2n}{n}$. For large $n$ the answer is about $\frac{1}{\sqrt{\pi n}}$, the height of the binomial's peak.`; },
+      takeaway: "Flipping one side's coins turns 'equal counts' into a single binomial probability.",
+      check: (p, r) => { let ok = 0; const m = 200000; for (let t = 0; t < m; t++) { let a = 0; for (let i = 0; i < p.n; i++) { if (r() < 0.5) a++; if (r() < 0.5) a--; } if (a === 0) ok++; } return { value: ok / m, tol: 0.03 }; },
     },
   ],
 };

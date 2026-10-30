@@ -1,8 +1,8 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -492,7 +492,7 @@ export default {
     {
       id: "squarefix",
       title: "Fixed points of a permutation squared",
-      level: 3,
+      level: 2,
       gen: (r) => ({ n: r.pick([10, 100, 1000]) }),
       prompt: (p) => T`Let $\sigma$ be a uniformly random permutation of $\{1, \dots, ${p.n}\}$. What is the expected number of $i$ with $\sigma(\sigma(i)) = i$?`,
       answer: { type: "number", value: () => 2, traps: [{ value: () => 1, say: T`That counts the fixed points of $\sigma$. Points in $2$-cycles also come back after two steps.` }] },

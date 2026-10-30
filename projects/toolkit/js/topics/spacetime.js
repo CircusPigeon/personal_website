@@ -1,4 +1,4 @@
-import { controls, stats, div, animate } from "../widgets.js?v=0c357d3dd2ff";
+import { controls, stats, div, animate } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -395,7 +395,7 @@ export default {
     {
       id: "savitchtime",
       title: "How slow is Savitch's algorithm?",
-      level: 3,
+      level: 2,
       gen: (r) => ({ k: r.pick([8, 10, 16]) }),
       prompt: (p) => T`Savitch's algorithm decides whether there is a path of length at most $L$ from $u$ to $v$ in a graph with $N$ vertices by trying every vertex $w$ as a midpoint and recursing on both halves with $L/2$. Let $T(L)$ be the number of single-edge checks it makes in the worst case, with $T(1) = 1$. For $N = 2^{${p.k}}$ and $L = N$, $T(N) = 2^e$. What is $e$?`,
       answer: {
@@ -409,6 +409,23 @@ export default {
       hints: [T`Each call tries $N$ midpoints, each with two recursive calls on half the length, so $T(L) = 2N\,T(L/2)$.`, (p) => T`There are $\log_2 N = ${p.k}$ levels of halving.`],
       solution: (p) => T`$T(N) = (2N)^{\log_2 N} = (2^{${p.k + 1}})^{${p.k}} = 2^{${(p.k + 1) * p.k}}$. So Savitch's algorithm, which uses only $O(\log^2 N)$ bits of space, takes $N^{O(\log N)}$ time, quasi-polynomial. Breadth-first search takes polynomial time but linear space, and whether one algorithm can have polynomial time and polylog space at once is open. The best known, by Barnes, Buss, Ruzzo and Schieber, uses polynomial time and space $N/2^{\Theta(\sqrt{\log N})}$.`,
       takeaway: "Savitch trades time for space. Its O(log² N) space costs N^{O(log N)} time.",
+    },
+    {
+      id: "sqrtspace",
+      title: "Square-root space and a time lower bound",
+      level: 3,
+      prompt: () => T`In 2025 Ryan Williams showed that a multitape Turing machine running in time $t$ can be simulated in space $O(\sqrt{t\log t})$. Combine this with the space hierarchy theorem. What is the largest exponent $c$ for which it follows that, for every $\epsilon > 0$, some problem solvable in linear space can't be solved in time $n^{c - \epsilon}$?`,
+      answer: {
+        type: "number",
+        value: () => 2,
+        traps: [{ value: () => 1, say: T`That's what the older simulation in space $t/\log t$ gives, a lower bound of about $n\log n$. A square root does much better.` }],
+      },
+      hints: [
+        T`Suppose every problem in $\cls{SPACE}(n)$ were in $\cls{TIME}(n^{2 - \epsilon})$. Williams' simulation would put them in space $O\big(\sqrt{n^{2 - \epsilon}\log n}\big)$.`,
+        T`That's $n^{1 - \epsilon/2}$ up to a log factor, which is $o(n)$. What does the space hierarchy theorem say about that?`,
+      ],
+      solution: () => T`The space hierarchy theorem gives a language in $\cls{SPACE}(n)$ that isn't in $\cls{SPACE}(n^{1 - \epsilon/2}\sqrt{\log n})$. If it were in $\cls{TIME}(n^{2 - \epsilon})$, Williams' simulation would put it there, which is a contradiction. So $c = 2$. The best simulation before 2025, Hopcroft, Paul and Valiant's space $t/\log t$, gave only a lower bound of about $n\log n$. The pattern is general, and any better simulation of time by space turns into a time lower bound for problems in small space.`,
+      takeaway: "Through the space hierarchy theorem, a better simulation of time by space becomes a time lower bound.",
     },
   ],
 };

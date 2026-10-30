@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -63,6 +63,12 @@ export default {
       {
         title: "Amortization is telescoping",
         body: T`Take a potential function $\Phi \ge 0$ that starts at $0$, and define the amortized cost $\hat c_i = c_i + \Phi_i - \Phi_{i-1}$. Then $\sum_i c_i = \sum_i \hat c_i - (\Phi_n - \Phi_0) \le \sum_i\hat c_i$, because the potential terms telescope away. For a doubling array, $\Phi = 2\cdot\text{size} - \text{capacity}$ makes every insertion cost $3$ amortized.`,
+      },
+      {
+        title: "Two quick ways to bound a sum",
+        body: T`<b>Compare with an integral.</b> For decreasing $f$, each term $f(k)$ is at most $\int_{k-1}^kf$ and at least $\int_k^{k+1}f$. So $\ln(n + 1) \le H_n \le 1 + \ln n$, and the same idea gives $\sum_{k\le n}k^2 \approx \frac{n^3}{3}$ and $\sum_{k\le n}\sqrt k \approx \frac23n^{3/2}$. For a convergent tail, $\sum_{k>n}\frac1{k^2} \le \frac1n$.
+
+        <b>Bound above by the largest term and below by half the terms.</b> A sum of $n$ terms is at most $n$ times its largest. For a lower bound on increasing terms, keep only the top half, each at least the middle term. So $\sum_{k\le n}\log k \ge \frac n2\log\frac n2$, which with the upper bound $n\log n$ gives $\log n! = \Theta(n\log n)$ with no Stirling. This crude method usually finds the right order, and it works for sums with no closed form, like $\sum_{k\le n}k^2\log k = \Theta(n^3\log n)$.`,
       },
       {
         title: "Slips to avoid",

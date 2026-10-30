@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { controls, div } from "../widgets.js?v=0c357d3dd2ff";
+import { rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { controls, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -354,7 +354,7 @@ export default {
     {
       id: "pcpdominoes",
       title: "Solving a Post correspondence instance",
-      level: 3,
+      level: 2,
       prompt: () => T`Post's correspondence problem is undecidable in general, but small instances can be solved by hand. There are four kinds of domino, each with a top and a bottom string, $\frac{b}{ca}$, $\frac{a}{ab}$, $\frac{ca}{a}$ and $\frac{abc}{c}$, and each may be used any number of times. A match is a sequence of dominoes whose top strings, written in order, spell the same string as their bottom strings. How many dominoes are in the shortest match?`,
       answer: { type: "number", int: true, value: () => 5, traps: [{ value: () => 4, say: "Track how far the bottom row is ahead of the top. Every step is forced, so count them." }] },
       hints: [

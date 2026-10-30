@@ -1,9 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
-import { pow10, fromLog10 } from "../viz/tails.js?v=0c357d3dd2ff";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { pow10, fromLog10 } from "../viz/tails.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -635,7 +635,7 @@ export default {
     {
       id: "chainsquares",
       title: "Squared chain lengths",
-      level: 3,
+      level: 2,
       gen: (r) => ({ n: r.pick([1000, 1000000]) }),
       prompt: (p) => T`You hash $n = ${N(p.n)}$ keys into $n$ buckets with an ideal random hash function. Let $L_i$ be the number of keys in bucket $i$. What is $\E\big[\sum_iL_i^2\big]$?`,
       answer: { type: "number", int: true, value: (p) => 2 * p.n - 1, traps: [{ value: (p) => p.n, say: "Each bucket holds one key on average, but squaring weights the crowded buckets more." }] },
@@ -649,6 +649,24 @@ export default {
         for (let t = 0; t < m; t++) { L.fill(0); for (let k = 0; k < p.n; k++) L[Math.floor(r() * p.n)]++; let s = 0; for (let i = 0; i < p.n; i++) s += L[i] * L[i]; tot += s; }
         return { value: tot / m, tol: 0.01 };
       },
+    },
+    {
+      id: "birthdaytime",
+      title: "When does the first shared birthday arrive?",
+      level: 3,
+      prompt: () => T`People enter a room one at a time, with independent birthdays uniform over $365$ days. On average, how many people enter until two share a birthday, counting the person who completes the pair?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => { let s = 0, q = 1; for (let k = 0; k <= 365; k++) { s += q; q *= 1 - k / 365; } return s; },
+        traps: [{ value: () => 23, say: "That's the median, where the chance of a shared birthday first passes 1/2. The mean is a little larger." }],
+      },
+      hints: [
+        T`If $T$ is the arrival that completes the first pair, $\E[T] = \sum_{k\ge0}\Pr[T > k]$, and $T > k$ means the first $k$ birthdays are distinct.`,
+        T`$\Pr[\text{first } k \text{ distinct}] \approx e^{-k^2/730}$, and $\sum_k e^{-k^2/2N} \approx \int_0^\infty e^{-x^2/2N}dx = \sqrt{\pi N/2}$.`,
+      ],
+      solution: () => T`$\sqrt{\pi\cdot365/2} \approx 23.9$, and the exact sum $\sum_k\prod_{j<k}(1 - j/365)$ is about $24.6$. Ramanujan found the correction, $\E[T] = \sqrt{\pi N/2} + \tfrac23 + O(1/\sqrt N)$. The same $\sqrt{\pi N/2}$ is the expected running time of Pollard's rho method and of generic collision attacks on hash functions.`,
+      takeaway: "The first collision among N values arrives after about √(πN/2) draws on average.",
+      check: (p, r) => { let tot = 0; const m = 100000; for (let t = 0; t < m; t++) { const seen = new Uint8Array(365); let k = 0; for (;;) { k++; const b = Math.floor(r() * 365); if (seen[b]) break; seen[b] = 1; } tot += k; } return { value: tot / m, tol: 0.01 }; },
     },
   ],
 };

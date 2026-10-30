@@ -75,7 +75,9 @@ const md = (t) => t.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(]
 
 export function tex(s) {
   if (s == null) return "";
-  s = String(s);
+  // Bold can wrap a formula, as in **$k$-wise independent**, so it is handled before the
+  // text is split at the formulas. Math never contains **.
+  s = String(s).replace(/\*\*([^*\n]+?)\*\*/g, "<b>$1</b>");
   let out = "", buf = "";
   let i = 0;
   const flush = () => { out += md(buf); buf = ""; };

@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { fmtTex as N } from "../format.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -229,7 +229,7 @@ export default {
           id: "majsens-huang",
           title: "Huang's theorem",
           teaser: "Sensitivity bounds degree.",
-          level: 3,
+          level: 2,
           prompt: () => T`Huang proved $\deg(f) \le s(f)^2$ for every Boolean function. A Boolean function has degree $400$ as a real polynomial. At least how large is its sensitivity?`,
           answer: { type: "number", int: true, value: () => 20, traps: [{ value: () => 400, say: T`Degree can be as large as the square of sensitivity.` }] },
           hints: [T`$400 \le s(f)^2$.`],
@@ -253,7 +253,7 @@ export default {
           id: "ordegree-approx",
           title: "The polynomial method",
           teaser: "Why Grover can't be beaten.",
-          level: 3,
+          level: 2,
           prompt: () => T`Now approximate. After averaging over permutations of the bits, a quantum algorithm for $\mathrm{OR}_n$ with error $\tfrac13$ gives a one-variable polynomial $q$ of degree $d$ with $q(0) \le \tfrac13$ and $q(1) \ge \tfrac23$. Assume $0 \le q \le 1$ on all of $[0, n]$, so that Markov's inequality for polynomials gives $|q'(t)| \le \frac{d^2}{n}$ there. For $n = 300$, what lower bound on $d$ follows?`,
           answer: { type: "number", int: true, value: () => 10 },
           hints: [T`By the mean value theorem, $q'(t) \ge \tfrac13$ somewhere in $[0, 1]$.`, T`So $\frac{d^2}{n} \ge \tfrac13$.`],

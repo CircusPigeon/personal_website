@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -159,7 +159,7 @@ export default {
     {
       id: "correlated",
       title: "Chicken with a traffic light",
-      level: 3,
+      level: 2,
       prompt: () => T`In chicken with crash payoff $-10$ (both swerve $0$, swerving against straight gives $-1$ and $1$), a traffic light draws one of (swerve, straight), (straight, swerve) and (swerve, swerve), each with probability $\tfrac13$, and privately tells each driver only their own action. If both obey, what is each driver's expected payoff?`,
       answer: { type: "number", abs: 0.005, value: () => 0, traps: [{ value: () => -0.1, say: "That's the symmetric mixed Nash equilibrium's payoff. Check what the light gives." }] },
       hints: [T`First check it's an equilibrium. A driver told "straight" knows the other swerves. A driver told "swerve" thinks the other goes straight with probability $\tfrac12$.`, T`Told "swerve", swerving earns $\tfrac12(-1) + \tfrac12\cdot0$ and going straight earns $\tfrac12(-10) + \tfrac12\cdot1$.`],
@@ -186,6 +186,33 @@ export default {
       hints: [T`What is the yes/no question "does this game have an equilibrium?" always answered with?`],
       solution: () => T`Nash's theorem guarantees an equilibrium, so the problem is in TFNP, total search problems with checkable solutions. Megiddo and Papadimitriou showed that if a TFNP problem were NP-hard, then NP = coNP. Papadimitriou's class PPAD captures problems whose solutions exist by a parity argument on a directed graph, like Sperner's lemma and Brouwer fixed points, and two-player Nash is PPAD-complete. Three or more players lead to irrational equilibria and the class FIXP.`,
       takeaway: "Nash equilibria always exist, so finding one is a TFNP problem, and it's PPAD-complete.",
+    },
+    {
+      id: "costsharing",
+      title: "Sharing a road",
+      level: 3,
+      prompt: () => T`Five players each need a route to the same destination. Player $i$ can take a private road costing $\frac1i$, or a shared road costing $1.01$ in total, split equally among everyone who uses it. Each player minimizes their own cost. What is the total cost at the best Nash equilibrium?`,
+      answer: {
+        type: "number",
+        value: () => 137 / 60,
+        traps: [{ value: () => 1.01, say: "Everyone sharing is the social optimum, but it isn't an equilibrium. Check whether player 5 wants to leave." }],
+      },
+      hints: [
+        T`Suppose $k \ge 1$ players use the shared road, and let $i$ be the largest index among them. Then $i \ge k$, and player $i$ pays $\frac{1.01}{k}$.`,
+        T`Player $i$'s private road costs $\frac1i \le \frac1k < \frac{1.01}{k}$. What does that say about every equilibrium?`,
+      ],
+      solution: () => T`In any profile with someone on the shared road, its highest-indexed user would rather leave. So the only equilibrium has everyone on their private road, with total cost $1 + \tfrac12 + \tfrac13 + \tfrac14 + \tfrac15 = \tfrac{137}{60} \approx 2.28$, while the optimum is $1.01$. The shared road unravels from the top, player $5$ first, then $4$, and so on. With $n$ players the best equilibrium costs about $H_n \approx \ln n$ times the optimum. Anshelevich and coauthors showed that $H_n$ is the worst case, using the potential $\sum_e c_e H_{n_e}$, which is within a factor $H_n$ of the cost.`,
+      takeaway: "Fair cost sharing can unravel from the top, which makes the price of stability H_n.",
+      check: () => {
+        const n = 5; let best = Infinity;
+        for (let s = 0; s < 1 << n; s++) {
+          let k = 0; for (let i = 0; i < n; i++) k += (s >> i) & 1;
+          let ne = true, tot = k ? 1.01 : 0;
+          for (let i = 1; i <= n; i++) { const on = (s >> (i - 1)) & 1; const cur = on ? 1.01 / k : 1 / i; const alt = on ? 1 / i : 1.01 / (k + 1); if (alt < cur - 1e-12) ne = false; if (!on) tot += 1 / i; }
+          if (ne) best = Math.min(best, tot);
+        }
+        return { value: best, tol: 1e-9 };
+      },
     },
   ],
 };

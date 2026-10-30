@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { fmt } from "../format.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -49,6 +49,14 @@ export default {
       {
         title: "Why power iteration works",
         body: T`Write a starting vector in the eigenbasis, $x = \sum_i c_iv_i$. Then $A^kx = \sum_i c_i\lambda_i^kv_i$, and if $|\lambda_1| > |\lambda_2|$ the first term wins. After normalizing, the other components shrink by a factor of about $|\lambda_2/\lambda_1|$ per step, so getting within $\eps$ takes about $\frac{\ln(1/\eps)}{\ln|\lambda_1/\lambda_2|}$ steps. A big gap between the top two eigenvalues means fast convergence. The same gap controls how fast random walks mix and how well spectral partitioning works.`,
+      },
+      {
+        title: "Why symmetric matrices behave so well",
+        body: T`<b>Real eigenvalues.</b> If $Av = \lambda v$ with $v$ complex, then $\bar v^\top Av = \lambda\|v\|^2$. For real symmetric $A$, the left side equals its own conjugate, so $\lambda$ is real.
+
+        <b>Orthogonal eigenvectors.</b> If $Au = \lambda u$ and $Av = \mu v$ with $\lambda \ne \mu$, then $\lambda u^\top v = (Au)^\top v = u^\top Av = \mu u^\top v$, which forces $u^\top v = 0$.
+
+        <b>The Rayleigh quotient.</b> Write $x = \sum_ic_iv_i$ in the eigenbasis. Then $\frac{x^\top Ax}{x^\top x} = \frac{\sum_i\lambda_ic_i^2}{\sum_ic_i^2}$, a weighted average of the eigenvalues. So it lies between $\lambda_{\min}$ and $\lambda_{\max}$, and it reaches each one at the matching eigenvector. Restricting $x$ to be orthogonal to the top eigenvector removes $\lambda_1$ from the average, which is where the variational formula for $\lambda_2$ comes from. Every test-vector bound on an eigenvalue is this one line.`,
       },
       {
         title: "Slips to watch for",
@@ -266,7 +274,7 @@ export default {
     {
       id: "rank3",
       title: "The rank of a distance table",
-      level: 3,
+      level: 2,
       prompt: () => T`The $100\times100$ matrix $A$ has entries $A_{ij} = (i - j)^2$. What is its rank?`,
       answer: {
         type: "number", int: true,
@@ -289,6 +297,23 @@ export default {
         }
         return { value: rank, tol: 1e-9 };
       },
+    },
+    {
+      id: "cuberoot",
+      title: "A cube root of the identity",
+      level: 3,
+      prompt: () => T`$A$ is a real $5 \times 5$ matrix with $A^3 = I$ and $\tr A = -1$. What is the rank of $A - I$?`,
+      answer: {
+        type: "number", int: true,
+        value: () => 4,
+        traps: [{ value: () => 1, say: T`That's the dimension of the null space of $A - I$. The rank is the rest.` }, { value: () => 5, say: T`Then $1$ wouldn't be an eigenvalue. Count how often each eigenvalue appears, using the trace.` }],
+      },
+      hints: [
+        T`The polynomial $x^3 - 1$ has three distinct roots $1, \omega, \bar\omega$, and $A$ satisfies it. So $A$ is diagonalizable over $\C$, with eigenvalues among these three.`,
+        T`$A$ is real, so $\omega$ and $\bar\omega$ appear equally often. If $1$ appears $k$ times and each of the others $m$ times, then $k + 2m = 5$ and $\tr A = k + m(\omega + \bar\omega) = k - m$.`,
+      ],
+      solution: () => T`$k + 2m = 5$ and $k - m = -1$ give $k = 1$ and $m = 2$. Because $A$ is diagonalizable, the null space of $A - I$ is the whole eigenspace for $1$, of dimension $k = 1$, so the rank is $4$. An example is a $1$ followed by two $120^\circ$ rotations as $2 \times 2$ blocks on the diagonal. Diagonalizability is the step people skip. In general an eigenvalue's eigenspace can be smaller than its multiplicity, but a matrix that satisfies a polynomial with distinct roots has no nontrivial Jordan blocks.`,
+      takeaway: "A matrix that satisfies a polynomial with distinct roots is diagonalizable, and a real one has its complex eigenvalues in conjugate pairs.",
     },
   ],
 };

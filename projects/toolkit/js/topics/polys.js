@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const mod = (a, p) => ((a % p) + p) % p;
@@ -290,7 +290,7 @@ export default {
     {
       id: "rootsofunity",
       title: "Roots of unity mod p",
-      level: 3,
+      level: 2,
       gen: (r) => r.pick([{ p: 13, k: 3 }, { p: 11, k: 3 }, { p: 17, k: 4 }, { p: 23, k: 6 }, { p: 19, k: 6 }]),
       prompt: (p) => T`How many $x \in \F_{${p.p}}$ satisfy $x^{${p.k}} = 1$?`,
       answer: {
@@ -305,6 +305,34 @@ export default {
       solution: (p) => { const g = (a, b) => (b ? g(b, a % b) : a); const d = g(p.k, p.p - 1); return T`In a cyclic group of order $${p.p - 1}$, the solutions of $x^{${p.k}} = 1$ form the subgroup of order $\gcd(${p.k}, ${p.p - 1}) = ${d}$. So there are $${d}$. The cyclic structure of $\F_p^\times$ is what makes the number-theoretic transform work. Taking $p - 1$ divisible by a large power of $2$, like $p = 998{,}244{,}353 = 119\cdot2^{23} + 1$, gives the roots of unity an FFT needs.`; },
       takeaway: "x^k = 1 has exactly gcd(k, p − 1) solutions in F_p, because F_p^× is cyclic.",
       check: (p) => { let c = 0; for (let x = 1; x < p.p; x++) { let y = 1; for (let i = 0; i < p.k; i++) y = (y * x) % p.p; if (y === 1) c++; } return { value: c, tol: 1e-9 }; },
+    },
+    {
+      id: "countirred",
+      title: "How many irreducible polynomials?",
+      level: 3,
+      gen: (r) => r.pick([{ q: 2, d: 6 }, { q: 3, d: 4 }]),
+      prompt: (p) => T`How many monic irreducible polynomials of degree $${p.d}$ are there over $\F_{${p.q}}$?`,
+      answer: {
+        type: "number", int: true,
+        value: (p) => (p.q === 2 ? 9 : 18),
+        traps: [{ value: (p) => Math.round((p.q ** p.d - p.q) / p.d), say: (p) => T`Removing only the elements of $\F_{${p.q}}$ isn't enough. Elements of every proper subfield of $\F_{${p.q}^{${p.d}}}$ have minimal polynomials of smaller degree.` }],
+      },
+      hints: [
+        (p) => T`Each element of $\F_{${p.q}^{${p.d}}}$ has a minimal polynomial over $\F_{${p.q}}$ whose degree divides $${p.d}$, and each monic irreducible of degree $e \mid ${p.d}$ has $e$ distinct roots there. So $x^{${p.q}^{${p.d}}} - x$ is the product of all monic irreducibles of degree dividing $${p.d}$.`,
+        (p) => T`Comparing degrees gives $${p.q}^{${p.d}} = \sum_{e \mid ${p.d}} e\,N_e$, where $N_e$ counts the irreducibles of degree $e$. Find $N_1, N_2, \ldots$ in turn.`,
+      ],
+      solution: (p) => (p.q === 2
+        ? T`$N_1 = 2$. Then $4 = N_1 + 2N_2$ gives $N_2 = 1$, $8 = N_1 + 3N_3$ gives $N_3 = 2$, and $64 = N_1 + 2N_2 + 3N_3 + 6N_6 = 10 + 6N_6$ gives $N_6 = 9$.`
+        : T`$N_1 = 3$. Then $9 = N_1 + 2N_2$ gives $N_2 = 3$, and $81 = N_1 + 2N_2 + 4N_4 = 9 + 4N_4$ gives $N_4 = 18$.`)
+        + T` In general $N_d = \frac1d\sum_{e\mid d}\mu(e)\,q^{d/e} \approx \frac{q^d}{d}$, so a random monic polynomial of degree $d$ is irreducible with probability about $\frac1d$. That's why the standard way to build $\F_{q^d}$, trying random polynomials until one is irreducible, takes about $d$ tries.`,
+      takeaway: "x^(q^d) − x is the product of the monic irreducibles of degree dividing d, so about q^d/d of them have degree exactly d.",
+      check: (p) => {
+        const { q, d } = p;
+        const all = (deg) => { const out = []; for (let k = 0; k < q ** deg; k++) { const c = []; let x = k; for (let i = 0; i < deg; i++) { c.push(x % q); x = Math.floor(x / q); } c.push(1); out.push(c); } return out; };
+        const divides = (g, f) => { const r = f.slice(), m = g.length - 1; for (let i = r.length - 1; i >= m; i--) { const c = r[i]; if (!c) continue; for (let j = 0; j <= m; j++) r[i - m + j] = (((r[i - m + j] - c * g[j]) % q) + q) % q; } return r.every((x) => x === 0); };
+        const small = []; for (let e = 1; e <= d / 2; e++) small.push(...all(e));
+        return { value: all(d).filter((f) => !small.some((g) => divides(g, f))).length, tol: 1e-9 };
+      },
     },
   ],
 };

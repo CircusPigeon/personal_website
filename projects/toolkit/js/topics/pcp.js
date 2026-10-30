@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -260,7 +260,7 @@ export default {
     {
       id: "pcpgap",
       title: "From a PCP to a gap for MAX-3SAT",
-      level: 3,
+      level: 2,
       gen: (r) => r.pick([{ s: 0.5, st: T`\tfrac12` }, { s: 0.25, st: T`\tfrac14` }]),
       prompt: (p) => T`A PCP verifier for an NP language uses $r$ random bits, and for each random string it reads $3$ bits of the proof and accepts or rejects by some fixed rule. A false claim is accepted with probability at most $${p.st}$, whatever the proof. Write each random string's rule as a 3CNF formula on the proof bits, with at most $8$ clauses. If the claim is false, every assignment to the proof bits must violate at least what fraction of all the clauses?`,
       answer: {

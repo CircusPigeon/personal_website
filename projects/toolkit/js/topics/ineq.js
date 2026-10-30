@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -50,6 +50,18 @@ export default {
         </ol>
 
         So the best box has a base twice as wide as it is tall, and uses $48$ units of material. No derivatives were needed, and the equality case told us the shape.`,
+      },
+      {
+        title: "Where these inequalities come from",
+        body: T`They all reduce to two facts, that a square is nonnegative and that a convex function lies above its tangent lines.
+
+        <ul>
+          <li><b>Cauchy–Schwarz.</b> For every real $t$, $\sum_i(a_i - tb_i)^2 \ge 0$. This is a quadratic in $t$ with at most one root, so its discriminant is at most $0$, which says $\big(\sum_ia_ib_i\big)^2 \le \sum_ia_i^2\sum_ib_i^2$.</li>
+          <li><b>Jensen.</b> For convex $f$, the tangent at $\mu = \E[X]$ gives $f(X) \ge f(\mu) + f'(\mu)(X - \mu)$. Taking expectations removes the last term.</li>
+          <li><b>AM–GM.</b> Apply Jensen to the concave function $\ln$. The log of the average is at least the average of the logs, and exponentiating gives the result.</li>
+        </ul>
+
+        So the equality cases aren't separate facts to memorize. Cauchy–Schwarz is tight when $a_i = tb_i$ for all $i$, which means parallel vectors. Jensen is tight for strictly convex $f$ when $X$ always sits at the tangent point, which means $X$ is constant.`,
       },
       {
         title: "Cauchy–Schwarz as a projection",
@@ -278,7 +290,7 @@ export default {
     {
       id: "product",
       title: "A product of reciprocals",
-      level: 3,
+      level: 2,
       prompt: () => T`For $x, y > 0$ with $x + y = 1$, what is the minimum of $\big(1 + \frac1x\big)\big(1 + \frac1y\big)$?`,
       answer: {
         type: "number",
@@ -292,6 +304,17 @@ export default {
       solution: () => T`$1 + \frac{2}{xy} \ge 1 + \frac{2}{1/4} = 9$, with equality at $x = y = \tfrac12$. The trap is to bound each factor separately. Bounds that are tight at different points don't combine into a tight bound, so first rewrite the expression in terms of one symmetric quantity, here $xy$.`,
       takeaway: "Reduce to a symmetric quantity before applying AM–GM.",
       check: () => { let m = Infinity; for (let i = 1; i < 100000; i++) { const x = i / 100000; m = Math.min(m, (1 + 1 / x) * (1 + 1 / (1 - x))); } return { value: m, tol: 1e-6 }; },
+    },
+    {
+      id: "nesbitt",
+      title: "Nesbitt's inequality",
+      level: 3,
+      prompt: () => T`For positive $a, b, c$, what is the minimum of $\frac{a}{b + c} + \frac{b}{c + a} + \frac{c}{a + b}$?`,
+      answer: { type: "number", value: () => 1.5, traps: [{ value: () => 1, say: T`The infimum isn't reached by making one variable tiny. Try $a = b = c$, then prove nothing does better.` }] },
+      hints: [T`Write each term as $\frac{a^2}{ab + ac}$ and use Cauchy–Schwarz in the form $\sum\frac{x_i^2}{y_i} \ge \frac{(\sum x_i)^2}{\sum y_i}$.`, T`That gives $\frac{(a + b + c)^2}{2(ab + bc + ca)}$. Compare $(a + b + c)^2$ with $3(ab + bc + ca)$.`],
+      solution: () => T`Cauchy–Schwarz gives $\sum\frac{a}{b + c} \ge \frac{(a + b + c)^2}{2(ab + bc + ca)}$, and $(a + b + c)^2 \ge 3(ab + bc + ca)$ because $a^2 + b^2 + c^2 \ge ab + bc + ca$. So the sum is at least $\tfrac32$, with equality at $a = b = c$. Rewriting $\frac ab$ as $\frac{a^2}{ab}$ to set up Cauchy–Schwarz is a standard move, and it needs two inequalities chained, each tight at the same point.`,
+      takeaway: "Rewrite a/b as a²/(ab) to apply Cauchy–Schwarz in Engel form.",
+      check: (p, r) => { let m = Infinity; for (let t = 0; t < 200000; t++) { const a = r() + 1e-3, b = r() + 1e-3, c = r() + 1e-3; m = Math.min(m, a / (b + c) + b / (c + a) + c / (a + b)); } return { value: m, tol: 0.005 }; },
     },
   ],
 };

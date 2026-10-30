@@ -1,8 +1,8 @@
-import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -376,7 +376,7 @@ export default {
     {
       id: "monty",
       title: "Monty Hall with a lazy host",
-      level: 3,
+      level: 2,
       gen: (r) => ({ q: r.pick([1, 1 / 3, 2 / 3]) }), // q = 1/2 is the classic 2/3 case
       prompt: (p) => T`You pick door 1 of three, and one door hides a car. The host, who knows where it is, always opens a door with a goat that you didn't pick. When he has a choice (the car is behind your door), he opens door 3 with probability $${qText(p.q)}$. He opens door 3. What is the probability that the car is behind door 2?`,
       answer: { type: "number", tol: 0.002, value: (p) => 1 / (1 + p.q), traps: [{ value: () => 2 / 3, say: "That's the classic answer, which assumes the host picks uniformly when he has a choice." }] },
@@ -457,6 +457,24 @@ export default {
           takeaway: "KL divergence is the expected log-likelihood ratio per observation.",
         },
       ],
+    },
+    {
+      id: "ignorantmonty",
+      title: "Monty Hall with a host who doesn't know",
+      level: 3,
+      prompt: () => T`There are $100$ doors, one hiding a car. You pick door $1$. The host doesn't know where the car is. He opens $98$ of the other doors at random, and by luck all of them show goats. What is the probability that the car is behind the one other door still closed?`,
+      answer: {
+        type: "number",
+        value: () => 0.5,
+        traps: [{ value: () => 0.99, say: "That's when the host knows where the car is and avoids it on purpose. Here the goats were luck." }],
+      },
+      hints: [
+        T`Compare the two hypotheses still possible, car behind door $1$ and car behind the remaining door $d$. Both have prior $\frac1{100}$.`,
+        T`Opening $98$ of the $99$ other doors at random is the same as choosing which one to leave closed. If the car is behind door $1$, every choice reveals only goats. If it's behind $d$, the host must happen to leave $d$ closed.`,
+      ],
+      solution: () => T`If the car is behind door $1$, the observation "door $d$ left closed, all goats" has probability $\frac1{99}$. If it's behind $d$, the same observation also has probability $\frac1{99}$. Equal priors and equal likelihoods give $\tfrac12$. The goats carry no information about your door because the host wasn't choosing them. With a host who knows, the observation is certain under "car behind $d$" and has probability $\frac1{99}$ under "car behind $1$", which gives $\frac{99}{100}$. The same evidence means different things depending on how it was generated.`,
+      takeaway: "Likelihoods depend on how the data were produced, not just on what was seen.",
+      check: (p, r) => { let stay = 0, other = 0; for (let t = 0; t < 400000; t++) { const car = Math.floor(r() * 100); const closed = 1 + Math.floor(r() * 99); if (car !== 0 && car !== closed) continue; if (car === 0) stay++; else other++; } return { value: other / (stay + other), tol: 0.03 }; },
     },
   ],
 };

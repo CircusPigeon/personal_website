@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=0c357d3dd2ff";
-import { stats } from "../widgets.js?v=0c357d3dd2ff";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=3b68b8217d97";
+import { stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -629,7 +629,7 @@ export default {
     {
       id: "rareprob",
       title: "Estimating a rare probability",
-      level: 3,
+      level: 2,
       prompt: () => T`You estimate a probability $p \approx 0.001$ by the fraction of successes in $n$ independent trials, and you want the estimate within $10\%$ of $p$, multiplicatively, with probability at least $99\%$. Using the multiplicative Chernoff bound $\Pr\big[|X - \mu| \ge \delta\mu\big] \le 2e^{-\delta^2\mu/3}$ for the number of successes $X$, about how many trials do you need?`,
       answer: {
         type: "number", approx: true,
@@ -639,6 +639,23 @@ export default {
       hints: [T`The mean is $\mu = np$, and you need $2e^{-\delta^2\mu/3} \le 0.01$ with $\delta = 0.1$.`, T`That gives $\mu \ge \frac{3\ln200}{0.01} \approx 1590$ expected successes. Then divide by $p$.`],
       solution: () => T`You need about $1590$ expected successes, whatever $p$ is, so $n \approx \frac{1590}{0.001} \approx ${N((3 * Math.log(200)) / (0.01 * 0.001), 3)}$ trials. Hoeffding treats the error additively and would need $\frac{\ln 200}{2(10^{-4})^2} \approx 2.6\times10^8$. For rare events, a multiplicative bound counts successes rather than trials, which is the right currency.`,
       takeaway: "Estimating p to within a multiplicative ε needs about log(1/δ)/(ε² p) trials, roughly the same number of successes for any p.",
+    },
+    {
+      id: "manyrecords",
+      title: "Too many records",
+      level: 3,
+      prompt: () => T`You see $n = 10^6$ distinct values in uniformly random order, and the $k$-th is a record if it beats all earlier ones. The expected number of records is $H_n \approx 14.39$. Bound the probability of at least $e\cdot H_n$ records, using the Chernoff bound $\Pr[X \ge (1 + \delta)\mu] \le \big(\frac{e^\delta}{(1+\delta)^{1+\delta}}\big)^\mu$.`,
+      answer: {
+        type: "number", approx: true,
+        value: () => { let h = 0; for (let k = 1; k <= 1e6; k++) h += 1 / k; return Math.exp(-h); },
+        traps: [{ value: () => 1 / Math.E, say: T`Check the exponent. With $1 + \delta = e$ the base simplifies to $e^{-1}$, raised to the power $\mu = H_n$.` }],
+      },
+      hints: [
+        T`Chernoff needs independent indicators. The record indicators are independent, with $\Pr[k\text{-th is a record}] = \frac1k$.`,
+        T`Take $1 + \delta = e$. Then $\frac{e^{\delta}}{(1+\delta)^{1+\delta}} = \frac{e^{e-1}}{e^e} = e^{-1}$.`,
+      ],
+      solution: () => T`The bound is $(e^{-1})^{H_n} = e^{-H_n} \approx e^{-14.39} \approx 5.6\times10^{-7}$, roughly $\frac{1}{e^\gamma n}$. Two facts make it work. Record indicators are independent, though they don't look it, and $1 + \delta = e$ collapses the Chernoff base to $e^{-1}$. The same trick shows that the depth of a random binary search tree is $O(\log n)$ with high probability.`,
+      takeaway: "Chernoff with 1 + δ = e gives Pr[X ≥ eμ] ≤ e^{−μ}.",
     },
   ],
 };

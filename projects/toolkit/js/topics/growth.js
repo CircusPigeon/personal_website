@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { div } from "../widgets.js?v=0c357d3dd2ff";
+import { harmonic, lfact, logChoose } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -121,6 +121,12 @@ export default {
         body: T`Write $L = \log_2 n$. The logarithms of the common functions are $kL$ for $n^k$, $L\log L$ for $n^{\log\log n}$, $L^2$ for $n^{\log n}$, $2^{L/2}$ for $2^{\sqrt n}$, $2^L$ for $2^n$, and about $L\,2^L$ for $n!$. Comparing these as functions of $L$ is usually obvious.
 
         One caution. $f = \Theta(g)$ needs the logarithms to differ by $O(1)$, not just to agree in their leading term. $\log_2 n^2 = 2L$ and $\log_2 n = L$ are both linear in $L$, but $n^2 \ne \Theta(n)$. On the other hand $\log_2 2^{n+1} = \log_2 2^n + 1$, so those two are $\Theta$ of each other.`,
+      },
+      {
+        title: "Where Stirling and the binomial estimates come from",
+        body: T`Stirling's main term comes from a sum. $\ln n! = \sum_{k\le n}\ln k$, and since $\ln$ is increasing this is within one term of $\int_1^n\ln x\,dx = n\ln n - n + 1$. So $n! = (n/e)^n$ up to a factor polynomial in $n$, and that's often all you need. The $\sqrt{2\pi n}$ is finer. It comes from writing $n! = \int_0^\infty x^ne^{-x}\,dx$, where the integrand is a bump around $x = n$ of width about $\sqrt n$, so its area is the height $(n/e)^n$ times $\sqrt{2\pi n}$.
+
+        For binomials, $\binom nk = \prod_{i<k}\frac{n - i}{k - i}$, and each ratio is at least $\frac nk$, so $\binom nk \ge \big(\frac nk\big)^k$. In the other direction, $\binom nk \le \frac{n^k}{k!}$ and $k! \ge (k/e)^k$ give $\binom nk \le \big(\frac{en}{k}\big)^k$. So $\log\binom nk = k\log\frac nk + O(k)$, which is behind most of the counting in union bounds.`,
       },
       {
         title: "Slips to avoid",
@@ -503,7 +509,7 @@ export default {
     {
       id: "quasipoly",
       title: "Two quasi-polynomials",
-      level: 3,
+      level: 2,
       prompt: () => T`How do $n^{\log_2\log_2 n}$ and $(\log_2 n)^{\log_2 n}$ compare as $n \to \infty$?`,
       answer: {
         type: "choice",
@@ -514,6 +520,21 @@ export default {
       hints: [T`$\log_2\big(n^{\log_2\log_2 n}\big) = \log_2\log_2 n\cdot\log_2 n$. What is $\log_2\big((\log_2 n)^{\log_2 n}\big)$?`],
       solution: () => T`Both have logarithm $\log_2 n\cdot\log_2\log_2 n$, so they are the same function, $2^{\log n\log\log n}$. It grows faster than every polynomial and slower than $2^{n^\eps}$ for every $\eps > 0$, which is the quasi-polynomial range where Babai's graph isomorphism algorithm runs.`,
       takeaway: "Swap base and exponent with a^{log b} = b^{log a}. It makes many growth rates coincide.",
+    },
+    {
+      id: "digits",
+      title: "How many digits in n!?",
+      level: 3,
+      gen: (r) => ({ n: r.pick([100, 1000]) }),
+      prompt: (p) => T`How many decimal digits does $${p.n}!$ have? Use Stirling's formula, carefully.`,
+      answer: {
+        type: "number", int: true,
+        value: (p) => { let s = 0; for (let k = 2; k <= p.n; k++) s += Math.log10(k); return Math.floor(s) + 1; },
+        traps: [{ value: (p) => Math.floor(p.n * Math.log10(p.n / Math.E)) + 1, say: T`Without the $\sqrt{2\pi n}$ factor Stirling is off by more than a digit here.` }],
+      },
+      hints: [T`The number of digits is $\lfloor\log_{10}n!\rfloor + 1$, and $\log_{10}n! \approx n\log_{10}\frac ne + \tfrac12\log_{10}(2\pi n)$.`, (p) => T`$\log_{10}\frac{${p.n}}{e} = ${Math.log10(p.n)} - 0.4343$, and $\tfrac12\log_{10}(2\pi\cdot${p.n}) \approx ${(0.5 * Math.log10(2 * Math.PI * p.n)).toFixed(2)}$.`],
+      solution: (p) => { let s = 0; for (let k = 2; k <= p.n; k++) s += Math.log10(k); return T`$\log_{10}${p.n}! \approx ${s.toFixed(2)}$, so $${p.n}!$ has $${Math.floor(s) + 1}$ digits. The $\tfrac12\log_{10}(2\pi n)$ term is only about $${(0.5 * Math.log10(2 * Math.PI * p.n)).toFixed(1)}$, but leaving it out changes the digit count. Stirling's relative error $\frac{1}{12n}$ is tiny, so with the full formula the count is exact.`; },
+      takeaway: "log n! = n log(n/e) + ½ log(2πn) + O(1/n). Keep the ½ log term when you need the leading digit count.",
     },
   ],
 };

@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -54,6 +54,14 @@ export default {
       {
         title: "Curvature is information",
         body: T`Near its peak the log-likelihood is roughly a parabola, $\ell(\theta) \approx \ell(\hat\theta) - \frac12 nI(\hat\theta)(\theta - \hat\theta)^2$. A sharply peaked likelihood (large $nI$) pins $\theta$ down, and a flat one doesn't. The standard error $1/\sqrt{nI}$ is the width of that parabola, and the likelihood-ratio interval $\{\theta : \ell(\hat\theta) - \ell(\theta) \le 1.92\}$ is an approximate $95\%$ confidence interval, where $1.92 = 1.96^2/2$.`,
+      },
+      {
+        title: "Where the standard error comes from",
+        body: T`The derivative of the log-likelihood of one observation is the **score** $s(x) = \partial_\theta\log p_\theta(x)$. It has mean $0$ at the true $\theta$, since $\E[s] = \int\partial_\theta p_\theta = \partial_\theta\int p_\theta = 0$. Its variance is the **Fisher information** $I(\theta)$, which also equals $-\E[\partial_\theta^2\log p_\theta]$.
+
+        At the MLE the total score is zero. Expanding around the truth gives $0 \approx \sum_is(x_i) - nI(\theta)(\hat\theta - \theta)$, so $\hat\theta - \theta \approx \frac1{nI}\sum_is(x_i)$. That's a sum of independent mean-zero terms, so by the central limit theorem it's approximately normal with variance $\frac1{nI}$.
+
+        For a coin, $\log p_\theta(x) = x\ln\theta + (1 - x)\ln(1 - \theta)$ and $I(\theta) = \frac1{\theta(1 - \theta)}$. So the standard error is $\sqrt{\theta(1 - \theta)/n}$, exactly what the variance of the sample mean gives directly.`,
       },
       {
         title: "When the recipe misleads",
@@ -416,7 +424,7 @@ export default {
     {
       id: "censored",
       title: "Bulbs that haven't failed yet",
-      level: 3,
+      level: 2,
       prompt: () => T`Lightbulb lifetimes are exponential with unknown mean $\mu$. You test $10$ bulbs. Eight burn out, and their lifetimes add up to $400$ hours, while the other two are still working when you stop the test at $100$ hours. What is the maximum likelihood estimate of $\mu$, in hours?`,
       answer: {
         type: "number",
@@ -437,6 +445,24 @@ export default {
         for (let m = 10; m <= 200; m += 0.01) { const ll = -8 * Math.log(m) - 600 / m; if (arg === 0 || ll > best) { best = ll; arg = m; } }
         return { value: arg, tol: 0.001 };
       },
+    },
+    {
+      id: "uniformtheta",
+      title: "An MLE at the edge",
+      level: 3,
+      gen: (r) => r.pick([{ x: [4, 5, 7] }, { x: [6, 9, 10] }, { x: [3, 4, 5] }]),
+      prompt: (p) => T`Observations are independent and uniform on $[\theta, 2\theta]$ for an unknown $\theta > 0$. You observe $${p.x.join(", ")}$. What is the maximum likelihood estimate of $\theta$?`,
+      answer: {
+        type: "number",
+        value: (p) => Math.max(...p.x) / 2,
+        traps: [
+          { value: (p) => Math.min(...p.x), say: T`$\theta \le \min x_i$ is required, but it isn't where the likelihood is largest.` },
+          { value: (p) => (p.x.reduce((a, b) => a + b, 0) / p.x.length) / 1.5, say: T`That's the method of moments, from $\E[X] = 1.5\theta$. The MLE is different.` },
+        ],
+      },
+      hints: [T`The likelihood is $\theta^{-n}$ when every observation lies in $[\theta, 2\theta]$, and $0$ otherwise.`, T`So $\theta$ must satisfy $\theta \le \min_ix_i$ and $\theta \ge \frac12\max_ix_i$. Which allowed $\theta$ makes $\theta^{-n}$ largest?`],
+      solution: (p) => T`The likelihood $\theta^{-n}$ decreases in $\theta$, so the MLE is the smallest allowed value, $\hat\theta = \frac{\max_ix_i}{2} = ${Math.max(...p.x) / 2}$. It sits at the edge of the feasible interval and ignores the minimum except to check feasibility. For non-regular families like this, MLEs live on boundaries, converge at rate $\frac1n$ rather than $\frac1{\sqrt n}$, and the Fisher-information theory doesn't apply.`,
+      takeaway: "When the support depends on the parameter, the MLE sits on a boundary of the feasible set.",
     },
   ],
 };

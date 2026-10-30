@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const klBern = (p, q) => p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q));
@@ -216,7 +216,7 @@ export default {
     {
       id: "greedystuck",
       title: "When greedy gets stuck",
-      level: 3,
+      level: 2,
       prompt: () => T`Arm A pays $1$ with probability $0.6$ and arm B with probability $0.4$, and $0$ otherwise. The greedy algorithm pulls each arm once, then always pulls the arm with the higher average so far, breaking ties in favour of A. What is the probability that it never pulls arm A again after its first pull?`,
       answer: { type: "number", value: () => 0.16, traps: [{ value: () => 0.24, say: T`That's $\Pr[\text{A pays } 0]\cdot\Pr[\text{B pays } 0]$, and then the tie goes to A.` }] },
       hints: [T`If A's first pull pays $0$ and B's pays $1$, A's average is $0$ and B's average can never fall back to $0$.`, T`In every other case, A gets pulled again at some point.`],
@@ -233,6 +233,27 @@ export default {
         }
         return { value: stuck / m, tol: 0.06 };
       },
+    },
+    {
+      id: "onearmed",
+      title: "Is exploring worth it?",
+      level: 3,
+      prompt: () => T`One slot machine pays $1$ with known probability $\tfrac12$ and $0$ otherwise. Another pays $1$ with an unknown probability $p$, where $p$ is uniform on $[0, 1]$ a priori. You get $3$ pulls in total. How much do you win on average if you play optimally?`,
+      answer: {
+        type: "number",
+        value: () => 5 / 3,
+        traps: [
+          { value: () => 1.5, say: T`Both machines pay $\tfrac12$ on average to begin with, but the unknown one is worth more, because you can learn about it and drop it if it disappoints.` },
+          { value: () => 1.75, say: T`That's as if one pull revealed $p$ exactly. One pull only moves the posterior mean to $\tfrac23$ or $\tfrac13$.` },
+        ],
+      },
+      hints: [
+        T`Pulling the known machine teaches you nothing, so once you switch to it you never come back. The only question is when to stop pulling the unknown one.`,
+        T`After $s$ wins and $f$ losses on the unknown machine, its posterior mean is $\frac{s + 1}{s + f + 2}$. Work backward from the last pull.`,
+      ],
+      solution: () => T`Pull the unknown machine first, which wins $\tfrac12$ on average. After a win its mean is $\tfrac23$, so pull it again. That wins $\tfrac23$, and the last pull is worth $\tfrac34$ after another win or $\tfrac12$ after a loss, so $\tfrac23\cdot\tfrac34 + \tfrac13\cdot\tfrac12 = \tfrac23$ more. That branch totals $\tfrac43$. After a first loss the mean is $\tfrac13$, and even a later win would only bring it back to $\tfrac12$, so switch and collect $1$. The total is $\tfrac12 + \tfrac12\cdot\tfrac43 + \tfrac12\cdot1 = \tfrac53$, beating $\tfrac32$ for never exploring. Exploring pays even when the arms look equally good, because what you learn changes what you do next. The Gittins index makes this exact for discounted bandits.`,
+      takeaway: "An uncertain option is worth more than a sure one with the same mean, because you can drop it once it disappoints.",
+      check: () => { const V = (s, f, k) => { if (!k) return 0; const m = (s + 1) / (s + f + 2); return Math.max(0.5 * k, m * (1 + V(s + 1, f, k - 1)) + (1 - m) * V(s, f + 1, k - 1)); }; return { value: V(0, 0, 3), tol: 1e-9 }; },
     },
   ],
 };

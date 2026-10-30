@@ -1,7 +1,7 @@
-import { walsh, popcount } from "../num.js?v=0c357d3dd2ff";
-import { fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { walsh, popcount } from "../num.js?v=3b68b8217d97";
+import { fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -230,7 +230,7 @@ export default {
     {
       id: "bonami",
       title: "A fourth moment",
-      level: 3,
+      level: 2,
       gen: (r) => ({ n: r.pick([5, 10, 20]) }),
       prompt: (p) => T`Let $x_1, \dots, x_{${p.n}}$ be independent uniform $\pm1$ bits and $f = x_1 + \dots + x_{${p.n}}$. What is $\E\big[f^4\big]$?`,
       answer: { type: "number", int: true, value: (p) => 3 * p.n * p.n - 2 * p.n, traps: [{ value: (p) => p.n * p.n, say: T`That's $\E[f^2]^2$. The fourth moment also counts terms like $x_i^2x_j^2$ in several orders.` }, { value: (p) => 3 * p.n * p.n, say: T`Close. The terms with $i = j$ are counted three times in $3n^2$.` }] },
@@ -296,6 +296,21 @@ export default {
       hints: [T`The theorem gives a junta size that depends only on $\mathbf I[f]$ and $\eps$.`],
       solution: () => T`Friedgut's theorem says $f$ is $\eps$-close to a $2^{O(\mathbf I[f]/\eps)}$-junta, a function of that many variables, and with $\mathbf I[f] \le 3$ that is $2^{O(1/\eps)}$, independent of $n$. The proof finds the variables with influence above a threshold and uses hypercontractivity to show the rest together barely matter. Tribes shows the exponential is needed.`,
       takeaway: "Bounded total influence means f is close to a function of a constant number of variables.",
+    },
+    {
+      id: "tribes",
+      title: "Influences in Tribes",
+      level: 3,
+      prompt: () => T`The Tribes function splits $110$ variables into $22$ tribes of $5$ and outputs $1$ if some tribe is all $1$s. With uniform random bits it's nearly balanced. What is its total influence, the sum over variables of the probability that flipping that variable changes the output?`,
+      answer: {
+        type: "number", approx: true, tol: 0.04,
+        value: () => 110 * (1 / 16) * (31 / 32) ** 21,
+        traps: [{ value: () => Math.sqrt(110), say: "That's the order for majority. Tribes has every influence about ln n / n, not 1/√n." }],
+      },
+      hints: [T`Variable $x_1$ is pivotal exactly when the other $4$ variables in its tribe are $1$ and no other tribe is all $1$s.`, T`Each tribe is all $1$s with probability $\frac1{32}$, independently of the others.`],
+      solution: () => T`Each variable is pivotal with probability $\frac1{16}\big(\frac{31}{32}\big)^{21} \approx 0.032$, so the total is $110\times0.032 \approx 3.5$. Every influence is about $\frac{\ln n}{n}$, and the Kahn–Kalai–Linial theorem says every balanced function has a variable with influence $\Omega\big(\frac{\log n}{n}\big)$, so Tribes is the extreme case. It's the reason the KKL bound can't be improved.`,
+      takeaway: "Tribes has all influences Θ(log n / n), showing the KKL theorem is tight.",
+      check: (p, r) => { let piv = 0; const m = 200000; for (let t = 0; t < m; t++) { let others = true; for (let i = 0; i < 4; i++) if (r() >= 0.5) others = false; if (!others) continue; let any = false; for (let j = 0; j < 21 && !any; j++) { let all = true; for (let i = 0; i < 5; i++) if (r() >= 0.5) all = false; if (all) any = true; } if (!any) piv++; } return { value: (110 * piv) / m, tol: 0.06 }; },
     },
   ],
 };

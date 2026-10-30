@@ -1,10 +1,11 @@
 // Answers are typed as expressions: "1/e", "exp(-12.5)", "C(100,50)/2^100",
 // "52*H(52)", "1 - (5/6)^6", "37%". This parses and evaluates them.
 
-import { factorial, choose, harmonic, gamma } from "./num.js?v=0c357d3dd2ff";
+import { factorial, choose, harmonic, gamma } from "./num.js?v=3b68b8217d97";
 
 const FUNCS = {
-  exp: Math.exp, ln: Math.log, log: Math.log, log2: Math.log2, lg: Math.log2, log10: Math.log10,
+  // log is base 2, as in theory papers. ln is the natural log.
+  exp: Math.exp, ln: Math.log, log: Math.log2, log2: Math.log2, lg: Math.log2, log10: Math.log10,
   sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: Math.round,
   sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan,
   arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan, sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,

@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -159,7 +159,7 @@ export default {
           id: "median-best",
           title: "The best single threshold",
           teaser: "Tune τ.",
-          level: 3,
+          level: 2,
           prompt: () => T`Which single threshold $\tau$ maximizes the expected prize with two uniform prizes, and what does it earn? Give the expected prize.`,
           answer: { type: "number", value: () => 16 / 27 },
           hints: [T`The expected prize is $f(\tau) = (1 - \tau^2)\frac{1 + \tau}{2}$.`, T`$f'(\tau) = \frac{1 - 2\tau - 3\tau^2}{2}$, which vanishes at $\tau = \tfrac13$.`],
@@ -185,7 +185,7 @@ export default {
           id: "pandora-order",
           title: "A box and an outside option",
           teaser: "Open it or not?",
-          level: 3,
+          level: 2,
           prompt: () => T`Take the box with cost $0.1$ and a uniform prize, and also an outside option worth $0.5$ that you can take at any time. What is your expected payoff under the optimal policy?`,
           answer: { type: "number", value: () => -0.1 + 0.625, traps: [{ value: () => 0.5, say: "The box's reservation value, about 0.553, beats 0.5, so open it first." }] },
           hints: [T`The box's $\sigma \approx 0.553$ is above $0.5$, so Weitzman's rule opens the box first, then keeps the better of the prize and the outside option.`, T`That earns $-0.1 + \E[\max(X, 0.5)]$.`],
@@ -198,7 +198,7 @@ export default {
     {
       id: "longshot",
       title: "Open the long shot first",
-      level: 3,
+      level: 2,
       prompt: () => T`Box A costs $0.05$ to open and always holds $0.5$. Box B costs $0.1$ to open and holds $1$ with probability $0.3$, otherwise $0$. You may open boxes in any order, stop whenever you like, and keep the best prize found. What is your expected payoff, prize minus costs, under the optimal policy?`,
       answer: {
         type: "number",
@@ -218,6 +218,27 @@ export default {
         const pol = [0, -0.05 + 0.5, -0.1 + 0.3, -0.15 + 0.3 * 1 + 0.7 * 0.5, -0.1 + 0.3 * 1 + 0.7 * (0.5 - 0.05)];
         return { value: Math.max(...pol), tol: 1e-9 };
       },
+    },
+    {
+      id: "costlysearch",
+      title: "How long to keep looking",
+      level: 3,
+      prompt: () => T`Offers arrive one at a time, independent and uniform on $[0, 1]$. Seeing each offer, including the first, costs $0.02$. You can accept the current offer and stop, or pay to see another, and rejected offers are gone for good. There's no limit on the number of offers. What is your expected net payoff under the best strategy?`,
+      answer: {
+        type: "number",
+        value: () => 0.8,
+        traps: [
+          { value: () => 0.48, say: "That's taking the first offer. Search is cheap compared with how much better the next offers can be." },
+          { value: () => 0.9, say: "That's the average accepted offer under the best rule, before paying for the search." },
+        ],
+      },
+      hints: [
+        T`After every rejection the future looks exactly the same, so the value $V$ of continuing is a constant. Accept an offer exactly when it beats $V$.`,
+        T`That means $V = -0.02 + \E\big[\max(X, V)\big]$. Rearrange to $\E\big[(X - V)^+\big] = 0.02$.`,
+      ],
+      solution: () => T`$\E\big[(X - V)^+\big] = \frac{(1 - V)^2}{2} = 0.02$ gives $V = 0.8$, so accept the first offer above $0.8$. As a check, you see $5$ offers on average and pay $0.10$, and the accepted offer averages $0.9$, which nets $0.8$. The value of the search equals its own threshold. The equation $\E\big[(X - \sigma)^+\big] = c$ is the reservation value from Pandora's box, and this problem is Pandora's box with infinitely many identical boxes.`,
+      takeaway: "When the search is stationary, its value equals the reservation price that solves E[(X − V)⁺] = c.",
+      check: () => { let best = -1; for (let i = 0; i < 100000; i++) { const t = i / 100000; best = Math.max(best, (1 + t) / 2 - 0.02 / (1 - t)); } return { value: best, tol: 1e-6 }; },
     },
   ],
 };

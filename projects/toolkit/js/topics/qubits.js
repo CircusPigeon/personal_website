@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
-import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=3b68b8217d97";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -376,7 +376,7 @@ export default {
           id: "chsh-quantum",
           title: "With a Bell pair",
           teaser: "Beat three quarters.",
-          level: 3,
+          level: 2,
           prompt: () => T`Now Alice and Bob share $\tfrac{1}{\sqrt2}(\ket{00} + \ket{11})$. When Alice measures in the real basis at angle $\alpha$ and Bob at angle $\beta$, their outcomes agree with probability $\cos^2(\alpha - \beta)$. Alice uses $\alpha = 0°$ for $x = 0$ and $45°$ for $x = 1$, and Bob uses $\beta = 22.5°$ for $y = 0$ and $-22.5°$ for $y = 1$. What is their winning probability?`,
           answer: { type: "number", value: () => Math.cos(deg(22.5)) ** 2, traps: [{ value: () => 0.75, say: "Check each question pair. When x = y = 1 they want to disagree." }] },
           hints: [T`For $(x, y) = (0,0), (0,1), (1,0)$ the angles differ by $22.5°$ and they want to agree. For $(1,1)$ they differ by $67.5°$ and they want to disagree.`, T`Disagreeing at $67.5°$ has probability $1 - \cos^2 67.5° = \cos^2 22.5°$.`],

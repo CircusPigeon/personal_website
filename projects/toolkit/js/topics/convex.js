@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmt } from "../format.js?v=0c357d3dd2ff";
-import { curves } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmt } from "../format.js?v=3b68b8217d97";
+import { curves } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -191,7 +191,7 @@ export default {
     {
       id: "gram",
       title: "Equally spaced unit vectors",
-      level: 3,
+      level: 2,
       gen: (r) => ({ k: r.pick([3, 4, 5, 10]) }),
       prompt: (p) => T`You want $${p.k}$ unit vectors, in any dimension, with every pair having the same inner product $c$. What is the smallest possible $c$?`,
       answer: { type: "number", value: (p) => -1 / (p.k - 1), traps: [{ value: () => -1, say: "Only two vectors can be antipodal. With three or more, they can't all point away from each other." }] },
@@ -298,6 +298,27 @@ export default {
       hints: [T`Compute the Hessian of $x_1x_2$.`],
       solution: () => T`The Hessian of $x_1x_2$ is $\begin{pmatrix}0 & 1\\ 1 & 0\end{pmatrix}$, with eigenvalues $\pm1$, so it's indefinite, a saddle. Restricting to the positive orthant doesn't help. Along $x_1 = x_2$ it's $x_1^2$, which is convex, but along $x_1 + x_2 = \text{const}$ it's concave. Its geometric mean $\sqrt{x_1x_2}$ is concave on the orthant, which is the AM–GM inequality in disguise.`,
       takeaway: "Check the Hessian, or build the function from operations that preserve convexity, like max, sums and affine substitutions.",
+    },
+    {
+      id: "waterfill",
+      title: "Pouring power into channels",
+      level: 3,
+      prompt: () => T`Three parallel channels have noise levels $N_1 = 1$, $N_2 = 2$ and $N_3 = 4$. Putting power $p_i \ge 0$ into channel $i$ yields $\log_2(1 + p_i/N_i)$ bits, and the total power is $5$. What is the most bits you can get in total?`,
+      answer: {
+        type: "number",
+        value: () => 3,
+        traps: [
+          { value: () => Math.log2(8 / 3) + Math.log2(11 / 6) + Math.log2(17 / 12), say: "Splitting the power equally isn't optimal. The quiet channels deserve more." },
+          { value: () => Math.log2(6), say: "Putting everything into the quietest channel wastes power, since each channel has diminishing returns." },
+        ],
+      },
+      hints: [
+        T`The objective is concave, so the KKT conditions find the optimum. Setting the derivative of $\sum_i\ln(1 + p_i/N_i) - \lambda\sum_ip_i$ to zero gives $N_i + p_i = \frac1\lambda$ wherever $p_i > 0$.`,
+        T`So $p_i = (\nu - N_i)^+$ for a common water level $\nu$. Raise $\nu$ until the powers add up to $5$.`,
+      ],
+      solution: () => T`At $\nu = 4$ the powers are $3$, $2$ and $0$, which add up to $5$. The noisiest channel gets nothing, since the water only just reaches it. The total is $\log_2(1 + 3) + \log_2(1 + 1) = 3$ bits, against $2.79$ for an equal split. This is water-filling. Any budget spread across concave rewards has the same KKT shape, filling the best options until their marginal values fall to a common level, with the options below that level left empty.`,
+      takeaway: "KKT for a budget spread over concave rewards is water-filling. Fill the best channels up to a common level.",
+      check: () => { const N = [1, 2, 4]; let best = 0; for (let i = 0; i <= 500; i++) for (let j = 0; i + j <= 500; j++) { const p = [i / 100, j / 100, (500 - i - j) / 100]; best = Math.max(best, p.reduce((s, pi, k) => s + Math.log2(1 + pi / N[k]), 0)); } return { value: best, tol: 1e-6 }; },
     },
   ],
 };

@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=0c357d3dd2ff";
-import { fmt, fmtTex } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { rng as makeRng, normalPdf } from "../num.js?v=3b68b8217d97";
+import { fmt, fmtTex } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -319,7 +319,7 @@ export default {
     {
       id: "median",
       title: "The median against the mean",
-      level: 3,
+      level: 2,
       prompt: () => T`For normally distributed data, both the sample mean and the sample median estimate the centre. For large $n$, how many times as many samples does the median need to be as precise as the mean?`,
       answer: {
         type: "number",
@@ -344,6 +344,21 @@ export default {
         }
         return { value: vd / vm, tol: 0.06 };
       },
+    },
+    {
+      id: "meanabs",
+      title: "How far does the walk end up, on average?",
+      level: 3,
+      prompt: () => T`Flip a fair coin $10^6$ times, stepping $+1$ for heads and $-1$ for tails. What is the expected distance $\E\big[|S_n|\big]$ of the final position from $0$?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => Math.sqrt((2 * 1e6) / Math.PI),
+        traps: [{ value: () => 1000, say: T`That's the standard deviation $\sqrt{\E[S_n^2]}$. The mean absolute value is smaller.` }],
+      },
+      hints: [T`By the central limit theorem, $S_n$ is approximately $N(0, n)$.`, T`For $Z \sim N(0, 1)$, $\E\big[|Z|\big] = 2\int_0^\infty \frac{z}{\sqrt{2\pi}}e^{-z^2/2}\,dz = \sqrt{2/\pi}$.`],
+      solution: () => T`$\E\big[|S_n|\big] \approx \sqrt n\cdot\sqrt{2/\pi} = \sqrt{2\cdot10^6/\pi} \approx 798$, about $80\%$ of the standard deviation $1000$. Exactly, $\E\big[|S_{2m}|\big] = 2m\binom{2m}{m}4^{-m}$, which matches to three digits. Mean absolute deviation and standard deviation differ by the fixed factor $\sqrt{2/\pi}$ for anything close to normal.`,
+      takeaway: "For a normal, the mean absolute deviation is √(2/π) ≈ 0.8 times the standard deviation.",
+      check: () => { const m = 500000; let lc = 0; for (let k = 1; k <= m; k++) lc += Math.log((m + k) / (4 * k)); return { value: 2 * m * Math.exp(lc), tol: 0.01 }; },
     },
   ],
 };

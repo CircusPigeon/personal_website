@@ -1,7 +1,7 @@
-import { symEigen, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { symEigen, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -277,7 +277,7 @@ export default {
     {
       id: "randommatrix",
       title: "A random sign matrix",
-      level: 3,
+      level: 2,
       prompt: () => T`$A$ is an $n\times n$ matrix with independent uniformly random $\pm1$ entries. Its Frobenius norm is exactly $n$. How does its operator norm $\|A\|_2$ grow?`,
       answer: { type: "choice", options: () => [T`$\Theta(1)$`, T`$\Theta(\sqrt n)$`, T`$\Theta(n/\log n)$`, T`$\Theta(n)$`], correct: () => 1, why: [T`$\|Ae_1\|_2 = \sqrt n$ already.`, null, T`The singular values share $\|A\|_F^2 = n^2$ fairly evenly.`, T`That would mean $A$ is close to rank one. For a fixed unit vector $x$, $\|Ax\|_2^2$ has expectation $n$.`] },
       hints: [T`For a fixed unit vector $x$, each entry of $Ax$ is a random sign combination with variance $1$, so $\|Ax\|_2 \approx \sqrt n$. The question is how much worse the worst $x$ can be.`],
@@ -310,6 +310,33 @@ export default {
           takeaway: T`Noise has operator norm about $2\sqrt n$, and a signal above that threshold shows up in the spectrum.`,
         },
       ],
+    },
+    {
+      id: "schur",
+      title: "Row sums, column sums and the operator norm",
+      level: 3,
+      prompt: () => T`A matrix $A$ has nonnegative entries, every row sum at most $3$ and every column sum at most $12$. What is the largest possible value of its operator norm $\|A\|_2$?`,
+      answer: {
+        type: "number",
+        value: () => 6,
+        traps: [
+          { value: () => 12, say: T`That's $\|A\|_{1\to1}$, the largest column sum. The $\ell_2$ norm can be smaller.` },
+          { value: () => 3, say: T`That's $\|A\|_{\infty\to\infty}$, the largest row sum. The $\ell_2$ norm can be larger.` },
+          { value: () => 7.5, say: "The bound isn't the average of the two sums. Look for a geometric mean." },
+        ],
+      },
+      hints: [
+        T`Bound $x^\top Ay \le \sum_{ij}a_{ij}|x_i||y_j|$ and split each term as $\sqrt{a_{ij}}\,|x_i|\cdot\sqrt{a_{ij}}\,|y_j|$ before using Cauchy–Schwarz.`,
+        T`That gives $\sqrt{\sum_i r_ix_i^2}\,\sqrt{\sum_j c_jy_j^2}$, where $r_i$ and $c_j$ are the row and column sums. For a matching example, try a block of ones.`,
+      ],
+      solution: () => T`The bound is $\|A\|_2 \le \sqrt{3\cdot12} = 6$. A $12 \times 3$ block of ones has row sums $3$ and column sums $12$, and it's $\mathbf 1_{12}\mathbf 1_3^\top$, rank one with norm $\sqrt{12}\cdot\sqrt3 = 6$. So $6$ is the answer. This is the Schur test, $\|A\|_2 \le \sqrt{\|A\|_{1\to1}\|A\|_{\infty\to\infty}}$, a special case of Riesz–Thorin interpolation. It bounds a spectral norm without computing any eigenvalues. For the adjacency matrix of a biregular bipartite graph with degrees $a$ and $b$ it gives $\sqrt{ab}$, which is exact.`,
+      takeaway: "The Schur test bounds ‖A‖₂ by the square root of (largest row sum) × (largest column sum).",
+      check: () => {
+        const A = Array.from({ length: 12 }, () => [1, 1, 1]); let x = [1, 0.5, 0.2];
+        const mul = (v) => A.map((row) => row.reduce((s, a, j) => s + a * v[j], 0));
+        for (let it = 0; it < 50; it++) { const y = mul(x); const z = [0, 1, 2].map((j) => A.reduce((s, row, i) => s + row[j] * y[i], 0)); const nz = Math.hypot(...z); x = z.map((v) => v / nz); }
+        return { value: Math.hypot(...mul(x)), tol: 1e-6 };
+      },
     },
   ],
 };

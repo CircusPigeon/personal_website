@@ -1,8 +1,8 @@
-import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -53,6 +53,18 @@ export default {
         For fixed $k$, the first factor tends to $1$, the third to $e^{-\lambda}$ and the last to $1$.
 
         A cleaner route for the paradigm is factorial moments. If $\E\big[X(X-1)\cdots(X-k+1)\big] \to \lambda^k$ for every $k$, then $X \to \Poi(\lambda)$. For fixed points of a random permutation, $\E[X(X-1)\cdots(X-k+1)]$ counts ordered $k$-tuples of fixed points and equals exactly $1$ for $k \le n$.`,
+      },
+      {
+        title: "The paradigm on three classic counts",
+        body: T`Each of these is a sum of many rare, weakly dependent indicators, so the recipe is the same. Find the mean $\lambda$, and the chance of none is about $e^{-\lambda}$.
+
+        <ul>
+          <li><b>Birthdays.</b> With $23$ people there are $\binom{23}{2} = 253$ pairs, each matching with probability $\frac1{365}$, so $\lambda \approx 0.693$. Then $e^{-0.693} \approx 0.50$, and the exact chance of no match is $0.493$.</li>
+          <li><b>Fixed points.</b> A random permutation of $n$ elements fixes each one with probability $\frac1n$, so $\lambda = 1$. The chance of no fixed point is about $e^{-1} \approx 0.368$, correct to seven digits once $n \ge 10$.</li>
+          <li><b>Empty bins.</b> Throw $n\ln n$ balls into $n$ bins. Each bin stays empty with probability about $\frac1n$, so $\lambda \approx 1$, and every bin is hit with probability about $e^{-1}$.</li>
+        </ul>
+
+        None of these indicators are independent. The approximation still works because each event depends strongly on only a small fraction of the others, which is what the Chen–Stein method makes precise.`,
       },
       {
         title: "When the approximation breaks",
@@ -295,7 +307,7 @@ export default {
     {
       id: "triangle-free",
       title: "A triangle-free random graph",
-      level: 3,
+      level: 2,
       gen: (r) => ({ c: r.pick([1, 1.5, 2, 3]) }),
       prompt: (p) => T`In $G(n, p)$ with $p = ${p.c}/n$ and $n$ very large, what is the limiting probability that the graph contains no triangle?`,
       answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.exp(-(p.c ** 3) / 6) },
@@ -342,6 +354,30 @@ export default {
           takeaway: T`$\Pr[\text{no events}] = 1/2$ when $\lambda = \ln 2 \approx 0.69$.`,
         },
       ],
+    },
+    {
+      id: "declump",
+      title: "No run of twenty heads",
+      level: 3,
+      prompt: () => T`Flip a fair coin $10^6$ times. What is the probability that there is no run of $20$ heads in a row?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => Math.exp(-1e6 / 2 ** 21),
+        traps: [{ value: () => Math.exp(-1e6 / 2 ** 20), say: "That counts every position where twenty heads start, so one long run is counted many times. Count each run once, by its first head." }],
+      },
+      hints: [
+        T`Runs clump. A run of $25$ heads contains six places where twenty heads start. Count runs by their start instead, a head that follows a tail.`,
+        T`A run of at least $20$ starts at a given position with probability about $2^{-21}$, the preceding tail and twenty heads. Treat the number of runs as Poisson.`,
+      ],
+      solution: () => T`The number of runs is about Poisson with mean $\lambda = 10^6/2^{21} \approx 0.477$, so the answer is $e^{-0.477} \approx 0.62$. Counting starting positions instead gives mean $0.95$ and probability $0.39$, which is badly off because those events come in clumps. This declumping is the key step in Poisson approximation for runs, repeats in DNA and long matches between sequences.`,
+      takeaway: "Clumped events aren't Poisson. Count clumps, each by one representative event.",
+      check: () => {
+        const k = 20, n = 1e6;
+        let st = new Float64Array(k); st[0] = 1;
+        for (let i = 0; i < n; i++) { const nx = new Float64Array(k); let tot = 0; for (let j = 0; j < k; j++) tot += st[j]; nx[0] = tot / 2; for (let j = 0; j < k - 1; j++) nx[j + 1] = st[j] / 2; st = nx; }
+        let s = 0; for (let j = 0; j < k; j++) s += st[j];
+        return { value: s, tol: 0.01 };
+      },
     },
   ],
 };

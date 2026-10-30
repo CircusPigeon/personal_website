@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
-import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=0c357d3dd2ff";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=3b68b8217d97";
 
 const T = String.raw;
 const s2 = Math.SQRT1_2;
@@ -259,7 +259,7 @@ export default {
     {
       id: "breaking",
       title: "Entanglement through a noisy channel",
-      level: 3,
+      level: 2,
       prompt: () => T`Alice keeps one half of $\ket{\Phi^+}$ and sends the other through the depolarizing channel $\Delta(\rho) = (1 - p)\rho + p\tr(\rho)\tfrac I2$. Below what value of $p$ is the pair that Bob receives still entangled?`,
       answer: {
         type: "number",

@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -60,6 +60,18 @@ export default {
         body: T`A deterministic algorithm that asks questions with at most $k$ answers each is a $k$-ary decision tree. If it must distinguish $M$ possible inputs, the tree needs $M$ leaves, so its depth is at least $\lceil\log_k M\rceil$. If inputs are random with entropy $H$, the <i>average</i> depth is at least $H/\log_2 k$. For sorting, $M = n!$ and $k = 2$. For twelve coins with one fake that is heavier or lighter, $M = 24$ and $k = 3$ (left heavy, right heavy, or balance).
 
         The bound isn't always achievable, because the tree might not be able to split the possibilities evenly at every step.`,
+      },
+      {
+        title: "Why KL is nonnegative, and what follows",
+        body: T`Since $\log$ is concave, Jensen gives $-\KL(p\|q) = \sum_xp(x)\log\frac{q(x)}{p(x)} \le \log\sum_xq(x) \le 0$, summing over the support of $p$. So $\KL(p\|q) \ge 0$, with equality only when $p = q$. Three staples follow in a line each.
+
+        <ul>
+          <li><b>Uniform maximizes entropy.</b> With $u$ uniform on $n$ values, $\KL(p\|u) = \log_2n - H(p) \ge 0$.</li>
+          <li><b>Conditioning reduces entropy.</b> $I(X; Y) = H(X) - H(X\mid Y)$ is the KL divergence between the joint distribution and the product of its marginals, so it's nonnegative.</li>
+          <li><b>Entropy is subadditive.</b> $H(X, Y) = H(X) + H(Y\mid X) \le H(X) + H(Y)$, with equality exactly when $X$ and $Y$ are independent.</li>
+        </ul>
+
+        Those cover most of what's used in entropy-based counting and in communication lower bounds.`,
       },
       {
         title: "Slips to watch for",
@@ -289,7 +301,7 @@ export default {
     {
       id: "cascade",
       title: "Two noisy channels in a row",
-      level: 3,
+      level: 2,
       prompt: () => T`A bit passes through two independent binary symmetric channels in a row, each flipping it with probability $0.1$. What is the capacity of the combined channel, in bits per use?`,
       answer: {
         type: "number",
@@ -302,6 +314,20 @@ export default {
       hints: [T`The combined channel flips the bit when exactly one of the two channels flips it.`, T`That's a binary symmetric channel with $p = 2\cdot0.1\cdot0.9 = 0.18$, and $h(0.18) \approx 0.68$.`],
       solution: () => T`The combined channel is a BSC with crossover $0.18$, so its capacity is $1 - h(0.18) \approx ${N(1 - h2(0.18), 3)}$ bits per use, well below the $1 - h(0.1) \approx 0.53$ of either channel alone. That's the data processing inequality at work, since post-processing can't add information. Relays that decode and re-encode, rather than forward the noisy bit, avoid this loss.`,
       takeaway: "Cascading channels composes their noise, here flip probability 2p(1 − p).",
+    },
+    {
+      id: "fano",
+      title: "How much information to guess right?",
+      level: 3,
+      prompt: () => T`A secret $X$ is uniform over $1024$ values. From an observation $Y$ you must guess $X$ correctly with probability at least $0.9$. At least how many bits of mutual information $I(X; Y)$ must $Y$ carry?`,
+      answer: {
+        type: "number", approx: true, tol: 0.01,
+        value: () => 10 - h2(0.1) - 0.1 * Math.log2(1023),
+        traps: [{ value: () => 9, say: "Information isn't proportional to the success probability. Use Fano's inequality." }, { value: () => 10, say: "You may err 10% of the time, which saves more than nothing." }],
+      },
+      hints: [T`Fano's inequality says any guess with error probability $P_e$ has $H(X\mid Y) \le h(P_e) + P_e\log_2(M - 1)$, for $M$ possible values.`, T`And $I(X; Y) = H(X) - H(X\mid Y) = 10 - H(X\mid Y)$, with $h(0.1) \approx 0.469$.`],
+      solution: () => T`$I(X; Y) \ge 10 - h(0.1) - 0.1\log_2 1023 \approx 10 - 0.469 - 1.000 = 8.53$ bits. Fano is how information theory proves lower bounds for estimation, learning and communication. Show that the observations carry too little information, and no algorithm can succeed with high probability.`,
+      takeaway: "By Fano, succeeding with probability 1 − P_e among M values needs about (1 − P_e) log M bits.",
     },
   ],
 };

@@ -214,11 +214,22 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; line-height: 
 .hero p { margin: 0; color: var(--ink-2); font-size: 1.02rem; }
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 
-.area-block { margin-top: 30px; }
-.area-head { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
-.area-head h2 { font-size: 1.08rem; margin: 0; }
+.areas-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 30px 0 8px; }
+.areas-bar h2 { font-size: 1.25rem; margin: 0; }
+.areas { border-bottom: 1px solid var(--line); }
+.area-block { border-top: 1px solid var(--line); }
+.area-head { display: flex; align-items: center; gap: 10px; padding: 13px 4px; cursor: pointer; list-style: none; min-width: 0; }
+.area-head::-webkit-details-marker { display: none; }
+.area-head::after { content: "+"; font-size: 1.3rem; line-height: 1; color: var(--ink-3); font-weight: 500; transition: transform 0.2s, color 0.15s; flex: none; }
+.area-block[open] > .area-head::after { transform: rotate(45deg); }
+@media (hover: hover) { .area-head:hover::after { color: var(--ink); } }
+.area-head h2 { font-size: 1.08rem; margin: 0; flex: none; }
 .area-head .area-dot { width: 11px; height: 11px; }
-.area-head .count { color: var(--ink-3); font-size: 0.82rem; }
+.area-head .area-peek { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-3); font-size: 0.86rem; }
+.area-head .area-peek .katex { white-space: nowrap; }
+.area-block[open] > .area-head .area-peek { visibility: hidden; }
+.area-head .count { color: var(--ink-3); font-size: 0.82rem; flex: none; min-width: 1.2em; text-align: right; }
+.area-block > .topic-grid { padding: 2px 0 18px; }
 
 .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; }
 .topic-card {

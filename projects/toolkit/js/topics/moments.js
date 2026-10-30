@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -47,6 +47,14 @@ export default {
         body: T`Let $X$ be uniform on $\{-1, 0, 1\}$ and $Y = X^2$. Then $\E[X] = 0$ and $\E[XY] = \E[X^3] = 0$, so $\Cov[X, Y] = 0$. But $Y$ is a function of $X$, as dependent as it gets. If you know $X = 0$, then $Y = 0$ for certain.
 
         Correlation only detects a linear trend. Here $Y$ goes up on both sides of $0$, the trends cancel, and the correlation is $0$. Points spread around a circle are another example, as the playground shows. Independence implies zero correlation, but not the other way round, except for jointly Gaussian variables.`,
+      },
+      {
+        title: "Variance by indicators, fixed points",
+        body: T`Many counts are sums of indicators, $X = \sum_i\one_{A_i}$ with $p_i = \Pr[A_i]$. Then
+        $$\begin{aligned} \Var[X] = {} &\sum_ip_i(1 - p_i) \\ &+ \sum_{i\ne j}\Cov[\one_{A_i}, \one_{A_j}], \end{aligned}$$
+        where the second sum runs over ordered pairs.
+
+        Take $X$, the number of fixed points of a random permutation of $n$ elements. Each element is fixed with probability $\frac1n$, so $\E[X] = 1$ and the first sum is $1 - \frac1n$. Two given elements are both fixed with probability $\frac1{n(n-1)}$, so each covariance is $\frac1{n(n-1)} - \frac1{n^2} = \frac1{n^2(n-1)}$. There are $n(n - 1)$ ordered pairs, which contribute $\frac1n$ in total. So $\Var[X] = 1$ for every $n \ge 2$. The covariances are tiny, but they matter because there are so many of them. This calculation is the heart of the second moment method.`,
       },
       {
         title: "Slips to watch for",

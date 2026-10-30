@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats } from "../widgets.js?v=0c357d3dd2ff";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -393,7 +393,7 @@ export default {
     {
       id: "xor-lemma",
       title: "Slightly biased bits",
-      level: 3,
+      level: 2,
       // 4δ²n stays small, so the hint's (1 + x)^n - 1 ≈ nx is accurate
       gen: (r) => r.pick([[100, 0.01], [25, 0.02], [400, 0.005], [36, 0.025]].map(([n, d]) => ({ n, d }))),
       prompt: (p) => T`Each of $n = ${p.n}$ independent bits is $1$ with probability $\tfrac12 + ${p.d}$. In $\pm1$ notation each bit has bias $\E[(-1)^{x_i}] = -2\delta$, so the parity of a set $S$ has bias $(-2\delta)^{|S|}$. Use the Fourier bound $\TV(\mu, U) \le \tfrac12\big(\sum_{S\ne\emptyset}\hat\mu(S)^2\big)^{1/2}$ to bound the distance from uniform.`,
@@ -426,6 +426,24 @@ export default {
           takeaway: T`Small bias fools parities, and for TV you pay a $2^{n/2}$ factor.`,
         },
       ],
+    },
+    {
+      id: "switching",
+      title: "A random function or a random permutation?",
+      level: 3,
+      prompt: () => T`A black box computes either a uniformly random function or a uniformly random permutation on a set of $N = 2^{20} \approx 1.05\times10^6$ points. You query $1000$ distinct inputs and look at the outputs. What is the best possible advantage for telling the two cases apart, that is, the total variation distance between the two output distributions?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => { let q = 1; for (let i = 1; i < 1000; i++) q *= 1 - i / 2 ** 20; return 1 - q; },
+        traps: [{ value: () => (1000 * 999) / 2 / 2 ** 20, say: T`That's the union bound $\binom{q}{2}/N$ from the switching lemma. It's only an upper bound, and here the exact distance is noticeably smaller.` }],
+      },
+      hints: [
+        T`On distinct inputs, a random permutation gives a uniformly random sequence of distinct outputs, and a random function gives independent uniform outputs.`,
+        T`So the permutation's output distribution is the function's conditioned on the event $A$ that all outputs are distinct. What is $\TV(P, P \mid A)$ for an event $A$?`,
+      ],
+      solution: () => T`Conditioning on $A$ raises each probability on $A$ by the factor $\frac1{P(A)}$ and removes all mass off $A$, so $\TV(P, P\mid A) = P(\bar A) = 1 - P(A)$. Here $P(A) = \prod_{i<1000}\big(1 - \frac iN\big) \approx e^{-\binom{1000}{2}/N} = e^{-0.476} \approx 0.621$, so the advantage is about $0.379$. The optimal test answers "function" exactly when some output repeats. Cryptographers usually quote the PRP/PRF switching lemma as the bound $\binom q2/N \approx 0.476$, which is the union bound on the same collision event.`,
+      takeaway: "Conditioning P on an event A moves it by exactly 1 − P(A) in total variation.",
+      check: (p, r) => { const N = 2 ** 20, seen = new Int32Array(N), m = 20000; let c = 0; for (let t = 1; t <= m; t++) for (let i = 0; i < 1000; i++) { const x = Math.floor(r() * N); if (seen[x] === t) { c++; break; } seen[x] = t; } return { value: c / m, tol: 0.04 }; },
     },
   ],
 };

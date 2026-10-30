@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=0c357d3dd2ff";
-import { pow10, fromLog10 } from "../viz/tails.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, div } from "../widgets.js?v=0c357d3dd2ff";
+import { choose, rng as makeRng } from "../num.js?v=3b68b8217d97";
+import { pow10, fromLog10 } from "../viz/tails.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -53,6 +53,12 @@ export default {
       {
         title: T`How tight is $1 - p \le e^{-p}$?`,
         body: T`For small $p$, $1 - p = e^{-p - p^2/2 - p^3/3 - \cdots}$, so $(1-p)^k = e^{-pk(1 + p/2 + \cdots)}$. The bound loses a factor $e^{-kp^2/2}$, which is negligible exactly when $kp^2 \ll 1$. In the typical use, $k \approx \frac1p\ln\frac1\delta$, so that means $p\ln\frac1\delta \ll 1$. It is fine for rare events and wasteful when $p$ is a constant like $\tfrac12$, where $(1/2)^k$ is much smaller than $e^{-k/2}$.`,
+      },
+      {
+        title: "Where it comes from, and how it's used",
+        body: T`$e^x$ is convex, and its tangent line at $x = 0$ is $1 + x$, so the curve lies above the line everywhere. That's the whole proof of $1 + x \le e^x$, and it's why the bound is tight near $x = 0$ and loose away from it.
+
+        The standard use pairs it with a union bound. Throw $k$ balls into $n$ bins. A given bin stays empty with probability $(1 - \frac1n)^k \le e^{-k/n}$, so the chance that some bin is empty is at most $ne^{-k/n}$. Setting that to $\delta$ gives $k = n\ln\frac n\delta$, the coupon collector bound, with no need for the exact distribution. The same three steps prove most "with high probability" statements. Bound the failure of one item by an exponential, take a union over all items, and solve for the parameter.`,
       },
       {
         title: "Which way does it point?",
@@ -249,7 +255,7 @@ export default {
     {
       id: "growth-trap",
       title: "A bet that loses almost surely",
-      level: 3,
+      level: 2,
       prompt: () => T`Each round your wealth is multiplied by $1.5$ or by $0.6$, with equal probability. The expected multiplier is $1.05 > 1$. After many rounds, what happens to your wealth in a typical run?`,
       answer: { type: "choice", options: () => ["It grows like 1.05 per round", "It stays roughly constant", "It shrinks toward 0", "It oscillates without trend"], correct: () => 2, why: [T`That's the expectation, which is driven by rare lucky runs. What's the typical outcome? Look at $\log$ of the wealth.`, T`Compute the expected log-multiplier.`, null, T`Log-wealth is a random walk with drift. Compute the drift.`] },
       hints: [
@@ -306,6 +312,20 @@ export default {
           takeaway: "Kelly betting maximizes the expected log of wealth. Over-betting a positive-expectation gamble can still ruin you.",
         },
       ],
+    },
+    {
+      id: "pass27",
+      title: "When does (1 + 1/n)^n pass 2.7?",
+      level: 3,
+      prompt: () => T`$(1 + \frac1n)^n$ increases toward $e \approx 2.71828$. What is the smallest $n$ for which it exceeds $2.7$?`,
+      answer: {
+        type: "number", int: true,
+        value: () => { let n = 1; while (n * Math.log1p(1 / n) <= Math.log(2.7)) n++; return n; },
+        traps: [{ value: () => 75, say: T`That uses only the first-order error $e - (1 + \frac1n)^n \approx \frac{e}{2n}$. The next term matters at this precision.` }],
+      },
+      hints: [T`Take logs. $n\ln(1 + \frac1n) = 1 - \frac1{2n} + \frac1{3n^2} - \cdots$, and $\ln2.7 \approx 0.993252$.`, T`You need $\frac1{2n} - \frac1{3n^2} < 1 - \ln2.7 = 0.006748$. Check the two integers near $\frac1{2\cdot0.006748}$.`],
+      solution: () => T`At $n = 74$, $1 - \frac1{148} + \frac{1}{3\cdot74^2} \approx 0.993304 > 0.993252$, while at $n = 73$ the value is $0.993213$, too small. So $n = 74$. The first-order estimate $e - (1 + \frac1n)^n \approx \frac{e}{2n}$ suggests $75$, because the error is really $\frac{e}{2n} - \frac{11e}{24n^2} + \cdots$. When two quantities are close, carry the expansion one term further than seems necessary.`,
+      takeaway: "Near a threshold, second-order terms decide. (1 + 1/n)^n = e(1 − 1/(2n) + 11/(24n²) − ⋯).",
     },
   ],
 };

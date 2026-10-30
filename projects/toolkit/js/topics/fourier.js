@@ -1,8 +1,8 @@
-import { walsh, popcount, logChoose } from "../num.js?v=0c357d3dd2ff";
-import { fmtTex as N, fmt } from "../format.js?v=0c357d3dd2ff";
-import { chart } from "../plot.js?v=0c357d3dd2ff";
-import { curves, pairedBars } from "../viz/pics.js?v=0c357d3dd2ff";
-import { controls, stats, div } from "../widgets.js?v=0c357d3dd2ff";
+import { walsh, popcount, logChoose } from "../num.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
+import { chart } from "../plot.js?v=3b68b8217d97";
+import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
+import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
 
 const T = String.raw;
 
@@ -66,6 +66,12 @@ export default {
         body: T`There are two routes. <b>Correlation.</b> $\hat f(S) = \E[f\chi_S] = \Pr[f = \chi_S] - \Pr[f \ne \chi_S]$. <b>Interpolation.</b> Write $f$ as a polynomial directly, as in $\Maj_3(x) = \frac12(x_1 + x_2 + x_3) - \frac12x_1x_2x_3$, and check the inputs.
 
         Two quick facts help. $\hat f(\emptyset) = \E[f]$ is the bias. And if $f$ is odd, meaning $f(-x) = -f(x)$ like majority, then only odd-size $S$ appear.`,
+      },
+      {
+        title: "Why the parities are a basis, and where influence comes from",
+        body: T`Two parities multiply to a parity, $\chi_S\chi_T = \chi_{S\triangle T}$, because $x_i^2 = 1$ cancels the shared bits. And $\E[\chi_U] = 0$ unless $U = \emptyset$, because any one bit in $U$ is a fair sign independent of the rest. So $\langle\chi_S, \chi_T\rangle$ is $1$ when $S = T$ and $0$ otherwise. There are $2^n$ parities in the $2^n$-dimensional space of functions on the cube, so they form an orthonormal basis, and Parseval is the Pythagorean theorem in that basis.
+
+        The influence formula comes from the derivative $D_if(x) = \frac{f(x) - f(x^{\oplus i})}{2}$, where $x^{\oplus i}$ is $x$ with bit $i$ flipped. Flipping $x_i$ negates $\chi_S$ when $i \in S$ and fixes it otherwise, so $D_if = \sum_{S\ni i}\hat f(S)\chi_S$. For Boolean $f$, $D_if(x)$ is $\pm1$ when $i$ is pivotal at $x$ and $0$ otherwise. So $\Inf_i[f] = \E\big[(D_if)^2\big] = \sum_{S\ni i}\hat f(S)^2$ by Parseval.`,
       },
       {
         title: "Slips to watch for",
