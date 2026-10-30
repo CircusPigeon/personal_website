@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { controls, div } from "../widgets.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { controls, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -349,7 +349,7 @@ export default {
       },
       hints: [T`There are at most $2^0 + 2^1 + \dots + 2^{89} = 2^{90} - 1$ programs shorter than $90$ bits.`, T`Each program prints at most one string.`],
       solution: () => T`At most $\frac{2^{90} - 1}{2^{100}} < 2^{-10} \approx 0.001$. So almost every string is incompressible, with Kolmogorov complexity close to its length, yet no algorithm can certify that a particular long string is incompressible, because Kolmogorov complexity is uncomputable. Incompressible strings make slick lower-bound proofs, for example that a one-tape Turing machine needs $\Omega(n^2)$ steps to recognize palindromes.`,
-      takeaway: "Fewer than a 2^{−k} fraction of strings compress by k bits.",
+      takeaway: T`Fewer than a $2^{-k}$ fraction of strings compress by $k$ bits.`,
     },
     {
       id: "pcpdominoes",

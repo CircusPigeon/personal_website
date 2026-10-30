@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { pow10, fromLog10 } from "../viz/tails.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, div } from "../widgets.js?v=3b68b8217d97";
+import { choose, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { pow10, fromLog10 } from "../viz/tails.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -24,7 +24,7 @@ export default {
   name: "Inequalities with e (and friends)",
   short: "e & inequalities",
   area: "asym",
-  blurb: "1 + x ≤ eˣ and its relatives, plus AM–GM, Cauchy–Schwarz and Jensen. The inequalities that close most proofs.",
+  blurb: T`$1 + x \le e^x$ and its relatives, plus AM–GM, Cauchy–Schwarz and Jensen. The inequalities that close most proofs.`,
   seeAlso: ["growth", "chernoff", "markov"],
   learn: {
     intro: T`Probabilistic arguments keep producing products like $\prod_i(1 - p_i)$ and powers like $(1 - p)^k$. One inequality turns all of them into exponentials, where they are easy to compare and invert,
@@ -59,6 +59,18 @@ export default {
         body: T`$e^x$ is convex, and its tangent line at $x = 0$ is $1 + x$, so the curve lies above the line everywhere. That's the whole proof of $1 + x \le e^x$, and it's why the bound is tight near $x = 0$ and loose away from it.
 
         The standard use pairs it with a union bound. Throw $k$ balls into $n$ bins. A given bin stays empty with probability $(1 - \frac1n)^k \le e^{-k/n}$, so the chance that some bin is empty is at most $ne^{-k/n}$. Setting that to $\delta$ gives $k = n\ln\frac n\delta$, the coupon collector bound, with no need for the exact distribution. The same three steps prove most "with high probability" statements. Bound the failure of one item by an exponential, take a union over all items, and solve for the parameter.`,
+      },
+      {
+        title: T`Why $\frac1e$ keeps appearing`,
+        body: T`Suppose $n$ independent trials each succeed with probability $\frac1n$. All of them fail with probability $(1 - \frac1n)^n$, which the exponential inequality puts below $\frac1e$. So at least one succeeds with probability at least $1 - \frac1e \approx 0.63$. The same calculation appears in many disguises.
+
+        <ul>
+          <li>After $n$ balls go into $n$ bins, each bin stays empty with probability about $\frac1e$, so about $37\%$ of the bins are empty.</li>
+          <li>A random permutation has no fixed point with probability about $\frac1e$.</li>
+          <li>Sampling each element at rate $\frac1k$ hits a given set of size $k$ with probability at least $1 - \frac1e$.</li>
+        </ul>
+
+        This gives a rule of thumb for anything with success probability $p$ per try. About $\frac1p$ tries give you a constant chance, and each further $\frac1p$ tries shrink the failure probability by another factor of $e$. So $\frac1p\ln\frac1\delta$ tries bring the failure probability down to $\delta$.`,
       },
       {
         title: "Which way does it point?",
@@ -315,7 +327,7 @@ export default {
     },
     {
       id: "pass27",
-      title: "When does (1 + 1/n)^n pass 2.7?",
+      title: T`When does $(1 + \frac1n)^n$ pass $2.7$?`,
       level: 3,
       prompt: () => T`$(1 + \frac1n)^n$ increases toward $e \approx 2.71828$. What is the smallest $n$ for which it exceeds $2.7$?`,
       answer: {
@@ -325,7 +337,7 @@ export default {
       },
       hints: [T`Take logs. $n\ln(1 + \frac1n) = 1 - \frac1{2n} + \frac1{3n^2} - \cdots$, and $\ln2.7 \approx 0.993252$.`, T`You need $\frac1{2n} - \frac1{3n^2} < 1 - \ln2.7 = 0.006748$. Check the two integers near $\frac1{2\cdot0.006748}$.`],
       solution: () => T`At $n = 74$, $1 - \frac1{148} + \frac{1}{3\cdot74^2} \approx 0.993304 > 0.993252$, while at $n = 73$ the value is $0.993213$, too small. So $n = 74$. The first-order estimate $e - (1 + \frac1n)^n \approx \frac{e}{2n}$ suggests $75$, because the error is really $\frac{e}{2n} - \frac{11e}{24n^2} + \cdots$. When two quantities are close, carry the expansion one term further than seems necessary.`,
-      takeaway: "Near a threshold, second-order terms decide. (1 + 1/n)^n = e(1 − 1/(2n) + 11/(24n²) − ⋯).",
+      takeaway: T`Near a threshold, second-order terms decide. $(1 + \frac1n)^n = e\big(1 - \frac1{2n} + \frac{11}{24n^2} - \cdots\big)$.`,
     },
   ],
 };

@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -138,7 +138,7 @@ export default {
       level: 2,
       gen: (r) => ({ e: r.pick([0.01, 0.1, 0.001]) }),
       prompt: (p) => T`$X_1 = 1$ for sure. $X_2 = ${N(1 / p.e)}$ with probability $${p.e}$, and $0$ otherwise. You see $X_1$ first and must keep it or move on to $X_2$. What fraction of the prophet's $\E[\max(X_1, X_2)]$ does the best stopping rule get?`,
-      answer: { type: "number", value: (p) => 1 / (2 - p.e), traps: [{ value: () => 1, say: "The prophet keeps X₁ when X₂ is 0 and takes the big prize when it comes." }] },
+      answer: { type: "number", value: (p) => 1 / (2 - p.e), traps: [{ value: () => 1, say: T`The prophet keeps $X_1$ when $X_2$ is $0$ and takes the big prize when it comes.` }] },
       hints: [(p) => T`The prophet gets $${N(1 / p.e)}$ with probability $${p.e}$ and $1$ otherwise.`, T`Any stopping rule either keeps $X_1 = 1$ or gets $\E[X_2] = 1$.`],
       solution: (p) => T`$\E[\max] = ${p.e}\cdot${N(1 / p.e)} + ${N(1 - p.e)}\cdot1 = ${N(2 - p.e)}$, and every rule gets $1$, a fraction $\frac{1}{${N(2 - p.e)}} \approx ${N(1 / (2 - p.e), 4)}$. As the long shot gets rarer and larger, this approaches $\tfrac12$, so the prophet inequality's factor $\tfrac12$ is tight.`,
       takeaway: "No stopping rule can guarantee more than half of the prophet.",
@@ -179,7 +179,7 @@ export default {
       answer: { type: "number", value: (p) => 1 - Math.sqrt(2 * p.c), traps: [{ value: (p) => 0.5 - p.c, say: "The reservation value isn't the mean minus the cost. It weighs only the upside." }] },
       hints: [T`For $X$ uniform on $[0, 1]$, $\E[(X - \sigma)^+] = \int_\sigma^1(x - \sigma)\,dx = \frac{(1 - \sigma)^2}{2}$.`],
       solution: (p) => T`$\frac{(1 - \sigma)^2}{2} = ${p.c}$ gives $\sigma = 1 - \sqrt{${N(2 * p.c)}} \approx ${N(1 - Math.sqrt(2 * p.c), 3)}$. That's above the box's mean minus its cost, $${N(0.5 - p.c)}$, because only the upside matters. If you already hold more than $\sigma$, the expected gain from opening is below the cost.`,
-      takeaway: "A box's reservation value solves E[(X − σ)⁺] = cost.",
+      takeaway: T`A box's reservation value $\sigma$ solves $\E\big[(X - \sigma)^+\big] = c$, where $c$ is its cost.`,
       followups: [
         {
           id: "pandora-order",
@@ -237,7 +237,7 @@ export default {
         T`That means $V = -0.02 + \E\big[\max(X, V)\big]$. Rearrange to $\E\big[(X - V)^+\big] = 0.02$.`,
       ],
       solution: () => T`$\E\big[(X - V)^+\big] = \frac{(1 - V)^2}{2} = 0.02$ gives $V = 0.8$, so accept the first offer above $0.8$. As a check, you see $5$ offers on average and pay $0.10$, and the accepted offer averages $0.9$, which nets $0.8$. The value of the search equals its own threshold. The equation $\E\big[(X - \sigma)^+\big] = c$ is the reservation value from Pandora's box, and this problem is Pandora's box with infinitely many identical boxes.`,
-      takeaway: "When the search is stationary, its value equals the reservation price that solves E[(X − V)⁺] = c.",
+      takeaway: T`When the search is stationary, its value equals the reservation price that solves $\E\big[(X - V)^+\big] = c$.`,
       check: () => { let best = -1; for (let i = 0; i < 100000; i++) { const t = i / 100000; best = Math.max(best, (1 + t) / 2 - 0.02 / (1 - t)); } return { value: best, tol: 1e-6 }; },
     },
   ],

@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -209,7 +209,7 @@ export default {
         T`That gives $\frac{d|S|^2}{n} \le \lambda|S|$. Divide by $|S|$.`,
       ],
       solution: (p) => T`$|S| \le \frac\lambda d n = \frac{${p.lam}}{${p.d}}\cdot1000 = ${(p.lam * 1000) / p.d}$. A random $${p.d}$-regular graph has largest independent set around $\frac{2\ln d}{d}n \approx ${Math.round((2 * Math.log(p.d) * 1000) / p.d / 10) * 10}$, so the bound is within a small factor. An independent set is the extreme case of a set with too few internal edges, and the lemma says such sets can't be large.`,
-      takeaway: "An expander has no independent set larger than (λ/d) n.",
+      takeaway: T`An expander has no independent set larger than $\frac\lambda dn$.`,
       followups: [
         {
           id: "hoffman",
@@ -237,7 +237,7 @@ export default {
         T`The infinite $d$-regular tree has spectral radius $2\sqrt{d - 1}$.`,
       ],
       solution: (p) => T`$\lambda_2 \ge 2\sqrt{${p.d - 1}} - o(1) \approx ${N(2 * Math.sqrt(p.d - 1), 3)}$. Every $d$-regular graph looks locally like a tree, or has even more short cycles, so it has at least as many closed walks as the tree. Those walks force a large second eigenvalue. Graphs that meet the bound are Ramanujan, and a random $d$-regular graph is nearly one.`,
-      takeaway: "Alon–Boppana says λ₂ ≥ 2√(d − 1) − o(1), so Ramanujan graphs are the best possible expanders.",
+      takeaway: T`Alon–Boppana says $\lambda_2 \ge 2\sqrt{d - 1} - o(1)$, so Ramanujan graphs are the best possible expanders.`,
     },
 
     {
@@ -260,7 +260,7 @@ export default {
 
     {
       id: "mixsteps",
-      title: "From an ℓ₂ bound to total variation",
+      title: T`From an $\ell_2$ bound to total variation`,
       level: 2,
       prompt: () => T`A walk runs on a regular graph with $n = 10^6$ vertices and $\frac\lambda d = 0.6$, from a fixed start. How many steps does the $\ell_2$ bound guarantee are enough to get within total variation distance $0.01$ of uniform?`,
       answer: {
@@ -273,7 +273,7 @@ export default {
         T`So you need $\frac{\sqrt n}{2}\cdot0.6^t = 500\cdot0.6^t \le 0.01$, that is $\big(\frac53\big)^t \ge 5\times10^4$.`,
       ],
       solution: () => T`$t \ge \frac{\ln(5\times10^4)}{\ln(5/3)} = \frac{10.82}{0.511} \approx 21.2$, so $22$ steps. The factor $\sqrt n$ looks expensive, but it costs only about $\frac12\log n$ extra steps, because the error shrinks geometrically. That's why mixing takes $O(\log n)$ steps on an expander, with the $\log n$ coming entirely from this conversion.`,
-      takeaway: "Converting ℓ₂ to total variation costs a factor √n/2, which adds only O(log n) steps.",
+      takeaway: T`Converting $\ell_2$ to total variation costs a factor $\frac{\sqrt n}{2}$, which adds only $O(\log n)$ steps.`,
     },
 
     {
@@ -294,7 +294,7 @@ export default {
         T`The start costs $100$ bits, and each step picks one of $64$ neighbours.`,
       ],
       solution: () => T`$t \ge \frac{20}{0.415} \approx 48.2$, so $t = 49$. The start costs $100$ bits and each step costs $\log_2 64 = 6$, for a total of $100 + 49\cdot6 = 394$ bits, against $2000$ for independent runs. The walk needs more runs, $50$ rather than $20$, but far less randomness. Getting $\frac\lambda d = \frac14$ requires degree at least about $64$, since $\frac{2\sqrt{63}}{64} \approx 0.248$.`,
-      takeaway: "A walk on an expander trades a few more runs for much less randomness, about r + O(k) bits for error 2^(−k).",
+      takeaway: T`A walk on an expander trades a few more runs for much less randomness, about $r + O(k)$ bits for error $2^{-k}$.`,
     },
 
     {
@@ -312,7 +312,7 @@ export default {
         T`Fix a set $S$. If an edge of $H$ crosses $(S, \bar S)$, its path in $G$ must cross it too. Compare $|E_H(S, \bar S)|$ with $|E_G(S, \bar S)|$.`,
       ],
       solution: () => T`For every $S$, $|E_H(S, \bar S)| \le 200\,|E_G(S, \bar S)|$. So $\frac{|E_G(S, \bar S)|}{|S|} \ge \frac{1}{200}\cdot\frac{|E_H(S, \bar S)|}{|S|} \ge \frac{1}{200}\cdot\frac12 = \frac1{400}$. So $h(G) \ge 0.0025$. This is the certificate behind the game. Once $H$ is an expander, a low-congestion embedding proves that $G$ has no sparse cut.`,
-      takeaway: "If H embeds in G with congestion C, then h(G) ≥ h(H)/C.",
+      takeaway: T`If $H$ embeds in $G$ with congestion $C$, then $h(G) \ge \frac{h(H)}{C}$.`,
     },
 
     {
@@ -334,7 +334,7 @@ export default {
         T`So the cut is at most $\frac14\lambda_{\max}(L)\|x\|^2 = \frac14\cdot5\cdot10 = 12.5$. Now try to find a cut that gets as close to this as a whole number can.`,
       ],
       solution: () => T`The eigenvalue bound gives at most $12.5$, so at most $12$. To reach it, number the outer cycle $0, \ldots, 4$ and the inner vertices $5, \ldots, 9$, with spokes from $i$ to $i + 5$ and inner edges from $5 + i$ to $5 + ((i + 2) \bmod 5)$. The set $\{2, 4, 5, 6\}$ cuts every edge except $01$, $38$ and $79$, which is $12$ edges. So the maximum cut is $12$. On a vertex-transitive graph like this one, the bound $\frac n4\lambda_{\max}(L)$ equals the value of the Goemans–Williamson semidefinite program (Delorme and Poljak), so here the SDP is off by only $\frac12$.`,
-      takeaway: "For x in {±1}ⁿ a cut is ¼ xᵀLx, so max cut ≤ n λ_max(L)/4. Rounding down and showing a matching cut can settle it exactly.",
+      takeaway: T`For $x \in \{\pm1\}^n$ a cut is $\frac14x^\top Lx$, so max cut is at most $\frac n4\lambda_{\max}(L)$. Rounding down and showing a matching cut can settle it exactly.`,
       check: () => { let best = 0; for (let m = 0; m < 1024; m++) { let c = 0; for (const [u, v] of PETERSEN) if (((m >> u) & 1) !== ((m >> v) & 1)) c++; best = Math.max(best, c); } return { value: best, tol: 1e-9 }; },
     },
   ],

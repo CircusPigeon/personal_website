@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -31,7 +31,7 @@ export default {
   short: "Sums & recurrences",
   area: "asym",
   blurb: "Collapse sums and products by telescoping, bound them by geometric series, and read recurrences off a recursion tree.",
-  seeAlso: ["growth", "einequalities", "linearity"],
+  seeAlso: ["growth", "einequalities", "linearity", "structures"],
   learn: {
     intro: T`Three ideas evaluate or bound most sums in algorithm analysis.
 
@@ -63,6 +63,20 @@ export default {
       {
         title: "Amortization is telescoping",
         body: T`Take a potential function $\Phi \ge 0$ that starts at $0$, and define the amortized cost $\hat c_i = c_i + \Phi_i - \Phi_{i-1}$. Then $\sum_i c_i = \sum_i \hat c_i - (\Phi_n - \Phi_0) \le \sum_i\hat c_i$, because the potential terms telescope away. For a doubling array, $\Phi = 2\cdot\text{size} - \text{capacity}$ makes every insertion cost $3$ amortized.`,
+      },
+      {
+        title: T`How to read a recursion tree`,
+        body: T`Take $T(n) = aT(n/b) + f(n)$ and draw it as a tree. The root does $f(n)$ work and has $a$ children, each of size $\frac nb$. At depth $i$ there are $a^i$ subproblems of size $\frac{n}{b^i}$, and the tree has depth $\log_bn$. So the total is a sum with one term per level, $\sum_ia^if(n/b^i)$.
+
+        With $f(n) = n^c$, those terms form a geometric series with ratio $r = \frac{a}{b^c}$, and that's the whole master theorem.
+
+        <ul>
+          <li><b>$r < 1$.</b> For $2T(n/2) + n^2$ the ratio is $\tfrac12$, so the root dominates and $T(n) = \Theta(n^2)$.</li>
+          <li><b>$r = 1$.</b> For merge sort, $2T(n/2) + n$, every level costs the same, so $T(n) = \Theta(n\log n)$.</li>
+          <li><b>$r > 1$.</b> For $4T(n/2) + n$ the ratio is $2$, so the leaves dominate, and there are $a^{\log_bn} = n^{\log_ba} = n^2$ of them.</li>
+        </ul>
+
+        There's nothing to memorize. You only need to ask which end of the tree holds most of the work.`,
       },
       {
         title: "Two quick ways to bound a sum",

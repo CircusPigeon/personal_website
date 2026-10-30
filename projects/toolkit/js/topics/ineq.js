@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -313,7 +313,7 @@ export default {
       answer: { type: "number", value: () => 1.5, traps: [{ value: () => 1, say: T`The infimum isn't reached by making one variable tiny. Try $a = b = c$, then prove nothing does better.` }] },
       hints: [T`Write each term as $\frac{a^2}{ab + ac}$ and use Cauchy–Schwarz in the form $\sum\frac{x_i^2}{y_i} \ge \frac{(\sum x_i)^2}{\sum y_i}$.`, T`That gives $\frac{(a + b + c)^2}{2(ab + bc + ca)}$. Compare $(a + b + c)^2$ with $3(ab + bc + ca)$.`],
       solution: () => T`Cauchy–Schwarz gives $\sum\frac{a}{b + c} \ge \frac{(a + b + c)^2}{2(ab + bc + ca)}$, and $(a + b + c)^2 \ge 3(ab + bc + ca)$ because $a^2 + b^2 + c^2 \ge ab + bc + ca$. So the sum is at least $\tfrac32$, with equality at $a = b = c$. Rewriting $\frac ab$ as $\frac{a^2}{ab}$ to set up Cauchy–Schwarz is a standard move, and it needs two inequalities chained, each tight at the same point.`,
-      takeaway: "Rewrite a/b as a²/(ab) to apply Cauchy–Schwarz in Engel form.",
+      takeaway: T`Rewrite $\frac ab$ as $\frac{a^2}{ab}$ to apply Cauchy–Schwarz in Engel form.`,
       check: (p, r) => { let m = Infinity; for (let t = 0; t < 200000; t++) { const a = r() + 1e-3, b = r() + 1e-3, c = r() + 1e-3; m = Math.min(m, a / (b + c) + b / (c + a) + c / (a + b)); } return { value: m, tol: 0.005 }; },
     },
   ],

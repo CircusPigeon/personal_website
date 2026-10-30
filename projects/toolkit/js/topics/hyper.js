@@ -1,7 +1,7 @@
-import { walsh, popcount } from "../num.js?v=3b68b8217d97";
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { walsh, popcount } from "../num.js?v=1a05cd696a3f";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -305,11 +305,11 @@ export default {
       answer: {
         type: "number", approx: true, tol: 0.04,
         value: () => 110 * (1 / 16) * (31 / 32) ** 21,
-        traps: [{ value: () => Math.sqrt(110), say: "That's the order for majority. Tribes has every influence about ln n / n, not 1/√n." }],
+        traps: [{ value: () => Math.sqrt(110), say: T`That's the order for majority. Tribes has every influence about $\frac{\ln n}{n}$, not $\frac1{\sqrt n}$.` }],
       },
       hints: [T`Variable $x_1$ is pivotal exactly when the other $4$ variables in its tribe are $1$ and no other tribe is all $1$s.`, T`Each tribe is all $1$s with probability $\frac1{32}$, independently of the others.`],
       solution: () => T`Each variable is pivotal with probability $\frac1{16}\big(\frac{31}{32}\big)^{21} \approx 0.032$, so the total is $110\times0.032 \approx 3.5$. Every influence is about $\frac{\ln n}{n}$, and the Kahn–Kalai–Linial theorem says every balanced function has a variable with influence $\Omega\big(\frac{\log n}{n}\big)$, so Tribes is the extreme case. It's the reason the KKL bound can't be improved.`,
-      takeaway: "Tribes has all influences Θ(log n / n), showing the KKL theorem is tight.",
+      takeaway: T`Tribes has all influences $\Theta\big(\frac{\log n}{n}\big)$, showing the KKL theorem is tight.`,
       check: (p, r) => { let piv = 0; const m = 200000; for (let t = 0; t < m; t++) { let others = true; for (let i = 0; i < 4; i++) if (r() >= 0.5) others = false; if (!others) continue; let any = false; for (let j = 0; j < 21 && !any; j++) { let all = true; for (let i = 0; i < 5; i++) if (r() >= 0.5) all = false; if (all) any = true; } if (!any) piv++; } return { value: (110 * piv) / m, tol: 0.06 }; },
     },
   ],

@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=3b68b8217d97";
-import { fmt, fmtTex } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { rng as makeRng, normalPdf } from "../num.js?v=1a05cd696a3f";
+import { fmt, fmtTex } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -18,7 +18,7 @@ export default {
   name: "Averages & the √n law",
   short: "Averages & √n",
   area: "prob",
-  blurb: "The law of large numbers, why averaging n samples shrinks the error like 1/√n, what the central limit theorem adds, and when it all breaks down.",
+  blurb: T`The law of large numbers, why averaging $n$ samples shrinks the error like $1/\sqrt n$, what the central limit theorem adds, and when it all breaks down.`,
   seeAlso: ["moments", "chebyshev", "chernoff"],
   learn: {
     intro: T`Take $n$ independent samples $X_1, \dots, X_n$, each with mean $\mu$ and standard deviation $\sigma$, and average them, $\bar X = \frac1n\sum_i X_i$. The average is unbiased, $\E[\bar X] = \mu$, and because the variances of independent variables add,
@@ -49,7 +49,7 @@ export default {
         Notice what didn't matter, the size of the population. A poll of $2{,}500$ is as precise for a city as for a country, because the error depends only on $n$ and $\sigma$.`,
       },
       {
-        title: "Why it's √n and not n",
+        title: T`Why it's $\sqrt n$ and not $n$`,
         body: T`Each sample's error $X_i - \mu$ is random, with typical size $\sigma$. Adding $n$ of them, the errors partly cancel. Variances add, so the total error has variance $n\sigma^2$ and typical size $\sigma\sqrt n$, much less than the $n\sigma$ you'd get if every error pointed the same way. Dividing by $n$ to get the average leaves $\sigma/\sqrt n$.
 
         This is the same arithmetic as a random walk. After $n$ steps of $\pm1$, the walker is typically about $\sqrt n$ from the start. The total keeps wandering, and the average, which is the position divided by $n$, homes in on $0$.`,
@@ -179,7 +179,7 @@ export default {
         {
           id: "poll-size",
           title: "One point either way",
-          teaser: "How big a poll for ±1%?",
+          teaser: T`How big a poll for $\pm1\%$?`,
           level: 1,
           prompt: () => T`How many people would bring the $95\%$ margin of error down to $1$ percentage point?`,
           answer: { type: "number", approx: true, tol: 0.05, value: () => 9604 },
@@ -331,7 +331,7 @@ export default {
         T`For $N(0, \sigma^2)$, $f(0) = \frac{1}{\sigma\sqrt{2\pi}}$, so the median's variance is $\frac{\pi\sigma^2}{2n}$.`,
       ],
       solution: () => T`The median's variance is $\frac{\pi}{2}\cdot\frac{\sigma^2}{n}$, so it needs $\frac\pi2 \approx 1.57$ times as many samples. The trade can still be worth it. For heavy-tailed data such as the Cauchy distribution the mean doesn't converge at all, while the median keeps its $\frac1{\sqrt n}$ rate, which is why robust statistics prefer medians.`,
-      takeaway: "For normal data the median needs π/2 times as many samples as the mean.",
+      takeaway: T`For normal data the median needs $\frac\pi2$ times as many samples as the mean.`,
       check: (p, r) => {
         const n = 201, m = 20000;
         let vm = 0, vd = 0;
@@ -357,7 +357,7 @@ export default {
       },
       hints: [T`By the central limit theorem, $S_n$ is approximately $N(0, n)$.`, T`For $Z \sim N(0, 1)$, $\E\big[|Z|\big] = 2\int_0^\infty \frac{z}{\sqrt{2\pi}}e^{-z^2/2}\,dz = \sqrt{2/\pi}$.`],
       solution: () => T`$\E\big[|S_n|\big] \approx \sqrt n\cdot\sqrt{2/\pi} = \sqrt{2\cdot10^6/\pi} \approx 798$, about $80\%$ of the standard deviation $1000$. Exactly, $\E\big[|S_{2m}|\big] = 2m\binom{2m}{m}4^{-m}$, which matches to three digits. Mean absolute deviation and standard deviation differ by the fixed factor $\sqrt{2/\pi}$ for anything close to normal.`,
-      takeaway: "For a normal, the mean absolute deviation is √(2/π) ≈ 0.8 times the standard deviation.",
+      takeaway: T`For a normal, the mean absolute deviation is $\sqrt{2/\pi} \approx 0.8$ times the standard deviation.`,
       check: () => { const m = 500000; let lc = 0; for (let k = 1; k <= m; k++) lc += Math.log((m + k) / (4 * k)); return { value: 2 * m * Math.exp(lc), tol: 0.01 }; },
     },
   ],

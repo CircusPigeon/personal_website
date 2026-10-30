@@ -1,9 +1,9 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats, div, animate } from "../widgets.js?v=3b68b8217d97";
-import { GRAPHS, drawGraph } from "../viz/graphs.js?v=3b68b8217d97";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats, div, animate } from "../widgets.js?v=1a05cd696a3f";
+import { GRAPHS, drawGraph } from "../viz/graphs.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -61,7 +61,17 @@ export default {
         Notice how lopsided it is. Getting from the leaf to the centre takes $1$ step, while getting back takes $2n - 1$.`,
       },
       {
-        title: "Why π(v) is proportional to degree",
+        title: T`First-step analysis`,
+        body: T`Most questions about random walks are solved by one idea. Condition on the first step, and write a linear equation for what you want.
+
+        Take the hitting time $h(v)$ from $v$ to a target $t$. One step goes to a random neighbour, so $h(v) = 1 + \frac1{\deg v}\sum_{u\sim v}h(u)$, with $h(t) = 0$. That's one equation per vertex, and on small graphs you can just solve it.
+
+        Try the path $0, 1, \dots, n$ with target $n$, where vertex $0$ reflects. Set $d_i = h(i) - h(i + 1)$. The equation at $i$ rearranges to $d_i = d_{i-1} + 2$, and at the end $d_0 = 1$. So $d_i = 2i + 1$, and $h(0) = \sum_{i<n}(2i + 1) = n^2$. A walk needs about $n^2$ steps to travel distance $n$, which is the square-root behaviour of diffusion.
+
+        These are also the equations for voltages in an electrical network. That's why the resistance picture gives hitting times, and why the commute time between $u$ and $v$ is $2mR(u, v)$.`,
+      },
+      {
+        title: T`Why $\pi(v)$ is proportional to degree`,
         body: T`Check that $\pi(v) = d(v)/2m$ is preserved by one step. The probability of being at $v$ next is $\sum_{u \sim v}\pi(u)\cdot\frac{1}{d(u)} = \sum_{u\sim v}\frac{1}{2m} = \frac{d(v)}{2m}$. Equivalently, the stationary flow across every directed edge is $\pi(u)/d(u) = \frac{1}{2m}$. The walk is reversible, and uniform on edges.
 
         So a random walk is a way to sample edges uniformly (and vertices proportionally to degree) using only local moves. That is the basis of MCMC and of crawling large graphs.`,

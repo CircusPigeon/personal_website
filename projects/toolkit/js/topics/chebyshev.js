@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
-import { pow10, fromLog10 } from "../viz/tails.js?v=3b68b8217d97";
+import { binomTailGE, binomLogPmf } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
+import { pow10, fromLog10 } from "../viz/tails.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -34,6 +34,14 @@ export default {
         Chebyshev says $\Pr[|X - 50| \ge 10] \le 25/10^2 = 0.25$. The true probability is about $0.057$. Twenty heads away from the mean, Chebyshev gives $25/400 \approx 0.06$ while the truth is about $8\times 10^{-5}$.
 
         So Chebyshev is off by a factor of four at two standard deviations and by a factor of almost a thousand at four. For sums of independent terms that is the price of using only the variance, and Chernoff closes the gap. The point of Chebyshev is that it still works when the terms are only pairwise independent, or when you can compute a variance but nothing else.`,
+      },
+      {
+        title: T`What a number of standard deviations buys you`,
+        body: T`Chebyshev says that $X$ is more than $k$ standard deviations from its mean with probability at most $\frac1{k^2}$. The proof is Markov applied to $(X - \mu)^2$, whose mean is $\sigma^2$, so the variance is all it uses.
+
+        The bound is tight for some distribution. Let $X$ be $\pm k$ with probability $\frac1{2k^2}$ each and $0$ otherwise. It has mean $0$ and variance $1$, and it reaches $k$ standard deviations with probability exactly $\frac1{k^2}$. So nothing better can hold if the variance is all you know.
+
+        For a normal, the true chance of being $3$ standard deviations away is about $0.3\%$, while Chebyshev only says at most $11\%$. So it's usually far from the truth for well-behaved distributions. Its value is that it asks so little. It applies to dependent variables whenever you can bound covariances, as with pairwise independent hashing. And variances add, so an average of $n$ independent terms deviates by about $\frac{\sigma}{\sqrt n}$, which gives $\Pr\big[|\bar X - \mu| \ge t\big] \le \frac{\sigma^2}{nt^2}$.`,
       },
       {
         title: "The second moment method, step by step",
@@ -415,7 +423,7 @@ export default {
         (p) => T`Minimize over $s$. The best is $s = \frac1{${p.k}}$. Then look for a two-point distribution that attains the bound.`,
       ],
       solution: (p) => T`With $s = \frac1{${p.k}}$ the bound is $\frac{1 + 1/${p.k * p.k}}{(${p.k} + 1/${p.k})^2} = \frac{1}{1 + ${p.k * p.k}} = ${(1 / (1 + p.k * p.k)).toFixed(3)}$. It's attained by $X = ${p.k}$ with probability $\frac1{${1 + p.k * p.k}}$ and $X = -\frac1{${p.k}}$ otherwise, which has mean $0$ and variance $1$. This is Cantelli's inequality, $\Pr[X - \mu \ge t] \le \frac{\sigma^2}{\sigma^2 + t^2}$. Shifting before squaring is the trick behind many sharpened moment bounds.`,
-      takeaway: "One tail obeys Pr[X − μ ≥ t] ≤ σ²/(σ² + t²), tighter than Chebyshev's σ²/t².",
+      takeaway: T`One tail obeys $\Pr[X - \mu \ge t] \le \frac{\sigma^2}{\sigma^2 + t^2}$, tighter than Chebyshev's $\frac{\sigma^2}{t^2}$.`,
       check: (p) => { let best = 1; for (let i = 0; i <= 100000; i++) { const s = i / 10000; best = Math.min(best, (1 + s * s) / (p.k + s) ** 2); } return { value: best, tol: 1e-6 }; },
     },
   ],

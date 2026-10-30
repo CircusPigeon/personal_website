@@ -1,8 +1,8 @@
-import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 

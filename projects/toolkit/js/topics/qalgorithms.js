@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const comma = (x) => Math.round(x).toLocaleString("en-US").replace(/,/g, "{,}");
@@ -41,7 +41,7 @@ export default {
   name: "Quantum algorithms & BQP",
   short: "Quantum algorithms",
   area: "quantum",
-  blurb: "Phase kickback and the Hadamard transform, Deutsch–Jozsa, Bernstein–Vazirani and Simon, Grover search and why √N is optimal, Shor's factoring algorithm, and where BQP sits among the classical classes.",
+  blurb: T`Phase kickback and the Hadamard transform, Deutsch–Jozsa, Bernstein–Vazirani and Simon, Grover search and why $\sqrt N$ is optimal, Shor's factoring algorithm, and where BQP sits among the classical classes.`,
   seeAlso: ["qubits", "fourier", "dft", "spacetime"],
   learn: {
     intro: T`Quantum algorithms access their input through a unitary **oracle** $O_f\ket x\ket y = \ket x\ket{y\oplus f(x)}$, and the art is arranging for the answer to show up in the amplitudes. Two tricks recur. **Phase kickback** feeds the oracle the target $\ket- $ and turns it into a phase, $\ket x \mapsto (-1)^{f(x)}\ket x$. The **Hadamard transform** $H^{\otimes n}$ is the Fourier transform on $\{0,1\}^n$,
@@ -170,7 +170,7 @@ export default {
       },
       hints: [T`Grover finds one marked item among $N$ in about $\frac\pi4\sqrt N$ iterations.`, (p) => T`Here $N = 2^{${p.b}}$, so $\sqrt N = 2^{${p.b / 2}}$.`],
       solution: (p) => T`$\frac\pi4\cdot2^{${p.b / 2}} \approx ${N((Math.PI / 4) * 2 ** (p.b / 2), 3)}$, the square root of the classical cost. The iterations are sequential, and Grover parallelizes badly, since splitting the search over $m$ machines only shortens each one's run by $\sqrt m$.`,
-      takeaway: "Grover takes about (π/4)√N iterations, a square-root speedup.",
+      takeaway: T`Grover takes about $\frac\pi4\sqrt N$ iterations, a square-root speedup.`,
       followups: [
         {
           id: "groverkey-double",
@@ -304,7 +304,7 @@ export default {
         const r = order(p.a, p.n), x = powMod(p.a, r / 2, p.n), pw = Array.from({ length: r }, (_, i) => powMod(p.a, i + 1, p.n));
         return T`The powers of $${p.a}$ mod $${p.n}$ are $${pw.join(", ")}$, so $r = ${r}$ and $x = a^{r/2} \equiv ${x}$. Since $x^2 \equiv 1$, $${p.n}$ divides $(x - 1)(x + 1) = ${x - 1}\cdot${x + 1}$ but neither factor alone, so $\gcd(${x - 1}, ${p.n}) = ${gcd(x - 1, p.n)}$ and $\gcd(${x + 1}, ${p.n}) = ${gcd(x + 1, p.n)}$. The classical steps are easy. Finding $r$ for a $2048$-bit $n$ is what needs the quantum computer.`;
       },
-      takeaway: "An even order r with a^{r/2} ≢ −1 gives factors gcd(a^{r/2} ± 1, n).",
+      takeaway: T`An even order $r$ with $a^{r/2} \not\equiv -1$ gives factors $\gcd(a^{r/2} \pm 1, n)$.`,
       followups: [
         {
           id: "shorfactor-good",
@@ -378,7 +378,7 @@ export default {
       },
       hints: [(p) => T`$q$ queries give $\binom q2 \approx q^2/2$ pairs, and a given pair collides with probability $\frac{1}{2^{${p.n}} - 1}$.`, (p) => T`Set $\frac{q^2}{2}\cdot2^{-${p.n}} = 1$.`],
       solution: (p) => T`$q \approx \sqrt{2\cdot2^{${p.n}}} = 2^{${(p.n + 1) / 2}} \approx ${N(Math.sqrt(2 * (2 ** p.n - 1)), 3)}$. Every classical algorithm, adaptive or not, needs $\Omega(2^{n/2})$ queries, while Simon's algorithm needs about $n$, an exponential separation relative to an oracle.`,
-      takeaway: "Classically, Simon's problem costs about 2^{n/2} queries, by the birthday bound.",
+      takeaway: T`Classically, Simon's problem costs about $2^{n/2}$ queries, by the birthday bound.`,
       followups: [
         {
           id: "simon-runs",
@@ -407,7 +407,7 @@ export default {
       },
       hints: [(p) => T`There are at most $${p.g}^L$ products of length $L$.`, T`Covering a $3$-dimensional space at scale $\eps$ takes about $(1/\eps)^3$ balls, and each product can serve as the centre of only one.`],
       solution: (p) => T`You need $${p.g}^L \gtrsim 10^{${3 * p.e}}$, so $L \gtrsim \frac{${3 * p.e}\log_2 10}{\log_2 ${p.g}} \approx ${N((3 * p.e * Math.log2(10)) / Math.log2(p.g), 3)}$. So $\Omega(\log(1/\eps))$ gates are necessary. Solovay–Kitaev gets within a power, $O(\log^c(1/\eps))$, for any universal gate set, and for $H$ and $T$ the number-theoretic algorithm of Ross and Selinger uses about $3\log_2(1/\eps)$ $T$ gates, essentially matching this count.`,
-      takeaway: "Approximating a one-qubit gate to ε needs Ω(log(1/ε)) gates, by counting, and Solovay–Kitaev gives polylog.",
+      takeaway: T`Approximating a one-qubit gate to $\epsilon$ needs $\Omega(\log\frac1\epsilon)$ gates, by counting, and Solovay–Kitaev gives polylog.`,
     },
 
     {
@@ -455,7 +455,7 @@ export default {
       },
       hints: [T`You need $k = \sqrt{N/k}$.`, T`So $k^{3/2} = \sqrt N$, and $k = N^{1/3}$.`],
       solution: () => T`$k = N^{1/3} = 1000$, for about $2000$ queries in total, against about $\sqrt N \approx 31{,}600$ classically. This is the algorithm of Brassard, Høyer and Tapp, and Aaronson and Shi proved $\Omega(N^{1/3})$ is optimal. Finding a collision is quantumly easier than search, $N^{1/3}$ against $\sqrt N$, which matters for hash functions.`,
-      takeaway: "Quantum collision finding takes N^{1/3} queries, and that's optimal.",
+      takeaway: T`Quantum collision finding takes $N^{1/3}$ queries, and that's optimal.`,
     },
   ],
 };

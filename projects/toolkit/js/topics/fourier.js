@@ -1,8 +1,8 @@
-import { walsh, popcount, logChoose } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { walsh, popcount, logChoose } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -60,6 +60,14 @@ export default {
         </ul>
 
         So $\mathrm{AND}(x_1,x_2) = \tfrac12 + \tfrac12x_1 + \tfrac12x_2 - \tfrac12x_1x_2$. Check it at $(-1,-1)$, where it gives $\tfrac12 - \tfrac12 - \tfrac12 - \tfrac12 = -1$. Parseval holds, since $4\cdot\tfrac14 = 1$. The influence of $x_1$ is $\hat f(\{1\})^2 + \hat f(\{1,2\})^2 = \tfrac12$, which matches the direct count, because flipping $x_1$ matters exactly when $x_2$ is True. The total influence is $\sum_S|S|\hat f(S)^2 = \tfrac14 + \tfrac14 + 2\cdot\tfrac14 = 1$.`,
+      },
+      {
+        title: T`Functions as vectors`,
+        body: T`A function on $n$ bits is a list of $2^n$ numbers, so it's a vector, and two functions have an inner product $\langle f, g\rangle = \E_x[f(x)g(x)]$. For $\pm1$-valued functions, that's the fraction of inputs where they agree minus the fraction where they disagree. So the inner product measures correlation.
+
+        The Fourier transform is a change of basis. Instead of describing $f$ by its value on each input, you describe it by how much it correlates with each parity. Parities are a good choice because of how simply they react to the operations we care about. Flipping a bit multiplies $\chi_S$ by $-1$ if the bit is in $S$, and does nothing otherwise.
+
+        Noise is the best example. Get $y$ from $x$ by flipping each bit with probability $\delta$. Each bit of $S$ keeps its sign on average with factor $1 - 2\delta$, so $\E[\chi_S(y) \mid x] = (1 - 2\delta)^{|S|}\chi_S(x)$. So noise just shrinks each coefficient, and it shrinks those on larger sets more. Large sets are the fragile, wiggly part of a function, and this one line is why degree measures sensitivity to noise. In the standard basis noise is a complicated smoothing, while in the parity basis it's diagonal.`,
       },
       {
         title: "Computing coefficients by hand",
@@ -354,7 +362,7 @@ export default {
         T`By the central limit theorem, the two vote totals are like correlated Gaussians, and $\Pr[\operatorname{sgn}X \ne \operatorname{sgn}Y] = \frac{\arccos\rho}{\pi}$ (Sheppard's formula).`,
       ],
       solution: () => T`$\frac{\arccos 0.8}{\pi} = \frac{0.6435}{\pi} \approx ${N(Math.acos(0.8) / Math.PI, 3)}$. So $10\%$ recording errors flip about one close-to-random election in five. For small error rates $\delta$ this is about $\frac2\pi\sqrt\delta$, and the Majority Is Stablest theorem says no balanced function with small influences does better.`,
-      takeaway: "Majority's noise sensitivity is arccos(ρ)/π, about (2/π)√δ for error rate δ.",
+      takeaway: T`Majority's noise sensitivity is $\frac{\arccos\rho}{\pi}$, about $\frac2\pi\sqrt\delta$ for error rate $\delta$.`,
       check: (p, r) => {
         let diff = 0;
         const m = 20000, n = 1001;

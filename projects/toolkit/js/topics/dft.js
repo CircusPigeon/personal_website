@@ -1,6 +1,6 @@
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -67,6 +67,16 @@ export default {
           <li>$\hat f(3) = 1 + 1\cdot i = 1 + i$, the complex conjugate of $\hat f(1)$, as it must be for real $f$.</li>
         </ul>
         Parseval checks out, since $\sum|f|^2 = 2$ and $\tfrac14(4 + 2 + 0 + 2) = 2$. A handy shortcut is that $\hat f(0)$ is always the sum of the values and $\hat f(N/2)$ is the alternating sum.`,
+      },
+      {
+        title: T`Why roots of unity`,
+        body: T`The discrete Fourier transform of $(f_0, \dots, f_{N-1})$ is $\hat f(k) = \sum_jf_j\omega^{-jk}$ with $\omega = e^{2\pi i/N}$. A better way to see it is as evaluation. Treat the $f_j$ as the coefficients of a polynomial $f(x) = \sum_jf_jx^j$. Then the transform evaluates $f$ at the $N$ points $\omega^{-k}$, the $N$-th roots of unity.
+
+        Those points are chosen for two properties. First, their powers cancel. For $k \ne 0$, $\sum_{j<N}\omega^{jk} = \frac{\omega^{kN} - 1}{\omega^k - 1} = 0$, which you can picture as $N$ arrows spaced evenly around a circle. So the vectors $(\omega^{jk})_j$ are orthogonal, and the transform is inverted by nearly the same formula, $f_j = \frac1N\sum_k\hat f(k)\omega^{jk}$.
+
+        Second, squaring them gives half as many points. Squaring the $N$-th roots of unity gives the $\frac N2$-th roots, each one twice. That's what makes the FFT's recursion work, because the two half-size problems need evaluation at only half as many points. Arbitrary points have no such structure, and evaluating at them would take $N^2$ steps.
+
+        As for what it means, $\hat f(k)$ measures how much of the pure wave $\omega^{jk}$ is in the signal, where $k$ is the number of cycles the wave makes along the sequence.`,
       },
       {
         title: "How the FFT works",

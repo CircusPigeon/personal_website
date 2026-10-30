@@ -1,9 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
-import { pow10, fromLog10 } from "../viz/tails.js?v=3b68b8217d97";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
+import { pow10, fromLog10 } from "../viz/tails.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -53,7 +53,7 @@ export default {
   short: "Balls & bins",
   area: "prob",
   blurb: "The union bound, collisions, coupon collecting and maximum load. The arithmetic behind hashing and load balancing.",
-  seeAlso: ["linearity", "poisson", "chernoff", "chebyshev"],
+  seeAlso: ["linearity", "poisson", "chernoff", "chebyshev", "hashing"],
   learn: {
     intro: T`Throw $m$ balls independently and uniformly into $n$ bins. Almost every question about hashing, load balancing, sampling and randomized data structures is a question about this experiment, and the answers come in a few characteristic sizes.
 
@@ -630,7 +630,7 @@ export default {
       },
       hints: [T`A given triple shares a birthday with probability $\frac{1}{365^2}$.`, T`So you need $\binom k3 \approx \frac{k^3}{6} = 365^2$.`],
       solution: () => T`$k \approx (6\cdot365^2)^{1/3} \approx 93$, or about $94$ solving $\binom k3 = 365^2$ exactly, compared with about $28$ for pairs. In general $j$-way collisions among $k$ throws into $N$ bins start when $k \approx N^{1 - 1/j}$, which is why multicollisions in hash functions cost much more than collisions.`,
-      takeaway: "j-way collisions in N bins appear around N^{1 − 1/j} throws.",
+      takeaway: T`$j$-way collisions in $N$ bins appear around $N^{1 - 1/j}$ throws.`,
     },
     {
       id: "chainsquares",
@@ -641,7 +641,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => 2 * p.n - 1, traps: [{ value: (p) => p.n, say: "Each bucket holds one key on average, but squaring weights the crowded buckets more." }] },
       hints: [T`$\sum_iL_i^2$ counts ordered pairs of keys, a key with itself included, that land in the same bucket.`, T`There are $n$ pairs of a key with itself, and $n(n - 1)$ ordered pairs of distinct keys, each colliding with probability $\frac1n$.`],
       solution: (p) => T`$n + n(n - 1)\cdot\frac1n = 2n - 1 = ${N(2 * p.n - 1)}$. This is what FKS perfect hashing pays. It stores bucket $i$ in a collision-free table of size $L_i^2$, so the expected total space is under $2n$, and by Markov a random first-level hash keeps it under $4n$ with probability at least $\tfrac12$.`,
-      takeaway: "Σ Lᵢ² counts colliding ordered pairs, so its expectation is 2n − 1.",
+      takeaway: T`$\sum_iL_i^2$ counts colliding ordered pairs, so its expectation is $2n - 1$.`,
       check: (p, r) => {
         if (p.n > 1000) return { value: 2 * p.n - 1, tol: 1e-9 };
         let tot = 0;
@@ -665,7 +665,7 @@ export default {
         T`$\Pr[\text{first } k \text{ distinct}] \approx e^{-k^2/730}$, and $\sum_k e^{-k^2/2N} \approx \int_0^\infty e^{-x^2/2N}dx = \sqrt{\pi N/2}$.`,
       ],
       solution: () => T`$\sqrt{\pi\cdot365/2} \approx 23.9$, and the exact sum $\sum_k\prod_{j<k}(1 - j/365)$ is about $24.6$. Ramanujan found the correction, $\E[T] = \sqrt{\pi N/2} + \tfrac23 + O(1/\sqrt N)$. The same $\sqrt{\pi N/2}$ is the expected running time of Pollard's rho method and of generic collision attacks on hash functions.`,
-      takeaway: "The first collision among N values arrives after about √(πN/2) draws on average.",
+      takeaway: T`The first collision among $N$ values arrives after about $\sqrt{\pi N/2}$ draws on average.`,
       check: (p, r) => { let tot = 0; const m = 100000; for (let t = 0; t < m; t++) { const seen = new Uint8Array(365); let k = 0; for (;;) { k++; const b = Math.floor(r() * 365); if (seen[b]) break; seen[b] = 1; } tot += k; } return { value: tot / m, tol: 0.01 }; },
     },
   ],

@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -50,6 +50,14 @@ export default {
         </ol>
 
         So the rate is about $0.33 \pm 0.15$ per minute. Five observations don't pin it down well. By invariance, the MLE of the mean wait $1/\lambda$ is $1/\hat\lambda = 3$ minutes, and the MLE of $\Pr[\text{wait} > 5] = e^{-5\lambda}$ is $e^{-5/3} \approx 0.19$.`,
+      },
+      {
+        title: T`What likelihood is, and what it isn't`,
+        body: T`Take a coin with unknown bias $\theta$, and suppose you flip it $10$ times and see $7$ heads. The likelihood is $L(\theta) = \theta^7(1 - \theta)^3$, the probability of this data under each candidate $\theta$. It's a function of $\theta$, with the data held fixed.
+
+        It isn't a probability distribution over $\theta$. It needn't integrate to $1$, and $L(0.7)$ isn't the chance that $\theta = 0.7$. Getting that kind of probability takes a prior, which is what Bayesian inference adds. Likelihood only compares candidates. Here $L(0.7) \approx 0.0022$ and $L(0.5) \approx 0.00098$, so the data are about $2.3$ times more likely if $\theta = 0.7$ than if the coin is fair.
+
+        Logs make the maximization easy, because a product over independent observations turns into a sum, and the maximizer stays the same. Here $\ell(\theta) = 7\ln\theta + 3\ln(1 - \theta)$, and $\ell'(\theta) = \frac7\theta - \frac3{1 - \theta} = 0$ gives $\hat\theta = 0.7$, the fraction of heads, just as you'd expect.`,
       },
       {
         title: "Curvature is information",

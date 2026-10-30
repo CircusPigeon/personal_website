@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -54,6 +54,14 @@ export default {
         </ul>
 
         The worst case is still about $21$ questions. Entropy is the average-case cost, and $\log_2(\#\text{possibilities})$ is the worst-case cost. Skew lowers the first and not the second.`,
+      },
+      {
+        title: T`What entropy measures, from scratch`,
+        body: T`Start with how surprising one outcome is. An outcome of probability $p$ carries $\log_2\frac1p$ bits of surprise. A fair coin flip is $1$ bit, a one-in-a-million event is about $20$ bits, and a certain event is $0$. The logarithm is there so that surprise adds up over independent events, whose probabilities multiply.
+
+        Entropy is the average surprise, $H(X) = \sum_xp(x)\log_2\frac1{p(x)}$. A fair coin has $H = 1$. A coin with $p = 0.9$ has $H \approx 0.47$, because it's usually unsurprising. A uniform choice among $n$ values has $H = \log_2n$, the largest possible.
+
+        Why should this equal a description length? Give each outcome a codeword of length about $\log_2\frac1{p(x)}$, so that common outcomes get short words. Kraft's inequality says such lengths fit in a prefix code, since $\sum_x2^{-\log_2(1/p(x))} = \sum_xp(x) = 1$. The average length is then $H(X)$, up to rounding. So $0.47$ bits per flip really is achievable for the biased coin if you code long blocks at once, and a million flips compress to about $470000$ bits.`,
       },
       {
         title: "The counting argument behind lower bounds",
@@ -327,7 +335,7 @@ export default {
       },
       hints: [T`Fano's inequality says any guess with error probability $P_e$ has $H(X\mid Y) \le h(P_e) + P_e\log_2(M - 1)$, for $M$ possible values.`, T`And $I(X; Y) = H(X) - H(X\mid Y) = 10 - H(X\mid Y)$, with $h(0.1) \approx 0.469$.`],
       solution: () => T`$I(X; Y) \ge 10 - h(0.1) - 0.1\log_2 1023 \approx 10 - 0.469 - 1.000 = 8.53$ bits. Fano is how information theory proves lower bounds for estimation, learning and communication. Show that the observations carry too little information, and no algorithm can succeed with high probability.`,
-      takeaway: "By Fano, succeeding with probability 1 − P_e among M values needs about (1 − P_e) log M bits.",
+      takeaway: T`By Fano, succeeding with probability $1 - P_e$ among $M$ values needs about $(1 - P_e)\log M$ bits.`,
     },
   ],
 };

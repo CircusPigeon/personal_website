@@ -1,8 +1,8 @@
-import { choose } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls } from "../widgets.js?v=3b68b8217d97";
+import { choose } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -55,6 +55,20 @@ export default {
           <li><b>The wrong direction.</b> Markov bounds the chance of being large. To show a quantity is often large, you need an upper bound $B$ on it and reverse Markov on $B - X$.</li>
           <li><b>Expecting precision.</b> The bound is attained only by a two-point distribution. Any real algorithm with a light tail does much better than Markov says.</li>
         </ul>`,
+      },
+      {
+        title: T`Every tail bound is Markov in disguise`,
+        body: T`Markov only sees a mean, so on its own it's weak. Its power comes from applying it to a transformed variable. If $\phi$ is nonnegative and increasing, then $X \ge a$ exactly when $\phi(X) \ge \phi(a)$, so
+        $$\begin{aligned} \Pr[X \ge a] &= \Pr[\phi(X) \ge \phi(a)] \ &\le \frac{\E[\phi(X)]}{\phi(a)}. \end{aligned}$$
+        Each choice of $\phi$ gives a different inequality.
+
+        <ul>
+          <li>$\phi(x) = x^2$, applied to $|X - \mu|$, gives Chebyshev, which needs the variance.</li>
+          <li>$\phi(x) = x^k$ gives higher-moment bounds, as used with $k$-wise independence.</li>
+          <li>$\phi(x) = e^{\lambda x}$ gives the Chernoff method, which needs the moment generating function.</li>
+        </ul>
+
+        The faster $\phi$ grows, the more it punishes large values and the better the tail bound, but the more you need to know about $X$ to compute $\E[\phi(X)]$. So the ladder of tail bounds is a ladder of information. Knowing the mean gets you a bound like $\frac1a$, knowing the variance gets $\frac1{a^2}$, and knowing the moment generating function gets $e^{-a}$ or better.`,
       },
       {
         title: "Las Vegas to Monte Carlo",

@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 // dimension at which N random vectors per side (each coordinate 1 with probability 1/2) expect one orthogonal pair
@@ -108,7 +108,7 @@ export default {
       answer: { type: "number", value: (p) => p.b / 2, traps: [{ value: (p) => p.b, say: T`$N$ is $2^{n/2}$, not $2^n$.` }] },
       hints: [(p) => T`Substitute $N = 2^{n/2}$ into $N^{${p.b}}$.`],
       solution: (p) => T`$N^{${p.b}} = 2^{${p.b}n/2} = 2^{${p.b / 2}n}$, so $c = ${p.b / 2}$. Since that is below $1$ for every $k$, a truly subquadratic OV algorithm would give SAT algorithms beating $2^n$ by an exponential factor, contradicting SETH. The implication only runs this way, so the 2026 claims against SETH don't make OV any easier.`,
-      takeaway: "An N^{2−ε} algorithm for orthogonal vectors would give 2^{(1−ε/2)n} for SAT.",
+      takeaway: T`An $N^{2-\epsilon}$ algorithm for orthogonal vectors would give $2^{(1-\epsilon/2)n}$ for SAT.`,
     },
 
     {
@@ -136,7 +136,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => -(p.a + p.b) },
       hints: [T`The slope between $(a, a^3)$ and $(b, b^3)$ is $\frac{b^3 - a^3}{b - a} = a^2 + ab + b^2$.`, T`Setting the slopes from $a$ to $b$ and from $a$ to $c$ equal gives $(c - b)(a + b + c) = 0$.`],
       solution: (p) => T`$c = -(a + b) = ${-(p.a + p.b)}$. Three distinct points on the cubic are collinear exactly when $a + b + c = 0$, so 3SUM reduces to finding three collinear points. That was long taken as evidence that collinearity needs quadratic time. Since 3SUM itself fell below $n^2$ in 2026, the reduction no longer gives a lower bound, though it still shows collinearity is at least as hard as 3SUM.`,
-      takeaway: "Mapping a ↦ (a, a³) turns 3SUM into a collinearity question.",
+      takeaway: T`Mapping $a \mapsto (a, a^3)$ turns 3SUM into a collinearity question.`,
       check: (p) => {
         for (let c = -20; c <= 20; c++) {
           if (c === p.a || c === p.b) continue;
@@ -156,7 +156,7 @@ export default {
       answer: { type: "number", approx: true, value: (p) => Math.log((2 ** p.lg * (2 ** p.lg - 1)) / 2) / Math.log(4 / 3) },
       hints: [T`A coordinate breaks orthogonality only if both vectors have a $1$ there, probability $\tfrac14$. So a pair is orthogonal with probability $(3/4)^d$.`, (p) => T`There are about $N^2/2 = 2^{${2 * p.lg - 1}}$ pairs, and $\log_2\frac43 \approx 0.415$.`],
       solution: (p) => T`$2^{${2 * p.lg - 1}}(3/4)^d = 1$ gives $d = \frac{${2 * p.lg - 1}}{\log_2(4/3)} \approx ${N(Math.log((2 ** p.lg * (2 ** p.lg - 1)) / 2) / Math.log(4 / 3), 3)}$. Far below that, orthogonal pairs are plentiful and sampling finds one fast, and far above it there are none. So hard OV instances are structured ones with $d = \Theta(\log N)$, not random ones.`,
-      takeaway: "Random OV has a sharp threshold near d = 2 log_{4/3} N, and is easy away from it.",
+      takeaway: T`Random OV has a sharp threshold near $d = 2\log_{4/3}N$, and is easy away from it.`,
     },
 
     {
@@ -167,7 +167,7 @@ export default {
       answer: { type: "number", approx: true, value: () => 2 * 2.37, traps: [{ value: () => 2.37, say: T`The new graph has up to $n^2$ vertices, so $m^\omega = n^{2\omega}$.` }, { value: () => 6, say: "That's brute force over all 6-tuples." }] },
       hints: [T`A $6$-clique is a triangle of three disjoint edges that are pairwise fully joined.`, T`The new graph has $m \le n^2$ vertices.`],
       solution: () => T`$m^\omega \le (n^2)^\omega = n^{2\omega} \approx n^{4.74}$, against $n^6$ for brute force. In general a $3t$-clique takes $n^{t\omega}$ time, and no better exponent is known. The $k$-clique hypothesis says none exists. The 2026 paper on 3SUM and APSP refuted a different, zero-weight version of $k$-clique, not this one.`,
-      takeaway: "k-clique reduces to triangle detection on n^{k/3} vertices, giving n^{ωk/3}.",
+      takeaway: T`$k$-clique reduces to triangle detection on $n^{k/3}$ vertices, giving $n^{\omega k/3}$.`,
     },
     {
       id: "lowdim",

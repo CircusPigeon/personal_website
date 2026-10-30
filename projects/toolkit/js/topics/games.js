@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -117,7 +117,7 @@ export default {
           answer: { type: "number", approx: true, value: () => pigouPoA(3) },
           hints: [T`Equilibrium is still all on the bottom road, time $1$.`, T`The optimum minimizes $x^4 + (1 - x)$, so $4x^3 = 1$ and $x = 4^{-1/3} \approx 0.63$.`],
           solution: () => T`At $x = 4^{-1/3}$ the optimal average time is $x^4 + 1 - x = 1 - 3\cdot4^{-4/3} \approx ${N(pigouOpt(3), 3)}$, so the price of anarchy is about $${N(pigouPoA(3), 3)}$. Steeper latencies make selfish routing worse, and for degree $p$ the ratio grows like $p/\ln p$.`,
-          takeaway: "With latency x^p, the price of anarchy grows like p/ln p.",
+          takeaway: T`With latency $x^p$, the price of anarchy grows like $\frac{p}{\ln p}$.`,
         },
       ],
     },
@@ -202,7 +202,7 @@ export default {
         T`Player $i$'s private road costs $\frac1i \le \frac1k < \frac{1.01}{k}$. What does that say about every equilibrium?`,
       ],
       solution: () => T`In any profile with someone on the shared road, its highest-indexed user would rather leave. So the only equilibrium has everyone on their private road, with total cost $1 + \tfrac12 + \tfrac13 + \tfrac14 + \tfrac15 = \tfrac{137}{60} \approx 2.28$, while the optimum is $1.01$. The shared road unravels from the top, player $5$ first, then $4$, and so on. With $n$ players the best equilibrium costs about $H_n \approx \ln n$ times the optimum. Anshelevich and coauthors showed that $H_n$ is the worst case, using the potential $\sum_e c_e H_{n_e}$, which is within a factor $H_n$ of the cost.`,
-      takeaway: "Fair cost sharing can unravel from the top, which makes the price of stability H_n.",
+      takeaway: T`Fair cost sharing can unravel from the top, which makes the price of stability $H_n$.`,
       check: () => {
         const n = 5; let best = Infinity;
         for (let s = 0; s < 1 << n; s++) {

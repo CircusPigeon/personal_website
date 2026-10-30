@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
-import { drawGraph } from "../viz/graphs.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
+import { drawGraph } from "../viz/graphs.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -452,7 +452,7 @@ export default {
       },
       hints: [T`Plug $T(n) = c^n$ into the recurrence. $c^n = c^{n-1} + c^{n-4}$ gives $c^4 = c^3 + 1$.`, T`$c$ is between $1.3$ and $1.4$. At $1.38$, $c^4 \approx 3.63$ and $c^3 + 1 \approx 3.63$.`],
       solution: () => T`$c \approx 1.380$, so the algorithm runs in $O(1.381^n)$ time instead of $2^n$. Careful case analysis, called measure and conquer, gets maximum independent set down to about $1.2^n$. For years the exponential time hypothesis, that 3SAT needs $2^{\Omega(n)}$ time, was the reason to think only the base could improve, since by sparsification it would apply to independent set too. OpenAI announced a refutation of ETH in October 2026, still being checked, and even if it holds it doesn't directly give faster algorithms for independent set.`,
-      takeaway: "A branching recurrence T(n) = Σ T(n − a_i) runs in c^n, where c is the largest root of 1 = Σ x^{−a_i}.",
+      takeaway: T`A branching recurrence $T(n) = \sum_iT(n - a_i)$ runs in $c^n$, where $c$ is the largest root of $1 = \sum_ix^{-a_i}$.`,
     },
     {
       id: "schoning",
@@ -470,7 +470,7 @@ export default {
         T`For a sum of independent bits $b_i$, $\E[t^{j}] = \prod_i\E[t^{b_i}] = \big(\tfrac{1 + t}{2}\big)^n$. Take $t = \tfrac12$.`,
       ],
       solution: (p) => T`$\E[2^{-j}] = \big(\tfrac{1 + 1/2}{2}\big)^{${p.n}} = (3/4)^{${p.n}} \approx ${(0.75 ** p.n).toPrecision(3)}$. Repeating about $(4/3)^n$ times finds a solution with constant probability, so the algorithm runs in $O(1.334^n)$ time up to polynomial factors, against $2^n$ for brute force. Generating functions like $\E[t^j]$ are the clean way to average an exponential.`,
-      takeaway: "Averaging 2^{−j} over a binomial j gives (3/4)^n, so Schöning's algorithm runs in about (4/3)^n.",
+      takeaway: T`Averaging $2^{-j}$ over a binomial $j$ gives $(3/4)^n$, so Schöning's algorithm runs in about $(4/3)^n$.`,
       check: (p) => { let s = 0, c = 1; for (let j = 0; j <= p.n; j++) { s += c * 2 ** -p.n * 2 ** -j; c = (c * (p.n - j)) / (j + 1); } return { value: s, tol: 1e-9 }; },
     },
   ],

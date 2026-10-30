@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N } from "../format.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -162,7 +162,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => (2 * p.n) / 3, traps: [{ value: (p) => p.n, say: T`It may give up early and miss with probability $\tfrac13$.` }] },
       hints: [T`$q$ distinct random queries hit a uniformly placed $1$ with probability $\frac qn$.`],
       solution: (p) => T`You need $\frac{q}{${p.n}} \ge \tfrac23$, so $q = ${(2 * p.n) / 3}$. Against a uniformly random position every deterministic strategy also finds the $1$ with probability $\frac qn$, so by Yao's principle no randomized algorithm does better, and $R(\mathrm{OR}_n) = \Theta(n)$. Grover needs only about $\frac\pi4\sqrt{${p.n}} \approx ${N((Math.PI / 4) * Math.sqrt(p.n), 2)}$ queries.`,
-      takeaway: "Randomized search needs Θ(n) queries, and Grover needs Θ(√n).",
+      takeaway: T`Randomized search needs $\Theta(n)$ queries, and Grover needs $\Theta(\sqrt n)$.`,
     },
 
     {
@@ -211,7 +211,7 @@ export default {
       },
       hints: [T`Read the address bits, then read one data bit.`, T`For the lower bound, find an input where all $k + 1$ of those bits are sensitive.`],
       solution: (p) => T`Reading the $${p.k}$ address bits and then the addressed data bit takes $${p.k + 1}$ queries. It can't be done with fewer, since on an input where the addressed bit differs from every other data bit, flipping any address bit or the addressed bit changes the output, so $s(f) = ${p.k + 1}$ and $D(f) \ge s(f)$. With $n = ${p.k} + 2^{${p.k}}$ total bits, $D(f)$ is about $\log_2 n$, far below $n$.`,
-      takeaway: "The address function has D = s ≈ log n, far below the number of bits.",
+      takeaway: T`The address function has $D = s \approx \log n$, far below the number of bits.`,
     },
 
     {
@@ -234,7 +234,7 @@ export default {
           answer: { type: "number", int: true, value: () => 20, traps: [{ value: () => 400, say: T`Degree can be as large as the square of sensitivity.` }] },
           hints: [T`$400 \le s(f)^2$.`],
           solution: () => T`$s(f) \ge \sqrt{400} = 20$. Before 2019 nobody could rule out functions with tiny sensitivity and huge degree. Huang's result, combined with $bs \le 2\deg^2$, gives $bs(f) \le 2s(f)^4$, and the best known separation is $bs = \Theta(s^2)$ (Rubinstein's function), so the right exponent is between $2$ and $4$.`,
-          takeaway: "deg(f) ≤ s(f)², so sensitivity is polynomially related to every other measure.",
+          takeaway: T`$\deg(f) \le s(f)^2$, so sensitivity is polynomially related to every other measure.`,
         },
       ],
     },
@@ -247,7 +247,7 @@ export default {
       answer: { type: "number", int: true, value: () => 20, traps: [{ value: () => 1, say: T`$x_1 + \dots + x_{20}$ agrees with OR only when at most one bit is $1$.` }] },
       hints: [T`$\mathrm{OR}(x) = 1 - \prod_i(1 - x_i)$.`],
       solution: () => T`Expanding $1 - \prod_i(1 - x_i)$ gives the term $\pm x_1x_2\cdots x_{20}$, and the multilinear representation is unique, so the degree is $20$. A $T$-query quantum algorithm computing OR exactly would give a polynomial of degree $2T$, so exact quantum search needs $n/2$ queries. Only allowing error brings it down to $\sqrt n$.`,
-      takeaway: "OR has full degree n, but approximate degree only Θ(√n).",
+      takeaway: T`OR has full degree $n$, but approximate degree only $\Theta(\sqrt n)$.`,
       followups: [
         {
           id: "ordegree-approx",
@@ -258,7 +258,7 @@ export default {
           answer: { type: "number", int: true, value: () => 10 },
           hints: [T`By the mean value theorem, $q'(t) \ge \tfrac13$ somewhere in $[0, 1]$.`, T`So $\frac{d^2}{n} \ge \tfrac13$.`],
           solution: () => T`$d^2 \ge \frac n3 = 100$, so $d \ge 10$, and in general $d = \Omega(\sqrt n)$. Since $d \le 2T$, the algorithm makes $\Omega(\sqrt n)$ queries, matching Grover. The rigorous version has to handle $q$ being bounded only at integers, which costs only constants (Ehlich and Zeller, and Paturi).`,
-          takeaway: "Symmetrize, then use Markov's inequality on the derivative to get √n lower bounds.",
+          takeaway: T`Symmetrize, then use Markov's inequality on the derivative to get $\sqrt n$ lower bounds.`,
         },
       ],
     },

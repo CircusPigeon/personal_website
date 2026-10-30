@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
-import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
+import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -182,7 +182,7 @@ export default {
           answer: { type: "number", approx: true, value: () => Math.cos(deg(1)) ** 180 },
           hints: [T`For a small angle $\theta$ in radians, $\cos^2\theta \approx 1 - \theta^2$, and $1° \approx 0.01745$ rad.`, T`$(1 - x)^{90} \approx e^{-90x}$.`],
           solution: () => T`Each step fails with probability about $(0.01745)^2 \approx 3.05\times10^{-4}$, so all $90$ succeed with probability about $e^{-90\cdot 3.05\times10^{-4}} = e^{-0.0274} \approx ${N(Math.cos(deg(1)) ** 180, 3)}$. With $k$ steps the failure probability is about $\frac{\pi^2}{4k}$, which vanishes as $k$ grows. Watching a state closely enough drags it anywhere you like, or freezes it in place if the bases don't move, which is the quantum Zeno effect.`,
-          takeaway: "With k small steps the failure probability is about π²/(4k). This is the quantum Zeno effect.",
+          takeaway: T`With $k$ small steps the failure probability is about $\frac{\pi^2}{4k}$. This is the quantum Zeno effect.`,
         },
       ],
     },
@@ -337,7 +337,7 @@ export default {
           answer: { type: "number", value: () => 5 / 8, traps: [{ value: () => 9 / 16, say: "The two notes aren't independent. They pass or fail together when the basis guess was right." }] },
           hints: [T`With the right basis both copies are correct. With the wrong one, each copy passes independently with probability $\tfrac12$.`],
           solution: () => T`$\tfrac12\cdot1 + \tfrac12\cdot\tfrac14 = \tfrac58$ per qubit. That is below the $\tfrac34$ per qubit that Molina, Vidick and Watrous showed is the best possible for making two passing notes, which needs a cleverer entangling attack. Either way the chance decays exponentially in $n$.`,
-          takeaway: "Measure-and-copy makes two passing notes with probability (5/8)^n, and nothing beats (3/4)^n.",
+          takeaway: T`Measure-and-copy makes two passing notes with probability $(5/8)^n$, and nothing beats $(3/4)^n$.`,
         },
       ],
     },
@@ -381,7 +381,7 @@ export default {
           answer: { type: "number", value: () => Math.cos(deg(22.5)) ** 2, traps: [{ value: () => 0.75, say: "Check each question pair. When x = y = 1 they want to disagree." }] },
           hints: [T`For $(x, y) = (0,0), (0,1), (1,0)$ the angles differ by $22.5°$ and they want to agree. For $(1,1)$ they differ by $67.5°$ and they want to disagree.`, T`Disagreeing at $67.5°$ has probability $1 - \cos^2 67.5° = \cos^2 22.5°$.`],
           solution: () => T`Every question pair wins with probability $\cos^2 22.5° = \frac{2 + \sqrt2}{4} \approx ${N(Math.cos(deg(22.5)) ** 2, 3)}$, above the classical $\tfrac34$. Tsirelson proved this is the best any quantum strategy can do. Experiments that close the loopholes, first in 2015, see exactly this violation.`,
-          takeaway: "Entanglement wins CHSH with probability cos²(π/8) ≈ 0.854, and no quantum strategy does better.",
+          takeaway: T`Entanglement wins CHSH with probability $\cos^2\frac\pi8 \approx 0.854$, and no quantum strategy does better.`,
           check: () => ({ value: chshWin([0, deg(45)], [deg(22.5), deg(-22.5)]), tol: 1e-9 }),
         },
       ],

@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=3b68b8217d97";
-import { stats } from "../widgets.js?v=3b68b8217d97";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=1a05cd696a3f";
+import { stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -62,6 +62,16 @@ export default {
         Take $a = (1+\delta)\mu$ and the best $\lambda = \ln(1+\delta)$, and the bound becomes $\big(e^\delta/(1+\delta)^{1+\delta}\big)^\mu$. The simpler forms follow from $\ln(1+\delta) \ge 2\delta/(2+\delta)$.
 
         Hoeffding replaces the Bernoulli computation with Hoeffding's lemma, $\E[e^{\lambda(Y-\E[Y])}] \le e^{\lambda^2(b-a)^2/8}$ for $Y \in [a,b]$, and takes $\lambda = 4t/n$.`,
+      },
+      {
+        title: T`Where Hoeffding's constant comes from`,
+        body: T`Hoeffding's inequality rests on a bound for one bounded variable. Let $X$ have mean $0$ and lie in an interval of length $\ell = b - a$, and look at its log moment generating function $\psi(\lambda) = \ln\E[e^{\lambda X}]$. Then $\psi(0) = 0$ and $\psi'(0) = \E[X] = 0$, so the whole question is how large $\psi''$ can be.
+
+        A short calculation shows that $\psi''(\lambda)$ is a variance. It's the variance of $X$ under the tilted distribution, which reweights each outcome $x$ in proportion to $e^{\lambda x}$. Tilting changes the probabilities but not the range, so the tilted variable still lies in the same interval. **Popoviciu's inequality** says that any variable in an interval of length $\ell$ has variance at most $\frac{\ell^2}{4}$. So $\psi''(\lambda) \le \frac{\ell^2}{4}$ for every $\lambda$, and Taylor's theorem gives
+        $$\psi(\lambda) \le \frac{\lambda^2\ell^2}{8}.$$
+        That's Hoeffding's lemma, and it says $X$ has tails like a Gaussian with variance $\frac{\ell^2}{4}$. Summing over $n$ independent terms and choosing the best $\lambda$ gives $\Pr[\bar X - \mu \ge t] \le e^{-2nt^2/\ell^2}$, which is exactly the Gaussian tail $e^{-nt^2/(2\sigma^2)}$ with $\sigma^2 = \frac{\ell^2}{4}$.
+
+        So Hoeffding treats every bounded variable as if it had the largest variance its range allows. That's exact for a fair coin and wasteful for a rare event, whose true variance is far smaller. Bernstein's inequality and the multiplicative Chernoff bound use the true variance, which is why they win when $p$ is small.`,
       },
       {
         title: "Which form to use",
@@ -624,7 +634,7 @@ export default {
       },
       hints: [T`You need $n\cdot2e^{-t^2/2n} < 1$.`, T`So $t > \sqrt{2n\ln(2n)}$, and $\ln 2000 \approx 7.6$.`],
       solution: () => T`$t \approx \sqrt{2\cdot1000\cdot7.6} \approx ${N(Math.sqrt(2000 * Math.log(2000)), 3)}$, that is $O(\sqrt{n\log n})$. Spencer's "six standard deviations" theorem removes the log, guaranteeing $6\sqrt n$ with a cleverer colouring. That only beats the random bound once $2\ln 2n > 36$, for $n$ above about $3\times10^7$, but asymptotically it is the truth.`,
-      takeaway: "Random colourings give discrepancy O(√(n log n)), and Spencer's theorem gives O(√n).",
+      takeaway: T`Random colourings give discrepancy $O(\sqrt{n\log n})$, and Spencer's theorem gives $O(\sqrt n)$.`,
     },
     {
       id: "rareprob",
@@ -638,7 +648,7 @@ export default {
       },
       hints: [T`The mean is $\mu = np$, and you need $2e^{-\delta^2\mu/3} \le 0.01$ with $\delta = 0.1$.`, T`That gives $\mu \ge \frac{3\ln200}{0.01} \approx 1590$ expected successes. Then divide by $p$.`],
       solution: () => T`You need about $1590$ expected successes, whatever $p$ is, so $n \approx \frac{1590}{0.001} \approx ${N((3 * Math.log(200)) / (0.01 * 0.001), 3)}$ trials. Hoeffding treats the error additively and would need $\frac{\ln 200}{2(10^{-4})^2} \approx 2.6\times10^8$. For rare events, a multiplicative bound counts successes rather than trials, which is the right currency.`,
-      takeaway: "Estimating p to within a multiplicative ε needs about log(1/δ)/(ε² p) trials, roughly the same number of successes for any p.",
+      takeaway: T`Estimating $p$ to within a multiplicative $\epsilon$ needs about $\frac{\log(1/\delta)}{\epsilon^2p}$ trials, roughly the same number of successes for any $p$.`,
     },
     {
       id: "manyrecords",
@@ -655,7 +665,27 @@ export default {
         T`Take $1 + \delta = e$. Then $\frac{e^{\delta}}{(1+\delta)^{1+\delta}} = \frac{e^{e-1}}{e^e} = e^{-1}$.`,
       ],
       solution: () => T`The bound is $(e^{-1})^{H_n} = e^{-H_n} \approx e^{-14.39} \approx 5.6\times10^{-7}$, roughly $\frac{1}{e^\gamma n}$. Two facts make it work. Record indicators are independent, though they don't look it, and $1 + \delta = e$ collapses the Chernoff base to $e^{-1}$. The same trick shows that the depth of a random binary search tree is $O(\log n)$ with high probability.`,
-      takeaway: "Chernoff with 1 + δ = e gives Pr[X ≥ eμ] ≤ e^{−μ}.",
+      takeaway: T`Chernoff with $1 + \delta = e$ gives $\Pr[X \ge e\mu] \le e^{-\mu}$.`,
+    },
+
+    {
+      id: "hoeffdingwaste",
+      title: "Where Hoeffding gives up",
+      level: 2,
+      prompt: () => T`A coin with heads probability $0.01$ is flipped $100$ times. Hoeffding's inequality says $\Pr[\bar X - p \ge t] \le e^{-2nt^2}$. What bound does it give on the probability of at least $5$ heads?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => Math.exp(-2 * 100 * 0.04 ** 2),
+        traps: [{ value: () => Math.exp(4) / 5 ** 5, say: T`That's the multiplicative Chernoff bound with $\mu = 1$ and $1 + \delta = 5$, a much better bound. Hoeffding's own form gives something far weaker.` }],
+      },
+      hints: [T`At least $5$ heads means $\bar X \ge 0.05$, so $t = 0.05 - 0.01 = 0.04$.`],
+      solution: () => T`The bound is $e^{-2\cdot100\cdot0.04^2} = e^{-0.32} \approx 0.73$, which is almost useless. The multiplicative Chernoff bound gives $\frac{e^4}{5^5} \approx 0.017$, and the true probability is about $0.003$. Hoeffding's proof treats the coin as if it had variance $\tfrac14$, the most that Popoviciu's inequality allows on $[0, 1]$, when its real variance is about $0.01$. So for rare events, use a bound that knows the variance or the mean.`,
+      takeaway: T`Hoeffding acts as if the variance were the maximum its range allows, so it's far too weak for rare events.`,
+      check: () => {
+        let tail = 0, c = 1;
+        for (let k = 0; k <= 100; k++) { if (k >= 5) tail += c * 0.01 ** k * 0.99 ** (100 - k); c = (c * (100 - k)) / (k + 1); }
+        return tail < Math.exp(-0.32) && tail > 0.002 && tail < 0.005 ? { value: Math.exp(-0.32), tol: 1e-9 } : { value: -1, tol: 0 };
+      },
     },
   ],
 };

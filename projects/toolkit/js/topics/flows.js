@@ -1,5 +1,5 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -421,7 +421,7 @@ export default {
         T`Take a maximum spanning tree of the complete graph with weights $\lambda$. Show that every $\lambda(u, v)$ equals the smallest weight on the tree path from $u$ to $v$.`,
       ],
       solution: () => T`Applying the three-vertex inequality along a tree path gives $\lambda(u, v) \ge$ the smallest weight on that path. In a maximum spanning tree, a non-tree pair has weight at most every edge on its tree path, which gives the reverse inequality. So every value of $\lambda$ is the weight of one of the $99$ tree edges. A path with edge weights $1, 2, \ldots, 99$ attains all $99$ values. This is the shadow of the Gomory–Hu theorem, which says one tree also records the cuts themselves and can be built with $n - 1$ max-flow computations rather than $\binom n2$.`,
-      takeaway: "Pairwise min cuts satisfy λ(u, w) ≥ min(λ(u, v), λ(v, w)), so a single tree on n − 1 edges encodes all of them.",
+      takeaway: T`Pairwise min cuts satisfy $\lambda(u, w) \ge \min(\lambda(u, v), \lambda(v, w))$, so a single tree with $n - 1$ edges encodes all of them.`,
       check: () => { const w = Array.from({ length: 99 }, (_, i) => i + 1), vals = new Set(); for (let i = 0; i < 100; i++) { let m = Infinity; for (let j = i + 1; j < 100; j++) { m = Math.min(m, w[j - 1]); vals.add(m); } } return { value: vals.size, tol: 1e-9 }; },
     },
 

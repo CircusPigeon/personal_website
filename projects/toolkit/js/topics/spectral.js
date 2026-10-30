@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=3b68b8217d97";
+import { symEigen } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -60,7 +60,15 @@ export default {
         The exact value is $2 - 2\cos\frac{\pi}{n} \approx \frac{\pi^2}{n^2} \approx \frac{9.87}{n^2}$, so the ramp was within about $20\%$. The true eigenvector is a half-period of a cosine, a smoothed ramp. Its sweep cut is the middle edge, and the conductance there is about $\frac{1}{n}$, so the path, like the cycle, sits at the square-root end of Cheeger's inequality.`,
       },
       {
-        title: "Why small λ₂ means a bottleneck, and back",
+        title: T`Reading the quadratic form`,
+        body: T`Think of a vector $x$ as a labelling of the vertices, one number for each. The quadratic form $x^\top Lx = \sum_{uv\in E}(x_u - x_v)^2$ adds up how much the labels disagree across edges, so a small value means neighbours have similar labels.
+
+        An eigenvalue is this disagreement at its best. By the variational formula, $\lambda_2$ is the smallest disagreement per unit of $\|x\|^2$ over all labellings orthogonal to the constant vector. The constant labelling has no disagreement at all, which is $\lambda_1 = 0$. Ruling it out forces some labels above average and some below, so $\lambda_2$ asks how gently the labels can change from one group to the other.
+
+        If the graph has a bottleneck, give one side $+1$ and the other $-1$. Only the few crossing edges contribute, so $\lambda_2$ is small. If it has no bottleneck, any split has many crossing edges, and $\lambda_2$ is large. That's Cheeger's inequality in words. The eigenvector for $\lambda_2$ is the labelling that achieves this, so it points straight at a good cut, and sorting its entries is how spectral clustering works.`,
+      },
+      {
+        title: T`Why small $\lambda_2$ means a bottleneck, and back`,
         body: T`<b>The easy direction.</b> Given a cut $(S, \bar S)$, the vector that is $\frac{1}{|S|}$ on $S$ and $-\frac{1}{|\bar S|}$ on $\bar S$ is orthogonal to $\one$ and changes only across cut edges, so its Rayleigh quotient is small when the cut is sparse. Hence a sparse cut forces a small $\lambda_2$.
 
         <b>The hard direction.</b> Given an eigenvector with small $\lambda_2$, sort the vertices by their value and try every prefix as $S$ (the sweep). Cheeger's inequality says one of these cuts has conductance at most $\sqrt{2\lambda_2}$. The square root is necessary. The cycle has $\lambda_2 \approx 2\pi^2/n^2$ but conductance $2/n$.`,
@@ -326,7 +334,7 @@ export default {
       },
       hints: [T`Take $T = S$ with $|S| = s$. The lemma guarantees $e(S, S) \ge \frac{ds^2}{n} - \lambda s$.`, T`That is positive when $s > \frac{\lambda n}{d}$.`],
       solution: () => T`$s > \frac{\lambda n}{d} = \frac{6\cdot10^6}{10} = 600{,}000$. So every independent set has at most $60\%$ of the vertices. For Ramanujan graphs $\lambda \approx 2\sqrt{d - 1}$, so independent sets are at most about a $2/\sqrt d$ fraction, and the chromatic number is at least about $\sqrt d/2$. Hoffman's bound $\frac{n\lambda}{d + \lambda} = 375{,}000$ is sharper here.`,
-      takeaway: "In a spectral expander, independent sets have at most a λ/d fraction of the vertices.",
+      takeaway: T`In a spectral expander, independent sets have at most a $\frac\lambda d$ fraction of the vertices.`,
     },
     {
       id: "bipartitetrees",

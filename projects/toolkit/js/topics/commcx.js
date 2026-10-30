@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N } from "../format.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -133,7 +133,7 @@ export default {
       answer: { type: "number", int: true, slack: 1, value: (p) => p.n, traps: [{ value: (p) => Math.log2(p.n), say: T`There are $2^n$ pairs in the fooling set, and the bound is the log of that.` }] },
       hints: [T`No monochromatic rectangle contains two pairs $(x, x)$ and $(y, y)$ with $x \ne y$, since it would also contain $(x, y)$.`, (p) => T`So a protocol needs at least $2^{${p.n}}$ rectangles, and a $c$-bit protocol has at most $2^c$.`],
       solution: (p) => T`$c \ge \log_2 2^{${p.n}} = ${p.n}$. Sending $x$ and getting a one-bit answer back costs $${p.n + 1}$, so deterministic equality is as hard as it could be, $n + 1$ bits once the final answer bit is counted.`,
-      takeaway: "Equality needs n bits deterministically, by a fooling set of size 2^n.",
+      takeaway: T`Equality needs $n$ bits deterministically, by a fooling set of size $2^n$.`,
     },
 
     {
@@ -156,7 +156,7 @@ export default {
           answer: { type: "number", approx: true, value: () => 2 * Math.log2(1e12) },
           hints: [T`Each of $p$ and $x \bmod p$ is below $n^2 = 10^{12}$, and $\log_2 10^{12} \approx 40$.`],
           solution: () => T`About $2\log_2 10^{12} \approx 80$ bits. If $x \ne y$, the number $x - y < 2^n$ has fewer than $n$ prime factors, while there are about $n^2/\ln n^2$ primes below $n^2$, so $p$ divides $x - y$ with probability $O(\log n/n)$. Newman's theorem says $O(\log n)$ extra bits always suffice to replace shared randomness with private.`,
-          takeaway: "Private-coin equality costs Θ(log n) bits.",
+          takeaway: T`Private-coin equality costs $\Theta(\log n)$ bits.`,
         },
       ],
     },
@@ -179,7 +179,7 @@ export default {
       title: "No big rectangles in inner product",
       level: 2,
       prompt: () => T`For inner product mod $2$ on $n = 20$ bits, Lindsey's lemma says every rectangle $A\times B$ has $\big|\sum_{x\in A, y\in B}(-1)^{x\cdot y}\big| \le \sqrt{|A||B|\,2^{n}}$. What lower bound on deterministic communication does it give?`,
-      answer: { type: "number", int: true, slack: 1, value: () => 20, traps: [{ value: () => 10, say: T`A monochromatic rectangle has area at most $2^{20}$, but there are $2^{40}$ entries to cover.` }, { value: () => 40, say: "Each monochromatic rectangle can have area up to 2^n, not 1." }] },
+      answer: { type: "number", int: true, slack: 1, value: () => 20, traps: [{ value: () => 10, say: T`A monochromatic rectangle has area at most $2^{20}$, but there are $2^{40}$ entries to cover.` }, { value: () => 40, say: T`Each monochromatic rectangle can have area up to $2^{20}$, not $1$.` }] },
       hints: [T`In a monochromatic rectangle every term is $+1$ or every term is $-1$, so the sum is $\pm|A||B|$.`, T`So $|A||B| \le 2^{20}$, while the matrix has $2^{40}$ entries.`],
       solution: () => T`A monochromatic rectangle has $|A||B| \le \sqrt{|A||B|\,2^{20}}$, so area at most $2^{20}$. Covering $2^{40}$ entries needs at least $2^{20}$ rectangles, so $D(\mathrm{IP}) \ge 20 = n$. Since every rectangle, monochromatic or not, is within $\sqrt{|A||B|2^n}$ of balanced, the same argument gives $R(\mathrm{IP}) = \Omega(n)$, which is the discrepancy method.`,
       takeaway: "Inner product has no large nearly-monochromatic rectangles, so it needs Ω(n) bits even with randomness.",

@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, div } from "../widgets.js?v=3b68b8217d97";
+import { lgamma, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -54,6 +54,20 @@ export default {
           <li><b>"Only $d$ directions can be perpendicular."</b> Exactly perpendicular, yes. Nearly perpendicular, exponentially many.</li>
           <li><b>"Random vectors point every which way relative to each other."</b> They are all nearly orthogonal.</li>
         </ul>`,
+      },
+      {
+        title: T`Where the volume of a ball goes`,
+        body: T`In $d$ dimensions, scaling a body by a factor $r$ scales its volume by $r^d$. So the fraction of a unit ball within radius $1 - \epsilon$ is $(1 - \epsilon)^d \le e^{-\epsilon d}$. With $d = 1000$ and $\epsilon = 0.01$ that's about $e^{-10}$, so nearly all the volume sits in a thin shell at the surface. There are simply far more ways to be near the surface than near the centre.
+
+        The same thing happens to a Gaussian. A point $x \sim N(0, I_d)$ has $\E\big[\|x\|^2\big] = d$, and $\|x\|^2$ is a sum of $d$ independent terms with total variance $2d$. So $\|x\|^2 = d \pm O(\sqrt d)$, which means $\|x\| = \sqrt d \pm O(1)$. The density is highest at the origin, yet almost no points are near it, because there's so little volume at small radius. A high-dimensional Gaussian is a thin shell of radius $\sqrt d$, and it doesn't look like a ball at all.`,
+      },
+      {
+        title: T`Why a random projection keeps distances`,
+        body: T`Take a fixed vector $x$ and project it onto $k$ random directions, by setting $y_i = g_i^\top x$ with each $g_i \sim N(0, I_d)$. Each $y_i$ is $N(0, \|x\|^2)$, so $\frac1k\sum_iy_i^2$ has mean $\|x\|^2$.
+
+        That average is built from $k$ independent squared Gaussians, so a Chernoff-type bound says its multiplicative error exceeds $\epsilon$ with probability at most $2e^{-\Omega(\epsilon^2k)}$. Now apply this to all $\binom n2$ difference vectors of $n$ points. A union bound asks for $\binom n2\cdot2e^{-\Omega(\epsilon^2k)} < 1$, so $k = O\big(\frac{\log n}{\epsilon^2}\big)$ is enough.
+
+        That's the Johnson–Lindenstrauss lemma. The target dimension doesn't depend on $d$ at all, only on the number of points, and the map doesn't even look at the data.`,
       },
       {
         title: "Why random directions are orthogonal",
@@ -347,7 +361,7 @@ export default {
         T`The distance is $\sqrt S$, and a small change in $S$ changes $\sqrt S$ by about $\frac{1}{2\sqrt{\E[S]}}$ times as much.`,
       ],
       solution: () => T`$S$ has standard deviation $\sqrt{7d/180}$, so the distance has standard deviation about $\frac{\sqrt{7d/180}}{2\sqrt{d/6}} = \sqrt{\frac{7}{120}} \approx 0.24$, whatever $d$ is. In $10{,}000$ dimensions almost every pair of random points is $40.8 \pm 0.24$ apart, so the nearest and farthest neighbours are almost equally far, which is why exact nearest-neighbour search degrades in high dimension.`,
-      takeaway: "Distances between random points concentrate with constant spread, while the mean grows like √d.",
+      takeaway: T`Distances between random points concentrate with constant spread, while the mean grows like $\sqrt d$.`,
       check: (p, r) => {
         const d = 10000, m = 2500;
         let s = 0, s2 = 0;

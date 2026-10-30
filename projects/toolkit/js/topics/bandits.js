@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const klBern = (p, q) => p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q));
@@ -161,7 +161,7 @@ export default {
       answer: { type: "number", approx: true, value: (p) => (2 * Math.log(100)) / (p.d * p.d), traps: [{ value: (p) => Math.log(100) / (p.d * p.d), say: T`The exponent has $\Delta^2/2$, not $\Delta^2$.` }] },
       hints: [T`You need $\frac{m\Delta^2}{2} \ge \ln 100 \approx 4.6$.`],
       solution: (p) => T`$m \ge \frac{2\ln100}{\Delta^2} = \frac{9.21}{${N(p.d * p.d)}} \approx ${N((2 * Math.log(100)) / (p.d * p.d), 3)}$ pulls per arm. Halving the gap quadruples the exploration, and exploring costs $m\Delta$, so small gaps cost about $\frac{1}{\Delta}$ each, the same $\frac{\log}{\Delta}$ shape as UCB's bound.`,
-      takeaway: "Telling apart arms Δ apart takes about log(1/δ)/Δ² pulls each.",
+      takeaway: T`Telling apart arms $\Delta$ apart takes about $\frac{\log(1/\delta)}{\Delta^2}$ pulls each.`,
     },
 
     {
@@ -172,7 +172,7 @@ export default {
       answer: { type: "number", approx: true, value: () => Math.sqrt(8e6 * Math.log(1e6)), traps: [{ value: () => 1e6, say: T`A large gap is found quickly. Only gaps around $\sqrt{\ln T/T}$ are expensive.` }] },
       hints: [T`The two terms are equal when $T\Delta^2 = 8\ln T$.`, T`Then the regret is $T\Delta = \sqrt{8T\ln T}$, and $\ln 10^6 \approx 13.8$.`],
       solution: () => T`At $\Delta = \sqrt{8\ln T/T} \approx 0.0105$ the bound is $\sqrt{8T\ln T} \approx \sqrt{8\cdot10^6\cdot13.8} \approx ${N(Math.sqrt(8e6 * Math.log(1e6)), 3)}$. So the worst case over gaps is $O(\sqrt{T\log T})$, close to the $\Omega(\sqrt{KT})$ lower bound. Large gaps are found fast, and tiny gaps barely matter, so medium gaps are the hard case.`,
-      takeaway: "Balancing TΔ against log T/Δ gives the √(T log T) worst-case regret.",
+      takeaway: T`Balancing $T\Delta$ against $\frac{\log T}{\Delta}$ gives the $\sqrt{T\log T}$ worst-case regret.`,
     },
 
     {
@@ -183,7 +183,7 @@ export default {
       answer: { type: "number", approx: true, value: () => 0.1 / klBern(0.5, 0.6), traps: [{ value: () => 10, say: T`That uses $\KL \approx \Delta^2$. Near $\tfrac12$ the divergence between Bernoullis is about $2\Delta^2$.` }] },
       hints: [T`$\KL(0.5\|0.6) = 0.5\ln\frac{0.5}{0.6} + 0.5\ln\frac{0.5}{0.4}$.`, T`$\ln\frac56 \approx -0.182$ and $\ln\frac54 \approx 0.223$.`],
       solution: () => T`$\KL \approx \tfrac12(-0.182 + 0.223) \approx ${N(klBern(0.5, 0.6), 3)}$, so $c \approx \frac{0.1}{${N(klBern(0.5, 0.6), 3)}} \approx ${N(0.1 / klBern(0.5, 0.6), 3)}$. For means near $\tfrac12$, $\KL \approx 2\Delta^2$, so $c \approx \frac{1}{2\Delta} = 5$. UCB1's analysis gives $\frac{8}{\Delta} = 80$, so it's off by a constant factor, while KL-UCB and Thompson sampling match $c$ exactly.`,
-      takeaway: "The best achievable regret is about Σ Δᵢ/KL(μᵢ‖μ*) · ln T.",
+      takeaway: T`The best achievable regret is about $\sum_i\frac{\Delta_i}{\KL(\mu_i\|\mu^*)}\ln T$.`,
     },
 
     {
@@ -211,7 +211,7 @@ export default {
       answer: { type: "number", value: () => 12.8, traps: [{ value: () => 0.64, say: T`That's $r_i^2$. The estimate is $16$ when the arm is pulled.` }] },
       hints: [T`With probability $0.05$, $\hat r_i = 0.8/0.05 = 16$, and otherwise it's $0$.`],
       solution: () => T`$0.05\cdot16^2 = 12.8 = \frac{r_i^2}{p_i}$, while $\E[\hat r_i] = 0.8$ exactly. The second moment of rarely pulled arms is large, and summed over arms it's about $K$, which is where EXP3's extra $\sqrt K$ over the experts bound comes from.`,
-      takeaway: "Importance weighting is unbiased, with second moment r²/p.",
+      takeaway: T`Importance weighting is unbiased, with second moment $\frac{r^2}{p}$.`,
     },
     {
       id: "greedystuck",

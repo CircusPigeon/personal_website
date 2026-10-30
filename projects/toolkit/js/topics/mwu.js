@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
@@ -33,7 +33,7 @@ export default {
   short: "MWU / Hedge",
   area: "alg",
   blurb: "Keep a weight per expert, shrink it exponentially with its losses, and do almost as well as the best expert in hindsight.",
-  seeAlso: ["bayes", "info", "einequalities"],
+  seeAlso: ["bayes", "info", "einequalities", "vcdim"],
   learn: {
     intro: T`Every day you follow the advice of one of $N$ experts, or a random mix of them, and afterwards you see how badly each one did. Nothing is assumed about where the losses come from, and they may even be chosen by an adversary who knows your algorithm. The goal is low **regret**, your total loss minus the total loss of the best single expert in hindsight.
 
@@ -47,6 +47,14 @@ export default {
       { name: "Games", tex: T`$$\text{both players run Hedge} \implies \text{average strategies form an } \eps\text{-equilibrium after } O\Big(\frac{\ln N}{\eps^2}\Big) \text{ rounds}$$`, when: "This gives a proof of von Neumann's minimax theorem from the existence of no-regret algorithms." },
     ],
     sections: [
+      {
+        title: T`Why weights, and why multiplicative`,
+        body: T`You have $N$ experts, and each round you must choose one before seeing everyone's loss. The natural idea is to follow whoever has done best so far, and it fails badly. With two experts whose losses alternate in the worst way, following the leader is wrong every round, while each expert is wrong only half the time. A deterministic rule can be exploited, because the adversary knows what it will do.
+
+        Hedge softens this. It keeps a weight on each expert and chooses at random in proportion to the weights. After each round it multiplies an expert's weight by $e^{-\eta\ell}$, where $\ell$ is that expert's loss. So the weights depend on total loss, $w_i \propto e^{-\eta L_i}$. That's a smooth version of picking the best, where the leader gets the most weight and close contenders still get a share.
+
+        The learning rate $\eta$ sets how sharp this is. As $\eta \to \infty$ it becomes follow-the-leader, which overreacts. At $\eta = 0$ it stays uniform and never learns. The regret bound $\frac{\ln N}{\eta} + \frac{\eta T}{8}$ shows both sides. The first term is the cost of learning who's good, the second is the cost of instability, and $\eta = \sqrt{8\ln N/T}$ balances them.`,
+      },
       {
         title: "Why it works, the potential argument",
         body: T`Track the total weight $W_t = \sum_iw_i^{(t)}$, starting from $W_1 = N$.
@@ -347,7 +355,7 @@ export default {
         T`If expert $1$ has total loss $L \sim \mathrm{Bin}(T, \frac12)$, the best expert has loss $\min(L, T - L) = \frac T2 - |L - \frac T2|$.`,
       ],
       solution: () => T`The regret is $\E\big[|L - \frac T2|\big]$, where $L$ has standard deviation $\frac{\sqrt T}{2} = 50$. By the normal approximation it's $50\sqrt{2/\pi} \approx 39.9$. An algorithm's expected regret on the worst fixed sequence is at least its average over these random ones, so no algorithm can guarantee regret below about $0.4\sqrt T$. Hedge guarantees $\sqrt{(T\ln2)/2} \approx 58.9$, so the $\sqrt T$ rate is the truth. Making the adversary random, so that every algorithm does equally badly, is Yao's principle applied to regret.`,
-      takeaway: "Random losses make every algorithm equally bad, and the best expert's luck alone forces regret of order √T.",
+      takeaway: T`Random losses make every algorithm equally bad, and the best expert's luck alone forces regret of order $\sqrt T$.`,
       check: () => { const m = 5000; let l = 0; for (let k = 1; k <= m; k++) l += Math.log((m + k) / (4 * k)); return { value: m * Math.exp(l), tol: 0.01 }; },
     },
   ],

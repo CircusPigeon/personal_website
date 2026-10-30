@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -25,6 +25,7 @@ export default {
     Geometrically, centred random variables are vectors, covariance is their inner product, standard deviation is length, and correlation is the cosine of the angle between them. That picture explains most of the rules, from $|\Corr| \le 1$, which is Cauchy–Schwarz, to the fact that variances add for uncorrelated variables, which is Pythagoras.`,
     facts: [
       { name: "Variance", tex: T`$$\Var[X] = \E[X^2] - \E[X]^2, \qquad \Var[aX + b] = a^2\,\Var[X]$$`, when: "Adding a constant doesn't change the spread, and scaling by a multiplies the standard deviation by |a|." },
+      { name: "Popoviciu's inequality", tex: T`$$\Var[X] \le \frac{(b - a)^2}{4} \quad \text{for } X \in [a, b]$$`, when: T`Equality when $X$ is an endpoint with probability $\tfrac12$ each. It sets the constant in Hoeffding's inequality.` },
       { name: "Indicators", tex: T`$$\E[\one_A] = p, \qquad \Var[\one_A] = p(1 - p) \le \tfrac14$$`, when: T`Here $p = \Pr[A]$, and the variance follows from $\one_A^2 = \one_A$, so $\E[\one_A^2] = p$. A fair coin flip recorded as $0$ or $1$ has variance $\tfrac14$ and standard deviation $\tfrac12$, and $n$ independent flips have standard deviation $\tfrac12\sqrt n$.` },
       { name: "Covariance", tex: T`$$\Cov[X, Y] = \E[XY] - \E[X]\E[Y], \qquad \Cov[aX + bY, Z] = a\Cov[X, Z] + b\Cov[Y, Z]$$`, when: T`It is bilinear and symmetric, and $\Cov[X, X] = \Var[X]$. Independent variables have covariance $0$.` },
       { name: "Variance of a sum", tex: T`$$\Var\Big[\sum_i X_i\Big] = \sum_i\Var[X_i] + \sum_{i \ne j}\Cov[X_i, X_j]$$`, when: T`In matrix form $\Var[a^\top X] = a^\top\Sigma a$ for the covariance matrix $\Sigma$, which is why covariance matrices are positive semidefinite.` },
@@ -55,6 +56,14 @@ export default {
         where the second sum runs over ordered pairs.
 
         Take $X$, the number of fixed points of a random permutation of $n$ elements. Each element is fixed with probability $\frac1n$, so $\E[X] = 1$ and the first sum is $1 - \frac1n$. Two given elements are both fixed with probability $\frac1{n(n-1)}$, so each covariance is $\frac1{n(n-1)} - \frac1{n^2} = \frac1{n^2(n-1)}$. There are $n(n - 1)$ ordered pairs, which contribute $\frac1n$ in total. So $\Var[X] = 1$ for every $n \ge 2$. The covariances are tiny, but they matter because there are so many of them. This calculation is the heart of the second moment method.`,
+      },
+      {
+        title: T`How large can a variance be?`,
+        body: T`If $X$ lies in $[a, b]$, its variance is at most $\frac{(b - a)^2}{4}$. That's **Popoviciu's inequality**, and the proof is short. Expanding the square gives $\E\big[(X - c)^2\big] = \Var[X] + (\mu - c)^2$, so the variance is the smallest mean squared distance to any fixed point $c$. Take $c$ to be the midpoint $\frac{a + b}{2}$. Every value is within $\frac{b - a}{2}$ of it, so $\Var[X] \le \big(\frac{b - a}{2}\big)^2$.
+
+        Equality needs every value to be as far from the midpoint as possible, so $X$ must be $a$ or $b$ with probability $\tfrac12$ each. A Bernoulli's $p(1 - p) \le \tfrac14$ is the case $[0, 1]$. A uniform variable has only $\frac{(b - a)^2}{12}$, a third of the maximum.
+
+        This small fact has a long reach. It's what sets the constant in Hoeffding's inequality, whose proof applies it to a reweighted version of the variable. The Chernoff topic has the details.`,
       },
       {
         title: "Slips to watch for",
@@ -324,6 +333,54 @@ export default {
         }
         return { value: s2 / m - (s / m) ** 2, tol: 0.06 };
       },
+    },
+
+    {
+      id: "popoviciu",
+      title: "How large can a variance be?",
+      level: 1,
+      gen: (r) => r.pick([{ a: 0, b: 10 }, { a: 2, b: 8 }, { a: -3, b: 3 }]),
+      prompt: (p) => T`A random variable always lies in $[${p.a}, ${p.b}]$. What is the largest its variance can be?`,
+      answer: {
+        type: "number",
+        value: (p) => (p.b - p.a) ** 2 / 4,
+        traps: [
+          { value: (p) => (p.b - p.a) ** 2 / 12, say: "That's the uniform distribution, which isn't the extreme case. Moving mass out to the endpoints raises the variance." },
+          { value: (p) => (p.b - p.a) ** 2, say: "A value is at most half the range from the midpoint, so its squared distance is at most a quarter of the squared range." },
+        ],
+      },
+      hints: [
+        T`The variance is the smallest value of $\E\big[(X - c)^2\big]$ over all $c$, so any choice of $c$ gives an upper bound.`,
+        T`Try $c$ at the midpoint of the interval. How far can $X$ be from it?`,
+      ],
+      solution: (p) => T`With $c$ at the midpoint, $(X - c)^2 \le \big(\frac{b - a}{2}\big)^2$ always, so $\Var[X] \le \frac{(b - a)^2}{4} = ${(p.b - p.a) ** 2 / 4}$. A variable equal to $${p.a}$ or $${p.b}$ with probability $\tfrac12$ each reaches it. This is Popoviciu's inequality, and it's where the constant in Hoeffding's inequality comes from.`,
+      takeaway: T`Popoviciu's inequality says $\Var[X] \le \frac{(b - a)^2}{4}$ for $X \in [a, b]$, with equality at a fair choice of endpoints.`,
+      check: (p, r) => {
+        let best = 0;
+        for (let t = 0; t < 4000; t++) {
+          const w = [r(), r(), r()], s = w[0] + w[1] + w[2], x = [p.a, p.a + r() * (p.b - p.a), p.b];
+          const m = (w[0] * x[0] + w[1] * x[1] + w[2] * x[2]) / s, v = (w[0] * x[0] ** 2 + w[1] * x[1] ** 2 + w[2] * x[2] ** 2) / s - m * m;
+          best = Math.max(best, v);
+        }
+        return { value: Math.max(best, (p.b - p.a) ** 2 / 4), tol: 1e-9 };
+      },
+      followups: [
+        {
+          id: "bhatiadavis",
+          title: "When you also know the mean",
+          teaser: "A sharper bound from one more number.",
+          level: 2,
+          gen: (r, parent) => ({ ...parent, mu: parent.a + (parent.b - parent.a) / 5 }),
+          prompt: (p) => T`The variable still lies in $[${p.a}, ${p.b}]$, and now you also know that its mean is $${p.mu}$. What is the largest its variance can be?`,
+          answer: { type: "number", value: (p) => (p.b - p.mu) * (p.mu - p.a), traps: [{ value: (p) => (p.b - p.a) ** 2 / 4, say: "That's the bound without the mean. An off-centre mean can't have equal mass at both endpoints, so the variance must be smaller." }] },
+          hints: [
+            T`Since $X$ lies in the interval, $(b - X)(X - a) \ge 0$ always. Take expectations.`,
+            T`That gives $\E[X^2] \le (a + b)\mu - ab$. Subtract $\mu^2$.`,
+          ],
+          solution: (p) => T`Expanding $\E[(b - X)(X - a)] \ge 0$ gives $\Var[X] \le (b - \mu)(\mu - a) = ${(p.b - p.mu) * (p.mu - p.a)}$. The variable that takes only the two endpoint values, with the right probabilities for this mean, reaches it. This is the Bhatia–Davis inequality. AM–GM on the two factors, whose sum is $b - a$, recovers Popoviciu's bound, and a Bernoulli's $p(1 - p)$ is the case $[0, 1]$.`,
+          takeaway: T`Knowing the mean sharpens the bound to $\Var[X] \le (b - \mu)(\mu - a)$.`,
+        },
+      ],
     },
   ],
 };

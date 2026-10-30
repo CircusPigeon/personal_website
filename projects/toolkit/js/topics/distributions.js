@@ -1,8 +1,8 @@
-import { harmonic, normalTail, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { harmonic, normalTail, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -56,6 +56,20 @@ export default {
         While all three are on, the first failure is a race of three rate-$1$ clocks, so it comes after an $\Expo(3)$ time with mean $\tfrac13$. By memorylessness, the two survivors are as good as new at that moment, so the next failure comes after a further $\Expo(2)$ time with mean $\tfrac12$. The last bulb then lasts a further $\Expo(1)$ time with mean $1$.
 
         So the expected time until all three are out is $\tfrac13 + \tfrac12 + 1 = \tfrac{11}{6}$ years, which is $H_3$. With $n$ bulbs it is $H_n \approx \ln n$, the same sum as in the coupon collector. A thousand bulbs that each last a year on average take about $7.5$ years to all burn out.`,
+      },
+      {
+        title: T`How the distributions are related`,
+        body: T`The standard distributions aren't a list to memorize. Most of them come from one experiment, repeated coin flips with success probability $p$.
+
+        <ul>
+          <li><b>Bernoulli</b> is one flip.</li>
+          <li><b>Binomial</b> counts successes in $n$ flips, so it's a sum of $n$ Bernoullis, with mean $np$ and variance $np(1 - p)$.</li>
+          <li><b>Geometric</b> counts flips up to the first success, with mean $\frac1p$.</li>
+        </ul>
+
+        Limits give the rest. If $n$ is large and $p$ small with $np = \lambda$, the binomial becomes <b>Poisson</b>. If $n$ is large and $p$ is fixed, the binomial becomes <b>normal</b>, by the central limit theorem. If flips come very fast with a small $p$, the waiting time becomes <b>exponential</b>, the continuous version of the geometric. Both waiting times are memoryless, because the coin doesn't remember earlier flips, so having already waited tells you nothing.
+
+        Poisson and exponential are one process seen two ways. If events arrive at rate $\lambda$, the count in unit time is $\Poi(\lambda)$, and the gaps between events are $\Expo(\lambda)$.`,
       },
       {
         title: "The table to know",

@@ -1,7 +1,7 @@
-import { symEigen, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { symEigen, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -29,7 +29,7 @@ export default {
   name: "Norms & matrices",
   short: "Norms",
   area: "opt",
-  blurb: "ℓp norms and how far apart they can be, Hölder duality, and the operator, Frobenius and nuclear norms of a matrix.",
+  blurb: T`$\ell_p$ norms and how far apart they can be, Hölder duality, and the operator, Frobenius and nuclear norms of a matrix.`,
   seeAlso: ["highdim", "convex", "ineq", "spectral"],
   learn: {
     intro: T`On $\R^n$ all norms are equivalent, but the constants depend on $n$, and in TCS the constants are the whole story. For the three norms that come up most,
@@ -46,7 +46,21 @@ export default {
     ],
     sections: [
       {
-        title: "Where the √n comes from",
+        title: T`What each norm measures`,
+        body: T`A norm says how big a vector is, and the three you meet most often answer different questions.
+
+        <ul>
+          <li>$\|x\|_1 = \sum_i|x_i|$ is the total. It suits probability distributions and total variation.</li>
+          <li>$\|x\|_2 = \sqrt{\sum_ix_i^2}$ is the length. It's the one that comes from an inner product, so it goes with projections, eigenvalues and variance.</li>
+          <li>$\|x\|_\infty = \max_i|x_i|$ is the largest entry. It suits worst-case guarantees.</li>
+        </ul>
+
+        Compare a spike and a flat vector. The basis vector $e_1$ has all three norms equal to $1$, while the all-ones vector has norms $n$, $\sqrt n$ and $1$. So the ratio $\frac{\|x\|_1}{\|x\|_2}$ tells you how spread out a vector is, from $1$ for a spike to $\sqrt n$ for a flat vector.
+
+        Each norm also has a dual, $\|x\|_* = \max\{x^\top y : \|y\| \le 1\}$, which measures $x$ by its largest effect on a test vector. The dual of $\ell_1$ is $\ell_\infty$, and $\ell_2$ is its own dual, which is Hölder's inequality. Matrix norms follow the same pattern on the singular values. The operator norm is their $\ell_\infty$ norm, the Frobenius norm is their $\ell_2$ norm, and the nuclear norm is their $\ell_1$ norm.`,
+      },
+      {
+        title: T`Where the $\sqrt n$ comes from`,
         body: T`By Cauchy–Schwarz, $\|x\|_1 = \langle |x|, \one\rangle \le \|x\|_2\,\|\one\|_2 = \sqrt n\,\|x\|_2$, with equality exactly when $|x|$ is a multiple of $\one$. The $\ell_1$ norm adds up magnitudes and the $\ell_2$ norm adds up their squares, and they disagree most when the mass is spread evenly. A random $\pm1$ vector is at the extreme, with $\|x\|_1 = n$ and $\|x\|_2 = \sqrt n$.`,
       },
       {
@@ -73,7 +87,7 @@ export default {
       },
     ],
     playground: {
-      title: "Unit balls of the ℓp norms",
+      title: T`Unit balls of the $\ell_p$ norms`,
       caption: T`The unit balls of $\ell_1$ (the diamond), $\ell_2$ (the circle), $\ell_\infty$ (the square) and $\ell_p$ for your choice of $p$. The arrow is a unit vector in $\ell_2$ at the chosen angle. Along the axes the three norms agree, and along the diagonal they differ by $\sqrt 2$, which in $n$ dimensions becomes $\sqrt n$.`,
       mount(el) {
         let p = 3, th = 30;
@@ -133,7 +147,7 @@ export default {
   problems: [
     {
       id: "equivalence",
-      title: "How big can the ℓ₁ norm get?",
+      title: T`How big can the $\ell_1$ norm get?`,
       level: 1,
       gen: (r) => ({ n: r.pick([100, 400, 10000]) }),
       prompt: (p) => T`$x \in \R^{${comma(p.n)}}$ has $\|x\|_2 = 1$. What is the largest possible value of $\|x\|_1$?`,
@@ -330,7 +344,7 @@ export default {
         T`That gives $\sqrt{\sum_i r_ix_i^2}\,\sqrt{\sum_j c_jy_j^2}$, where $r_i$ and $c_j$ are the row and column sums. For a matching example, try a block of ones.`,
       ],
       solution: () => T`The bound is $\|A\|_2 \le \sqrt{3\cdot12} = 6$. A $12 \times 3$ block of ones has row sums $3$ and column sums $12$, and it's $\mathbf 1_{12}\mathbf 1_3^\top$, rank one with norm $\sqrt{12}\cdot\sqrt3 = 6$. So $6$ is the answer. This is the Schur test, $\|A\|_2 \le \sqrt{\|A\|_{1\to1}\|A\|_{\infty\to\infty}}$, a special case of Riesz–Thorin interpolation. It bounds a spectral norm without computing any eigenvalues. For the adjacency matrix of a biregular bipartite graph with degrees $a$ and $b$ it gives $\sqrt{ab}$, which is exact.`,
-      takeaway: "The Schur test bounds ‖A‖₂ by the square root of (largest row sum) × (largest column sum).",
+      takeaway: T`The Schur test bounds $\|A\|_2$ by the square root of the largest row sum times the largest column sum.`,
       check: () => {
         const A = Array.from({ length: 12 }, () => [1, 1, 1]); let x = [1, 0.5, 0.2];
         const mul = (v) => A.map((row) => row.reduce((s, a, j) => s + a * v[j], 0));

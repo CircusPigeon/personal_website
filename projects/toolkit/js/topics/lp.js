@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -101,7 +101,7 @@ export default {
       { name: "Primal and dual", tex: T`$$\max\ c^\top x \ \text{ s.t. } Ax \le b,\ x \ge 0 \qquad\longleftrightarrow\qquad \min\ b^\top y\ \text{ s.t. } A^\top y \ge c,\ y \ge 0$$`, when: "There is one dual variable per primal constraint, and one dual constraint per primal variable." },
       { name: "Weak and strong duality", tex: T`$$c^\top x \le (A^\top y)^\top x = y^\top Ax \le y^\top b, \qquad \max = \min \text{ when both are feasible}$$`, when: "Weak duality is this one line. Strong duality takes Farkas' lemma, which is a separating hyperplane argument." },
       { name: "Complementary slackness", tex: T`$$x_j > 0 \Rightarrow (A^\top y)_j = c_j, \qquad y_i > 0 \Rightarrow (Ax)_i = b_i$$`, when: "At an optimum, a constraint with slack gets dual value 0, and a variable in use has a tight dual constraint." },
-      { name: "Integrality gap", tex: T`$$\text{gap} = \sup_{\text{instances}}\frac{\text{integer optimum}}{\text{LP optimum}} \quad(\text{for minimization})$$`, when: "It is 2 for the vertex cover LP and Θ(log n) for the set cover LP. No rounding of an LP can beat its gap." },
+      { name: "Integrality gap", tex: T`$$\text{gap} = \sup_{\text{instances}}\frac{\text{integer optimum}}{\text{LP optimum}} \quad(\text{for minimization})$$`, when: T`It is $2$ for the vertex cover LP and $\Theta(\log n)$ for the set cover LP. No rounding of an LP can beat its gap.` },
       { name: "Integral polytopes", tex: T`$$A \text{ totally unimodular},\ b \text{ integral} \implies \text{every vertex of } \{x : Ax \le b\} \text{ is integral}$$`, when: "Incidence matrices of bipartite graphs and of directed graphs are totally unimodular, so max flow, bipartite matching and shortest paths are LPs with integral optima." },
     ],
     sections: [
@@ -362,7 +362,7 @@ export default {
         T`All $8$ row and column sums are fixed at $1$. How many of those conditions are independent? For the other direction, the hull of $D$ or fewer vertices has dimension below $D$.`,
       ],
       solution: () => T`The $8$ conditions have one dependency, since the row sums and the column sums both add up to the total. So the polytope lies in an affine space of dimension $16 - 7 = 9$, and it fills it, because a matrix with all entries near $\tfrac14$ stays doubly stochastic under small perturbations. Carathéodory gives at most $10$. Fewer can't always work, since the hull of $9$ permutation matrices has dimension at most $8$, and finitely many such pieces can't cover a $9$-dimensional body. For $n \times n$ the answer is $(n - 1)^2 + 1$, a bound due to Marcus and Ree. Both directions are just dimension counting.`,
-      takeaway: "Count dimensions first. The Birkhoff polytope has dimension (n − 1)², so (n − 1)² + 1 permutations suffice and are sometimes needed.",
+      takeaway: T`Count dimensions first. The Birkhoff polytope has dimension $(n - 1)^2$, so $(n - 1)^2 + 1$ permutations suffice and are sometimes needed.`,
       check: () => {
         const perms = [];
         const rec = (a, used) => { if (a.length === 4) { perms.push(a.slice()); return; } for (let i = 0; i < 4; i++) if (!used[i]) { used[i] = 1; a.push(i); rec(a, used); a.pop(); used[i] = 0; } };

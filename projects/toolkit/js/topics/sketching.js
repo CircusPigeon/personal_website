@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const bloomFP = (b, k) => Math.pow(1 - Math.exp(-k / b), k);
@@ -10,11 +10,11 @@ const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
 
 export default {
   id: "sketching",
-  name: "Hashing & sketching",
+  name: "Sketching",
   short: "Sketching",
-  area: "alg",
+  area: "ds",
   blurb: "Bloom filters, distinct-element counting, reservoir sampling and approximate counters, randomness that saves space.",
-  seeAlso: ["bins", "chebyshev", "smallbias"],
+  seeAlso: ["hashing", "bins", "chebyshev", "smallbias"],
   learn: {
     intro: T`A **sketch** is a small summary of a large data set that still answers some questions approximately. The recurring trick is to hash each item to a random-looking value and keep only a few statistics of those values. A Bloom filter keeps which bits have been set, a distinct-elements counter keeps the smallest hash seen, and a count-min sketch keeps a few rows of counters.
 
@@ -43,6 +43,14 @@ export default {
           <li><b>A hundred numbers of memory.</b> Keep the $100$ smallest hashes. If the $100$-th smallest is $0.01$, estimate $d \approx \frac{99}{0.01} = 9{,}900$. The $k$-th smallest concentrates, with relative error about $\frac1{\sqrt k} = 10\%$.</li>
         </ul>
         Either way the memory doesn't grow with the billion page views, and duplicates are ignored automatically.`,
+      },
+      {
+        title: T`Count-min sketch, step by step`,
+        body: T`Counting how often each item appears in a stream would normally take one counter per distinct item. The count-min sketch uses a small table with $d$ rows and $w$ columns, and one hash function per row. Each arriving item adds $1$ to one cell in each row. To estimate an item's count, read its cell in every row and take the smallest.
+
+        Each cell holds the item's true count plus whatever else collided with it, so every row overestimates. The overcount in one row has expected value at most $\frac{\|f\|_1}{w}$, where $\|f\|_1$ is the stream length, because each other occurrence lands in that cell with probability $\frac1w$. With $w = \frac2\epsilon$, Markov says a row overshoots by more than $\epsilon\|f\|_1$ with probability at most $\tfrac12$.
+
+        The rows are independent, so the smallest of $d = \log_2\frac1\delta$ rows overshoots with probability at most $\delta$. Taking the minimum works because the errors only go one way, whereas a sketch with errors in both directions needs a median instead. With $\epsilon = \delta = 0.01$ the table has $200$ columns and $7$ rows, so $1400$ counters, whatever the length of the stream and however many distinct items it has.`,
       },
       {
         title: "Slips to watch for",

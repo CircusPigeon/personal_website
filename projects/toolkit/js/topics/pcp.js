@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -41,6 +41,16 @@ export default {
           <li>A random variable is at least its mean with positive probability, so some assignment satisfies at least $70$ clauses.</li>
         </ul>
         The method of conditional expectations finds one deterministically. Fix the variables one at a time, each time picking the value that keeps the conditional expectation at least $70$. Since the optimum is at most $80$, this is a $\tfrac78$-approximation. Håstad's theorem says no polynomial-time algorithm can guarantee $\tfrac78 + \eps$ of the optimum, unless $\cls{P} = \cls{NP}$.`,
+      },
+      {
+        title: T`Why a gap means hardness of approximation`,
+        body: T`A standard NP-hardness proof doesn't rule out good approximations. The Cook–Levin reduction can map a NO instance to a formula where all clauses but one can be satisfied. So an algorithm satisfying $99\%$ of the clauses learns nothing about the original problem.
+
+        The PCP theorem gives a stronger reduction, one with a gap. It maps any NP problem to MAX-3SAT so that a YES instance becomes a fully satisfiable formula, and a NO instance becomes a formula where at most a $1 - \epsilon$ fraction of the clauses can be satisfied at once.
+
+        Now suppose a polynomial-time algorithm always satisfies more than a $1 - \epsilon$ fraction of the clauses of a satisfiable formula. Run it on the reduced formula and count the clauses it satisfies. If that's above the threshold, the input was a YES instance, and otherwise it was a NO instance. That decides an NP-complete problem in polynomial time, so unless $\cls{P} = \cls{NP}$, no such algorithm exists.
+
+        The gap also explains the name. A verifier can pick a random clause and read just $3$ bits of an assignment. On a YES instance it always accepts given the right proof, and on a NO instance it rejects with probability at least $\epsilon$ whatever the proof says. A constant number of repetitions makes the error small. So proofs can be checked by reading a constant number of bits, and that statement and gap hardness are the same theorem.`,
       },
       {
         title: "Slips to watch for",

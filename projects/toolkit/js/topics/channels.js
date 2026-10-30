@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
-import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
+import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const s2 = Math.SQRT1_2;
@@ -177,7 +177,7 @@ export default {
       },
       hints: [T`Each step keeps $\ket1$ with probability $1 - \gamma$, so after $t$ steps $\Pr[1] = (1 - \gamma)^t$.`, T`Solve $(1 - \gamma)^t = \tfrac12$, using $-\ln(1 - \gamma) \approx \gamma$.`],
       solution: (p) => T`$t = \frac{\ln 2}{-\ln(1 - ${p.g})} \approx \frac{0.693}{${p.g}} \approx ${N(Math.log(2) / -Math.log(1 - p.g), 3)}$ microseconds. That is the half-life, $\ln 2$ times the lifetime $T_1 \approx 1/\gamma$.`,
-      takeaway: "Amplitude damping gives exponential decay of the excited population, with lifetime T₁ ≈ 1/γ.",
+      takeaway: T`Amplitude damping gives exponential decay of the excited population, with lifetime $T_1 \approx \frac1\gamma$.`,
       followups: [
         {
           id: "ampdamp-coherence",
@@ -188,7 +188,7 @@ export default {
           answer: { type: "number", approx: true, value: (p) => (2 * Math.log(2)) / -Math.log(1 - p.g), traps: [{ value: (p) => Math.log(2) / -Math.log(1 - p.g), say: T`The off-diagonal entry shrinks by $\sqrt{1 - \gamma}$ per step, not $1 - \gamma$.` }] },
           hints: [T`Amplitude damping multiplies $r_x$ by $\sqrt{1 - \gamma}$ per step.`],
           solution: (p) => T`$r_x = (1 - \gamma)^{t/2}$, which halves at $t = \frac{2\ln 2}{-\ln(1 - ${p.g})} \approx ${N((2 * Math.log(2)) / -Math.log(1 - p.g), 3)}$ microseconds, twice as long. With decay as the only noise, coherence lasts $T_2 = 2T_1$, and any extra dephasing makes $T_2$ shorter.`,
-          takeaway: "Pure amplitude damping gives T₂ = 2T₁.",
+          takeaway: T`Pure amplitude damping gives $T_2 = 2T_1$.`,
         },
       ],
     },
@@ -250,7 +250,7 @@ export default {
           answer: { type: "number", value: () => -0.5, traps: [{ value: () => 0, say: "The partial transpose of an entangled state can go negative, and here it does." }] },
           hints: [T`$\ket{\Phi^+}\bra{\Phi^+} = \tfrac12\sum_{i,j}\ket{ii}\bra{jj}$, and the partial transpose turns $\ket{ii}\bra{jj}$ into $\ket{ij}\bra{ji}$.`],
           solution: () => T`The result is $\tfrac12\sum_{i,j}\ket{ij}\bra{ji} = \tfrac12\,\text{SWAP}$, with eigenvalues $\tfrac12, \tfrac12, \tfrac12, -\tfrac12$. A negative eigenvalue proves the state was entangled, which is the Peres test.`,
-          takeaway: "The partial transpose of a Bell state is SWAP/2, with eigenvalue −½.",
+          takeaway: T`The partial transpose of a Bell state is half of SWAP, with eigenvalue $-\frac12$.`,
           check: () => ({ value: hermEig(ptransposeB(outer(ket(s2, 0, 0, s2)), 2, 2))[0], abs: 1e-9 }),
         },
       ],
@@ -274,7 +274,7 @@ export default {
         T`The partial transpose of $\ket{\Phi^+}\bra{\Phi^+}$ has smallest eigenvalue $-\tfrac12$, so the output's partial transpose has smallest eigenvalue $-\tfrac{1 - p}{2} + \tfrac p4$.`,
       ],
       solution: () => T`$-\tfrac{1 - p}{2} + \tfrac p4 < 0$ exactly when $p < \tfrac23$. At $p \ge \tfrac23$ the depolarizing channel is entanglement breaking. Its Choi state is separable, and by the Horodecki–Shor–Ruskai theorem it could be simulated by measuring the qubit and preparing a new state from the result, so it carries no quantum information at all.`,
-      takeaway: "Depolarizing noise breaks all entanglement once p ≥ 2/3.",
+      takeaway: T`Depolarizing noise breaks all entanglement once $p \ge \frac23$.`,
       check: () => {
         const out = (p) => madd(mscale(outer(ket(s2, 0, 0, s2)), 1 - p), mscale(eye(4), p / 4));
         let lo = 0, hi = 1;

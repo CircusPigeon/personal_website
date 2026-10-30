@@ -1,4 +1,4 @@
-import { controls, stats, div, animate } from "../widgets.js?v=3b68b8217d97";
+import { controls, stats, div, animate } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -408,7 +408,7 @@ export default {
       },
       hints: [T`Each call tries $N$ midpoints, each with two recursive calls on half the length, so $T(L) = 2N\,T(L/2)$.`, (p) => T`There are $\log_2 N = ${p.k}$ levels of halving.`],
       solution: (p) => T`$T(N) = (2N)^{\log_2 N} = (2^{${p.k + 1}})^{${p.k}} = 2^{${(p.k + 1) * p.k}}$. So Savitch's algorithm, which uses only $O(\log^2 N)$ bits of space, takes $N^{O(\log N)}$ time, quasi-polynomial. Breadth-first search takes polynomial time but linear space, and whether one algorithm can have polynomial time and polylog space at once is open. The best known, by Barnes, Buss, Ruzzo and Schieber, uses polynomial time and space $N/2^{\Theta(\sqrt{\log N})}$.`,
-      takeaway: "Savitch trades time for space. Its O(log² N) space costs N^{O(log N)} time.",
+      takeaway: T`Savitch trades time for space. Its $O(\log^2N)$ space costs $N^{O(\log N)}$ time.`,
     },
     {
       id: "sqrtspace",

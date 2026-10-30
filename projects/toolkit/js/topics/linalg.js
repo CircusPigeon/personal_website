@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -45,6 +45,14 @@ export default {
           <li><b>Powers.</b> $A^{10} = 3^{10}v_1v_1^\top + 1^{10}v_2v_2^\top$, so its entries are $\frac{3^{10} \pm 1}{2}$, giving $\begin{pmatrix}29525 & 29524\\ 29524 & 29525\end{pmatrix}$ with no multiplying.</li>
           <li><b>Rayleigh.</b> For $x = (1, 0)$, $x^\top Ax / x^\top x = 2$, between $1$ and $3$ as it must be.</li>
         </ul>`,
+      },
+      {
+        title: T`What a symmetric matrix does`,
+        body: T`The spectral theorem says $A = Q\Lambda Q^\top$, with $Q$ orthogonal and $\Lambda$ diagonal. Read from right to left, that's a recipe for applying $A$. Rotate into the eigenbasis, scale each coordinate by its eigenvalue, then rotate back. So a symmetric matrix is just a scaling along some perpendicular axes. It turns the unit circle into an ellipse whose axes are the eigenvectors, with semi-axis lengths $|\lambda_i|$.
+
+        Everything about $A$ then becomes a statement about the numbers on the diagonal. $A^k = Q\Lambda^kQ^\top$ scales by $\lambda_i^k$. $A^{-1}$ exists exactly when no $\lambda_i$ is $0$. $A$ is positive semidefinite exactly when every $\lambda_i \ge 0$, so it never flips a direction. And the rank is the number of nonzero eigenvalues.
+
+        Null space and column space fit in too. Applying $A$ to $x = \sum_ic_iv_i$ gives $\sum_i\lambda_ic_iv_i$, so any component along an eigenvector with $\lambda_i = 0$ disappears. Those eigenvectors span the null space, and the others span the column space. That's rank–nullity in this basis, since the two counts add up to $n$.`,
       },
       {
         title: "Why power iteration works",

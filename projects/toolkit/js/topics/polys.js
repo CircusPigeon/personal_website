@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const mod = (a, p) => ((a % p) + p) % p;
@@ -50,6 +50,16 @@ export default {
           <li>$P(2) = 4a + 2b + 1 = 0$, so $4a + 2b = -1 \equiv 6$, and dividing by $2$ gives $2a + b = 3$.</li>
         </ul>
         Subtracting, $a = 1$ and then $b = 1$, so $P(x) = x^2 + x + 1$. Check $P(2) = 4 + 2 + 1 = 7 \equiv 0$. Now $P(3) = 13 \equiv 6$. A faster route to $P(3)$ uses the fact that the third finite difference of a quadratic is zero, $P(3) - 3P(2) + 3P(1) - P(0) = 0$, which gives $P(3) = 1 - 9 + 0 \equiv 6$ directly.`,
+      },
+      {
+        title: T`Arithmetic modulo a prime, and why degree limits roots`,
+        body: T`$\F_p$ is the integers $0, \dots, p - 1$ with arithmetic modulo a prime $p$. Addition, subtraction and multiplication work as usual. Division works too, because every nonzero $a$ has an inverse. Fermat's little theorem gives $a^{p-1} = 1$, so $a^{-1} = a^{p-2}$, which is fast to compute by repeated squaring. With a composite modulus this fails. Modulo $6$ we have $2\cdot3 = 0$, so $2$ has no inverse.
+
+        Having division is what makes polynomials behave. If $f(r) = 0$, long division gives $f(x) = (x - r)g(x)$ with $g$ of one lower degree. Repeating this shows that a nonzero polynomial of degree $d$ has at most $d$ roots. So two different polynomials of degree at most $d$ agree on at most $d$ points, since their difference has at most $d$ roots.
+
+        That single fact powers this whole topic. It says a polynomial of degree $d$ is determined by any $d + 1$ of its values, which gives interpolation, secret sharing and Reed–Solomon codes. It also says that two different polynomials disagree almost everywhere, which is why comparing them at one random point works.
+
+        To find the polynomial through given points, build one that's $1$ at a chosen point and $0$ at the others, $\ell_i(x) = \prod_{j\ne i}\frac{x - x_j}{x_i - x_j}$. Then $\sum_iy_i\ell_i(x)$ passes through every point. That's Lagrange interpolation.`,
       },
       {
         title: "Why Schwartz–Zippel holds",
@@ -284,7 +294,7 @@ export default {
       },
       hints: [T`Count the ones with a root instead. Each is $(x - a)(x - b)$ for an unordered pair $\{a, b\}$, possibly with $a = b$.`, (p) => T`There are $\binom{${p.p}}{2} + ${p.p}$ such pairs, out of $${p.p}^2$ monic quadratics.`],
       solution: (p) => T`$${p.p}^2 - \frac{${p.p}\cdot${p.p + 1}}{2} = \frac{${p.p}\cdot${p.p - 1}}{2} = ${(p.p * (p.p - 1)) / 2}$. A quadratic with no root is irreducible, and any one of them builds the field $\F_{${p.p * p.p}}$ as $\F_{${p.p}}[x]/(x^2 + bx + c)$. In general about a $\frac1d$ fraction of monic polynomials of degree $d$ are irreducible, the polynomial version of the prime number theorem, so random search finds them fast.`,
-      takeaway: "About half of monic quadratics over F_p are irreducible, and about 1/d in degree d.",
+      takeaway: T`About half of monic quadratics over $\F_p$ are irreducible, and about $\frac1d$ in degree $d$.`,
       check: (p) => { let c = 0; for (let b = 0; b < p.p; b++) for (let cc = 0; cc < p.p; cc++) { let root = false; for (let x = 0; x < p.p; x++) if ((x * x + b * x + cc) % p.p === 0) root = true; if (!root) c++; } return { value: c, tol: 1e-9 }; },
     },
     {
@@ -303,7 +313,7 @@ export default {
         T`$x = g^a$ satisfies $x^k = 1$ exactly when $p - 1$ divides $ak$.`,
       ],
       solution: (p) => { const g = (a, b) => (b ? g(b, a % b) : a); const d = g(p.k, p.p - 1); return T`In a cyclic group of order $${p.p - 1}$, the solutions of $x^{${p.k}} = 1$ form the subgroup of order $\gcd(${p.k}, ${p.p - 1}) = ${d}$. So there are $${d}$. The cyclic structure of $\F_p^\times$ is what makes the number-theoretic transform work. Taking $p - 1$ divisible by a large power of $2$, like $p = 998{,}244{,}353 = 119\cdot2^{23} + 1$, gives the roots of unity an FFT needs.`; },
-      takeaway: "x^k = 1 has exactly gcd(k, p − 1) solutions in F_p, because F_p^× is cyclic.",
+      takeaway: T`$x^k = 1$ has exactly $\gcd(k, p - 1)$ solutions in $\F_p$, because $\F_p^\times$ is cyclic.`,
       check: (p) => { let c = 0; for (let x = 1; x < p.p; x++) { let y = 1; for (let i = 0; i < p.k; i++) y = (y * x) % p.p; if (y === 1) c++; } return { value: c, tol: 1e-9 }; },
     },
     {
@@ -325,7 +335,7 @@ export default {
         ? T`$N_1 = 2$. Then $4 = N_1 + 2N_2$ gives $N_2 = 1$, $8 = N_1 + 3N_3$ gives $N_3 = 2$, and $64 = N_1 + 2N_2 + 3N_3 + 6N_6 = 10 + 6N_6$ gives $N_6 = 9$.`
         : T`$N_1 = 3$. Then $9 = N_1 + 2N_2$ gives $N_2 = 3$, and $81 = N_1 + 2N_2 + 4N_4 = 9 + 4N_4$ gives $N_4 = 18$.`)
         + T` In general $N_d = \frac1d\sum_{e\mid d}\mu(e)\,q^{d/e} \approx \frac{q^d}{d}$, so a random monic polynomial of degree $d$ is irreducible with probability about $\frac1d$. That's why the standard way to build $\F_{q^d}$, trying random polynomials until one is irreducible, takes about $d$ tries.`,
-      takeaway: "x^(q^d) − x is the product of the monic irreducibles of degree dividing d, so about q^d/d of them have degree exactly d.",
+      takeaway: T`$x^{q^d} - x$ is the product of the monic irreducibles of degree dividing $d$, so about $\frac{q^d}{d}$ of them have degree exactly $d$.`,
       check: (p) => {
         const { q, d } = p;
         const all = (deg) => { const out = []; for (let k = 0; k < q ** deg; k++) { const c = []; let x = k; for (let i = 0; i < deg; i++) { c.push(x % q); x = Math.floor(x / q); } c.push(1); out.push(c); } return out; };

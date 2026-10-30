@@ -1,6 +1,6 @@
-import { fmtTex as N } from "../format.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
-import { PAULI as P, H as HAD, mat, mmul, apply, kron, madd, mscale, eye, outer, inner, abs2, cexp, conj, cmul, hermEig, bloch } from "../qmath.js?v=3b68b8217d97";
+import { fmtTex as N } from "../format.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
+import { PAULI as P, H as HAD, mat, mmul, apply, kron, madd, mscale, eye, outer, inner, abs2, cexp, conj, cmul, hermEig, bloch } from "../qmath.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -298,7 +298,7 @@ export default {
       solution: () => T`$R_z(2\pi) = -I$, which on its own is an invisible global phase. Controlled, it maps
       $$\ket+\ket0 \mapsto \tfrac{1}{\sqrt2}\big(\ket0 - \ket1\big)\ket0 = \ket-\ket0,$$
       so the control is now $\ket-$ and the probability of $\ket+$ is $0$. This is the sign that $\mathrm{SU}(2)$ keeps and $\mathrm{SO}(3)$ forgets. Neutron interferometry experiments in 1975 measured it for real spins.`,
-      takeaway: "A global phase becomes observable when the gate is controlled. A 2π rotation is −I.",
+      takeaway: T`A global phase becomes observable when the gate is controlled. A $2\pi$ rotation is $-I$.`,
       check: () => {
         // controlled -I on |+>|0>, then probability that the control is |+>
         const CU = mat([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 0], [0, 0, 0, -1]]);

@@ -1,4 +1,4 @@
-import { stats, controls, div } from "../widgets.js?v=3b68b8217d97";
+import { stats, controls, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -47,6 +47,16 @@ export default {
           <li><b>Conditioning.</b> Given that the sum is $8$, the five pairs $(2,6), (3,5), (4,4), (5,3), (6,2)$ are equally likely, so $\Pr[\text{first is } 6 \mid \text{sum is } 8] = \tfrac15$, more than $\tfrac16$.</li>
         </ul>
         Whether two events are independent is a fact about the numbers, not about whether they "seem related". The playground below lets you test pairs of dice events.`,
+      },
+      {
+        title: T`What conditioning does`,
+        body: T`Conditioning on an event $B$ means restricting attention to the outcomes in $B$ and rescaling so that the probabilities add up to $1$. That's all $\Pr[A \mid B] = \frac{\Pr[A \cap B]}{\Pr[B]}$ says. Independence means this restriction changes nothing, $\Pr[A \mid B] = \Pr[A]$, so learning $B$ tells you nothing about $A$.
+
+        The same idea applies to expectations. $\E[X \mid Y]$ is a random variable, a function of $Y$, that gives your best guess of $X$ once you know $Y$. The tower rule says that averaging those guesses gives back the mean, $\E[X] = \E\big[\E[X \mid Y]\big]$.
+
+        This is often the fastest way to compute an expectation. Roll a die to get $N$, flip $N$ fair coins, and let $X$ be the number of heads. Given $N$ we have $\E[X \mid N] = \frac N2$, so $\E[X] = \E\big[\frac N2\big] = 1.75$, and you never needed the distribution of $X$.
+
+        Conditioning can also create or destroy independence. Two independent coins become dependent once you condition on their sum, and two dependent variables can become independent given a third. So independence always depends on what you've conditioned on.`,
       },
       {
         title: "Pairwise but not mutual",

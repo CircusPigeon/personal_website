@@ -1,10 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=3b68b8217d97";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=3b68b8217d97";
-import { tex, escapeHtml } from "./tex.js?v=3b68b8217d97";
-import { store, progress } from "./store.js?v=3b68b8217d97";
-import { watchMath } from "./fitmath.js?v=3b68b8217d97";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=1a05cd696a3f";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=1a05cd696a3f";
+import { tex, escapeHtml } from "./tex.js?v=1a05cd696a3f";
+import { store, progress } from "./store.js?v=1a05cd696a3f";
+import { watchMath } from "./fitmath.js?v=1a05cd696a3f";
+import { AREA_ICONS } from "./viz/areaicons.js?v=1a05cd696a3f";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -55,8 +56,12 @@ function route() {
   renderHome();
 }
 
+let placeAreaPanel = null;
+window.addEventListener("resize", () => placeAreaPanel && placeAreaPanel());
+
 function setTitle(s) {
-  document.title = s ? `${s} · Toolkit` : "Toolkit";
+  const plain = s && s.replace(/\$/g, "").replace(/\\[a-zA-Z]+/g, "").replace(/[{}]/g, "");
+  document.title = plain ? `${plain} · Toolkit` : "Toolkit";
 }
 
 // ------------------------------------------------------------ home
@@ -79,11 +84,32 @@ function meter(t) {
   return `<span class="meter" aria-label="${done} of ${t.problems.length} done"><i style="width:${w(c.solved)}"></i><i class="h" style="width:${w(c.hinted)}"></i><i class="r" style="width:${w(c.revealed)}"></i></span><span>${done}/${t.problems.length}</span>`;
 }
 
+const topicCard = (t) => `
+  <a class="topic-card" href="#/t/${t.id}" style="--c:var(--a-${t.area})">
+    <span class="topic-name">${tex(t.name)}</span>
+    <span class="topic-blurb">${tex(t.blurb)}</span>
+    <span class="topic-foot">${meter(t)}</span>
+  </a>`;
+
+// What a search can match, with the TeX markup taken out.
+const searchText = (t) => [t.name, t.blurb, t.learn.intro, areaOf(t).name, ...t.learn.facts.map((f) => f.name), ...t.learn.sections.map((s) => s.title), ...t.problems.map((p) => p.title)]
+  .join(" ").replace(/\$|\\[a-zA-Z]+|[{}_^]/g, " ").toLowerCase();
+
 function renderHome() {
   setTitle("");
   const nProblems = TOPICS.reduce((s, t) => s + t.problems.length, 0);
   const nFollow = TOPICS.reduce((s, t) => s + t.problems.reduce((a, pr) => a + (pr.followups || []).length, 0), 0);
-  const openAreas = new Set(store.get("home.open", []));
+  const areas = AREAS.map((a) => ({ ...a, topics: TOPICS.filter((t) => t.area === a.id) })).filter((a) => a.topics.length);
+  const doneShare = (a) => {
+    let done = 0, all = 0;
+    for (const t of a.topics) {
+      const c = topicProgress(t);
+      done += c.solved + c.hinted + c.revealed;
+      all += t.problems.length;
+    }
+    return all ? (100 * done) / all : 0;
+  };
+  const last = byId[store.get("last", "")];
   screen.innerHTML = `
     <section class="hero">
       <p class="eyebrow">Problems for CS theory students</p>
@@ -93,46 +119,87 @@ function renderHome() {
       complexity and quantum computing. It assumes you've already seen the material in a course or a book.</p>
       <div class="hero-actions">
         <a class="btn primary big" href="#/practice">Mixed practice ${ICONS.arrow}</a>
+        ${last ? `<a class="btn ghost big" href="#/t/${last.id}">Back to ${tex(last.name)}</a>` : ""}
       </div>
       <p class="small muted" style="margin-top:14px">${TOPICS.length} topics · ${nProblems} problems · ${nFollow} follow-ups</p>
     </section>
-    <div class="areas-bar"><h2>Topics</h2><button type="button" class="btn ghost small" id="all-areas"></button></div>
-    <div class="areas">${AREAS.map((a) => {
-      const ts = TOPICS.filter((t) => t.area === a.id);
-      if (!ts.length) return "";
-      return `<details class="area-block" data-area="${a.id}"${openAreas.has(a.id) ? " open" : ""}>
-        <summary class="area-head"><span class="area-dot" style="--c:var(--a-${a.id})"></span><h2>${a.name}</h2>
-          <span class="area-peek">${ts.map((t) => tex(t.name)).join(", ")}</span><span class="count">${ts.length}</span></summary>
-        <div class="topic-grid">${ts.map((t) => `
-          <a class="topic-card" href="#/t/${t.id}" style="--c:var(--a-${t.area})">
-            <span class="topic-name">${tex(t.name)}</span>
-            <span class="topic-blurb">${tex(t.blurb)}</span>
-            <span class="topic-foot">${meter(t)}</span>
-          </a>`).join("")}
-        </div></details>`;
-    }).join("")}</div>`;
+    <div class="areas-bar">
+      <h2>Topics</h2>
+      <input class="topic-search" id="topic-search" type="search" placeholder="Search topics" aria-label="Search topics">
+    </div>
+    <div class="area-grid" id="area-grid">
+      ${areas.map((a, i) => `
+        <button type="button" class="area-tile" data-area="${a.id}" style="--c:var(--a-${a.id});order:${2 * i}" aria-expanded="false" aria-controls="area-panel">
+          <span class="tile-top"><span class="tile-glyph"><svg viewBox="0 0 32 32" aria-hidden="true">${AREA_ICONS[a.id] || ""}</svg></span><span class="tile-count">${a.topics.length} topics</span></span>
+          <span class="tile-name">${a.name}</span>
+          <span class="tile-peek">${a.topics.map((t) => tex(t.name)).join(", ")}</span>
+          <span class="tile-meter"><i style="width:${doneShare(a)}%"></i></span>
+        </button>`).join("")}
+      <section class="area-panel" id="area-panel" hidden></section>
+    </div>
+    <div id="search-results" hidden></div>`;
 
-  // Areas start closed. Which ones are open is remembered, so coming back from a topic keeps the page as it was.
-  const blocks = [...screen.querySelectorAll(".area-block")];
-  const allBtn = screen.querySelector("#all-areas");
-  const sync = () => {
-    const open = blocks.filter((b) => b.open).map((b) => b.dataset.area);
-    store.set("home.open", open);
-    allBtn.textContent = open.length === blocks.length ? "Collapse all" : "Expand all";
+  const grid = screen.querySelector("#area-grid"), panel = screen.querySelector("#area-panel");
+  const tiles = [...grid.querySelectorAll(".area-tile")];
+  let current = null;
+
+  // The panel opens straight under the row of its tile, however many columns fit.
+  const place = () => {
+    if (!current || !grid.isConnected) return;
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const i = areas.findIndex((a) => a.id === current);
+    panel.style.order = 2 * Math.min((Math.floor(i / cols) + 1) * cols - 1, areas.length - 1) + 1;
   };
-  blocks.forEach((b) => b.addEventListener("toggle", sync));
-  allBtn.addEventListener("click", () => {
-    const to = !blocks.every((b) => b.open);
-    blocks.forEach((b) => { b.open = to; });
-    sync();
+  placeAreaPanel = place;
+
+  const open = (id, reveal = false) => {
+    current = id;
+    store.set("home.area", id);
+    tiles.forEach((b) => {
+      b.classList.toggle("on", b.dataset.area === id);
+      b.setAttribute("aria-expanded", b.dataset.area === id);
+    });
+    panel.hidden = !id;
+    if (!id) return;
+    const a = areas.find((x) => x.id === id);
+    panel.style.setProperty("--c", `var(--a-${id})`);
+    panel.innerHTML = `
+      <div class="panel-head">
+        <h3>${a.name}</h3>
+        <button type="button" class="btn ghost small" id="area-practice">Practice this area</button>
+      </div>
+      <div class="topic-grid">${a.topics.map(topicCard).join("")}</div>`;
+    panel.querySelector("#area-practice").addEventListener("click", () => {
+      store.set("sel", a.topics.map((t) => t.id));
+      location.hash = "#/practice";
+    });
+    place();
+    if (reveal && panel.getBoundingClientRect().bottom > innerHeight) {
+      const tile = tiles.find((b) => b.dataset.area === id);
+      window.scrollTo({ top: tile.getBoundingClientRect().top + scrollY - 12, behavior: "smooth" });
+    }
+  };
+  tiles.forEach((b) => b.addEventListener("click", () => open(b.dataset.area === current ? null : b.dataset.area, true)));
+  const saved = store.get("home.area", null);
+  if (areas.some((a) => a.id === saved)) open(saved);
+
+  const results = screen.querySelector("#search-results");
+  const index = TOPICS.map((t) => [t, searchText(t)]);
+  screen.querySelector("#topic-search").addEventListener("input", (e) => {
+    const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+    grid.hidden = words.length > 0;
+    results.hidden = !words.length;
+    if (!words.length) return;
+    const hits = index.filter(([, text]) => words.every((w) => text.includes(w))).map(([t]) => t);
+    results.innerHTML = hits.length ? `<div class="topic-grid">${hits.map(topicCard).join("")}</div>` : `<p class="muted">No topic matches that.</p>`;
   });
-  sync();
 }
 
 // ------------------------------------------------------------ topic page
 
 function renderTopic(t, tab) {
-  setTitle(t.name.replace(/\$/g, ""));
+  setTitle(t.name);
+  store.set("last", t.id);
   const area = areaOf(t);
   const L = t.learn;
   screen.innerHTML = `
@@ -153,14 +220,17 @@ function renderTopic(t, tab) {
   body.innerHTML = `
     <div class="learn" style="--c:var(--a-${t.area})">
       <div class="learn-intro">${rich(L.intro)}</div>
-      ${L.facts?.length ? `<section><h2>Key facts</h2><div class="facts">${L.facts.map((f) => `
+      ${L.facts?.length ? `<details class="card sec facts-box"${store.get("facts.open", false) ? " open" : ""}>
+        <summary><span>Key facts, for quick reference</span></summary>
+        <div class="facts">${L.facts.map((f) => `
         <div class="card fact">
           ${f.name ? `<div class="fact-name">${tex(f.name)}</div>` : ""}
           <div class="fact-tex">${tex(f.tex)}</div>
           ${f.when ? `<div class="fact-when">${tex(f.when)}</div>` : ""}
-        </div>`).join("")}</div></section>` : ""}
-      ${(L.sections || []).map((s, i) => `
-        <details class="card sec"${s.open || i === 0 ? " open" : ""}>
+        </div>`).join("")}</div>
+      </details>` : ""}
+      ${(L.sections || []).map((s) => `
+        <details class="card sec"${s.open === false ? "" : " open"}>
           <summary><span>${tex(s.title)}</span></summary>
           <div class="sec-body">${rich(s.body)}</div>
         </details>`).join("")}
@@ -178,6 +248,7 @@ function renderTopic(t, tab) {
       </div>
       ${t.seeAlso?.length ? `<div class="see-also">See also ${t.seeAlso.filter((id) => byId[id]).map((id) => `<a href="#/t/${id}">${tex(byId[id].name)}</a>`).join(" · ")}</div>` : ""}
     </div>`;
+  body.querySelector(".facts-box")?.addEventListener("toggle", (e) => store.set("facts.open", e.target.open));
   if (L.playground) {
     try {
       L.playground.mount(body.querySelector(".pg-host"));

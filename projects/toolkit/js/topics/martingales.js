@@ -1,8 +1,8 @@
-import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -50,6 +50,16 @@ export default {
         For the time, use $S_t^2 - t$, which is also a martingale. Optional stopping gives $5^2 = \E[S_\tau^2] - \E[\tau] = 15^2\cdot\tfrac13 - \E[\tau]$, so $\E[\tau] = 75 - 25 = 50$. That is $k(N - k) = 5\cdot 10$.
 
         Neither answer needed a recursion or a system of equations. All the work went into choosing the martingale.`,
+      },
+      {
+        title: T`What a martingale is, and why it's useful`,
+        body: T`A martingale is a sequence $X_0, X_1, \dots$ in which each step is fair given the past, $\E[X_{t+1} \mid X_0, \dots, X_t] = X_t$. Your fortune in a fair game is the basic example. The steps don't have to be independent or identically distributed. The size of a bet can depend on everything so far, and only the conditional mean of each step has to be $0$.
+
+        That's what makes the idea so useful. Sums of independent variables are a special case, but most algorithms and random structures don't have independent parts, and martingales can handle those because they only need a bound on each step.
+
+        **Azuma–Hoeffding** says that if every step has $|X_t - X_{t-1}| \le c_t$, then $\Pr[X_n - X_0 \ge \lambda] \le \exp\big(-\frac{\lambda^2}{2\sum_tc_t^2}\big)$. The proof follows Hoeffding's. Bound the moment generating function of each step given the past, and peel off the steps one at a time using the tower rule.
+
+        **Optional stopping** says that a fair game stays fair even if you choose when to stop, provided your rule can't see the future and the game can't run away. That one fact gives hitting probabilities and expected durations with almost no calculation.`,
       },
       {
         title: "Three martingales from one random walk",

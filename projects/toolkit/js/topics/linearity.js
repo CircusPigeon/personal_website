@@ -1,8 +1,8 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 
@@ -501,7 +501,7 @@ export default {
         (p) => T`$\Pr[i \text{ is in a } 2\text{-cycle}] = \sum_{j\ne i}\Pr[\sigma(i) = j,\ \sigma(j) = i] = (${p.n} - 1)\cdot\frac{1}{${p.n}\cdot${p.n - 1}}$.`,
       ],
       solution: () => T`Fixed points contribute $1$ in expectation. A given point lies in a $2$-cycle with probability $(n - 1)\cdot\frac{1}{n(n - 1)} = \frac1n$, so $2$-cycles contribute another $1$, for a total of $2$ whatever $n \ge 2$ is. In general a random permutation has $\frac1k$ expected $k$-cycles, so $1$ expected point on $k$-cycles, and the expected number of points with $\sigma^k(i) = i$ is the number of divisors of $k$, once $n \ge k$.`,
-      takeaway: "A random permutation has 1 expected point on cycles of each length k ≤ n.",
+      takeaway: T`A random permutation has $1$ expected point on cycles of each length $k \le n$.`,
       check: (p, r) => {
         let tot = 0;
         const m = 4000, a = Array.from({ length: p.n }, (_, i) => i);

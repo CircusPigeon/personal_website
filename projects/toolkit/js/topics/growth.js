@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=3b68b8217d97";
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { curves, pairedBars } from "../viz/pics.js?v=3b68b8217d97";
-import { div } from "../widgets.js?v=3b68b8217d97";
+import { harmonic, lfact, logChoose } from "../num.js?v=1a05cd696a3f";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { curves, pairedBars } from "../viz/pics.js?v=1a05cd696a3f";
+import { div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -102,6 +102,18 @@ export default {
       { name: "Useful identities", tex: T`$$a^{\log_b c} = c^{\log_b a}, \qquad n^{1/\log_2 n} = 2, \qquad 4^{\log_2 n} = n^2$$`, when: "Most surprising asymptotic equalities are one of these in disguise." },
     ],
     sections: [
+      {
+        title: T`What the notation is actually saying`,
+        body: T`Big-O compares how two functions grow as $n$ gets large, ignoring constant factors and small $n$. The cleanest way to think about it is through the ratio $\frac{f(n)}{g(n)}$.
+
+        <ul>
+          <li>If the ratio stays bounded, $f = O(g)$.</li>
+          <li>If it tends to $0$, $f = o(g)$, and $f$ is negligible next to $g$.</li>
+          <li>If it stays between two positive constants, $f = \Theta(g)$, and they're the same up to a constant.</li>
+        </ul>
+
+        Constants are dropped because they depend on the machine, while the growth rate doesn't. The gaps between growth classes are enormous. At $n = 10^6$, a machine doing $10^9$ steps a second takes about $0.02$ seconds for $n\log_2n$ steps, $17$ minutes for $n^2$, $32$ years for $n^3$, and far longer than the age of the universe for $2^{\sqrt n}$. That's why the class matters more than any constant in front of it. To place a new function among the classes, you usually take logarithms, as in the next two sections.`,
+      },
       {
         title: "Worked example, ordering five functions",
         body: T`Put $n^{100}$, $(\log_2 n)!$, $n^{\log_2 n}$, $2^{\sqrt n}$ and $1.01^n$ in order of growth.
@@ -268,7 +280,7 @@ export default {
       },
       answer: {
         type: "choice",
-        options: () => ["A is asymptotically faster", "B is asymptotically faster", "They are Θ of each other"],
+        options: () => ["A is asymptotically faster", "B is asymptotically faster", T`They are $\Theta$ of each other`],
         correct: (p) => (p.d.win === "same" ? 2 : (p.d.win === "a") !== p.swap ? 0 : 1),
       },
       hints: [
@@ -519,7 +531,7 @@ export default {
       },
       hints: [T`$\log_2\big(n^{\log_2\log_2 n}\big) = \log_2\log_2 n\cdot\log_2 n$. What is $\log_2\big((\log_2 n)^{\log_2 n}\big)$?`],
       solution: () => T`Both have logarithm $\log_2 n\cdot\log_2\log_2 n$, so they are the same function, $2^{\log n\log\log n}$. It grows faster than every polynomial and slower than $2^{n^\eps}$ for every $\eps > 0$, which is the quasi-polynomial range where Babai's graph isomorphism algorithm runs.`,
-      takeaway: "Swap base and exponent with a^{log b} = b^{log a}. It makes many growth rates coincide.",
+      takeaway: T`Swap base and exponent with $a^{\log b} = b^{\log a}$. It makes many growth rates coincide.`,
     },
     {
       id: "digits",
@@ -534,7 +546,7 @@ export default {
       },
       hints: [T`The number of digits is $\lfloor\log_{10}n!\rfloor + 1$, and $\log_{10}n! \approx n\log_{10}\frac ne + \tfrac12\log_{10}(2\pi n)$.`, (p) => T`$\log_{10}\frac{${p.n}}{e} = ${Math.log10(p.n)} - 0.4343$, and $\tfrac12\log_{10}(2\pi\cdot${p.n}) \approx ${(0.5 * Math.log10(2 * Math.PI * p.n)).toFixed(2)}$.`],
       solution: (p) => { let s = 0; for (let k = 2; k <= p.n; k++) s += Math.log10(k); return T`$\log_{10}${p.n}! \approx ${s.toFixed(2)}$, so $${p.n}!$ has $${Math.floor(s) + 1}$ digits. The $\tfrac12\log_{10}(2\pi n)$ term is only about $${(0.5 * Math.log10(2 * Math.PI * p.n)).toFixed(1)}$, but leaving it out changes the digit count. Stirling's relative error $\frac{1}{12n}$ is tiny, so with the full formula the count is exact.`; },
-      takeaway: "log n! = n log(n/e) + ½ log(2πn) + O(1/n). Keep the ½ log term when you need the leading digit count.",
+      takeaway: T`$\log n! = n\log\frac ne + \frac12\log(2\pi n) + O(\frac1n)$. Keep the $\frac12\log$ term when you need the exact digit count.`,
     },
   ],
 };

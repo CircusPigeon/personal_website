@@ -1,8 +1,8 @@
-import { fmtTex as N, fmt } from "../format.js?v=3b68b8217d97";
-import { chart } from "../plot.js?v=3b68b8217d97";
-import { controls, stats } from "../widgets.js?v=3b68b8217d97";
-import { binomLogPmf } from "../num.js?v=3b68b8217d97";
-import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=3b68b8217d97";
+import { fmtTex as N, fmt } from "../format.js?v=1a05cd696a3f";
+import { chart } from "../plot.js?v=1a05cd696a3f";
+import { controls, stats } from "../widgets.js?v=1a05cd696a3f";
+import { binomLogPmf } from "../num.js?v=1a05cd696a3f";
+import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -154,7 +154,7 @@ export default {
         (p) => T`For pure states $D = \sqrt{1 - |\braket{\psi|\phi}|^2}$, and here $\braket{0|\phi} = \cos${p.th}°$.`,
       ],
       solution: (p) => T`$D = \sqrt{1 - \cos^2${p.th}°} = \sin${p.th}°$, so the best is $\tfrac12(1 + \sin${p.th}°) = ${N(helstrom(deg(p.th)), 3)}$. The optimal basis sits symmetrically between the two states, with each state $${45 - p.th / 2}°$ from its own basis vector, so each is identified with probability $\cos^2 ${45 - p.th / 2}°$.${p.th === 45 ? T` That is the same $\cos^2 22.5°$ as in the CHSH game.` : ""}`,
-      takeaway: "Two pure states at overlap c can be told apart with probability ½ + ½√(1 − c²).",
+      takeaway: T`Two pure states at overlap $c$ can be told apart with probability $\frac12 + \frac12\sqrt{1 - c^2}$.`,
       check: (p) => {
         const t = deg(p.th);
         let best = 0;
@@ -171,7 +171,7 @@ export default {
           answer: { type: "number", int: true, value: (p) => copiesFor(deg(p.th)) },
           hints: [(p) => T`Overlaps multiply, $\braket{0^{\otimes k}|\phi^{\otimes k}} = \cos^k${p.th}°$.`, (p) => T`You need $\sqrt{1 - \cos^{2k}${p.th}°} \ge 0.98$, so $\cos^{2k}${p.th}° \le 0.0396$, where $\cos^2${p.th}° = ${N(Math.cos(deg(p.th)) ** 2, 3)}$.`],
           solution: (p) => T`$(${N(Math.cos(deg(p.th)) ** 2, 3)})^k \le 0.0396$ first holds at $k = ${copiesFor(deg(p.th))}$. The trace distance of $k$ copies is $\sqrt{1 - c^{2k}}$, which approaches $1$ exponentially fast, the quantum analogue of Hellinger affinity shrinking for coins.`,
-          takeaway: "With k copies, the overlap c becomes c^k, so error falls exponentially in k.",
+          takeaway: T`With $k$ copies, the overlap $c$ becomes $c^k$, so error falls exponentially in $k$.`,
         },
       ],
     },
@@ -200,7 +200,7 @@ export default {
           answer: { type: "number", value: () => 0.5 + s2 / 2, traps: [{ value: () => 0.75, say: "That's measuring in one of the two bases. The eigenvalues of the difference give the best measurement." }] },
           hints: [T`$\rho_A = \begin{pmatrix}3/4 & 1/4\\1/4 & 1/4\end{pmatrix}$ and $\rho_B = \begin{pmatrix}1/4 & -1/4\\-1/4 & 3/4\end{pmatrix}$.`, T`$\rho_A - \rho_B = \tfrac12\begin{pmatrix}1 & 1\\1 & -1\end{pmatrix}$, which has eigenvalues $\pm\tfrac{1}{\sqrt2}$.`],
           solution: () => T`$\|\rho_A - \rho_B\|_1 = \sqrt2$, so the best success probability is $\tfrac12 + \tfrac{\sqrt2}{4} \approx ${N(0.5 + s2 / 2, 3)}$. The difference is $\tfrac{1}{\sqrt2}H$, so the optimal measurement is the eigenbasis of the Hadamard gate, tilted $22.5°$ from the standard basis.`,
-          takeaway: "The best measurement is the eigenbasis of ρ − σ.",
+          takeaway: T`The best measurement is the eigenbasis of $\rho - \sigma$.`,
           check: () => {
             const plus = [[s2, 0], [s2, 0]], minus = [[s2, 0], [-s2, 0]];
             const A = mscale(madd(outer(ket(1, 0)), outer(plus)), 0.5), B = mscale(madd(outer(ket(0, 1)), outer(minus)), 0.5);
@@ -259,7 +259,7 @@ export default {
       },
       hints: [T`Compute Alice's density operator in both cases. Note $\tfrac{1}{\sqrt2}(\ket{00} + \ket{11}) = \tfrac{1}{\sqrt2}(\ket{++} + \ket{--})$.`],
       solution: () => T`If Bob does nothing, Alice's qubit is $\tr_B\ket{\Phi^+}\bra{\Phi^+} = I/2$. If he measures in the Hadamard basis, Alice's qubit collapses to $\ket+$ or $\ket-$ with probability $\tfrac12$ each, which is again $I/2$. Either way she sees a fair coin. In general $\tr_B\big((I\otimes U)\rho(I\otimes U)^\dagger\big) = \tr_B\rho$ by the cyclic property on $B$, so no local action changes the other side's state.`,
-      takeaway: "Local operations on B never change ρ_A. That's no-signalling.",
+      takeaway: T`Local operations on $B$ never change $\rho_A$. That's no-signalling.`,
       followups: [
         {
           id: "nosignal-corr",
@@ -298,7 +298,7 @@ export default {
           answer: { type: "number", value: () => 0.75, traps: [{ value: () => 1, say: T`Identical density operators don't mean identical pure states. $\tr(\rho^2) = \tfrac12$ here.` }] },
           hints: [T`With $\sigma = \rho$, the acceptance probability is $\tfrac12 + \tfrac12\tr(\rho^2)$.`],
           solution: () => T`$\tfrac12 + \tfrac12\tr\big((I/2)^2\big) = \tfrac12 + \tfrac14 = \tfrac34$. So the swap test measures purity $\tr\rho^2$. Applied to one half of a pure two-qubit state, an acceptance rate below $1$ certifies entanglement.`,
-          takeaway: "On two copies of ρ, the swap test accepts with probability ½ + ½ tr ρ².",
+          takeaway: T`On two copies of $\rho$, the swap test accepts with probability $\frac12 + \frac12\tr\rho^2$.`,
         },
       ],
     },
@@ -321,7 +321,7 @@ export default {
         T`So the partial transpose of $\rho_p$ has smallest eigenvalue $-\tfrac p2 + \tfrac{1 - p}{4}$.`,
       ],
       solution: () => T`$-\tfrac p2 + \tfrac{1 - p}{4} < 0$ exactly when $p > \tfrac13$. Between $p = \tfrac13$ and $p = \tfrac{1}{\sqrt2}$ the state is entangled but violates no CHSH inequality, and Werner showed that some such states even have local hidden-variable models for all projective measurements. Entanglement and nonlocality are different resources.`,
-      takeaway: "Werner states are entangled for p > 1/3 but violate CHSH only for p > 1/√2.",
+      takeaway: T`Werner states are entangled for $p > \frac13$ but violate CHSH only for $p > \frac1{\sqrt2}$.`,
       check: () => {
         let lo = 0, hi = 1;
         for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (hermEig(wernerPT(mid))[0] < 0) hi = mid; else lo = mid; }
@@ -347,7 +347,7 @@ export default {
         T`You want $|r_z|$ and $|r_x|$ both large, with $r_x^2 + r_z^2 \le 1$. Use the four corners of a square in the $x$–$z$ plane.`,
       ],
       solution: () => T`The best is $|r_x| = |r_z| = \tfrac{1}{\sqrt2}$, giving $p = \tfrac12\big(1 + \tfrac{1}{\sqrt2}\big) = \cos^2\tfrac\pi8 \approx ${N(0.5 + s2 / 2, 3)}$. With real states, store $00, 01, 10, 11$ as the states at angles $22.5°, -22.5°, 67.5°, 112.5°$. One classical bit can't beat $\tfrac34$, so the qubit wins. But it doesn't scale. Nayak showed that storing $n$ bits in $m$ qubits this way needs $m \ge (1 - h(p))\,n$, so qubits don't beat bits for storage.`,
-      takeaway: "A qubit can encode two bits so that either one is recovered with probability cos²(π/8), but not both.",
+      takeaway: T`A qubit can encode two bits so that either one is recovered with probability $\cos^2\frac\pi8$, but not both.`,
       check: () => {
         let best = 0;
         for (let i = 0; i <= 9000; i++) { const a = (i / 9000) * (Math.PI / 2); best = Math.max(best, Math.min(0.5 * (1 + Math.cos(a)), 0.5 * (1 + Math.sin(a)))); }

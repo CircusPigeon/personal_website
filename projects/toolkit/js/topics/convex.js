@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=3b68b8217d97";
-import { fmt } from "../format.js?v=3b68b8217d97";
-import { curves } from "../viz/pics.js?v=3b68b8217d97";
-import { controls, stats, div } from "../widgets.js?v=3b68b8217d97";
+import { rng as makeRng } from "../num.js?v=1a05cd696a3f";
+import { fmt } from "../format.js?v=1a05cd696a3f";
+import { curves } from "../viz/pics.js?v=1a05cd696a3f";
+import { controls, stats, div } from "../widgets.js?v=1a05cd696a3f";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -37,6 +37,18 @@ export default {
       { name: "MAX-CUT SDP and Goemans–Williamson", tex: T`$$\max\sum_{ij\in E}\frac{1 - \langle v_i, v_j\rangle}{2}\ \text{ s.t. } \|v_i\| = 1, \qquad \Pr[\text{random hyperplane cuts } ij] = \frac{\theta_{ij}}{\pi}$$`, when: T`Since $\frac{\theta/\pi}{(1 - \cos\theta)/2} \ge 0.878$ for every angle, the expected cut is at least $0.878\cdot\text{SDP} \ge 0.878\cdot\text{MAXCUT}$.` },
     ],
     sections: [
+      {
+        title: T`Why convex problems are the easy ones`,
+        body: T`A function is convex if the segment between any two points on its graph lies above the graph, meaning $f(\lambda x + (1 - \lambda)y) \le \lambda f(x) + (1 - \lambda)f(y)$. That one condition removes what makes optimization hard.
+
+        <b>Every local minimum is global.</b> Suppose $x$ is a local minimum and $f(y) < f(x)$ for some $y$. Moving a small way from $x$ toward $y$ lowers $f$, because the graph lies below the chord, and that contradicts $x$ being a local minimum. So descending can't get stuck.
+
+        <b>The tangent is a global lower bound.</b> For differentiable convex $f$ we have $f(y) \ge f(x) + \nabla f(x)^\top(y - x)$. So the derivative at one point tells you something about every other point, and $\nabla f(x) = 0$ proves that $x$ is a global minimum.
+
+        <b>Constraints have prices.</b> To minimize $f$ subject to $g(x) \le 0$, form the Lagrangian $f(x) + \lambda g(x)$ with $\lambda \ge 0$. At an optimum, the pull of $\nabla f$ is balanced by $\lambda\nabla g$, and $\lambda > 0$ only if the constraint is tight. These are the KKT conditions, which for convex problems are sufficient as well as necessary. The multiplier says how fast the optimum improves if you relax the constraint.
+
+        Non-convex problems have none of this, and most of them are NP-hard. So recognizing or creating convexity, as in an SDP relaxation, is usually the main step.`,
+      },
       {
         title: "Why the condition number controls gradient descent",
         body: T`On a quadratic $f(x) = \tfrac12 x^\top Ax$ with eigenvalues between $\mu$ and $L$, a gradient step of size $1/L$ multiplies the component along an eigenvector with eigenvalue $\lambda$ by $1 - \lambda/L$. Directions with $\lambda = L$ are finished in one step, and directions with $\lambda = \mu$ shrink only by a factor of $1 - \mu/L$ per step. So reaching accuracy $\eps$ takes about $\kappa\ln(1/\eps)$ steps, and long thin valleys are slow. Momentum methods get $\sqrt\kappa\ln(1/\eps)$, which is the best possible for methods that only use gradients.`,
