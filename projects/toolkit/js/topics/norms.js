@@ -1,7 +1,7 @@
-import { symEigen, rng as makeRng } from "../num.js?v=61fb7d8f4a29";
-import { fmt } from "../format.js?v=61fb7d8f4a29";
-import { chart } from "../plot.js?v=61fb7d8f4a29";
-import { controls, stats, div } from "../widgets.js?v=61fb7d8f4a29";
+import { symEigen, rng as makeRng } from "../num.js?v=69901bbe7993";
+import { fmt } from "../format.js?v=69901bbe7993";
+import { chart } from "../plot.js?v=69901bbe7993";
+import { controls, stats, div } from "../widgets.js?v=69901bbe7993";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";

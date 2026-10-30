@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=61fb7d8f4a29";
-import { pow10, fromLog10 } from "../viz/tails.js?v=61fb7d8f4a29";
-import { fmtTex as N, fmt } from "../format.js?v=61fb7d8f4a29";
-import { chart } from "../plot.js?v=61fb7d8f4a29";
-import { curves, pairedBars } from "../viz/pics.js?v=61fb7d8f4a29";
-import { controls, div } from "../widgets.js?v=61fb7d8f4a29";
+import { choose, rng as makeRng } from "../num.js?v=69901bbe7993";
+import { pow10, fromLog10 } from "../viz/tails.js?v=69901bbe7993";
+import { fmtTex as N, fmt } from "../format.js?v=69901bbe7993";
+import { chart } from "../plot.js?v=69901bbe7993";
+import { curves, pairedBars } from "../viz/pics.js?v=69901bbe7993";
+import { controls, div } from "../widgets.js?v=69901bbe7993";
 
 const T = String.raw;
 

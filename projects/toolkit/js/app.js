@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=61fb7d8f4a29";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=61fb7d8f4a29";
-import { tex, escapeHtml } from "./tex.js?v=61fb7d8f4a29";
-import { store, progress } from "./store.js?v=61fb7d8f4a29";
-import { watchMath } from "./fitmath.js?v=61fb7d8f4a29";
-import { AREA_ICONS } from "./viz/areaicons.js?v=61fb7d8f4a29";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=69901bbe7993";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=69901bbe7993";
+import { tex, escapeHtml } from "./tex.js?v=69901bbe7993";
+import { store, progress } from "./store.js?v=69901bbe7993";
+import { watchMath } from "./fitmath.js?v=69901bbe7993";
+import { AREA_ICONS } from "./viz/areaicons.js?v=69901bbe7993";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -33,12 +33,16 @@ async function boot() {
 
 // ------------------------------------------------------------ routing
 
+// The note on how to type answers only makes sense next to a problem.
+const answerHelp = (on) => { document.querySelector(".foot").hidden = !on; };
+
 function route() {
+  answerHelp(false);
   const hash = location.hash.replace(/^#\/?/, "");
   const [path, query] = hash.split("?");
   const parts = path.split("/").filter(Boolean);
   const q = new URLSearchParams(query || "");
-  const navOn = parts[0] === "practice" ? "practice" : parts.length === 0 ? "home" : "";
+  const navOn = parts[0] === "practice" ? "practice" : parts.length === 0 || parts[0] === "area" ? "home" : "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === navOn));
   window.scrollTo(0, 0);
 
@@ -53,7 +57,7 @@ function route() {
     if (parts[2] === "p" && parts[3]) return renderSingle(t, parts[3], q.get("s"));
     return renderTopic(t, "learn");
   }
-  renderHome();
+  renderHome(parts[0] === "area" ? parts[1] : null);
 }
 
 let placeAreaPanel = null;
@@ -87,7 +91,7 @@ const topicCard = (t) => `
 const searchText = (t) => [t.name, t.blurb, t.learn.intro, areaOf(t).name, ...t.learn.facts.map((f) => f.name), ...t.learn.sections.map((s) => s.title), ...t.problems.map((p) => p.title)]
   .join(" ").replace(/\$|\\[a-zA-Z]+|[{}_^]/g, " ").toLowerCase();
 
-function renderHome() {
+function renderHome(focus = null) {
   setTitle("");
   const nProblems = TOPICS.reduce((s, t) => s + t.problems.length, 0);
   const nFollow = TOPICS.reduce((s, t) => s + t.problems.reduce((a, pr) => a + (pr.followups || []).length, 0), 0);
@@ -161,8 +165,13 @@ function renderHome() {
     }
   };
   tiles.forEach((b) => b.addEventListener("click", () => open(b.dataset.area === current ? null : b.dataset.area, true)));
-  const saved = store.get("home.area", null);
-  if (areas.some((a) => a.id === saved)) open(saved);
+  const start = focus || store.get("home.area", null);
+  if (areas.some((a) => a.id === start)) open(start);
+  // Coming from a topic's breadcrumb, go straight to its area.
+  if (focus && current === focus) {
+    const tile = tiles.find((b) => b.dataset.area === focus);
+    window.scrollTo(0, tile.getBoundingClientRect().top + scrollY - 12);
+  }
 
   const results = screen.querySelector("#search-results");
   const index = TOPICS.map((t) => [t, searchText(t)]);
@@ -183,7 +192,7 @@ function renderTopic(t, tab) {
   const area = areaOf(t);
   const L = t.learn;
   screen.innerHTML = `
-    <nav class="crumbs"><a href="#/">Areas</a><span>›</span><span>${area.name}</span></nav>
+    <nav class="crumbs"><a href="#/">Areas</a><span>›</span><a href="#/area/${t.area}">${area.name}</a></nav>
     <header class="topic-head" style="--c:var(--a-${t.area})">
       <span class="area-tag"><span class="area-dot"></span>${area.name}</span>
       <h1>${tex(t.name)}</h1>
@@ -264,6 +273,7 @@ function renderSingle(t, probId, seed) {
   const idx = order.findIndex((pr) => pr.id === probId);
   if (idx < 0) return renderTopic(t, "problems");
   const pr = order[idx];
+  answerHelp(true);
   setTitle(pr.title.replace(/\$/g, ""));
   const next = order[idx + 1];
   screen.innerHTML = `
@@ -442,6 +452,7 @@ function interleave(items) {
 function renderSet() {
   if (!set) { location.hash = "#/practice"; return; }
   if (set.index >= set.items.length) return renderSummary();
+  answerHelp(true);
   const i = set.index;
   const item = set.items[i];
   setTitle(set.title || "Practice");
@@ -497,6 +508,7 @@ function renderSet() {
 }
 
 function renderSummary() {
+  answerHelp(false);
   setTitle("Set finished");
   const n = set.items.length;
   const solved = set.results.filter((s) => s === "solved").length;
