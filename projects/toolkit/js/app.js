@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=d6b4539e646e";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=d6b4539e646e";
-import { tex, escapeHtml } from "./tex.js?v=d6b4539e646e";
-import { store, progress } from "./store.js?v=d6b4539e646e";
-import { watchMath } from "./fitmath.js?v=d6b4539e646e";
-import { AREA_ICONS } from "./viz/areaicons.js?v=d6b4539e646e";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=ece9f5fb9a59";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=ece9f5fb9a59";
+import { tex, escapeHtml } from "./tex.js?v=ece9f5fb9a59";
+import { store, progress } from "./store.js?v=ece9f5fb9a59";
+import { watchMath } from "./fitmath.js?v=ece9f5fb9a59";
+import { AREA_ICONS } from "./viz/areaicons.js?v=ece9f5fb9a59";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -149,11 +149,11 @@ function renderHome() {
     panel.innerHTML = `
       <div class="panel-head">
         <h3>${a.name}</h3>
-        <button type="button" class="btn ghost small" id="area-practice">Practice this area</button>
+        <button type="button" class="btn ghost small" id="area-practice">Practice</button>
       </div>
       <div class="topic-grid">${a.topics.map(topicCard).join("")}</div>`;
     panel.querySelector("#area-practice").addEventListener("click", () => {
-      store.set("sel", a.topics.map((t) => t.id));
+      setupPreset = { title: a.name, sel: a.topics.map((t) => t.id), levels: [1, 2] };
       location.hash = "#/practice";
     });
     place();
@@ -291,15 +291,21 @@ function renderSingle(t, probId, seed) {
 
 const LEVEL_NAMES = [[1, "Warm-up"], [2, "Standard"], [3, "Tricky"]];
 
+// An area's Practice button sets up one visit to the setup page, without touching the saved mixed practice choices.
+let setupPreset = null;
+
 function renderSetup() {
   setTitle("Practice");
-  const sel = new Set(store.get("sel", TOPICS.map((t) => t.id)).filter((id) => byId[id]));
+  const preset = setupPreset;
+  setupPreset = null;
+  const sel = new Set(preset ? preset.sel : store.get("sel", TOPICS.map((t) => t.id)).filter((id) => byId[id]));
   // Tricky problems are opt-in. (A new key, so earlier saved choices don't keep them on.)
-  const levels = new Set(store.get("levels.v2", [1, 2]));
-  let len = store.get("len", 5); // null while the box is empty or invalid
+  const levels = new Set(preset ? preset.levels : store.get("levels.v2", [1, 2]));
+  let len = preset ? 1 : store.get("len", 5); // null while the box is empty or invalid
+  let matchAll = !!preset; // the length follows the number of matching problems
   screen.innerHTML = `
     <section class="card setup">
-      <p class="eyebrow">Mixed practice</p>
+      <p class="eyebrow">${preset ? preset.title : "Mixed practice"}</p>
       <h1>Build a problem set</h1>
       <p>Problems come from the topics you pick, in mixed order. Ones you have not seen recently come first.</p>
       <div class="setup-row">
@@ -341,12 +347,19 @@ function renderSetup() {
       b.setAttribute("aria-pressed", levels.has(+b.dataset.l));
     });
     const n = pool().length;
+    if (matchAll) {
+      len = Math.max(1, n);
+      document.getElementById("len").value = len;
+    }
+    document.getElementById("lenAll").classList.toggle("on", matchAll);
+    document.getElementById("lenAll").setAttribute("aria-pressed", matchAll);
     document.getElementById("count").textContent = !n
       ? "Pick at least one topic and one difficulty."
       : !len
         ? "Enter how many problems you want."
         : `${n} problem${n === 1 ? "" : "s"} match · a set of ${Math.min(n, len)}${len > n ? `, since only ${n} match` : ""}`;
     document.getElementById("start").disabled = n === 0 || !len;
+    if (preset) return;
     store.set("sel", [...sel]);
     store.set("levels.v2", [...levels]);
     if (len) store.set("len", len);
@@ -368,18 +381,19 @@ function renderSetup() {
     paint();
   }));
   const lenBox = document.getElementById("len");
-  const setLen = (v) => { len = v; lenBox.value = v; paint(); };
+  const setLen = (v) => { matchAll = false; len = v; lenBox.value = v; paint(); };
   lenBox.addEventListener("input", () => {
+    matchAll = false;
     const v = Number(lenBox.value);
     len = Number.isInteger(v) && v >= 1 ? v : null;
     paint();
   });
   lenBox.addEventListener("keydown", (e) => { if (e.key === "Enter" && !document.getElementById("start").disabled) document.getElementById("start").click(); });
   screen.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => setLen(Math.max(1, (len || 0) + +b.dataset.step))));
-  document.getElementById("lenAll").addEventListener("click", () => setLen(Math.max(1, pool().length)));
+  document.getElementById("lenAll").addEventListener("click", () => { matchAll = true; paint(); });
   document.getElementById("all").addEventListener("click", () => { TOPICS.forEach((t) => sel.add(t.id)); paint(); });
   document.getElementById("none").addEventListener("click", () => { sel.clear(); paint(); });
-  document.getElementById("start").addEventListener("click", () => startSet([...sel], [...levels], len, { title: "Mixed practice" }));
+  document.getElementById("start").addEventListener("click", () => startSet([...sel], [...levels], len, { title: preset ? preset.title : "Mixed practice" }));
   paint();
 }
 

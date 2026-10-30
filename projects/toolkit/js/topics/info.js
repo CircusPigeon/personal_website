@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=d6b4539e646e";
-import { fmtTex as N, fmt } from "../format.js?v=d6b4539e646e";
-import { chart } from "../plot.js?v=d6b4539e646e";
-import { curves, pairedBars } from "../viz/pics.js?v=d6b4539e646e";
-import { controls, stats, div } from "../widgets.js?v=d6b4539e646e";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=ece9f5fb9a59";
+import { fmtTex as N, fmt } from "../format.js?v=ece9f5fb9a59";
+import { chart } from "../plot.js?v=ece9f5fb9a59";
+import { curves, pairedBars } from "../viz/pics.js?v=ece9f5fb9a59";
+import { controls, stats, div } from "../widgets.js?v=ece9f5fb9a59";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
