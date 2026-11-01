@@ -1807,12 +1807,15 @@
   //   2. a square crossed off that actually holds a piece
   //   3. a region with only one square left
   //   4. a square that can be crossed off, with the reason
+  // The first two name one square per hint, however many there are. Listing
+  // them all would make one press a full check of the board, which is guessing
+  // and checking with extra steps.
   function hint(puzzle, placed, board, crossed, opts) {
     var wrong = placed.filter(function (c) { return puzzle.solution.indexOf(c) < 0; });
-    if (wrong.length) return { type: 'remove', cells: wrong };
+    if (wrong.length) return { type: 'remove', cells: [wrong[0]] };
 
     var badCross = (crossed || []).filter(function (c) { return puzzle.solution.indexOf(c) >= 0; });
-    if (badCross.length) return { type: 'uncross', cells: badCross };
+    if (badCross.length) return { type: 'uncross', cells: [badCross[0]] };
 
     if (placed.length === puzzle.k) return { type: 'done', cells: [] };
     return nextDeduction(puzzle, placed, board, crossed, opts);

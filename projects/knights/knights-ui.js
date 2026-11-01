@@ -1415,6 +1415,10 @@
       startClock();
     }
 
+    function hintWantsClear() {
+      return !!hintWaiting && hintWaiting.want === EMPTY;
+    }
+
     function cycle(i) {
       // A hint waiting for its move keeps its marks while the move is made.
       // Otherwise the squares it is pointing at vanish under the first click,
@@ -1424,6 +1428,10 @@
       var next = (v === KNIGHT) ? EMPTY : (v === MARK) ? KNIGHT : MARK;
       // An auto-mark behaves like an empty cell: clicking it starts the cycle.
       if (v === AUTO) next = MARK;
+      // A hint that wants this square cleared gets it cleared. Walking on round
+      // the cycle would turn a wrong cross into a piece, with the hint still up
+      // asking for the square to be cleared.
+      if (hintWantsClear()) next = EMPTY;
       setCell(i, next);
       paintAll();
     }
@@ -1477,7 +1485,7 @@
       }
 
       if (e.button === 2) {                       // right-click toggles a knight
-        setCell(i, cellState[i] === KNIGHT ? EMPTY : KNIGHT);
+        setCell(i, cellState[i] === KNIGHT || hintWantsClear() ? EMPTY : KNIGHT);
         paintAll();
         return;
       }
