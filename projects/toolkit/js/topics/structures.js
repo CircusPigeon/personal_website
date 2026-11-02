@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
-import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
-import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
+import { rng as makeRng } from "../num.js?v=b064fa0ac4af";
+import { fmtTex as N, fmt } from "../format.js?v=b064fa0ac4af";
+import { controls, stats, div } from "../widgets.js?v=b064fa0ac4af";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";

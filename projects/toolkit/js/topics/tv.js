@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
-import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
-import { chart } from "../plot.js?v=b72e1a2f49b1";
-import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
-import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=b064fa0ac4af";
+import { fmtTex as N, fmt } from "../format.js?v=b064fa0ac4af";
+import { chart } from "../plot.js?v=b064fa0ac4af";
+import { curves, pairedBars } from "../viz/pics.js?v=b064fa0ac4af";
+import { controls, stats } from "../widgets.js?v=b064fa0ac4af";
 
 const T = String.raw;
 
@@ -30,18 +30,16 @@ export default {
   name: "Total variation & distinguishers",
   short: "TV distance",
   area: "info",
-  blurb: "How well can any test tell two distributions apart? Total variation, couplings and earth-mover distance, Hellinger and KL, sample complexity, and the Fourier view.",
-  seeAlso: ["info", "fourier", "chernoff", "poisson"],
+  blurb: "How well can any test tell two distributions apart? Total variation, the best test, Hellinger and KL, and how many samples it takes.",
+  seeAlso: ["couplings", "info", "smallbias", "chernoff"],
   learn: {
     intro: T`The total variation distance between distributions $P$ and $Q$ on the same space $\Omega$ is
     $$\TV(P, Q) = \max_{A \subseteq \Omega}\,|P(A) - Q(A)| = \tfrac12\sum_{x \in \Omega}|P(x) - Q(x)|.$$
     The maximum is over **events** $A$, which are sets of outcomes, and $P(A) = \sum_{x \in A}P(x)$ is the probability that a sample from $P$ lands in $A$. Its meaning is operational. It is the **best advantage of any distinguisher**. Given one sample, drawn from $P$ or $Q$ with equal probability, the best possible guess is right with probability $\tfrac12 + \tfrac12\TV(P,Q)$, and no test, however clever or computationally expensive, does better. That is why cryptography, pseudorandomness, property testing and lower bounds all speak in TV.
 
-    Three tools make TV usable. **Couplings** show that $\TV(P, Q)$ is the smallest possible $\Pr[X \ne Y]$ over joint distributions with $X \sim P$ and $Y \sim Q$, which makes TV the earth-mover distance when every move costs $1$. **Data processing** says no function of the sample can increase TV. And **other divergences** help with many samples, because TV of $n$ independent samples is awkward to compute while Hellinger distance and KL divergence tensorize and sandwich TV. Finally, for distributions on $\{0,1\}^n$, the **Fourier view** bounds TV to uniform by the biases of parities.`,
+    Two tools make TV usable. **Data processing** says no function of the sample can increase TV. And **other divergences** help with many samples, because TV of $n$ independent samples is awkward to compute while Hellinger distance and KL divergence tensorize and sandwich TV. Two more views have topics of their own. **Couplings** bound TV by how often two random variables built together disagree, and for distributions on $\{0,1\}^n$ the **biases of parities** bound TV to uniform, which the small-bias topic covers.`,
     facts: [
       { name: "Two definitions, one distance", tex: T`$$\TV(P,Q) = \max_{A \subseteq \Omega} |P(A) - Q(A)| = \tfrac12\|P - Q\|_1 = \max_{f : \Omega \to [0,1]}\big|\E_P[f] - \E_Q[f]\big|$$`, when: T`Here $A$ ranges over events, sets of outcomes. The maximizing event is $A = \{x : P(x) > Q(x)\}$, so the best test guesses "$P$" exactly when the likelihood ratio favours it.` },
-      { name: "Coupling", tex: T`$$|P(A) - Q(A)| \le \Pr[X \ne Y] \ \text{ for every event } A \subseteq \Omega, \qquad \TV(P, Q) = \min_{(X,Y):\ X\sim P,\ Y\sim Q}\Pr[X \ne Y]$$`, when: T`The inequality holds for every coupling of $X \sim P$ and $Y \sim Q$ (proof below). The maximal coupling makes $X = Y$ with probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, so the minimum is attained.` },
-      { name: "Earth-mover distance", tex: T`$$W_d(P, Q) = \min_{(X,Y)}\E[d(X, Y)], \qquad W_d = \TV \text{ when } d(x, y) = \one[x \ne y]$$`, when: T`Transport plans are couplings, so under the metric that charges $1$ for every move the cost is $\Pr[X \ne Y]$. If distinct points are between $\delta$ and $D$ apart, then $\delta\,\TV \le W_d \le D\,\TV$.` },
       { name: "Data processing and hybrids", tex: T`$$\TV(f(X), f(Y)) \le \TV(X, Y), \qquad \TV(P_1\otimes\cdots\otimes P_n,\ Q_1\otimes\cdots\otimes Q_n) \le \sum_i \TV(P_i, Q_i)$$`, when: T`Here $P_1\otimes\cdots\otimes P_n$ is the distribution of independent samples, one from each $P_i$. The second inequality is the hybrid argument, which changes one coordinate at a time.` },
       { name: "Sandwiches", tex: T`$$H^2 \le \TV \le \sqrt{1 - (1 - H^2)^2} \le \sqrt2\,H, \qquad \TV \le \sqrt{\tfrac12\KL(P\|Q)}\ \ \text{(Pinsker)}$$`, when: T`Here $H^2(P,Q) = 1 - \sum_x\sqrt{P(x)Q(x)}$ is the squared Hellinger distance, and $P^{\otimes n}$ is the distribution of $n$ independent samples from $P$. They tensorize, with $1 - H^2(P^{\otimes n}, Q^{\otimes n}) = (1 - H^2(P,Q))^n$ and $\KL(P^{\otimes n}\|Q^{\otimes n}) = n\KL(P\|Q)$.` },
       { name: "Fourier view on the cube", tex: T`$$\tfrac12\max_{S\ne\emptyset}|\hat\mu(S)| \;\le\; \TV(\mu, U) \;\le\; \tfrac12\Big(\sum_{S\ne\emptyset}\hat\mu(S)^2\Big)^{1/2}, \qquad \hat\mu(S) = \E_{x\sim\mu}\big[(-1)^{\sum_{i\in S}x_i}\big]$$`, when: T`$\hat\mu(S)$ is the bias of the parity of the bits in $S$. By Vazirani's XOR lemma, if every bias is at most $\eps$ then $\TV(\mu, U) \le \tfrac12\,2^{n/2}\eps$.` },
@@ -66,35 +64,11 @@ export default {
         $$\max_A\,\big(P(A) - Q(A)\big) = \sum_x\Delta(x)^+.$$
         The other sign, $Q(A) - P(A)$, is largest on the complement of $A^*$, where it equals $\sum_x\Delta(x)^-$. These two sums are equal. Their difference is $\sum_x\Delta(x)$, which is $1 - 1 = 0$ because both distributions add up to $1$. They also add up to $\sum_x|\Delta(x)| = \|P - Q\|_1$. Two equal numbers that add up to $\|P - Q\|_1$ are each half of it, so with either sign
         $$\max_A|P(A) - Q(A)| = \tfrac12\|P - Q\|_1.$$
-        In earth-mover terms, $\Delta^+$ is the sand $P$ has to spare and $\Delta^-$ is the sand $Q$ is missing. The spare sand exactly fills the gaps, and $\|P - Q\|_1$ counts every unit that moves twice, once where it leaves and once where it arrives. That is where the $\tfrac12$ comes from, and it is why TV is the earth-mover distance below.`,
+        In earth-mover terms, $\Delta^+$ is the sand $P$ has to spare and $\Delta^-$ is the sand $Q$ is missing. The spare sand exactly fills the gaps, and $\|P - Q\|_1$ counts every unit that moves twice, once where it leaves and once where it arrives. That is where the $\tfrac12$ comes from, and it is why TV is an earth-mover distance, as the Couplings topic explains.`,
       },
       {
         title: "Why no test does better",
         body: T`A randomized test outputs "P" with probability $f(x) \in [0,1]$ on sample $x$. With equal priors its success probability is $\tfrac12\E_P[f] + \tfrac12\E_Q[1 - f] = \tfrac12 + \tfrac12(\E_P[f] - \E_Q[f])$. The difference $\E_P[f] - \E_Q[f] = \sum_x f(x)(P(x) - Q(x))$ is maximized by $f = \one[P(x) > Q(x)]$, giving $\sum_{x: P > Q}(P(x) - Q(x)) = \TV(P, Q)$ by the section above. The optimal test is the likelihood ratio test. No cleverness is needed, only knowledge of $P$ and $Q$.`,
-      },
-      {
-        title: "The coupling inequality, and why it's tight",
-        body: T`Take any joint distribution of $X \sim P$ and $Y \sim Q$, and any event $A$. Split each probability by whether $X$ and $Y$ agree.
-        $$P(A) - Q(A) = \Pr[X \in A] - \Pr[Y \in A] = \Pr[X \in A,\, X \ne Y] - \Pr[Y \in A,\, X \ne Y] \le \Pr[X \ne Y].$$
-        The outcomes with $X = Y$ cancel, because there $X \in A$ exactly when $Y \in A$. What's left is at most $\Pr[X \in A, X \ne Y] \le \Pr[X \ne Y]$. Swapping the roles of $X$ and $Y$ bounds $Q(A) - P(A)$ the same way, so
-        $$|P(A) - Q(A)| \le \Pr[X \ne Y] \quad \text{for every coupling and every event } A.$$
-        Taking the best $A$ gives $\TV(P, Q) \le \Pr[X \ne Y]$. For two Bernoullis, $A = \{1\}$ gives $$\Pr[X \ne Y] \ge \big|\Pr[X = 1] - \Pr[Y = 1]\big|.$$
-
-        The **maximal coupling** shows the bound can't be improved. With probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, draw one value from the overlap $\min(P, Q)$, normalized, and set both $X$ and $Y$ to it. Otherwise draw $X$ from the normalized excess $(P - Q)^+$ and $Y$ from $(Q - P)^+$. Those two have disjoint supports, so $X \ne Y$ exactly in the second case, and $\Pr[X \ne Y] = \TV(P, Q)$. You can check that $X$ and $Y$ have the right marginals by adding the two cases.`,
-      },
-      {
-        title: "TV is earth-mover distance",
-        body: T`Think of $P$ as a pile of sand on the points of $\Omega$ and $Q$ as the shape you want. Moving one unit of sand from $x$ to $y$ costs $d(x, y)$ for some metric $d$. A **transport plan** says how much sand $\pi(x, y)$ goes from each $x$ to each $y$. Everything at $x$ has to go somewhere, and everything $y$ needs has to come from somewhere, so
-        $$\sum_y \pi(x, y) = P(x), \quad \sum_x \pi(x, y) = Q(y).$$
-        Those are exactly the conditions for $\pi(x, y) = \Pr[X = x, Y = y]$ to be a coupling of $X \sim P$ and $Y \sim Q$, and the cost of the plan is $\sum_{x,y}\pi(x, y)\,d(x, y) = \E[d(X, Y)]$. The **earth-mover distance**, also called the Wasserstein-1 distance, is the cheapest plan,
-        $$W_d(P, Q) = \min_{(X, Y)}\E[d(X, Y)].$$
-        Now charge $1$ for every move, $d(x, y) = \one[x \ne y]$. Then $\E[d(X, Y)] = \Pr[X \ne Y]$, and the coupling inequality and the maximal coupling above give
-        $$W_{\one[x \ne y]} = \min\Pr[X \ne Y] = \TV(P, Q).$$
-        In sand terms, the overlap $\min(P(x), Q(x))$ can stay where it is for free, so the sand that must move is the excess $\sum_x(P(x) - Q(x))^+ = \TV(P, Q)$, and each unit of it costs $1$ wherever it goes.
-
-        The same argument compares TV with earth-mover distance for any metric. If any two distinct points are at least $\delta$ and at most $D$ apart, then $\delta\,\one[x \ne y] \le d(x, y) \le D\,\one[x \ne y]$. Every coupling has $\E[d(X, Y)] \ge \delta\Pr[X \ne Y] \ge \delta\,\TV(P, Q)$, and the maximal coupling has $\E[d(X, Y)] \le D\Pr[X \ne Y] = D\,\TV(P, Q)$. So
-        $$\delta\,\TV(P, Q) \le W_d(P, Q) \le D\,\TV(P, Q).$$
-        For the worked example's pair on the points $0, 1, 2$ of a line, with $d(x, y) = |x - y|$, the excess $\tfrac16$ at $0$ has to reach $2$, so $W_d = 2\cdot\tfrac16 = \tfrac13$ while $\TV = \tfrac16$. The gap can be huge. Point masses at $0$ and at $\eps$ have $\TV = 1$, since one sample tells them apart, but $W_d = \eps$. TV ignores geometry and earth-mover distance measures it.`,
       },
       {
         title: "Why more samples help slowly",
@@ -102,9 +76,7 @@ export default {
       },
       {
         title: "The Fourier view, biases of parities",
-        body: T`Write $\mu$ for a distribution on $\{0,1\}^n$ and $U$ for uniform. Each parity $\chi_S(x) = (-1)^{\sum_{i\in S}x_i}$ is a $\pm1$-valued test, and $|\E_\mu[\chi_S] - \E_U[\chi_S]| = |\hat\mu(S)|$, so $\TV \ge \tfrac12|\hat\mu(S)|$ for every $S \ne \emptyset$. Conversely, by Cauchy–Schwarz and Parseval,
-        $$\|\mu - U\|_1 = 2^n\,\E_x\big[|\mu(x) - 2^{-n}|\big] \le 2^n\sqrt{\E_x\big[(\mu(x) - 2^{-n})^2\big]} = \Big(\sum_{S\ne\emptyset}\hat\mu(S)^2\Big)^{1/2}.$$
-        So "every parity is nearly unbiased" implies "nearly uniform", losing a $2^{n/2}$ factor in the worst case. That loss is why small-bias spaces fool linear tests but not all tests, and why $\eps$ must be below $2^{-n/2}$ for full pseudorandomness.`,
+        body: T`For a distribution $\mu$ on $\{0,1\}^n$, each parity $\chi_S(x) = (-1)^{\sum_{i\in S}x_i}$ is a test, so $\TV(\mu, U) \ge \tfrac12|\hat\mu(S)|$ for every nonempty $S$, where $\hat\mu(S)$ is the parity's bias. In the other direction, Vazirani's XOR lemma gives $\TV(\mu, U) \le \tfrac12\big(\sum_{S \ne \emptyset}\hat\mu(S)^2\big)^{1/2}$, losing up to a factor $2^{n/2}$. The small-bias topic proves it and builds distributions with every bias small.`,
       },
       {
         title: "Slips to watch for",
@@ -176,7 +148,7 @@ export default {
       T`<b>Markov chains.</b> The mixing time is the time until the chain is within TV $\tfrac14$ of stationarity, and couplings bound it.`,
     ],
     refs: [
-      { title: "Markov Chains and Mixing Times", by: "David Levin, Yuval Peres and Elizabeth Wilmer", year: 2017, url: "https://pages.uoregon.edu/dlevin/MARKOV/", note: T`Chapter 4 introduces total variation and coupling, with the proofs given here and their use for mixing times.` },
+      { title: "Markov Chains and Mixing Times", by: "David Levin, Yuval Peres and Elizabeth Wilmer", year: 2017, url: "https://pages.uoregon.edu/dlevin/MARKOV/", note: T`Chapter 4 introduces total variation distance and its uses for Markov chains, with the proofs given here.` },
       { title: "Information Theory, From Coding to Learning", by: "Yury Polyanskiy and Yihong Wu", year: 2025, url: "https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf", note: T`The chapters on $f$-divergences cover total variation, Hellinger and KL, the inequalities between them and how they tensorize.` },
       { title: "A Survey on Distribution Testing", by: "Clément Canonne", year: 2020, url: "https://theoryofcomputing.org/articles/gs009/", note: T`Shows how these distances set the number of samples needed to test properties of distributions.` },
     ],
@@ -238,38 +210,6 @@ export default {
             });
           },
           takeaway: T`TV is subadditive over independent samples, and usually far below $n\cdot\TV$.`,
-        },
-      ],
-    },
-
-    {
-      id: "coupling",
-      title: "The best coupling",
-      level: 1,
-      gen: (r) => r.pick([[0.3, 0.5], [0.1, 0.4], [0.25, 0.75]].map(([a, b]) => ({ a, b }))),
-      prompt: (p) => T`$X \sim \Ber(${p.a})$ and $Y \sim \Ber(${p.b})$ can be jointly distributed however you like. What is the smallest possible $\Pr[X \ne Y]$?`,
-      answer: { type: "number", tol: 0.002, value: (p) => p.b - p.a, traps: [{ value: (p) => p.a * (1 - p.b) + p.b * (1 - p.a), say: "That's for independent X and Y. You may correlate them." }] },
-      hints: [
-        (p) => T`Try a shared source of randomness. Draw $U$ uniform on $[0,1]$ and set $X = \one[U < ${p.a}]$ and $Y = \one[U < ${p.b}]$.`,
-        (p) => T`With that coupling, $X \ne Y$ exactly when $${p.a} \le U < ${p.b}$. No coupling can do better than $|\Pr[X = 1] - \Pr[Y = 1]|$.`,
-      ],
-      solution: (p) => T`With a shared uniform $U$, $X \ne Y$ exactly when $${p.a} \le U < ${p.b}$, which has probability $${N(p.b - p.a, 3)}$. No coupling does better, by the coupling inequality with $A = \{1\}$, proved in the explainer, which gives $\Pr[X \ne Y] \ge |\Pr[X = 1] - \Pr[Y = 1]| = ${N(p.b - p.a, 3)}$. In general $\min\Pr[X \ne Y] = \TV(P, Q)$, and the optimal coupling agrees on the overlap $\min(P(x), Q(x))$.`,
-      takeaway: "TV is the smallest disagreement probability over all couplings.",
-      followups: [
-        {
-          id: "coupling-poisson",
-          title: "Coupling a coin with a Poisson",
-          teaser: "The coupling behind the Poisson approximation.",
-          level: 2,
-          gen: (r, p) => ({ ...p, q: r.pick([0.1, 0.05]) }),
-          prompt: (p) => T`What is $\TV(\Ber(${p.q}), \Poi(${p.q}))$? Le Cam's bound for sums of Bernoullis comes from adding these up.`,
-          answer: { type: "number", approx: true, tol: 0.01, value: (p) => p.q * (1 - Math.exp(-p.q)) },
-          hints: [
-            T`Compare the two pmfs at $0$, at $1$, and on $\{2, 3, \dots\}$.`,
-            T`TV is the total amount by which one pmf exceeds the other. The Bernoulli exceeds the Poisson only at $1$, by $p - pe^{-p}$.`,
-          ],
-          solution: (p) => T`At $0$ the values are $1 - p$ and $e^{-p}$, and the Poisson is larger by $e^{-p} - 1 + p$. At $1$ they are $p$ and $pe^{-p}$, and the Bernoulli is larger by $p(1 - e^{-p})$. Beyond that the Poisson has $1 - e^{-p} - pe^{-p}$ and the Bernoulli $0$. The total excess of the Bernoulli is $p(1 - e^{-p}) = ${N(p.q * (1 - Math.exp(-p.q)), 3)} \le p^2$. Couple each $\Ber(p_i)$ with a $\Poi(p_i)$ so that they disagree with probability at most $p_i^2$. Then the sums disagree with probability at most $\sum_i p_i^2$, which is Le Cam's theorem.`,
-          takeaway: T`Couple coordinate by coordinate, then union bound, to get $\TV(\sum\Ber(p_i), \Poi(\sum p_i)) \le \sum p_i^2$.`,
         },
       ],
     },

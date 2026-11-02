@@ -1,10 +1,10 @@
 // Upper tail of Bin(n, p) against the bounds people use for it, on a log scale.
 // Plotted as log10 values on a linear axis so tails like 10^-200 don't underflow.
 
-import { chart } from "../plot.js?v=b72e1a2f49b1";
-import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
-import { binomLogPmf, klBern, normalTail } from "../num.js?v=b72e1a2f49b1";
-import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b064fa0ac4af";
+import { controls, stats } from "../widgets.js?v=b064fa0ac4af";
+import { binomLogPmf, klBern, normalTail } from "../num.js?v=b064fa0ac4af";
+import { fmt } from "../format.js?v=b064fa0ac4af";
 
 const L10 = Math.LN10;
 const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };

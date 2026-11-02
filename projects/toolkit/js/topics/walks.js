@@ -1,9 +1,9 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
-import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
-import { chart } from "../plot.js?v=b72e1a2f49b1";
-import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
-import { controls, stats, div, animate } from "../widgets.js?v=b72e1a2f49b1";
-import { GRAPHS, drawGraph } from "../viz/graphs.js?v=b72e1a2f49b1";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=b064fa0ac4af";
+import { fmtTex as N, fmt } from "../format.js?v=b064fa0ac4af";
+import { chart } from "../plot.js?v=b064fa0ac4af";
+import { curves, pairedBars } from "../viz/pics.js?v=b064fa0ac4af";
+import { controls, stats, div, animate } from "../widgets.js?v=b064fa0ac4af";
+import { GRAPHS, drawGraph } from "../viz/graphs.js?v=b064fa0ac4af";
 
 const T = String.raw;
 
@@ -34,7 +34,7 @@ export default {
   short: "Random walks",
   area: "graph",
   blurb: "Stationary distributions from degrees, hitting and cover times, and the electrical-network trick.",
-  seeAlso: ["spectral", "martingales", "bins"],
+  seeAlso: ["couplings", "spectral", "martingales", "bins"],
   learn: {
     intro: T`A simple random walk on a graph moves from the current vertex to a uniformly random neighbour. On a connected graph it settles into a **stationary distribution** that depends only on degrees, $\pi(v) = \frac{d(v)}{2m}$, where $d(v)$ is the degree of $v$ and $m$ is the number of edges. On a path of three vertices, the walk spends half its time in the middle and a quarter at each end. Many questions then have one-line answers. The expected time to return to $v$ is $1/\pi(v) = 2m/d(v)$, and in the long run each edge is crossed in each direction a $\frac1{2m}$ fraction of the time.
 
