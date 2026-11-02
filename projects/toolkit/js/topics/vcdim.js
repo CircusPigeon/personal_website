@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=7dcd7f56ba16";
-import { controls, stats, div } from "../widgets.js?v=7dcd7f56ba16";
+import { fmtTex as N } from "../format.js?v=3e6dbe0901f7";
+import { controls, stats, div } from "../widgets.js?v=3e6dbe0901f7";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -88,6 +88,33 @@ export default {
         body: T`A neat form of the proof is Pajor's lemma, which says that a family of subsets of $S$ shatters at least as many sets as it has members. Since all shattered sets have size at most $d$, there are at most $\sum_{i\le d}\binom ni$ of them, and that's the bound.
 
         The lemma is by induction on $n$. Pick a point $x$. Split the family into the sets containing $x$, called $\mathcal F_1$, and those without it, called $\mathcal F_0$, and view each as a family on the other $n - 1$ points. By induction, each shatters at least as many sets as it has members. A set shattered by only one of them is still shattered by the whole family. A set $T$ shattered by both gives two sets shattered by the whole family, $T$ and $T \cup \{x\}$. So the counts add, and the family shatters at least $|\mathcal F_0| + |\mathcal F_1|$ sets.`,
+      },
+      {
+        title: T`Why a small random sample is an $\epsilon$-net`,
+        body: T`Call a range heavy if it contains at least an $\epsilon$ fraction of the points. You want a sample that hits every heavy range, and the theorem takes three steps to build up.
+
+        <b>Finitely many ranges.</b> A sample of $s$ independent points misses one heavy range with probability at most $(1 - \epsilon)^s \le e^{-\epsilon s}$. With $m$ ranges, a union bound gives failure probability at most $me^{-\epsilon s}$, so $s = \frac1\epsilon\ln\frac m\delta$ points suffice.
+
+        <b>Infinitely many ranges, but few patterns.</b> There are infinitely many disks, but on $n$ points they only cut out distinct subsets, and Sauer–Shelah says there are at most about $n^d$ of those. Using that count as $m$ gives $s = \frac1\epsilon\big(d\ln n + \ln\frac1\delta\big)$. That's already small, but it still grows with $n$.
+
+        <b>Double sampling removes $n$.</b> Draw a second sample $T$ of the same size. If some heavy range misses the first sample $S$, that range very likely gets at least $\frac{\epsilon s}{2}$ points of $T$, by Chebyshev once $\epsilon s \ge 8$. So it's enough to bound the chance that some range has no point of $S$ but at least $\frac{\epsilon s}{2}$ points of $T$.
+
+        Now look only at the $2s$ points of $S \cup T$, and think of the split into $S$ and $T$ as random. The ranges cut out at most $\big(\frac{2es}{d}\big)^d$ patterns on these points. For one pattern with $k \ge \frac{\epsilon s}{2}$ points, a random split puts all $k$ of them in $T$ with probability at most $2^{-k}$. A union bound over the patterns gives failure probability at most $2\big(\frac{2es}{d}\big)^d2^{-\epsilon s/2}$, which is small once $s$ is a large multiple of $\frac d\epsilon\log\frac d\epsilon$. The points outside the two samples never entered the count, and that's why $n$ disappears.
+
+        Replacing the last step with a Chernoff bound gives $\epsilon$-approximations. Those are samples where every range's share of the sample is within $\epsilon$ of its true share, and they need about $\frac1{\epsilon^2}\big(d + \log\frac1\delta\big)$ points, up to constants.`,
+      },
+      {
+        title: T`Worked example, a net for rectangles`,
+        body: T`Take axis-aligned rectangles, with $d = 4$, and aim for $\epsilon = 1\%$ on any number of points.
+
+        <ul>
+          <li>The Chebyshev step needs $\epsilon s \ge 8$, so $s \ge 800$.</li>
+          <li>Try $s = 15000$. On the $30000$ points of the two samples, rectangles cut out at most $\big(\frac{2e\cdot15000}{4}\big)^4 \approx 20400^4 \approx 1.7\times10^{17}$ patterns.</li>
+          <li>A pattern with at least $\frac{\epsilon s}{2} = 75$ points lands entirely in $T$ with probability at most $2^{-75} \approx 2.6\times10^{-23}$.</li>
+          <li>So the sample fails with probability at most $2\cdot1.7\times10^{17}\cdot2.6\times10^{-23} \approx 10^{-5}$.</li>
+        </ul>
+
+        So $15000$ random points hit every rectangle holding $1\%$ of the data, whether there are a million points or a trillion. The constants in this proof are loose, and sharper analyses need fewer points, but the shape $\frac d\epsilon\log\frac1\epsilon$ is right. Halving to $s = 7500$ makes this bound useless, because $2^{-37.5}$ no longer beats the number of patterns.`,
       },
       {
         title: "Crossing lemma and incidences",
@@ -387,6 +414,82 @@ export default {
       solution: () => T`The bound says $n^3 \lesssim |P|^{2/3}n^{4/3}$, so $|P|^{2/3} \gtrsim n^{5/3}$ and $|P| \gtrsim n^{5/2}$. Since $|P| = |A + A|\cdot|A\cdot A|$, the larger of the two is at least $n^{5/4}$. (The other terms in Szemerédi–Trotter only matter when $|P|$ is already larger.) So an arithmetic statement falls to a geometric one, by choosing the right points and lines. The conjecture is that the exponent can be pushed up to nearly $2$.`,
       takeaway: "Elekes's argument turns sums and products into a point-line incidence problem, which gives exponent 5/4.",
       check: () => { const n = 1e6, I = n ** 3, L = n ** 2, P = (I / L ** (2 / 3)) ** 1.5; return { value: Math.log(Math.sqrt(P)) / Math.log(n), tol: 1e-6 }; },
+    },
+
+    {
+      id: "netcount",
+      title: "A hitting set by flipping coins",
+      level: 2,
+      prompt: () => T`A million points lie in the plane, and you want a small set of them that hits every disk containing at least $1\%$ of the points. Two disks that contain the same points count as the same range, and disks have VC dimension $3$. Count the ranges with Sauer–Shelah and take a union bound over them. How many random sample points make the failure probability at most $1\%$?`,
+      answer: {
+        type: "number", approx: true,
+        value: () => Math.log(sauer(1e6, 3) / 0.01) / 0.01,
+        traps: [{ value: () => Math.log(1e6 / 0.01) / 0.01, say: T`That counts one range per point. Disks can cut out about $\frac{n^3}{6}$ different subsets of $n$ points.` }],
+      },
+      hints: [
+        T`A sample of $s$ points misses one heavy range with probability at most $(1 - 0.01)^s \le e^{-0.01s}$.`,
+        T`Sauer–Shelah allows at most about $\binom n3 \approx \frac{n^3}{6} \approx 1.7\times10^{17}$ ranges. Solve $1.7\times10^{17}\cdot e^{-0.01s} \le 0.01$.`,
+      ],
+      solution: () => T`You need $s \ge 100\ln\big(1.7\times10^{19}\big) \approx 100\cdot44.3 \approx 4430$. The sample hits every heavy disk, so it's a hitting set of about $4400$ points, found by flipping coins and with no search at all. The logarithm of the number of ranges is $3\ln n$ plus a constant, which is why this bound still depends on $n$.`,
+      takeaway: T`Sauer–Shelah turns infinitely many ranges into about $n^d$ patterns, so a union bound needs $\frac1\epsilon\big(d\ln n + \ln\frac1\delta\big)$ samples.`,
+      check: () => ({ value: Math.log(sauer(1e6, 3) / 0.01) / -Math.log(0.99), tol: 0.02 }),
+      followups: [
+        {
+          id: "netcountbig",
+          title: "A million times more points",
+          teaser: "How does the bound grow with n?",
+          level: 2,
+          prompt: () => T`Now there are $10^{12}$ points instead of $10^6$, with everything else the same. How many sample points does the same union bound ask for?`,
+          answer: { type: "number", approx: true, value: () => Math.log(sauer(1e12, 3) / 0.01) / 0.01 },
+          hints: [T`Multiplying $n$ by $10^6$ adds $3\ln10^6 \approx 41.4$ to the logarithm of the number of ranges.`],
+          solution: () => T`The logarithm grows from about $44.3$ to about $85.7$, so the sample grows to about $8570$ points. That's slow growth, but it never stops. Double sampling gives a bound that doesn't grow with $n$ at all. Its constants are worse, so it only wins at astronomical sizes, but sharper analyses keep the independence from $n$ with much better constants.`,
+          takeaway: T`A union bound over patterns grows like $\log n$, and double sampling removes even that.`,
+          check: () => ({ value: Math.log(sauer(1e12, 3) / 0.01) / -Math.log(0.99), tol: 0.02 }),
+        },
+      ],
+    },
+
+    {
+      id: "convexnet",
+      title: "A smallest net for halfplanes",
+      level: 3,
+      prompt: () => T`$10^6$ points are in convex position, as the vertices of a convex polygon. What is the size of the smallest set of these points that hits every halfplane containing at least $1\%$ of them?`,
+      answer: {
+        type: "number", int: true,
+        value: () => 100,
+        traps: [
+          { value: () => 519, say: "That's about how many random points it takes on average. A careful choice does better." },
+          { value: () => 4426, say: "That's the union bound for a random sample. Here you can choose the points." },
+        ],
+      },
+      hints: [
+        T`Where can a line cut a convex polygon? Look at which vertices end up on one side.`,
+        T`A halfplane contains a run of consecutive vertices around the polygon, and any run can be cut off this way. So you need to hit every run of $10^4$ consecutive vertices.`,
+      ],
+      solution: () => T`Pick every $10^4$-th vertex around the polygon. Every run of $10^4$ consecutive vertices contains one, so $100$ points suffice. Fewer can't work. With $99$ points, some two chosen vertices that are next to each other around the polygon are more than $10^4$ apart, and the run strictly between them is a heavy halfplane that's missed. So the answer is $\frac1\epsilon = 100$, with no logarithm. Matoušek, Seidel and Welzl showed that halfplanes and disks always have $\epsilon$-nets of size $O(\frac1\epsilon)$. The $\log\frac1\epsilon$ in the general theorem is still needed for some families of VC dimension $2$ (Komlós, Pach and Woeginger).`,
+      takeaway: T`In convex position, halfplanes cut out runs of consecutive vertices, so every $\frac1\epsilon$-th vertex is an $\epsilon$-net.`,
+      check: () => {
+        const n = 1000, L = 10;
+        // Greedy hitting set for all cyclic windows of length L, and a check that n/L - 1 points always miss one.
+        const hits = []; for (let i = L - 1; i < n; i += L) hits.push(i);
+        const ok = (pts) => { const set = new Set(pts); for (let s = 0; s < n; s++) { let hit = false; for (let k = 0; k < L && !hit; k++) if (set.has((s + k) % n)) hit = true; if (!hit) return false; } return true; };
+        if (!ok(hits) || ok(hits.slice(1))) return { value: -1, tol: 0 };
+        return { value: (hits.length * 1e6) / n / (1e6 / n), tol: 1e-9 };
+      },
+      followups: [
+        {
+          id: "randomnet",
+          title: "What a random sample pays",
+          teaser: "Random points need more than 100.",
+          level: 2,
+          prompt: () => T`Split the same polygon into $100$ runs of $10^4$ consecutive vertices, each a heavy halfplane. You pick vertices uniformly at random, one at a time. On average, how many picks does it take until every one of the $100$ runs has been hit?`,
+          answer: { type: "number", approx: true, value: () => { let h = 0; for (let k = 1; k <= 100; k++) h += 1 / k; return 100 * h; }, traps: [{ value: () => 100, say: "That's the best possible chosen set. Random picks hit some runs twice before others once." }] },
+          hints: [T`Each pick lands in a uniformly random run. That's the coupon collector problem with $100$ coupons.`],
+          solution: () => T`The expected number is $100H_{100} \approx 100(\ln100 + 0.58) \approx 519$. So random sampling pays an extra factor of about $\ln\frac1\epsilon$ just to hit $\frac1\epsilon$ disjoint heavy ranges, even though $100$ chosen points suffice. For random samples the logarithm can't be avoided, and that's the $\log\frac1\epsilon$ in the theorem.`,
+          takeaway: T`Disjoint heavy ranges make a random sample a coupon collector, so it needs about $\frac1\epsilon\ln\frac1\epsilon$ points.`,
+          check: (p, r) => { let tot = 0; const m = 20000; for (let t = 0; t < m; t++) { const seen = new Uint8Array(100); let c = 0, k = 0; while (c < 100) { const x = Math.floor(r() * 100); k++; if (!seen[x]) { seen[x] = 1; c++; } } tot += k; } return { value: tot / m, tol: 0.02 }; },
+        },
+      ],
     },
   ],
 };

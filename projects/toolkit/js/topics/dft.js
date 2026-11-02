@@ -1,6 +1,6 @@
-import { fmt } from "../format.js?v=7dcd7f56ba16";
-import { chart } from "../plot.js?v=7dcd7f56ba16";
-import { controls, stats, div } from "../widgets.js?v=7dcd7f56ba16";
+import { fmt } from "../format.js?v=3e6dbe0901f7";
+import { chart } from "../plot.js?v=3e6dbe0901f7";
+import { controls, stats, div } from "../widgets.js?v=3e6dbe0901f7";
 
 const T = String.raw;
 
