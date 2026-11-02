@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=69f47122a36d";
-import { stats } from "../widgets.js?v=69f47122a36d";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=b72e1a2f49b1";
+import { stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -35,13 +35,13 @@ export default {
   blurb: "Sums of independent bounded variables have exponentially small tails. How small, and which form of the bound to reach for.",
   seeAlso: ["chebyshev", "bins", "martingales", "info"],
   learn: {
-    intro: T`Let $X = X_1 + \dots + X_n$ be a sum of **independent** random variables with each $X_i \in [0,1]$, and write $\mu = \E[X]$. Chebyshev only knows the variance, so its tails decay like $1/t^2$. Independence gives far more. The chance that $X$ lands $t$ above its mean falls off like $e^{-2t^2/n}$, and in multiplicative terms like $e^{-\delta^2 \mu/3}$.
+    intro: T`Let $X = X_1 + \dots + X_n$ be a sum of **independent** random variables with each $X_i \in [0,1]$, and write $\mu = \E[X]$. Chebyshev only knows the variance, so its tails decay like $1/t^2$. Independence gives far more. The chance that $X$ lands $t$ above its mean falls off like $e^{-2t^2/n}$. The chance that it exceeds its mean by a factor $1 + \delta$, for $0 < \delta \le 1$, falls off like $e^{-\delta^2 \mu/3}$. For example, $1000$ fair coins land $100$ heads above their mean with probability at most $e^{-2\cdot100^2/1000} = e^{-20}$, which is the factor $1.2$ above the mean of $500$.
 
     This is the inequality behind amplification, sampling, load balancing, randomized rounding, and nearly every "union bound over polynomially many bad events". The skill worth having is knowing which of its several forms fits the situation, and how loose each one is.`,
     facts: [
       { name: "Hoeffding (additive)", tex: T`$$\Pr[X - \mu \ge t] \le e^{-2t^2/n}, \qquad \Pr[X - \mu \le -t] \le e^{-2t^2/n}$$`, when: T`For $X_i \in [a_i, b_i]$ the exponent is $2t^2/\sum_i (b_i-a_i)^2$. Only the ranges matter, not the variances.` },
       { name: "Chernoff (multiplicative)", tex: T`$$\Pr[X \ge (1+\delta)\mu] \le \left(\frac{e^{\delta}}{(1+\delta)^{1+\delta}}\right)^{\mu} \le e^{-\delta^2\mu/(2+\delta)}$$`, when: T`For $0 < \delta \le 1$ this gives the familiar $e^{-\delta^2\mu/3}$. The lower tail is $\Pr[X \le (1-\delta)\mu] \le e^{-\delta^2\mu/2}$.` },
-      { name: "Chernoff (relative entropy)", tex: T`$$\Pr[X \ge qn] \le e^{-n\,\KL(q\,\|\,p)}, \qquad \KL(q\|p) = q\ln\tfrac{q}{p} + (1-q)\ln\tfrac{1-q}{1-p}$$`, when: T`For $X \sim \Bin(n,p)$ and $q > p$. This has the exact exponent. Pinsker's inequality $\KL(q\|p) \ge 2(q-p)^2$ turns it into Hoeffding.` },
+      { name: "Chernoff (relative entropy)", tex: T`$$\Pr[X \ge qn] \le e^{-n\,\KL(q\,\|\,p)}, \qquad \KL(q\|p) = q\ln\tfrac{q}{p} + (1-q)\ln\tfrac{1-q}{1-p}$$`, when: T`For $X \sim \Bin(n,p)$, the number of heads in $n$ flips that each land heads with probability $p$, and for $q > p$. This has the exact exponent. Pinsker's inequality $\KL(q\|p) \ge 2(q-p)^2$ turns it into Hoeffding.` },
       { name: "Far above a small mean", tex: T`$$\Pr[X \ge R] \le e^{-\mu}\left(\frac{e\mu}{R}\right)^{R}, \qquad \Pr[X \ge R] \le 2^{-R} \text{ for } R \ge 6\mu$$`, when: T`The same bound as the multiplicative one with $R = (1+\delta)\mu$. Use it when $\mu$ is small and the deviation is many times $\mu$.` },
     ],
     sections: [
@@ -79,8 +79,8 @@ export default {
           <li><b>Additive error over $n$ terms</b>, such as estimating a fraction to $\pm\eps$. Use Hoeffding, $2e^{-2\eps^2 n}$.</li>
           <li><b>Multiplicative error around a known mean.</b> Use $e^{-\delta^2\mu/3}$, which is valid for $\delta \le 1$.</li>
           <li><b>Small mean, large multiple</b>, as in balls and bins or rare events. Use $(e\mu/R)^R e^{-\mu}$. The form $e^{-\delta^2\mu/3}$ is <i>false</i> for large $\delta$, where the true decay is $e^{-\Theta(\mu\,\delta\log\delta)}$.</li>
-          <li><b>Variance much smaller than the range.</b> Use Bernstein, $\exp\!\big(-\tfrac{t^2}{2(\sigma^2 + Mt/3)}\big)$ where $|X_i - \E[X_i]| \le M$.</li>
-          <li><b>Not independent.</b> Negatively associated variables (such as bin loads) still satisfy Chernoff. Martingales with bounded differences get Azuma. $k$-wise independence only gets moment bounds.</li>
+          <li><b>Variance much smaller than the range.</b> Use Bernstein, $\exp\!\big(-\tfrac{t^2}{2(\sigma^2 + Mt/3)}\big)$ where $\sigma^2 = \Var[X]$ and $|X_i - \E[X_i]| \le M$.</li>
+          <li><b>Not independent.</b> Negatively associated variables (such as bin loads) still satisfy Chernoff. Martingales with bounded differences get Azuma. $k$-wise independence, where any $k$ of the variables are independent, only gets moment bounds.</li>
         </ul>`,
       },
       {
@@ -111,6 +111,11 @@ export default {
       T`<b>Load balancing.</b> With $n$ jobs on $n/\log n$ machines, the busiest machine has $O(\log n)$ jobs with high probability.`,
       T`<b>Randomized rounding.</b> Raghavan and Thompson route with congestion $O(\log n/\log\log n)$ times the LP optimum.`,
       T`<b>Learning theory.</b> A finite hypothesis class $H$ needs $O\big((\log|H| + \log\frac1\delta)/\eps^2\big)$ samples, by Hoeffding for each hypothesis and a union bound.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 4 derives the Chernoff bounds step by step and applies them to sampling, routing and set balancing.` },
+      { title: "Concentration of Measure for the Analysis of Randomized Algorithms", by: "Devdatt Dubhashi and Alessandro Panconesi", year: 2009, note: T`Chapter 1 gives every common form of the bound, and later chapters cover dependent variables.` },
+      { title: "High-Dimensional Probability", by: "Roman Vershynin", year: 2018, url: "https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.pdf", note: T`Chapter 2 treats Hoeffding, Chernoff and Bernstein through sub-Gaussian and sub-exponential tails.` },
     ],
   },
 

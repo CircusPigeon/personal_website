@@ -1,9 +1,9 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats, div, animate } from "../widgets.js?v=69f47122a36d";
-import { GRAPHS, drawGraph } from "../viz/graphs.js?v=69f47122a36d";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats, div, animate } from "../widgets.js?v=b72e1a2f49b1";
+import { GRAPHS, drawGraph } from "../viz/graphs.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -36,14 +36,16 @@ export default {
   blurb: "Stationary distributions from degrees, hitting and cover times, and the electrical-network trick.",
   seeAlso: ["spectral", "martingales", "bins"],
   learn: {
-    intro: T`A simple random walk on a graph moves from the current vertex to a uniformly random neighbour. On a connected graph it settles into a **stationary distribution** that depends only on degrees, $\pi(v) = \frac{d(v)}{2m}$. Many questions then have one-line answers. The expected time to return to $v$ is $1/\pi(v) = 2m/d(v)$, and in the long run each edge is crossed in each direction a $\frac1{2m}$ fraction of the time.
+    intro: T`A simple random walk on a graph moves from the current vertex to a uniformly random neighbour. On a connected graph it settles into a **stationary distribution** that depends only on degrees, $\pi(v) = \frac{d(v)}{2m}$, where $d(v)$ is the degree of $v$ and $m$ is the number of edges. On a path of three vertices, the walk spends half its time in the middle and a quarter at each end. Many questions then have one-line answers. The expected time to return to $v$ is $1/\pi(v) = 2m/d(v)$, and in the long run each edge is crossed in each direction a $\frac1{2m}$ fraction of the time.
 
-    Hitting and cover times take more work, and the slickest tool is an analogy with **electrical networks**. Put a $1\,\Omega$ resistor on each edge. Then the commute time between $u$ and $v$ (go from $u$ to $v$ and back) is exactly $2m\cdot R_{\text{eff}}(u,v)$. Effective resistance is easy to compute on trees, paths and symmetric graphs.`,
+    Hitting and cover times take more work, and the slickest tool is an analogy with **electrical networks**. Put a $1\,\Omega$ resistor on each edge. The **effective resistance** $R_{\text{eff}}(u,v)$ is the resistance you'd measure between $u$ and $v$. Resistances in series add, and resistances $R_1$ and $R_2$ in parallel combine to $\frac{1}{1/R_1 + 1/R_2}$. For example, two vertices joined by two separate paths of length $2$ have $R_{\text{eff}} = 1$.
+
+    Write $T_v$ for the first time the walk reaches $v$, and $\E_u[\cdot]$ for an expectation when the walk starts at $u$. Then the commute time between $u$ and $v$, the expected time to go from $u$ to $v$ and back, is exactly $\E_u[T_v] + \E_v[T_u] = 2m\cdot R_{\text{eff}}(u,v)$. Effective resistance is easy to compute on trees, paths and symmetric graphs.`,
     facts: [
       { name: "Stationary distribution", tex: T`$$\pi(v) = \frac{d(v)}{2m}$$`, when: T`It is unique on a connected graph. Convergence to it needs the graph to be non-bipartite (or the walk to be lazy), but time averages converge regardless.` },
-      { name: "Return time", tex: T`$$\E_v[\text{time to return to } v] = \frac{1}{\pi(v)} = \frac{2m}{d(v)}$$`, when: "This is Kac's formula, and it holds for any irreducible Markov chain." },
+      { name: "Return time", tex: T`$$\E_v[\text{time to return to } v] = \frac{1}{\pi(v)} = \frac{2m}{d(v)}$$`, when: "This is Kac's formula, and it holds for any irreducible Markov chain, meaning one that can get from every state to every other." },
       { name: "Commute time", tex: T`$$\E_u[T_v] + \E_v[T_u] = 2m\, R_{\text{eff}}(u, v)$$`, when: T`For adjacent $u, v$, $R_{\text{eff}} \le 1$, so the commute time is at most $2m$. In a tree, $R_{\text{eff}}$ is the path length.` },
-      { name: "Cover time", tex: T`$$C(G) \le 2m(n-1), \qquad C(K_n) \approx n\ln n, \qquad C(C_n) = \tfrac{n(n-1)}{2}, \qquad C(\text{lollipop}) = \Theta(n^3)$$`, when: T`The general bound walks along a spanning tree, and each tree edge costs a commute time of at most $2m$.` },
+      { name: "Cover time", tex: T`$$C(G) \le 2m(n-1), \qquad C(K_n) \approx n\ln n, \qquad C(C_n) = \tfrac{n(n-1)}{2}, \qquad C(\text{lollipop}) = \Theta(n^3)$$`, when: T`$C(G)$ is the expected time to visit every vertex, from the worst start. $K_n$ is the complete graph, $C_n$ the cycle, and the lollipop is a clique on $\frac n2$ vertices with a path of $\frac n2$ vertices attached. The general bound walks along a spanning tree, and each tree edge costs a commute time of at most $2m$.` },
       { name: "Hitting on a path", tex: T`$$\E_0[T_n] = n^2 \text{ on the path } 0, 1, \dots, n$$`, when: T`Walks are diffusive, so distance $d$ takes about $d^2$ steps.` },
     ],
     sections: [
@@ -166,6 +168,11 @@ export default {
       T`<b>Randomized 2-SAT.</b> Flipping a variable of an unsatisfied clause is a walk on a path toward a satisfying assignment, taking $O(n^2)$ steps.`,
       T`<b>MCMC and sampling.</b> Random walks sample vertices proportionally to degree, and Metropolis–Hastings reweights to any target.`,
       T`<b>PageRank</b> is the stationary distribution of a walk with random restarts.`,
+    ],
+    refs: [
+      { title: "Markov Chains and Mixing Times", by: "David Levin, Yuval Peres and Elizabeth Wilmer", year: 2017, url: "https://pages.uoregon.edu/dlevin/MARKOV/", note: T`Chapters 9 and 10 cover random walks on networks, effective resistance and hitting times, and chapter 11 covers cover times.` },
+      { title: "Random Walks and Electric Networks", by: "Peter Doyle and J. Laurie Snell", year: 1984, url: "https://arxiv.org/abs/math/0001057", note: T`A gentle book-length explanation of the electrical picture, ending with Pólya's theorem.` },
+      { title: "Random Walks on Graphs, a Survey", by: "László Lovász", year: 1993, note: T`Short and dense, with hitting, commute and cover times and their spectral side.` },
     ],
   },
 

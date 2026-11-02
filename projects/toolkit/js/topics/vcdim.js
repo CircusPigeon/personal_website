@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -54,19 +54,22 @@ export default {
   name: "VC dimension and incidences",
   short: "VC & incidences",
   area: "geom",
-  blurb: "How simple shapes limit what they can cut out, why small samples suffice, and how the crossing lemma bounds point-line incidences.",
-  seeAlso: ["compgeom", "mwu", "linearity"],
+  blurb: "How simple shapes limit which subsets they can cut out, and how the crossing lemma bounds point-line incidences.",
+  seeAlso: ["epsnets", "compgeom", "linearity"],
   learn: {
     intro: T`Geometry limits combinatorics, and this topic is about two ways of measuring that.
 
-    The **VC dimension** of a family of sets is the size of the largest point set it can **shatter**, meaning that the family cuts out every one of its subsets. It's a single number that measures complexity. If it's $d$, then **Sauer–Shelah** says the family cuts out only $O(n^d)$ subsets of any $n$ points, far fewer than $2^n$. So a union bound over the family works, and a random sample of size depending only on $d$ and the accuracy represents every set in the family at once. That's the basis of $\epsilon$-nets in geometry and of PAC learning.
+    Take a family $\mathcal F$ of sets, such as all disks in the plane, and a finite set $S$ of points. Each set $F$ in the family **cuts out** the subset $S \cap F$. The family **shatters** $S$ if it cuts out every subset of $S$. For example, intervals on a line shatter any two points $a < b$. The interval $[a, b]$ cuts out both, a short interval around one point cuts out just that point, and an interval far away cuts out neither. Intervals can't shatter three points $a < b < c$, because an interval containing $a$ and $c$ also contains $b$.
 
-    **Incidences** ask how many times $n$ points can lie on $m$ lines. Two points determine a line, which already limits the count, but the plane gives more. The **crossing lemma** says that a graph with many edges must have many crossings, with a one-line proof from Euler's formula and random sampling. **Szemerédi–Trotter** follows from it in a few lines, and bounds incidences by $O(n^{2/3}m^{2/3} + n + m)$.`,
+    The **VC dimension** of the family, written $\mathrm{VC}(\mathcal F)$, is the size of the largest set it shatters. So intervals have VC dimension $2$. It's one number that measures how complicated the sets are, and it controls how many subsets they can cut out. **Sauer–Shelah** says that a family of VC dimension $d$ cuts out at most $\sum_{i \le d}\binom ni$ subsets of any $n$ points. That's about $n^d$, far fewer than all $2^n$, and it lets a union bound run over infinitely many sets. The $\epsilon$-nets topic builds random sampling on it.
+
+    **Incidences** count how often points lie on lines. For a set $P$ of points and a set $L$ of lines, $I(P, L)$ is the number of pairs $(p, \ell)$ with the point $p$ on the line $\ell$. For example, take a $3 \times 3$ grid of points with its $3$ rows, $3$ columns and $2$ diagonals as the lines. Each line holds $3$ points, so $I(P, L) = 8 \cdot 3 = 24$. Two points determine a line, which already limits the count, but the plane gives more.
+
+    The tool is the **crossing number** $\operatorname{cr}(G)$ of a graph $G$, the fewest edge crossings in any drawing of $G$ in the plane. Planar graphs are the ones with $\operatorname{cr}(G) = 0$, and the complete graph on five vertices has crossing number $1$. The **crossing lemma** says that a graph with many edges must have many crossings, with a short proof from Euler's formula and random sampling. **Szemerédi–Trotter** follows from it in a few lines and bounds incidences by $O\big(|P|^{2/3}|L|^{2/3} + |P| + |L|\big)$.`,
     facts: [
       { name: "VC dimension", tex: T`$$\begin{gathered} \mathrm{VC}(\mathcal F) = \max\{|S| : \mathcal F \text{ shatters } S\} \\ \text{shatters} \iff \text{every } T \subseteq S \text{ is } S \cap F \text{ for some } F \end{gathered}$$`, when: "A lower bound needs one set that gets shattered. An upper bound must rule out every set of the next size." },
       { name: "Sauer–Shelah", tex: T`$$\begin{gathered} \#\{S \cap F : F \in \mathcal F\} \\ \le \sum_{i \le d}\binom ni \le \Big(\frac{en}{d}\Big)^d \end{gathered}$$`, when: T`For any set $S$ of $n$ points and VC dimension $d$. It's a polynomial in $n$, which is what makes a union bound work.` },
       { name: "Halfspaces and Radon", tex: T`$$\mathrm{VC}(\text{halfspaces in } \R^d) = d + 1$$`, when: T`Radon's theorem says any $d + 2$ points in $\R^d$ split into two parts with intersecting convex hulls, and no halfspace can separate those parts.` },
-      { name: T`$\epsilon$-nets`, tex: T`$$\begin{gathered} \text{sample size } O\Big(\frac d\epsilon\log\frac1\epsilon\Big) \\ \implies \text{it hits every range of measure} \ge \epsilon \end{gathered}$$`, when: "Haussler and Welzl. The size doesn't depend on the number of points. It's the combinatorial core of geometric set cover and of learning from samples." },
       { name: "Crossing lemma", tex: T`$$\operatorname{cr}(G) = \Omega\Big(\frac{m^3}{n^2}\Big) \quad \text{for } m \ge 4n$$`, when: T`For any drawing of a graph with $n$ vertices and $m$ edges in the plane. Compare it with Euler's bound of about $m - 3n$.` },
       { name: "Szemerédi–Trotter", tex: T`$$I(P, L) = O\big(|P|^{2/3}|L|^{2/3} + |P| + |L|\big)$$`, when: "Incidences between points and lines in the plane. A grid of points and a suitable family of lines shows that it's tight." },
     ],
@@ -85,40 +88,13 @@ export default {
       },
       {
         title: "Why Sauer–Shelah holds",
-        body: T`A neat form of the proof is Pajor's lemma, which says that a family of subsets of $S$ shatters at least as many sets as it has members. Since all shattered sets have size at most $d$, there are at most $\sum_{i\le d}\binom ni$ of them, and that's the bound.
+        body: T`A neat form of the proof is Pajor's lemma, which says that a family of subsets of $S$ shatters at least as many sets as it has members. For example, the family $\{\emptyset, \{1\}, \{2\}\}$ on $S = \{1, 2\}$ has $3$ members and shatters $3$ sets, namely $\emptyset$, $\{1\}$ and $\{2\}$. It doesn't shatter $\{1, 2\}$, since no member contains both points. Since all shattered sets have size at most $d$, there are at most $\sum_{i\le d}\binom ni$ of them, and that's the bound.
 
         The lemma is by induction on $n$. Pick a point $x$. Split the family into the sets containing $x$, called $\mathcal F_1$, and those without it, called $\mathcal F_0$, and view each as a family on the other $n - 1$ points. By induction, each shatters at least as many sets as it has members. A set shattered by only one of them is still shattered by the whole family. A set $T$ shattered by both gives two sets shattered by the whole family, $T$ and $T \cup \{x\}$. So the counts add, and the family shatters at least $|\mathcal F_0| + |\mathcal F_1|$ sets.`,
       },
       {
-        title: T`Why a small random sample is an $\epsilon$-net`,
-        body: T`Call a range heavy if it contains at least an $\epsilon$ fraction of the points. You want a sample that hits every heavy range, and the theorem takes three steps to build up.
-
-        <b>Finitely many ranges.</b> A sample of $s$ independent points misses one heavy range with probability at most $(1 - \epsilon)^s \le e^{-\epsilon s}$. With $m$ ranges, a union bound gives failure probability at most $me^{-\epsilon s}$, so $s = \frac1\epsilon\ln\frac m\delta$ points suffice.
-
-        <b>Infinitely many ranges, but few patterns.</b> There are infinitely many disks, but on $n$ points they only cut out distinct subsets, and Sauer–Shelah says there are at most about $n^d$ of those. Using that count as $m$ gives $s = \frac1\epsilon\big(d\ln n + \ln\frac1\delta\big)$. That's already small, but it still grows with $n$.
-
-        <b>Double sampling removes $n$.</b> Draw a second sample $T$ of the same size. If some heavy range misses the first sample $S$, that range very likely gets at least $\frac{\epsilon s}{2}$ points of $T$, by Chebyshev once $\epsilon s \ge 8$. So it's enough to bound the chance that some range has no point of $S$ but at least $\frac{\epsilon s}{2}$ points of $T$.
-
-        Now look only at the $2s$ points of $S \cup T$, and think of the split into $S$ and $T$ as random. The ranges cut out at most $\big(\frac{2es}{d}\big)^d$ patterns on these points. For one pattern with $k \ge \frac{\epsilon s}{2}$ points, a random split puts all $k$ of them in $T$ with probability at most $2^{-k}$. A union bound over the patterns gives failure probability at most $2\big(\frac{2es}{d}\big)^d2^{-\epsilon s/2}$, which is small once $s$ is a large multiple of $\frac d\epsilon\log\frac d\epsilon$. The points outside the two samples never entered the count, and that's why $n$ disappears.
-
-        Replacing the last step with a Chernoff bound gives $\epsilon$-approximations. Those are samples where every range's share of the sample is within $\epsilon$ of its true share, and they need about $\frac1{\epsilon^2}\big(d + \log\frac1\delta\big)$ points, up to constants.`,
-      },
-      {
-        title: T`Worked example, a net for rectangles`,
-        body: T`Take axis-aligned rectangles, with $d = 4$, and aim for $\epsilon = 1\%$ on any number of points.
-
-        <ul>
-          <li>The Chebyshev step needs $\epsilon s \ge 8$, so $s \ge 800$.</li>
-          <li>Try $s = 15000$. On the $30000$ points of the two samples, rectangles cut out at most $\big(\frac{2e\cdot15000}{4}\big)^4 \approx 20400^4 \approx 1.7\times10^{17}$ patterns.</li>
-          <li>A pattern with at least $\frac{\epsilon s}{2} = 75$ points lands entirely in $T$ with probability at most $2^{-75} \approx 2.6\times10^{-23}$.</li>
-          <li>So the sample fails with probability at most $2\cdot1.7\times10^{17}\cdot2.6\times10^{-23} \approx 10^{-5}$.</li>
-        </ul>
-
-        So $15000$ random points hit every rectangle holding $1\%$ of the data, whether there are a million points or a trillion. The constants in this proof are loose, and sharper analyses need fewer points, but the shape $\frac d\epsilon\log\frac1\epsilon$ is right. Halving to $s = 7500$ makes this bound useless, because $2^{-37.5}$ no longer beats the number of patterns.`,
-      },
-      {
         title: "Crossing lemma and incidences",
-        body: T`<b>The crossing lemma.</b> A planar graph has at most $3n - 6$ edges, and deleting one edge per crossing makes any drawing planar, so $\operatorname{cr}(G) \ge m - 3n$. That's weak on its own. The trick is to apply it to a random induced subgraph. Keep each vertex with probability $p$, and take expectations. Vertices scale by $p$, edges by $p^2$ and crossings by $p^4$, since a crossing needs all four endpoints to survive. Choosing $p$ well gives $\operatorname{cr}(G) = \Omega(m^3/n^2)$.
+        body: T`<b>The crossing lemma.</b> Let $G$ have $n$ vertices and $m$ edges. A planar graph has at most $3n - 6$ edges, by Euler's formula, and deleting one edge per crossing makes any drawing planar, so $\operatorname{cr}(G) \ge m - 3n$. That's weak on its own. The trick is to apply it to a random induced subgraph. Keep each vertex with probability $p$, and take expectations. Vertices scale by $p$, edges by $p^2$ and crossings by $p^4$, since a crossing needs all four endpoints to survive. Choosing $p$ well gives $\operatorname{cr}(G) = \Omega(m^3/n^2)$.
 
         <b>Szemerédi–Trotter.</b> Make a graph from the points and lines (Székely's proof). The vertices are the points, and consecutive points on a line are joined by an edge. A line with $k$ points gives $k - 1$ edges, so the graph has about $I$ edges. Two lines cross at most once, so there are at most $\binom{|L|}{2}$ crossings. The crossing lemma then gives $\frac{I^3}{|P|^2} \lesssim |L|^2$, and that's $I \lesssim |P|^{2/3}|L|^{2/3}$.`,
       },
@@ -216,10 +192,14 @@ export default {
       T`To count incidences or repeated distances, turn them into a graph drawn in the plane and apply the crossing lemma.`,
     ],
     uses: [
-      T`<b>Learning theory.</b> A class of VC dimension $d$ can be PAC-learned from about $\frac d\epsilon\log\frac1\epsilon$ examples, and the fundamental theorem of learning says that finite VC dimension is equivalent to learnability.`,
-      T`<b>Geometric algorithms.</b> $\epsilon$-nets give constant-factor approximations to geometric hitting set and set cover (Brönnimann and Goodrich).`,
+      T`<b>Learning theory.</b> A class of VC dimension $d$ can be learned to error $\epsilon$ from about $\frac d\epsilon\log\frac1\epsilon$ examples, and the fundamental theorem of learning says that a class is learnable exactly when its VC dimension is finite.`,
+      T`<b>Sampling.</b> Sauer–Shelah is the counting step behind $\epsilon$-nets and $\epsilon$-approximations, the small samples that represent every simple range at once.`,
       T`<b>Combinatorics.</b> Szemerédi–Trotter gives bounds on unit distances, on repeated angles and on sum-product problems.`,
-      T`<b>Data analysis.</b> Random samples that approximate all ranges at once give small summaries for range counting queries.`,
+    ],
+    refs: [
+      { title: "Lectures on Discrete Geometry", by: "Jiří Matoušek", year: 2002, note: T`Chapter 4 proves the crossing lemma and Szemerédi–Trotter, and chapter 10 covers VC dimension and Sauer–Shelah.` },
+      { title: "Understanding Machine Learning", by: "Shai Shalev-Shwartz and Shai Ben-David", year: 2014, url: "https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/", note: T`Chapter 6 introduces VC dimension through learning, with many shattering examples.` },
+      { title: "Polynomial Methods and Incidence Theory", by: "Adam Sheffer", year: 2022, note: T`Opens with Szemerédi–Trotter and its crossing-lemma proof, then moves on to polynomial partitioning.` },
     ],
   },
 
@@ -300,22 +280,6 @@ export default {
           takeaway: "Intervals meet the Sauer–Shelah bound exactly.",
         },
       ],
-    },
-
-    {
-      id: "enet",
-      title: "Does the sample depend on the data size?",
-      level: 2,
-      prompt: () => T`You have a huge set of points in the plane, and you want a random sample that contains a point from every disk holding at least $1\%$ of the points. How does the required sample size depend on the number of points?`,
-      answer: {
-        type: "choice",
-        options: () => ["It doesn't. It depends only on the VC dimension and the 1%", "It grows like log n", "It grows like the square root of n", "It's a fixed fraction of n"],
-        correct: () => 0,
-        why: [null, T`A union bound over all $n$ points would suggest this, but the double-sampling proof removes $n$ entirely.`, "This would be far too many. An epsilon-net of constant size exists.", "Even a fraction as small as 1% of the points is far more than needed for a large data set."],
-      },
-      hints: [T`The $\epsilon$-net theorem gives $O\big(\frac d\epsilon\log\frac1\epsilon\big)$ points. Which of those parameters depends on $n$?`],
-      solution: () => T`The sample size is $O\big(\frac d\epsilon\log\frac1\epsilon\big)$, with $d = 3$ for disks and $\epsilon = 0.01$, whatever $n$ is. So a few thousand points suffice for a billion points or a trillion. It's the same reason a poll's accuracy depends on the sample size rather than on the population.`,
-      takeaway: T`An $\epsilon$-net's size depends only on the VC dimension and $\epsilon$, not on the size of the data.`,
     },
 
     {
@@ -416,80 +380,5 @@ export default {
       check: () => { const n = 1e6, I = n ** 3, L = n ** 2, P = (I / L ** (2 / 3)) ** 1.5; return { value: Math.log(Math.sqrt(P)) / Math.log(n), tol: 1e-6 }; },
     },
 
-    {
-      id: "netcount",
-      title: "A hitting set by flipping coins",
-      level: 2,
-      prompt: () => T`A million points lie in the plane, and you want a small set of them that hits every disk containing at least $1\%$ of the points. Two disks that contain the same points count as the same range, and disks have VC dimension $3$. Count the ranges with Sauer–Shelah and take a union bound over them. How many random sample points make the failure probability at most $1\%$?`,
-      answer: {
-        type: "number", approx: true,
-        value: () => Math.log(sauer(1e6, 3) / 0.01) / 0.01,
-        traps: [{ value: () => Math.log(1e6 / 0.01) / 0.01, say: T`That counts one range per point. Disks can cut out about $\frac{n^3}{6}$ different subsets of $n$ points.` }],
-      },
-      hints: [
-        T`A sample of $s$ points misses one heavy range with probability at most $(1 - 0.01)^s \le e^{-0.01s}$.`,
-        T`Sauer–Shelah allows at most about $\binom n3 \approx \frac{n^3}{6} \approx 1.7\times10^{17}$ ranges. Solve $1.7\times10^{17}\cdot e^{-0.01s} \le 0.01$.`,
-      ],
-      solution: () => T`You need $s \ge 100\ln\big(1.7\times10^{19}\big) \approx 100\cdot44.3 \approx 4430$. The sample hits every heavy disk, so it's a hitting set of about $4400$ points, found by flipping coins and with no search at all. The logarithm of the number of ranges is $3\ln n$ plus a constant, which is why this bound still depends on $n$.`,
-      takeaway: T`Sauer–Shelah turns infinitely many ranges into about $n^d$ patterns, so a union bound needs $\frac1\epsilon\big(d\ln n + \ln\frac1\delta\big)$ samples.`,
-      check: () => ({ value: Math.log(sauer(1e6, 3) / 0.01) / -Math.log(0.99), tol: 0.02 }),
-      followups: [
-        {
-          id: "netcountbig",
-          title: "A million times more points",
-          teaser: "How does the bound grow with n?",
-          level: 2,
-          prompt: () => T`Now there are $10^{12}$ points instead of $10^6$, with everything else the same. How many sample points does the same union bound ask for?`,
-          answer: { type: "number", approx: true, value: () => Math.log(sauer(1e12, 3) / 0.01) / 0.01 },
-          hints: [T`Multiplying $n$ by $10^6$ adds $3\ln10^6 \approx 41.4$ to the logarithm of the number of ranges.`],
-          solution: () => T`The logarithm grows from about $44.3$ to about $85.7$, so the sample grows to about $8570$ points. That's slow growth, but it never stops. Double sampling gives a bound that doesn't grow with $n$ at all. Its constants are worse, so it only wins at astronomical sizes, but sharper analyses keep the independence from $n$ with much better constants.`,
-          takeaway: T`A union bound over patterns grows like $\log n$, and double sampling removes even that.`,
-          check: () => ({ value: Math.log(sauer(1e12, 3) / 0.01) / -Math.log(0.99), tol: 0.02 }),
-        },
-      ],
-    },
-
-    {
-      id: "convexnet",
-      title: "A smallest net for halfplanes",
-      level: 3,
-      prompt: () => T`$10^6$ points are in convex position, as the vertices of a convex polygon. What is the size of the smallest set of these points that hits every halfplane containing at least $1\%$ of them?`,
-      answer: {
-        type: "number", int: true,
-        value: () => 100,
-        traps: [
-          { value: () => 519, say: "That's about how many random points it takes on average. A careful choice does better." },
-          { value: () => 4426, say: "That's the union bound for a random sample. Here you can choose the points." },
-        ],
-      },
-      hints: [
-        T`Where can a line cut a convex polygon? Look at which vertices end up on one side.`,
-        T`A halfplane contains a run of consecutive vertices around the polygon, and any run can be cut off this way. So you need to hit every run of $10^4$ consecutive vertices.`,
-      ],
-      solution: () => T`Pick every $10^4$-th vertex around the polygon. Every run of $10^4$ consecutive vertices contains one, so $100$ points suffice. Fewer can't work. With $99$ points, some two chosen vertices that are next to each other around the polygon are more than $10^4$ apart, and the run strictly between them is a heavy halfplane that's missed. So the answer is $\frac1\epsilon = 100$, with no logarithm. Matoušek, Seidel and Welzl showed that halfplanes and disks always have $\epsilon$-nets of size $O(\frac1\epsilon)$. The $\log\frac1\epsilon$ in the general theorem is still needed for some families of VC dimension $2$ (Komlós, Pach and Woeginger).`,
-      takeaway: T`In convex position, halfplanes cut out runs of consecutive vertices, so every $\frac1\epsilon$-th vertex is an $\epsilon$-net.`,
-      check: () => {
-        const n = 1000, L = 10;
-        // Greedy hitting set for all cyclic windows of length L, and a check that n/L - 1 points always miss one.
-        const hits = []; for (let i = L - 1; i < n; i += L) hits.push(i);
-        const ok = (pts) => { const set = new Set(pts); for (let s = 0; s < n; s++) { let hit = false; for (let k = 0; k < L && !hit; k++) if (set.has((s + k) % n)) hit = true; if (!hit) return false; } return true; };
-        if (!ok(hits) || ok(hits.slice(1))) return { value: -1, tol: 0 };
-        return { value: (hits.length * 1e6) / n / (1e6 / n), tol: 1e-9 };
-      },
-      followups: [
-        {
-          id: "randomnet",
-          title: "What a random sample pays",
-          teaser: "Random points need more than 100.",
-          level: 2,
-          prompt: () => T`Split the same polygon into $100$ runs of $10^4$ consecutive vertices, each a heavy halfplane. You pick vertices uniformly at random, one at a time. On average, how many picks does it take until every one of the $100$ runs has been hit?`,
-          answer: { type: "number", approx: true, value: () => { let h = 0; for (let k = 1; k <= 100; k++) h += 1 / k; return 100 * h; }, traps: [{ value: () => 100, say: "That's the best possible chosen set. Random picks hit some runs twice before others once." }] },
-          hints: [T`Each pick lands in a uniformly random run. That's the coupon collector problem with $100$ coupons.`],
-          solution: () => T`The expected number is $100H_{100} \approx 100(\ln100 + 0.58) \approx 519$. So random sampling pays an extra factor of about $\ln\frac1\epsilon$ just to hit $\frac1\epsilon$ disjoint heavy ranges, even though $100$ chosen points suffice. For random samples the logarithm can't be avoided, and that's the $\log\frac1\epsilon$ in the theorem.`,
-          takeaway: T`Disjoint heavy ranges make a random sample a coupon collector, so it needs about $\frac1\epsilon\ln\frac1\epsilon$ points.`,
-          check: (p, r) => { let tot = 0; const m = 20000; for (let t = 0; t < m; t++) { const seen = new Uint8Array(100); let c = 0, k = 0; while (c < 100) { const x = Math.floor(r() * 100); k++; if (!seen[x]) { seen[x] = 1; c++; } } tot += k; } return { value: tot / m, tol: 0.02 }; },
-        },
-      ],
-    },
   ],
 };

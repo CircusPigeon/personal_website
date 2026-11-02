@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -42,8 +42,8 @@ export default {
       { name: "Two definitions, one distance", tex: T`$$\TV(P,Q) = \max_{A \subseteq \Omega} |P(A) - Q(A)| = \tfrac12\|P - Q\|_1 = \max_{f : \Omega \to [0,1]}\big|\E_P[f] - \E_Q[f]\big|$$`, when: T`Here $A$ ranges over events, sets of outcomes. The maximizing event is $A = \{x : P(x) > Q(x)\}$, so the best test guesses "$P$" exactly when the likelihood ratio favours it.` },
       { name: "Coupling", tex: T`$$|P(A) - Q(A)| \le \Pr[X \ne Y] \ \text{ for every event } A \subseteq \Omega, \qquad \TV(P, Q) = \min_{(X,Y):\ X\sim P,\ Y\sim Q}\Pr[X \ne Y]$$`, when: T`The inequality holds for every coupling of $X \sim P$ and $Y \sim Q$ (proof below). The maximal coupling makes $X = Y$ with probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, so the minimum is attained.` },
       { name: "Earth-mover distance", tex: T`$$W_d(P, Q) = \min_{(X,Y)}\E[d(X, Y)], \qquad W_d = \TV \text{ when } d(x, y) = \one[x \ne y]$$`, when: T`Transport plans are couplings, so under the metric that charges $1$ for every move the cost is $\Pr[X \ne Y]$. If distinct points are between $\delta$ and $D$ apart, then $\delta\,\TV \le W_d \le D\,\TV$.` },
-      { name: "Data processing and hybrids", tex: T`$$\TV(f(X), f(Y)) \le \TV(X, Y), \qquad \TV(P_1\otimes\cdots\otimes P_n,\ Q_1\otimes\cdots\otimes Q_n) \le \sum_i \TV(P_i, Q_i)$$`, when: "The second is the hybrid argument, which changes one coordinate at a time." },
-      { name: "Sandwiches", tex: T`$$H^2 \le \TV \le \sqrt{1 - (1 - H^2)^2} \le \sqrt2\,H, \qquad \TV \le \sqrt{\tfrac12\KL(P\|Q)}\ \ \text{(Pinsker)}$$`, when: T`Here $H^2(P,Q) = 1 - \sum_x\sqrt{P(x)Q(x)}$. They tensorize, with $1 - H^2(P^{\otimes n}, Q^{\otimes n}) = (1 - H^2(P,Q))^n$ and $\KL(P^{\otimes n}\|Q^{\otimes n}) = n\KL(P\|Q)$.` },
+      { name: "Data processing and hybrids", tex: T`$$\TV(f(X), f(Y)) \le \TV(X, Y), \qquad \TV(P_1\otimes\cdots\otimes P_n,\ Q_1\otimes\cdots\otimes Q_n) \le \sum_i \TV(P_i, Q_i)$$`, when: T`Here $P_1\otimes\cdots\otimes P_n$ is the distribution of independent samples, one from each $P_i$. The second inequality is the hybrid argument, which changes one coordinate at a time.` },
+      { name: "Sandwiches", tex: T`$$H^2 \le \TV \le \sqrt{1 - (1 - H^2)^2} \le \sqrt2\,H, \qquad \TV \le \sqrt{\tfrac12\KL(P\|Q)}\ \ \text{(Pinsker)}$$`, when: T`Here $H^2(P,Q) = 1 - \sum_x\sqrt{P(x)Q(x)}$ is the squared Hellinger distance, and $P^{\otimes n}$ is the distribution of $n$ independent samples from $P$. They tensorize, with $1 - H^2(P^{\otimes n}, Q^{\otimes n}) = (1 - H^2(P,Q))^n$ and $\KL(P^{\otimes n}\|Q^{\otimes n}) = n\KL(P\|Q)$.` },
       { name: "Fourier view on the cube", tex: T`$$\tfrac12\max_{S\ne\emptyset}|\hat\mu(S)| \;\le\; \TV(\mu, U) \;\le\; \tfrac12\Big(\sum_{S\ne\emptyset}\hat\mu(S)^2\Big)^{1/2}, \qquad \hat\mu(S) = \E_{x\sim\mu}\big[(-1)^{\sum_{i\in S}x_i}\big]$$`, when: T`$\hat\mu(S)$ is the bias of the parity of the bits in $S$. By Vazirani's XOR lemma, if every bias is at most $\eps$ then $\TV(\mu, U) \le \tfrac12\,2^{n/2}\eps$.` },
     ],
     sections: [
@@ -174,6 +174,11 @@ export default {
       T`<b>Lower bounds.</b> Le Cam's method, the sample complexity of testing, and query lower bounds via indistinguishable input distributions.`,
       T`<b>Pseudorandomness.</b> $\eps$-biased spaces, $k$-wise independence, and extractors, whose output is close to uniform in TV.`,
       T`<b>Markov chains.</b> The mixing time is the time until the chain is within TV $\tfrac14$ of stationarity, and couplings bound it.`,
+    ],
+    refs: [
+      { title: "Markov Chains and Mixing Times", by: "David Levin, Yuval Peres and Elizabeth Wilmer", year: 2017, url: "https://pages.uoregon.edu/dlevin/MARKOV/", note: T`Chapter 4 introduces total variation and coupling, with the proofs given here and their use for mixing times.` },
+      { title: "Information Theory, From Coding to Learning", by: "Yury Polyanskiy and Yihong Wu", year: 2025, url: "https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf", note: T`The chapters on $f$-divergences cover total variation, Hellinger and KL, the inequalities between them and how they tensorize.` },
+      { title: "A Survey on Distribution Testing", by: "Clément Canonne", year: 2020, url: "https://theoryofcomputing.org/articles/gs009/", note: T`Shows how these distances set the number of samples needed to test properties of distributions.` },
     ],
   },
 

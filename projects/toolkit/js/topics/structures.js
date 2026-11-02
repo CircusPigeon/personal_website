@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -32,17 +32,17 @@ export default {
   learn: {
     intro: T`A data structure spends work now to save work later, and its analysis usually comes down to one of three ideas.
 
-    **Amortization.** Some operations are expensive but rare, because cheap ones have to set them up first. A potential function makes this precise, and the resulting cost per operation is a guarantee over any sequence, with no probability involved.
+    **Amortization.** Some operations are expensive but rare, because cheap ones have to set them up first. A **potential function** $\Phi$ makes this precise. It assigns a number to each state of the structure, like credit saved up, and an operation's amortized cost is its real cost plus the change in $\Phi$. For a binary counter with $\Phi$ the number of $1$ bits, every increment costs exactly $2$ amortized, even one that flips many bits. The resulting cost per operation is a guarantee over any sequence, with no probability involved.
 
     **Randomization.** Give the structure random choices that the input can't see. A treap gives each key a random priority, which makes its shape the same as a binary search tree built in random order, whatever order the keys actually arrived in. So every key has expected depth $O(\log n)$.
 
     **Using the word.** Comparison-based search needs $\log_2n$ steps, but that lower bound says nothing about machines that can look at the bits of a key. A van Emde Boas tree searches a universe of size $u$ in $O(\log\log u)$ steps by recursing on the high and low halves of the bits.`,
     facts: [
-      { name: "Potential method", tex: T`$$\begin{aligned} \hat c_i &= c_i + \Phi_i - \Phi_{i-1} \\ \sum_ic_i &\le \sum_i\hat c_i \quad (\Phi_n \ge \Phi_0) \end{aligned}$$`, when: "Choose the potential so that an expensive operation is paid for by a large drop in it." },
+      { name: "Potential method", tex: T`$$\begin{aligned} \hat c_i &= c_i + \Phi_i - \Phi_{i-1} \\ \sum_ic_i &\le \sum_i\hat c_i \quad (\Phi_n \ge \Phi_0) \end{aligned}$$`, when: T`Here $c_i$ is the real cost of operation $i$, $\Phi_i$ is the potential after it and $\hat c_i$ is its amortized cost. Choose the potential so that an expensive operation is paid for by a large drop in it.` },
       { name: "Treaps", tex: T`$$\begin{aligned} \Pr[i \text{ is an ancestor of } j] &= \frac{1}{|i - j| + 1} \\ \E[\operatorname{depth}(k)] &= H_k + H_{n-k+1} - 2 \end{aligned}$$`, when: T`Keys are ranked $1, \dots, n$. Key $i$ is an ancestor of $j$ exactly when it has the highest priority among all the keys from $i$ to $j$.` },
-      { name: "Union-find", tex: T`$$\begin{aligned} \text{by size, depth} &\le \log_2n \\ \text{with compression, cost} &= O(\alpha(n)) \end{aligned}$$`, when: T`$\alpha$ is the inverse Ackermann function, at most $4$ for any $n$ you will ever store. Tarjan proved this bound, and Fredman and Saks showed it can't be beaten.` },
+      { name: "Union-find", tex: T`$$\begin{aligned} \text{by size, depth} &\le \log_2n \\ \text{with compression, cost} &= O(\alpha(n)) \end{aligned}$$`, when: T`Union-find keeps disjoint sets of elements under merging two sets and asking which set an element is in. $\alpha$ is the inverse Ackermann function, at most $4$ for any $n$ you will ever store. Tarjan proved this bound, and Fredman and Saks showed it can't be beaten.` },
       { name: "van Emde Boas trees", tex: T`$$T(u) = T(\sqrt u) + O(1) = O(\log\log u)$$`, when: T`Predecessor search on $w$-bit keys in $O(\log w)$ steps. Halving the bits at each level is what gives the double log.` },
-      { name: "Self-adjusting structures", tex: T`$$\begin{aligned} \text{splay trees} &\to O(\log n) \text{ amortized} \\ \text{move-to-front} &\to 2\text{-competitive} \end{aligned}$$`, when: "Neither stores balance information. Whether splay trees are dynamically optimal is a famous open problem." },
+      { name: "Self-adjusting structures", tex: T`$$\begin{aligned} \text{splay trees} &\to O(\log n) \text{ amortized} \\ \text{move-to-front} &\to 2\text{-competitive} \end{aligned}$$`, when: T`A splay tree rotates each accessed key to the root, and move-to-front moves each accessed item to the front of a list. Being $2$-competitive means costing at most twice as much as the best algorithm that knows the requests in advance. Neither stores balance information. Whether splay trees are dynamically optimal is a famous open problem.` },
     ],
     sections: [
       {
@@ -67,7 +67,7 @@ export default {
         title: "Why union-find is so shallow",
         body: T`With union by size, the smaller tree is linked under the root of the larger. An element's depth grows only when its tree is the smaller one, and then the tree it belongs to at least doubles. A tree can double at most $\log_2n$ times, so no element is ever deeper than that.
 
-        Path compression then points everything on a find path straight at the root. The first analysis, by Hopcroft and Ullman, gives $O(\log^*n)$ per operation by grouping ranks into towers of exponentials. Tarjan's sharper count gives the inverse Ackermann function $\alpha(n)$. The surprise is that this isn't an artifact, because $\alpha(n)$ is the true cost of the problem in the cell-probe model.`,
+        Path compression then points everything on a find path straight at the root. The first analysis, by Hopcroft and Ullman, gives $O(\log^*n)$ per operation by grouping ranks into towers of exponentials. Tarjan's sharper count gives the inverse Ackermann function $\alpha(n)$. The surprise is that this isn't an artifact, because $\alpha(n)$ is the true cost of the problem in the cell-probe model, which counts only memory accesses.`,
       },
       {
         title: "Why a square root gives a double log",
@@ -145,6 +145,11 @@ export default {
       T`<b>Compression.</b> Move-to-front is a stage of the Burrows–Wheeler compressors such as bzip2.`,
       T`<b>Fast shortest paths and sorting.</b> Integer priority queues built on van Emde Boas trees speed up Dijkstra's algorithm and sort integers faster than comparisons allow.`,
       T`<b>External memory.</b> B-trees take $\log_Bn$ page reads for blocks of size $B$, the same search-tree idea tuned to disks.`,
+    ],
+    refs: [
+      { title: "Introduction to Algorithms", by: "Thomas Cormen, Charles Leiserson, Ronald Rivest and Clifford Stein", year: 2022, note: T`The chapters on amortized analysis, disjoint sets and van Emde Boas trees prove these bounds in full.` },
+      { title: "Advanced Data Structures, MIT 6.851", by: "Erik Demaine", year: 2012, url: "https://courses.csail.mit.edu/6.851/", note: T`Lecture videos and notes on predecessor structures, splay trees, dynamic optimality and cell-probe lower bounds.` },
+      { title: "Data Structures and Network Algorithms", by: "Robert Tarjan", year: 1983, note: T`A short classic by the author of the union-find and splay tree analyses.` },
     ],
   },
 

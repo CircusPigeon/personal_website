@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -16,11 +16,11 @@ export default {
   blurb: "Variance and higher moments, how covariance makes variances of sums work, correlation as a cosine, and why uncorrelated doesn't mean independent.",
   seeAlso: ["independence", "averages", "chebyshev"],
   learn: {
-    intro: T`The **moments** of a random variable $X$ are $\E[X], \E[X^2], \E[X^3], \dots$. The first is the mean $\mu$, and the second, after centring, is the **variance**
+    intro: T`The **moments** of a random variable $X$ are $\E[X], \E[X^2], \E[X^3], \dots$. For a fair coin recorded as $0$ or $1$, every moment is $\frac12$, because $X^k = X$. The first is the mean $\mu$, and the second, after centring, is the **variance**
     $$\Var[X] = \E\big[(X - \mu)^2\big] = \E[X^2] - \E[X]^2,$$
-    the average squared distance from the mean. Its square root, the **standard deviation** $\sigma$, is in the same units as $X$ and is the typical size of a fluctuation.
+    the average squared distance from the mean. Its square root, the **standard deviation** $\sigma$, is in the same units as $X$ and is the typical size of a fluctuation. The same coin has $\Var[X] = \frac12 - \frac14 = \frac14$ and $\sigma = \frac12$.
 
-    For two variables, the **covariance** $\Cov[X, Y] = \E[XY] - \E[X]\E[Y]$ measures whether they tend to be above their means together. It is what makes variances of sums work, $\Var[X + Y] = \Var[X] + \Var[Y] + 2\Cov[X, Y]$, so variances add exactly when the covariances vanish. Dividing by both standard deviations gives the **correlation** $\Corr[X, Y] = \Cov[X, Y]/(\sigma_X\sigma_Y)$, a number in $[-1, 1]$.
+    For two variables, the **covariance** $\Cov[X, Y] = \E[XY] - \E[X]\E[Y]$ measures whether they tend to be above their means together. For example, $\Cov[X, X] = \Var[X]$ and $\Cov[X, -X] = -\Var[X]$, and independent variables have covariance $0$. It is what makes variances of sums work, $\Var[X + Y] = \Var[X] + \Var[Y] + 2\Cov[X, Y]$, so variances add exactly when the covariances vanish. Dividing by both standard deviations $\sigma_X$ and $\sigma_Y$ gives the **correlation** $\Corr[X, Y] = \Cov[X, Y]/(\sigma_X\sigma_Y)$, a number in $[-1, 1]$. It's $1$ when $Y = 2X + 3$, $-1$ when $Y = -X$, and $0$ when they're independent.
 
     Geometrically, centred random variables are vectors, covariance is their inner product, standard deviation is length, and correlation is the cosine of the angle between them. That picture explains most of the rules, from $|\Corr| \le 1$, which is Cauchy–Schwarz, to the fact that variances add for uncorrelated variables, which is Pythagoras.`,
     facts: [
@@ -28,9 +28,9 @@ export default {
       { name: "Popoviciu's inequality", tex: T`$$\Var[X] \le \frac{(b - a)^2}{4} \quad \text{for } X \in [a, b]$$`, when: T`Equality when $X$ is an endpoint with probability $\tfrac12$ each. It sets the constant in Hoeffding's inequality.` },
       { name: "Indicators", tex: T`$$\E[\one_A] = p, \qquad \Var[\one_A] = p(1 - p) \le \tfrac14$$`, when: T`Here $p = \Pr[A]$, and the variance follows from $\one_A^2 = \one_A$, so $\E[\one_A^2] = p$. A fair coin flip recorded as $0$ or $1$ has variance $\tfrac14$ and standard deviation $\tfrac12$, and $n$ independent flips have standard deviation $\tfrac12\sqrt n$.` },
       { name: "Covariance", tex: T`$$\Cov[X, Y] = \E[XY] - \E[X]\E[Y], \qquad \Cov[aX + bY, Z] = a\Cov[X, Z] + b\Cov[Y, Z]$$`, when: T`It is bilinear and symmetric, and $\Cov[X, X] = \Var[X]$. Independent variables have covariance $0$.` },
-      { name: "Variance of a sum", tex: T`$$\Var\Big[\sum_i X_i\Big] = \sum_i\Var[X_i] + \sum_{i \ne j}\Cov[X_i, X_j]$$`, when: T`In matrix form $\Var[a^\top X] = a^\top\Sigma a$ for the covariance matrix $\Sigma$, which is why covariance matrices are positive semidefinite.` },
+      { name: "Variance of a sum", tex: T`$$\Var\Big[\sum_i X_i\Big] = \sum_i\Var[X_i] + \sum_{i \ne j}\Cov[X_i, X_j]$$`, when: T`In matrix form $\Var[a^\top X] = a^\top\Sigma a$ for the covariance matrix $\Sigma$ with entries $\Sigma_{ij} = \Cov[X_i, X_j]$, which is why covariance matrices are positive semidefinite.` },
       { name: "Correlation", tex: T`$$\Corr[X, Y] = \frac{\Cov[X, Y]}{\sigma_X\,\sigma_Y} \in [-1, 1]$$`, when: T`It is $\pm1$ exactly when $Y = aX + b$. It measures only linear dependence, so $\Corr = 0$ does not mean independent.` },
-      { name: "Moment generating function", tex: T`$$M_X(t) = \E\big[e^{tX}\big] = \sum_k \frac{t^k}{k!}\E[X^k], \qquad X, Y \text{ independent} \implies M_{X+Y} = M_XM_Y$$`, when: T`The $k$-th derivative at $0$ is $\E[X^k]$. Chernoff bounds come from applying Markov's inequality to $e^{tX}$.` },
+      { name: "Moment generating function", tex: T`$$M_X(t) = \E\big[e^{tX}\big] = \sum_k \frac{t^k}{k!}\E[X^k], \qquad X, Y \text{ independent} \implies M_{X+Y} = M_XM_Y$$`, when: T`For a fair coin recorded as $0$ or $1$ it's $\frac{1 + e^t}{2}$. The $k$-th derivative at $0$ is $\E[X^k]$. Chernoff bounds come from applying Markov's inequality to $e^{tX}$.` },
     ],
     sections: [
       {
@@ -128,6 +128,10 @@ export default {
       T`<b>Statistics and machine learning.</b> Covariance matrices drive PCA, linear regression is built from covariances, and correlation measures how well a linear model can do.`,
       T`<b>Finance.</b> Portfolio risk is $w^\top\Sigma w$, so diversification works exactly to the extent that assets are uncorrelated.`,
       T`<b>Randomized algorithms.</b> Pairwise independent hashing makes all covariances $0$, which is enough for variance-based estimates in streaming.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 3 covers variance, covariance and the second moment method, including the variance of a sum of indicators.` },
+      { title: "Introduction to Probability", by: "Joseph Blitzstein and Jessica Hwang", year: 2019, url: "http://probabilitybook.net", note: T`Chapter 6 covers moments and generating functions, and chapter 7 covers covariance and correlation, each with worked examples.` },
     ],
   },
 

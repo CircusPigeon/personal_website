@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
@@ -42,9 +42,9 @@ export default {
     The same update rule shows up all over algorithms. It finds approximate equilibria of zero-sum games, approximately solves packing and covering linear programs, and is the core of boosting.`,
     facts: [
       { name: "Hedge", tex: T`$$w_i^{(t+1)} = w_i^{(t)}e^{-\eta\ell_i^{(t)}}, \qquad p^{(t)} = \frac{w^{(t)}}{\sum_jw_j^{(t)}}$$`, when: T`Losses $\ell_i^{(t)} \in [0, 1]$ are revealed after you commit to the mix $p^{(t)}$. With $\eta = \ln 2$, a loss of $1$ halves the weight.` },
-      { name: "Regret bound", tex: T`$$\sum_t\langle p^{(t)}, \ell^{(t)}\rangle - \min_i\sum_t\ell_i^{(t)} \le \frac{\ln N}{\eta} + \frac{\eta T}{8} = \sqrt{\tfrac T2\ln N} \ \text{ at } \eta = \sqrt{\tfrac{8\ln N}{T}}$$`, when: T`This is optimal up to the constant. Any algorithm has regret $\Omega(\sqrt{T\ln N})$ against some sequence of losses.` },
+      { name: "Regret bound", tex: T`$$\sum_t\langle p^{(t)}, \ell^{(t)}\rangle - \min_i\sum_t\ell_i^{(t)} \le \frac{\ln N}{\eta} + \frac{\eta T}{8} = \sqrt{\tfrac T2\ln N} \ \text{ at } \eta = \sqrt{\tfrac{8\ln N}{T}}$$`, when: T`Here $\langle p, \ell\rangle = \sum_i p_i\ell_i$ is your expected loss in a round. This is optimal up to the constant. Any algorithm has regret $\Omega(\sqrt{T\ln N})$ against some sequence of losses.` },
       { name: "Halving and weighted majority", tex: T`$$\text{a perfect expert exists} \implies \le \log_2 N \text{ mistakes}, \qquad \text{WM}:\ M \le 2.41\,(m + \log_2 N)$$`, when: T`For deterministic algorithms predicting yes or no outcomes. Here $m$ is the number of mistakes of the best expert, and weighted majority halves the weight of each expert that errs.` },
-      { name: "Games", tex: T`$$\text{both players run Hedge} \implies \text{average strategies form an } \eps\text{-equilibrium after } O\Big(\frac{\ln N}{\eps^2}\Big) \text{ rounds}$$`, when: "This gives a proof of von Neumann's minimax theorem from the existence of no-regret algorithms." },
+      { name: "Games", tex: T`$$\text{both players run Hedge} \implies \text{average strategies form an } \eps\text{-equilibrium after } O\Big(\frac{\ln N}{\eps^2}\Big) \text{ rounds}$$`, when: T`An $\eps$-equilibrium is a pair of mixed strategies where neither player can gain more than $\eps$ by switching. This gives a proof of von Neumann's minimax theorem from the existence of no-regret algorithms.` },
     ],
     sections: [
       {
@@ -155,6 +155,11 @@ export default {
       T`<b>Boosting.</b> AdaBoost reweights the training examples multiplicatively, putting more weight on the ones the current classifiers get wrong.`,
       T`<b>Maximum flow.</b> Electrical-flow algorithms (Christiano, Kelner, Mądry, Spielman and Teng) use multiplicative weights over the edges.`,
       T`<b>Online learning.</b> Bandit algorithms like Exp3, online convex optimization, and converting online learners to batch learners.`,
+    ],
+    refs: [
+      { title: "The Multiplicative Weights Update Method, a Meta-Algorithm and Applications", by: "Sanjeev Arora, Elad Hazan and Satyen Kale", year: 2012, url: "https://theoryofcomputing.org/articles/v008a006/", note: T`A survey that proves the regret bound once and then applies it to games, linear programs and boosting.` },
+      { title: "Introduction to Online Convex Optimization", by: "Elad Hazan", year: 2022, url: "https://arxiv.org/abs/1909.05207", note: T`Puts Hedge inside online convex optimization, with regret bounds and lower bounds.` },
+      { title: "Prediction, Learning, and Games", by: "Nicolò Cesa-Bianchi and Gábor Lugosi", year: 2006, note: T`The reference for prediction with expert advice, with sharp constants.` },
     ],
   },
 

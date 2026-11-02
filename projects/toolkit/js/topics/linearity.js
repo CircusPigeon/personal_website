@@ -1,8 +1,8 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -47,9 +47,11 @@ export default {
   blurb: "Write a count as a sum of indicators and the expectation falls out, with no independence needed.",
   seeAlso: ["markov", "chebyshev", "poisson"],
   learn: {
-    intro: T`$\E[X + Y] = \E[X] + \E[Y]$ holds for **any** random variables, dependent or not. Paired with indicators it answers most "how many, on average" questions in algorithms. To find the expected number of things with some property, write the count as $X = \sum_i \one[A_i]$ and add up the probabilities, $\E[X] = \sum_i \Pr[A_i]$.
+    intro: T`$\E[X + Y] = \E[X] + \E[Y]$ holds for **any** random variables, dependent or not. Paired with indicators it answers most "how many, on average" questions in algorithms.
 
-    The events $A_i$ can depend on each other in complicated ways (fixed points of a permutation, comparisons in quicksort, edges of a random cut) and the formula doesn't change. The second idea in this topic is the probabilistic method. If a random object has $\E[X] \ge c$, then **some** object has $X \ge c$.`,
+    The **indicator** $\one[A]$ of an event $A$ is the random variable that equals $1$ when $A$ happens and $0$ otherwise, so $\E\big[\one[A]\big] = \Pr[A]$. For example, if $A$ is the event that a die shows $6$, then $\one[A]$ is $1$ with probability $\frac16$ and its mean is $\frac16$. To find the expected number of things with some property, write the count as a sum of indicators, $X = \sum_i \one[A_i]$, and add up the probabilities, $\E[X] = \sum_i \Pr[A_i]$. The number of sixes in $10$ rolls is the sum of $10$ such indicators, so its mean is $\frac{10}{6}$.
+
+    The events $A_i$ can depend on each other in complicated ways (fixed points of a permutation, comparisons in quicksort, edges of a random cut) and the formula doesn't change. The second idea in this topic is the probabilistic method. If a random object has $\E[X] \ge c$, then **some** object has $X \ge c$. For example, colour each vertex of a graph with $m$ edges red or blue by a fair coin. Each edge gets two different colours with probability $\frac12$, so on average $\frac m2$ edges do, and some colouring gives different colours to the ends of at least $\frac m2$ edges.`,
     facts: [
       { name: "Linearity", tex: T`$$\E\Big[\sum_i c_i X_i\Big] = \sum_i c_i\, \E[X_i]$$`, when: T`Holds for any random variables with finite expectations. No independence needed.` },
       { name: "Indicator method", tex: T`$$X = \sum_i \one[A_i] \implies \E[X] = \sum_i \Pr[A_i]$$`, when: "Count things, then add up probabilities." },
@@ -74,7 +76,7 @@ export default {
         title: "Classic indicator computations",
         body: T`<ul>
           <li><b>Fixed points of a random permutation.</b> $\Pr[\pi(i) = i] = 1/n$, so $\E[\text{fixed points}] = 1$ for every $n$.</li>
-          <li><b>Records</b>, positions larger than everything before them. Position $i$ is a record with probability $1/i$, so $\E[\text{records}] = H_n \approx \ln n$.</li>
+          <li><b>Records</b>, positions larger than everything before them. Position $i$ is a record with probability $1/i$, so $\E[\text{records}] = H_n \approx \ln n$, where $H_n = 1 + \frac12 + \dots + \frac1n$ is the $n$-th harmonic number.</li>
           <li><b>Cycles</b> of a random permutation. Also $H_n$ in expectation.</li>
           <li><b>Inversions.</b> Each pair is inverted with probability $\tfrac12$, so $\E[\text{inversions}] = \binom n2/2$.</li>
           <li><b>Random cut.</b> Each edge is cut with probability $\tfrac12$, so a uniformly random 2-colouring cuts $m/2$ edges on average.</li>
@@ -163,6 +165,11 @@ export default {
       T`<b>Approximation algorithms.</b> A random assignment is a $\tfrac78$-approximation for MAX-3SAT and a random cut is a $\tfrac12$-approximation for MAX-CUT.`,
       T`<b>Ramsey lower bounds.</b> A random colouring of $K_n$ has fewer than one monochromatic $K_k$ in expectation when $n < 2^{k/2}$.`,
       T`<b>Hashing.</b> The expected number of colliding pairs under a universal hash is $\binom n2/m$.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 2 introduces linearity and indicators, with coupon collecting and the expected running time of quicksort.` },
+      { title: "Introduction to Probability", by: "Joseph Blitzstein and Jessica Hwang", year: 2019, url: "http://probabilitybook.net", note: T`Chapter 4 on expectation has many indicator-variable examples worked slowly, with exercises.` },
+      { title: "The Probabilistic Method", by: "Noga Alon and Joel Spencer", year: 2016, note: T`Chapter 2 is the probabilistic method through linearity of expectation, from cuts to tournaments.` },
     ],
   },
 

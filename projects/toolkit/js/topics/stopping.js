@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -22,11 +22,11 @@ export default {
 
     The best rule comes from **backward induction**. With one value left you take it, so its worth is $v_n = \E[X_n]$, and earlier you accept $X_i$ exactly when it beats $v_{i+1}$, the value of continuing. That is optimal but depends on all the distributions. The **prophet inequality** says something much simpler almost as good. A single threshold $\tau$, chosen so that $\Pr[\max_iX_i \ge \tau] = \tfrac12$, or simply $\tau = \tfrac12\E[\max_iX_i]$, already earns at least $\tfrac12\E[\max_iX_i]$, and no stopping rule beats $\tfrac12$ in the worst case.
 
-    **Pandora's box** adds a cost to looking. Box $i$ costs $c_i$ to open and holds a random prize $X_i$. Weitzman found the optimal policy. Give each box a **reservation value** $\sigma_i$ solving $\E[(X_i - \sigma_i)^+] = c_i$, open boxes in decreasing order of $\sigma_i$, and stop as soon as the best prize found beats the next box's $\sigma$. These ideas, a threshold or index per item, drive posted-price mechanisms, online matching and search with costly information.`,
+    **Pandora's box** adds a cost to looking. Box $i$ costs $c_i$ to open and holds a random prize $X_i$. Weitzman found the optimal policy. Give each box a **reservation value** $\sigma_i$ solving $\E[(X_i - \sigma_i)^+] = c_i$, where $(x)^+ = \max(x, 0)$, open boxes in decreasing order of $\sigma_i$, and stop as soon as the best prize found beats the next box's $\sigma$. These ideas, a threshold or index per item, drive posted-price mechanisms, online matching and search with costly information.`,
     facts: [
       { name: "Backward induction", tex: T`$$v_n = \E[X_n], \qquad v_i = \E\big[\max(X_i, v_{i+1})\big], \qquad \text{accept } X_i \iff X_i \ge v_{i+1}$$`, when: T`$v_1$ is the value of the optimal stopping rule. The thresholds decrease as fewer chances remain.` },
       { name: "Prophet inequality", tex: T`$$\E[\text{single threshold}] \ge \tfrac12\,\E\Big[\max_iX_i\Big]$$`, when: T`Krengel and Sucheston, and Samuel-Cahn's threshold with $\Pr[\max_iX_i \ge \tau] = \tfrac12$. Kleinberg and Weinberg showed $\tau = \tfrac12\E[\max_iX_i]$ also works. The factor $\tfrac12$ is tight.` },
-      { name: "Better orders", tex: T`$$\text{i.i.d.: } \approx 0.745\,\E[\max], \qquad \text{random order: } \ge \big(1 - \tfrac1e\big)\E[\max] \text{ with adaptive thresholds}$$`, when: T`The i.i.d. constant is by Correa, Foncea, Hoeksma, Oosterwijk and Vredeveld. The secretary problem, with unknown values in random order, gets $\frac1e$ of the chance of picking the best.` },
+      { name: "Better orders", tex: T`$$\text{i.i.d.: } \approx 0.745\,\E[\max], \qquad \text{random order: } \ge \big(1 - \tfrac1e\big)\E[\max] \text{ with adaptive thresholds}$$`, when: T`Here i.i.d. means independent and identically distributed. The i.i.d. constant is by Correa, Foncea, Hoeksma, Oosterwijk and Vredeveld. The secretary problem, with unknown values in random order, gets $\frac1e$ of the chance of picking the best.` },
       { name: "Pandora's box", tex: T`$$\E\big[(X_i - \sigma_i)^+\big] = c_i, \qquad \text{open in decreasing } \sigma_i, \text{ stop once the best prize} \ge \text{the next } \sigma$$`, when: T`Weitzman. The reservation value $\sigma_i$ is the fixed prize that would make you indifferent about paying $c_i$ to open box $i$.` },
       { name: "Posted prices", tex: T`$$\text{a single posted price earns at least } \tfrac12 \text{ of the optimal welfare}$$`, when: T`Sell one item to buyers arriving in sequence by offering each the price $\tau$. That's the prophet inequality, and it extends to many items and matroid constraints.` },
     ],
@@ -102,6 +102,11 @@ export default {
       T`<b>Online matching and allocation.</b> Prophet inequalities extend to matroids and matchings, with rules for which arrivals to accept.`,
       T`<b>Search and hiring.</b> Pandora's box models costly interviews or inspections, and reservation values say when to stop searching.`,
       T`<b>Bandits.</b> The Gittins index is a reservation value for a whole sequence of pulls, and it solves discounted Bayesian bandits.`,
+    ],
+    refs: [
+      { title: "Optimal Stopping and Applications", by: "Thomas Ferguson", year: 2008, url: "https://www.math.ucla.edu/~tom/Stopping/Contents.html", note: T`Free lecture notes on backward induction, the secretary problem and prophet-style problems.` },
+      { title: "Twenty Lectures on Algorithmic Game Theory", by: "Tim Roughgarden", year: 2016, url: "https://timroughgarden.org/f13/f13.html", note: T`Lecture 6 uses the prophet inequality to design simple auctions that are nearly optimal.` },
+      { title: "An Economic View of Prophet Inequalities", by: "Brendan Lucier", year: 2017, note: T`A short survey in SIGecom Exchanges on why thresholds work and how they become posted prices.` },
     ],
   },
 

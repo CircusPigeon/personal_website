@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const mod = (a, p) => ((a % p) + p) % p;
@@ -30,7 +30,7 @@ export default {
     $$\text{A nonzero polynomial of degree } d \text{ has at most } d \text{ roots.}$$
     Two consequences follow. Two different polynomials of degree at most $d$ agree on at most $d$ points, since their difference has at most $d$ roots. And $d + 1$ points determine a polynomial of degree at most $d$, which is **interpolation**.
 
-    The **Schwartz–Zippel lemma** extends the root bound to many variables. If $P(x_1, \dots, x_n)$ is a nonzero polynomial of total degree $d$ and each $x_i$ is drawn uniformly from a finite set $S$, then $P$ vanishes with probability at most $d/|S|$. So to test whether a complicated polynomial is identically zero, you don't expand it. You evaluate it at one random point.
+    The **Schwartz–Zippel lemma** extends the root bound to many variables. The **total degree** of a polynomial in several variables is the largest total exponent of any of its terms, so $x^2y^3 + x$ has total degree $5$. If $P(x_1, \dots, x_n)$ is a nonzero polynomial of total degree $d$ and each $x_i$ is drawn uniformly from a finite set $S$, then $P$ vanishes with probability at most $d/|S|$. For example, $xy - 1$ has total degree $2$, so a random point of $\F_{101}^2$ is a root with probability at most $\frac2{101}$. So to test whether a complicated polynomial is identically zero, you don't expand it. You evaluate it at one random point.
 
     This gives some of the most useful randomized algorithms in TCS. Compare two huge files by sending one number. Test whether a graph has a perfect matching with one determinant. Share a secret among $n$ people so that any $k$ of them can recover it and any $k - 1$ learn nothing.`,
     facts: [
@@ -127,6 +127,11 @@ export default {
       T`<b>Matchings.</b> A graph has a perfect matching exactly when its Tutte matrix has a nonzero determinant, which gives fast randomized and parallel matching algorithms.`,
       T`<b>Fingerprinting and communication.</b> Equality of $n$-bit strings with $O(\log n)$ bits of communication, and string matching by rolling hashes (Karp–Rabin).`,
       T`<b>Codes and cryptography.</b> Reed–Solomon codes, Shamir secret sharing, $k$-wise independent hashing, and the polynomial checks inside PCPs and interactive proofs.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 1 opens with verifying polynomial identities by random evaluation, and builds probability around it.` },
+      { title: "Randomized Algorithms", by: "Rajeev Motwani and Prabhakar Raghavan", year: 1995, note: T`Chapter 7 covers algebraic techniques, including Schwartz–Zippel, fingerprinting and matchings via determinants.` },
+      { title: "A Computational Introduction to Number Theory and Algebra", by: "Victor Shoup", year: 2008, url: "https://shoup.net/ntb/", note: T`Finite fields, polynomial arithmetic and interpolation, with algorithms and proofs.` },
     ],
   },
 

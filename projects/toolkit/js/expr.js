@@ -1,7 +1,7 @@
 // Answers are typed as expressions: "1/e", "exp(-12.5)", "C(100,50)/2^100",
 // "52*H(52)", "1 - (5/6)^6", "37%". This parses and evaluates them.
 
-import { factorial, choose, harmonic, gamma } from "./num.js?v=69f47122a36d";
+import { factorial, choose, harmonic, gamma } from "./num.js?v=b72e1a2f49b1";
 
 const FUNCS = {
   // log is base 2, as in theory papers. ln is the natural log.

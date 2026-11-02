@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -140,6 +140,11 @@ export default {
       T`<b>Dynamic arrays and hash table resizing.</b> Geometric growth gives $O(1)$ amortized cost.`,
       T`<b>Divide and conquer.</b> Karatsuba runs in $n^{1.585}$, Strassen in $n^{2.81}$, and median of medians in $T(n/5) + T(7n/10) + n = \Theta(n)$.`,
       T`<b>Probability.</b> Telescoping products give survival probabilities such as $\prod_k(1 - \frac1k)$, and they analyse reservoir sampling.`,
+    ],
+    refs: [
+      { title: "Concrete Mathematics", by: "Ronald Graham, Donald Knuth and Oren Patashnik", year: 1994, note: T`Chapter 2 is about sums, with telescoping, summation by parts and many worked examples.` },
+      { title: "Algorithms", by: "Jeff Erickson", year: 2019, url: "https://jeffe.cs.illinois.edu/teaching/algorithms/", note: T`Chapter 1 analyses recursive algorithms with recursion trees, and his notes on solving recurrences, on the same page, cover the general methods.` },
+      { title: "Introduction to Algorithms", by: "Thomas Cormen, Charles Leiserson, Ronald Rivest and Clifford Stein", year: 2022, note: T`The divide-and-conquer chapter proves the master theorem, and the appendix on summations collects the standard bounds.` },
     ],
   },
 

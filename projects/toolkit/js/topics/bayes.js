@@ -1,8 +1,8 @@
-import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -41,9 +41,9 @@ export default {
     $$\Pr[\theta \mid x] = \frac{\Pr[x \mid \theta]\Pr[\theta]}{\Pr[x]} \;\propto\; \text{likelihood} \times \text{prior}.$$
     The rule itself is one line. The skill is in setting problems up, which means naming the hypotheses, writing down how likely the evidence is under each, and not forgetting the prior. Most famous mistakes (the base-rate fallacy, the prosecutor's fallacy, Monty Hall) come from dropping one of those terms.
 
-    The **odds form** makes most calculations mental math. Posterior odds are prior odds times the likelihood ratio, and independent pieces of evidence just multiply their likelihood ratios. **Conjugate priors** make updating a matter of adding counts. A $\Betad(a,b)$ prior on a coin's bias becomes $\Betad(a+\text{heads}, b+\text{tails})$.`,
+    The **odds** of an event are $\Pr[A] : \Pr[\text{not } A]$, so probability $\frac15$ is odds $1:4$. The **odds form** makes most calculations mental math. Posterior odds are prior odds times the likelihood ratio, and independent pieces of evidence just multiply their likelihood ratios. **Conjugate priors** make updating a matter of adding counts. The beta distribution $\Betad(a, b)$ lives on $[0, 1]$ with density proportional to $p^{a-1}(1 - p)^{b-1}$, so $\Betad(1, 1)$ is uniform. A $\Betad(a,b)$ prior on a coin's bias becomes $\Betad(a+\text{heads}, b+\text{tails})$. For example, a uniform prior and $3$ heads in $4$ flips give $\Betad(4, 2)$, with mean $\frac46$.`,
     facts: [
-      { name: "Odds form", tex: T`$$\underbrace{\frac{\Pr[H \mid E]}{\Pr[\neg H \mid E]}}_{\text{posterior odds}} = \underbrace{\frac{\Pr[H]}{\Pr[\neg H]}}_{\text{prior odds}} \times \underbrace{\frac{\Pr[E \mid H]}{\Pr[E \mid \neg H]}}_{\text{likelihood ratio}}$$`, when: "For independent evidence, multiply the likelihood ratios. In logs, evidence adds." },
+      { name: "Odds form", tex: T`$$\underbrace{\frac{\Pr[H \mid E]}{\Pr[\neg H \mid E]}}_{\text{posterior odds}} = \underbrace{\frac{\Pr[H]}{\Pr[\neg H]}}_{\text{prior odds}} \times \underbrace{\frac{\Pr[E \mid H]}{\Pr[E \mid \neg H]}}_{\text{likelihood ratio}}$$`, when: T`Here $\neg H$ means that $H$ is false. For independent evidence, multiply the likelihood ratios. In logs, evidence adds.` },
       { name: "Beta–Binomial", tex: T`$$p \sim \Betad(a, b),\ k \text{ heads in } n \implies p \mid \text{data} \sim \Betad(a + k,\ b + n - k), \qquad \E[p \mid \text{data}] = \frac{a + k}{a + b + n}$$`, when: T`The prior acts like $a$ extra heads and $b$ extra tails. The uniform prior $\Betad(1,1)$ gives Laplace's rule $\frac{k+1}{n+2}$.` },
       { name: "Normal–Normal", tex: T`$$\mu \sim N(m_0, \tau^2),\ x \mid \mu \sim N(\mu, \sigma^2) \implies \E[\mu \mid x] = \frac{m_0/\tau^2 + x/\sigma^2}{1/\tau^2 + 1/\sigma^2}, \quad \frac{1}{\Var[\mu \mid x]} = \frac1{\tau^2} + \frac1{\sigma^2}$$`, when: "Precisions (inverse variances) add, and the posterior mean is the precision-weighted average." },
       { name: "Point estimates", tex: T`$$\text{MAP} = \argmax_\theta \Pr[\theta \mid x], \qquad \text{posterior mean} = \E[\theta \mid x]$$`, when: "MAP with a flat prior is the MLE. The posterior mean minimizes expected squared error, and MAP with a Gaussian prior is ridge regression." },
@@ -137,6 +137,10 @@ export default {
       T`<b>Online learning.</b> Multiplicative weights is Bayesian updating on experts with a tempered likelihood.`,
       T`<b>Bandits.</b> Thompson sampling plays each arm with the posterior probability that it's best.`,
       T`<b>Information theory.</b> The expected log likelihood ratio is a KL divergence, and it controls how fast evidence accumulates.`,
+    ],
+    refs: [
+      { title: "Bayesian Data Analysis", by: "Andrew Gelman, John Carlin, Hal Stern, David Dunson, Aki Vehtari and Donald Rubin", year: 2013, url: "http://www.stat.columbia.edu/~gelman/book/BDA3.pdf", note: T`Chapters 1 and 2 build Bayesian updating from single-parameter models, including the beta-binomial.` },
+      { title: "Introduction to Probability", by: "Joseph Blitzstein and Jessica Hwang", year: 2019, url: "http://probabilitybook.net", note: T`Chapter 2 covers Bayes' rule with many classic puzzles, and chapter 8 introduces beta-binomial conjugacy.` },
     ],
   },
 

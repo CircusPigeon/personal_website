@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=69f47122a36d";
+import { symEigen } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -34,17 +34,17 @@ export default {
   blurb: "Eigenvalues of the Laplacian count components, measure bottlenecks (Cheeger), count spanning trees, and control mixing.",
   seeAlso: ["walks", "highdim", "fourier"],
   learn: {
-    intro: T`The Laplacian of a graph, $L = D - A$, is the matrix of the quadratic form
+    intro: T`Let $A$ be the adjacency matrix of a graph and $D$ the diagonal matrix of its degrees. The **Laplacian** $L = D - A$ is the matrix of the quadratic form
     $$x^\top L x = \sum_{\{u,v\} \in E}(x_u - x_v)^2,$$
-    which measures how much a labelling $x$ of the vertices varies across edges. Its eigenvalues $0 = \lambda_1 \le \lambda_2 \le \dots \le \lambda_n$ describe the graph's shape. Eigenvectors with small eigenvalues are "smooth" labellings that barely change across edges, and they can only exist if the graph has few edges between some large pieces. So $\lambda_2$ measures connectivity. It is $0$ exactly when the graph is disconnected, and small exactly when there is a sparse cut (Cheeger's inequality).
+    which measures how much a labelling $x$ of the vertices varies across edges. For a single edge, $L = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$ and $x^\top Lx = (x_1 - x_2)^2$. Its eigenvalues $0 = \lambda_1 \le \lambda_2 \le \dots \le \lambda_n$ describe the graph's shape. Eigenvectors with small eigenvalues are "smooth" labellings that barely change across edges, and they can only exist if the graph has few edges between some large pieces. So $\lambda_2$ measures connectivity. It is $0$ exactly when the graph is disconnected, and small exactly when there is a sparse cut (Cheeger's inequality).
 
-    The **normalized Laplacian** $\mathcal L = I - D^{-1/2}AD^{-1/2}$ has eigenvalues in $[0, 2]$ and is the one that governs random walks. The lazy walk's distance to stationarity decays like $(1 - \lambda_2(\mathcal L)/2)^t$.`,
+    The **normalized Laplacian** $\mathcal L = I - D^{-1/2}AD^{-1/2}$ has eigenvalues in $[0, 2]$ and is the one that governs random walks. On a $d$-regular graph it's just $\frac Ld$. The lazy walk's distance to stationarity decays like $(1 - \lambda_2(\mathcal L)/2)^t$.`,
     facts: [
-      { name: "Variational characterization", tex: T`$$\lambda_2 = \min_{x \perp \one,\ x \ne 0}\frac{\sum_{uv\in E}(x_u - x_v)^2}{\sum_v x_v^2}$$`, when: T`Plugging in any test vector gives an upper bound on $\lambda_2$ (Courant–Fischer).` },
+      { name: "Variational characterization", tex: T`$$\lambda_2 = \min_{x \perp \one,\ x \ne 0}\frac{\sum_{uv\in E}(x_u - x_v)^2}{\sum_v x_v^2}$$`, when: T`Here $\one$ is the all-ones vector. Plugging in any test vector gives an upper bound on $\lambda_2$ (Courant–Fischer).` },
       { name: "Components and bipartiteness", tex: T`$$\#\{i : \lambda_i(L) = 0\} = \#\text{components}, \qquad \lambda_n(\mathcal L) = 2 \iff \text{some component is bipartite}$$` },
-      { name: "Cheeger's inequality", tex: T`$$\frac{\lambda_2(\mathcal L)}{2} \le \phi(G) \le \sqrt{2\lambda_2(\mathcal L)}, \qquad \phi(G) = \min_{\operatorname{vol}(S) \le \operatorname{vol}(V)/2}\frac{|E(S, \bar S)|}{\operatorname{vol}(S)}$$`, when: "A sweep cut along the second eigenvector achieves the upper bound. That is spectral partitioning." },
+      { name: "Cheeger's inequality", tex: T`$$\frac{\lambda_2(\mathcal L)}{2} \le \phi(G) \le \sqrt{2\lambda_2(\mathcal L)}, \qquad \phi(G) = \min_{\operatorname{vol}(S) \le \operatorname{vol}(V)/2}\frac{|E(S, \bar S)|}{\operatorname{vol}(S)}$$`, when: T`Here $\phi(G)$ is the conductance, $\bar S$ is the complement of $S$, $E(S, \bar S)$ is the set of edges between them, and $\operatorname{vol}(S)$ is the sum of the degrees in $S$. A sweep cut along the second eigenvector achieves the upper bound. That is spectral partitioning.` },
       { name: "Matrix-tree theorem", tex: T`$$\#\text{spanning trees} = \frac1n\prod_{i=2}^n\lambda_i(L)$$`, when: T`It gives Cayley's $n^{n-2}$ for $K_n$ immediately.` },
-      { name: "Spectra to know", tex: T`$$K_n\colon 0, n^{(n-1)} \quad C_n\colon 2 - 2\cos\tfrac{2\pi k}{n} \quad P_n\colon 2 - 2\cos\tfrac{\pi k}{n} \quad Q_d\colon 2i \text{ with mult. } \tbinom di \quad K_{a,b}\colon 0, a^{(b-1)}, b^{(a-1)}, a+b$$`, when: "These are unnormalized Laplacian eigenvalues, and the superscripts are multiplicities." },
+      { name: "Spectra to know", tex: T`$$K_n\colon 0, n^{(n-1)} \quad C_n\colon 2 - 2\cos\tfrac{2\pi k}{n} \quad P_n\colon 2 - 2\cos\tfrac{\pi k}{n} \quad Q_d\colon 2i \text{ with mult. } \tbinom di \quad K_{a,b}\colon 0, a^{(b-1)}, b^{(a-1)}, a+b$$`, when: "These are unnormalized Laplacian eigenvalues, and the superscripts are multiplicities. $K_n$ is the complete graph, $C_n$ the cycle, $P_n$ the path, $Q_d$ the $d$-dimensional hypercube and $K_{a,b}$ the complete bipartite graph." },
     ],
     sections: [
       {
@@ -75,9 +75,9 @@ export default {
       },
       {
         title: "Getting spectra from symmetry",
-        body: T`On a graph with enough symmetry, you can write the eigenvectors down. The cycle $C_n$ is a Cayley graph of $\Z_n$, and with $\omega = e^{2\pi i/n}$ the vectors $x_j = \omega^{jk}$ are eigenvectors, because $(Lx)_j = 2x_j - x_{j-1} - x_{j+1} = (2 - \omega^k - \omega^{-k})x_j$. That gives the eigenvalues $2 - 2\cos\frac{2\pi k}{n}$.
+        body: T`On a graph with enough symmetry, you can write the eigenvectors down. A **Cayley graph** of a group has the group elements as vertices, with $g$ joined to $g + s$ for each generator $s$ in a fixed set. For example, the cycle $C_n$ is the Cayley graph of the integers mod $n$, written $\Z_n$, with generators $\pm1$. For the cycle, with $\omega = e^{2\pi i/n}$ the vectors $x_j = \omega^{jk}$ are eigenvectors, because $(Lx)_j = 2x_j - x_{j-1} - x_{j+1} = (2 - \omega^k - \omega^{-k})x_j$. That gives the eigenvalues $2 - 2\cos\frac{2\pi k}{n}$.
 
-        The hypercube $Q_d$ is a Cayley graph of $\F_2^d$, and the parities $\chi_S$ are eigenvectors, because flipping bit $i$ negates $\chi_S$ exactly when $i \in S$. So $(L\chi_S)(x) = \sum_{i\in S}2\chi_S(x)$, and the eigenvalue is $2|S|$.
+        The hypercube $Q_d$ is the Cayley graph of the bit strings $\F_2^d$ under bitwise XOR, with one generator per bit. The parities $\chi_S(x) = (-1)^{\sum_{i \in S}x_i}$ are eigenvectors, because flipping bit $i$ negates $\chi_S$ exactly when $i \in S$. So $(L\chi_S)(x) = \sum_{i\in S}2\chi_S(x)$, and the eigenvalue is $2|S|$.
 
         In general, every Cayley graph of an abelian group has the group's characters as eigenvectors, with eigenvalues given by sums of a character over the generators. This turns expansion into a question about character sums, which is the link between small-bias sets and expanders.`,
       },
@@ -136,6 +136,11 @@ export default {
       T`<b>Expanders.</b> $d$-regular graphs with $\lambda_2$ bounded away from $0$, the expander mixing lemma, and derandomization.`,
       T`<b>Mixing times.</b> Markov chain Monte Carlo is analysed through spectral gaps.`,
       T`<b>Laplacian solvers.</b> Nearly linear time solvers for $Lx = b$ (Spielman and Teng) power fast max-flow and electrical computations.`,
+    ],
+    refs: [
+      { title: "Spectral and Algebraic Graph Theory", by: "Daniel Spielman", year: 2019, url: "http://cs-www.cs.yale.edu/homes/spielman/sagt/", note: T`A textbook built from Spielman's course, with the Laplacian, Cheeger's inequality, spectra of symmetric graphs and the matrix-tree theorem.` },
+      { title: "Spectral Graph Theory", by: "Fan Chung", year: 1997, url: "https://mathweb.ucsd.edu/~fan/research/revised.html", note: T`The standard reference for the normalized Laplacian, with Cheeger's inequality in chapter 2.` },
+      { title: "Lecture Notes on Graph Partitioning, Expanders and Spectral Methods", by: "Luca Trevisan", year: 2016, url: "https://lucatrevisan.github.io/books/expanders-2016.pdf", note: T`Lecture notes that prove Cheeger's inequality in full and use it for graph partitioning.` },
     ],
   },
 

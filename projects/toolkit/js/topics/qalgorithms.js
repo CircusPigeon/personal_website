@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const comma = (x) => Math.round(x).toLocaleString("en-US").replace(/,/g, "{,}");
@@ -44,11 +44,11 @@ export default {
   blurb: T`Phase kickback and the Hadamard transform, Deutsch–Jozsa, Bernstein–Vazirani and Simon, Grover search and why $\sqrt N$ is optimal, Shor's factoring algorithm, and where BQP sits among the classical classes.`,
   seeAlso: ["qubits", "fourier", "dft", "spacetime"],
   learn: {
-    intro: T`Quantum algorithms access their input through a unitary **oracle** $O_f\ket x\ket y = \ket x\ket{y\oplus f(x)}$, and the art is arranging for the answer to show up in the amplitudes. Two tricks recur. **Phase kickback** feeds the oracle the target $\ket- $ and turns it into a phase, $\ket x \mapsto (-1)^{f(x)}\ket x$. The **Hadamard transform** $H^{\otimes n}$ is the Fourier transform on $\{0,1\}^n$,
+    intro: T`Quantum algorithms access their input through a unitary **oracle** $O_f\ket x\ket y = \ket x\ket{y\oplus f(x)}$, and the art is arranging for the answer to show up in the amplitudes. Two tricks recur. **Phase kickback** feeds the oracle the target $\ket- = \tfrac{1}{\sqrt2}(\ket0 - \ket1)$ and turns it into a phase, $\ket x \mapsto (-1)^{f(x)}\ket x$. The **Hadamard transform** $H^{\otimes n}$ is the Fourier transform on $\{0,1\}^n$,
     $$H^{\otimes n}\ket x = \frac{1}{\sqrt{2^n}}\sum_y(-1)^{x\cdot y}\ket y,$$
-    so applying it after a phase oracle and measuring samples $y$ with probability $\hat F(y)^2$, where $F = (-1)^f$. Those are the Fourier coefficients from the Boolean Fourier page.
+    where $x\cdot y = \sum_ix_iy_i \bmod 2$. Applying it after a phase oracle and measuring samples $y$ with probability $\hat F(y)^2$, where $F = (-1)^f$. Those are the Fourier coefficients from the Boolean Fourier page.
 
-    These give exponential separations in query complexity. **Bernstein–Vazirani** finds a hidden parity with one query instead of $n$, and **Simon's algorithm** finds a hidden XOR mask with about $n$ queries where classical algorithms need about $2^{n/2}$. **Shor's algorithm** replaces $\{0,1\}^n$ by $\Z_N$, finds the period of $x \mapsto a^x \bmod n$ with the quantum Fourier transform, and turns that period into a factor of $n$ in polynomial time.
+    These give exponential separations in query complexity. **Bernstein–Vazirani** finds a hidden parity, the $s$ in $f(x) = s\cdot x$, with one query instead of $n$, and **Simon's algorithm** finds a hidden XOR mask with about $n$ queries where classical algorithms need about $2^{n/2}$. **Shor's algorithm** replaces $\{0,1\}^n$ by $\Z_N$, finds the period of $x \mapsto a^x \bmod n$ with the quantum Fourier transform, and turns that period into a factor of $n$ in polynomial time.
 
     For unstructured search there is no exponential speedup. **Grover's algorithm** finds one marked item among $N$ with about $\frac\pi4\sqrt N$ queries, and no quantum algorithm does better. The class of problems quantum computers solve efficiently is **BQP**, which contains BPP and factoring and sits inside PP and PSPACE.`,
     facts: [
@@ -59,7 +59,7 @@ export default {
       { name: "Quantum Fourier transform", tex: T`$$\mathrm{QFT}_N\ket x = \frac{1}{\sqrt N}\sum_{y\in\Z_N}e^{2\pi ixy/N}\ket y$$`, when: T`It takes $O((\log N)^2)$ gates for $N = 2^n$. On a superposition with period $r$ dividing $N$, measuring the QFT gives a uniformly random multiple of $N/r$.` },
       { name: "Shor's reduction", tex: T`$$a^r \equiv 1 \pmod n,\ r \text{ even},\ a^{r/2} \not\equiv -1 \implies \gcd\big(a^{r/2} \pm 1, n\big) \text{ are proper factors}$$`, when: T`For odd $n$ with at least two distinct prime factors, a random $a$ coprime to $n$ works with probability at least $\tfrac12$. The quantum computer finds the order $r$.` },
       { name: "Universal gates and Solovay–Kitaev", tex: T`$$\{H, T, \text{CNOT}\} \text{ is universal}, \qquad O\big(\log^c(1/\eps)\big) \text{ gates approximate any one-qubit gate to } \eps$$`, when: T`Products of $H$ and $T$ are dense in the one-qubit gates up to phase, and CNOT supplies entanglement. Solovay and Kitaev showed the approximation is efficient, with $c \approx 4$ in their argument and the optimal $O(\log(1/\eps))$ for $H$ and $T$ by number theory, so BQP doesn't depend on the gate set.` },
-      { name: "Where BQP sits", tex: T`$$\cls{BPP} \subseteq \cls{BQP} \subseteq \cls{PP} \subseteq \cls{PSPACE}$$`, when: T`BQP is decision problems solved by uniform polynomial-size circuits with error at most $\tfrac13$, amplified by majority vote. Factoring is in BQP, and relative to an oracle BQP is not contained in the polynomial hierarchy (Raz and Tal).` },
+      { name: "Where BQP sits", tex: T`$$\cls{BPP} \subseteq \cls{BQP} \subseteq \cls{PP} \subseteq \cls{PSPACE}$$`, when: T`BQP is decision problems solved by uniform polynomial-size circuits with error at most $\tfrac13$, amplified by majority vote. BPP is the classical version, randomized polynomial time with error at most $\tfrac13$, and PP allows any error below $\tfrac12$. Factoring is in BQP, and relative to an oracle BQP is not contained in the polynomial hierarchy, the classes built from NP by alternating quantifiers (Raz and Tal).` },
     ],
     sections: [
       {
@@ -94,7 +94,7 @@ export default {
         body: T`BQP is defined with circuits from a fixed **universal gate set**, such as $H$, $T = \operatorname{diag}(1, e^{i\pi/4})$ and CNOT. Any unitary on $n$ qubits factors into CNOTs and one-qubit gates, and products of $H$ and $T$ come arbitrarily close to any one-qubit gate. The **Solovay–Kitaev theorem** says they do so efficiently. A gate can be approximated to accuracy $\eps$ with $O(\log^c(1/\eps))$ gates from any universal set closed under inverses, so a circuit of $m$ gates can be compiled into any other gate set with only a $\polylog(m)$ factor of overhead, keeping the total error small. That is why the definition of BQP doesn't depend on the gate set.
         <ul>
           <li><b>BPP ⊆ BQP.</b> A Hadamard gate followed by measurement is a fair coin, and Toffoli gates simulate any classical circuit reversibly.</li>
-          <li><b>BQP ⊆ PP.</b> An output amplitude is a sum over exponentially many paths through the circuit, each easy to compute. Counting the positive and negative contributions is a GapP function, which PP can compare against a threshold (Adleman, DeMarrais and Huang).</li>
+          <li><b>BQP ⊆ PP.</b> An output amplitude is a sum over exponentially many paths through the circuit, each easy to compute. Counting the positive and negative contributions is a GapP function, a difference of two counts of accepting paths, which PP can compare against a threshold (Adleman, DeMarrais and Huang).</li>
           <li><b>BQP ⊆ PSPACE.</b> The same path sum can be evaluated one path at a time in polynomial space.</li>
           <li><b>Oracle evidence.</b> Simon's problem separates BQP from BPP relative to an oracle, Grover's lower bound shows NP is not in BQP relative to an oracle, and Raz and Tal found an oracle problem in BQP outside the whole polynomial hierarchy.</li>
         </ul>
@@ -150,6 +150,11 @@ export default {
       T`<b>Amplitude amplification and estimation.</b> Grover's idea speeds up any algorithm with a small success probability, and quadratically speeds up Monte Carlo estimation.`,
       T`<b>Hidden subgroup problems.</b> Abelian groups are solved by Fourier sampling. The dihedral and symmetric groups, which would give lattice problems and graph isomorphism, remain open.`,
       T`<b>Query complexity.</b> The polynomial and adversary methods give tight quantum lower bounds, such as $\Omega(N^{1/3})$ for finding a collision.`,
+    ],
+    refs: [
+      { title: "Quantum Computation and Quantum Information", by: "Michael Nielsen and Isaac Chuang", year: 2010, note: T`Chapter 5 covers the quantum Fourier transform, phase estimation and Shor's algorithm, and chapter 6 covers Grover's algorithm and its optimality.` },
+      { title: "Quantum Computing, Lecture Notes", by: "Ronald de Wolf", year: 2023, url: "https://arxiv.org/abs/1907.09415", note: T`Free lecture notes with a chapter each on Simon, the Fourier transform, Shor, Grover and query lower bounds.` },
+      { title: "Introduction to Quantum Information Science, Lecture Notes", by: "Scott Aaronson", year: 2018, url: "https://www.scottaaronson.com/qclec.pdf", note: T`Lecture notes that explain Grover, Shor and BQP informally, with attention to what speedups are possible.` },
     ],
   },
 

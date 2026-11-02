@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=69f47122a36d";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=69f47122a36d";
-import { tex, escapeHtml } from "./tex.js?v=69f47122a36d";
-import { store, progress } from "./store.js?v=69f47122a36d";
-import { watchMath } from "./fitmath.js?v=69f47122a36d";
-import { AREA_ICONS } from "./viz/areaicons.js?v=69f47122a36d";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=b72e1a2f49b1";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=b72e1a2f49b1";
+import { tex, escapeHtml } from "./tex.js?v=b72e1a2f49b1";
+import { store, progress } from "./store.js?v=b72e1a2f49b1";
+import { watchMath } from "./fitmath.js?v=b72e1a2f49b1";
+import { AREA_ICONS } from "./viz/areaicons.js?v=b72e1a2f49b1";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -64,7 +64,7 @@ let placeAreaPanel = null;
 window.addEventListener("resize", () => placeAreaPanel && placeAreaPanel());
 
 function setTitle(s) {
-  const plain = s && s.replace(/\$/g, "").replace(/\\[a-zA-Z]+/g, "").replace(/[{}]/g, "");
+  const plain = s && s.replace(/\\epsilon/g, "ε").replace(/\$/g, "").replace(/\\[a-zA-Z]+/g, "").replace(/[{}]/g, "");
   document.title = plain ? `${plain} · Toolkit` : "Toolkit";
 }
 
@@ -188,6 +188,13 @@ function renderHome(focus = null) {
 
 // ------------------------------------------------------------ topic page
 
+// A book or set of notes, with what to read in it.
+const refItem = (r) => `<li>
+  <div class="ref-title">${r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${tex(r.title)}</a>` : `<cite>${tex(r.title)}</cite>`}${r.url ? `<span class="ref-free">free online</span>` : ""}</div>
+  <div class="ref-by">${r.by}${r.year ? `, ${r.year}` : ""}</div>
+  ${r.note ? `<div class="ref-note">${tex(r.note)}</div>` : ""}
+</li>`;
+
 function renderTopic(t, tab) {
   setTitle(t.name);
   const area = areaOf(t);
@@ -231,6 +238,7 @@ function renderTopic(t, tab) {
       </section>` : ""}
       ${L.thumbs?.length ? `<section><h2>Rules of thumb</h2><ul class="thumbs">${L.thumbs.map((x) => `<li>${tex(x)}</li>`).join("")}</ul></section>` : ""}
       ${L.uses?.length ? `<section><h2>Where it shows up</h2><ul class="uses">${L.uses.map((x) => `<li>${tex(x)}</li>`).join("")}</ul></section>` : ""}
+      ${L.refs?.length ? `<section><h2>Learn it properly</h2><ul class="refs">${L.refs.map(refItem).join("")}</ul></section>` : ""}
       <div class="card learn-cta">
         <p>${t.problems.length} problems use these ideas, in order of difficulty.</p>
         <a class="btn primary" href="#/go/${t.id}">Work through them ${ICONS.arrow}</a>

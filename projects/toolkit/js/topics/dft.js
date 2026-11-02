@@ -1,6 +1,6 @@
-import { fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -46,7 +46,7 @@ export default {
     $$f(x) = \frac1N\sum_{k=0}^{N-1}\hat f(k)\,\omega^{kx}.$$
     The functions $x \mapsto \omega^{kx}$ are the **characters** of $\Z_N$, waves that wind around the circle $k$ times. They are orthogonal, so $\hat f(k)$ measures how much of frequency $k$ is in $f$, and the second formula rebuilds $f$ from its frequencies.
 
-    The transform turns **convolution** $(f * g)(x) = \sum_y f(y)\,g(x - y)$ into pointwise multiplication, $\widehat{f * g} = \hat f\cdot\hat g$. Convolution is what happens when you multiply polynomials, add independent random variables or slide a pattern along a string, so all of those become cheap once the transform is cheap.
+    The transform turns **convolution** $(f * g)(x) = \sum_y f(y)\,g(x - y)$ into pointwise multiplication, $\widehat{f * g} = \hat f\cdot\hat g$. For example, convolving the coefficient list $(1, 1)$ of $1 + x$ with itself gives $(1, 2, 1)$, the coefficients of $(1 + x)^2$. Convolution is what happens when you multiply polynomials, add independent random variables or slide a pattern along a string, so all of those become cheap once the transform is cheap.
 
     Computing all $N$ values of $\hat f$ directly takes $N^2$ operations. The **fast Fourier transform** does it in $O(N\log N)$ by splitting $f$ into its even and odd positions, transforming each half, and combining them. That one algorithm is behind fast multiplication of polynomials and integers, signal processing, and much more.`,
     facts: [
@@ -54,7 +54,7 @@ export default {
       { name: "Parseval", tex: T`$$\sum_x |f(x)|^2 = \frac1N\sum_k|\hat f(k)|^2$$`, when: T`With this normalization the $1/N$ sits on the frequency side. Other books split it as $1/\sqrt N$ on each side.` },
       { name: "Shift and modulation", tex: T`$$f(x - s) \;\longmapsto\; \omega^{-ks}\hat f(k), \qquad \omega^{ax}f(x) \;\longmapsto\; \hat f(k - a)$$`, when: T`Shifting $f$ only changes phases, so $|\hat f|$ is shift-invariant. Multiplying by a wave shifts the spectrum.` },
       { name: "The FFT", tex: T`$$T(N) = 2\,T(N/2) + O(N) = O(N\log N), \qquad \tfrac N2\log_2 N \text{ butterflies}$$`, when: "For N a power of 2. Each butterfly combines one even-half value and one odd-half value with one multiplication by a root of unity." },
-      { name: "Uncertainty principle", tex: T`$$|\mathrm{supp}\,f| \cdot |\mathrm{supp}\,\hat f| \ge N$$`, when: "For nonzero f. Equality holds for indicators of subgroups, such as the multiples of d when d divides N." },
+      { name: "Uncertainty principle", tex: T`$$|\mathrm{supp}\,f| \cdot |\mathrm{supp}\,\hat f| \ge N$$`, when: T`For nonzero $f$, where $\mathrm{supp}\,f$ is the set of points where $f$ isn't zero. Equality holds for indicators of subgroups, such as the multiples of $d$ when $d$ divides $N$.` },
     ],
     sections: [
       {
@@ -80,7 +80,7 @@ export default {
       },
       {
         title: "How the FFT works",
-        body: T`Split $f$ into even positions $e(y) = f(2y)$ and odd positions $o(y) = f(2y + 1)$, each of length $N/2$. Since $\omega^2$ is a primitive $(N/2)$-th root of unity,
+        body: T`Split $f$ into even positions $e(y) = f(2y)$ and odd positions $o(y) = f(2y + 1)$, each of length $N/2$. Since $\omega^2$ is a primitive $(N/2)$-th root of unity, meaning its powers give all of them,
         $$\hat f(k) = \hat e(k) + \omega^{-k}\,\hat o(k), \qquad \hat f\big(k + \tfrac N2\big) = \hat e(k) - \omega^{-k}\,\hat o(k).$$
         So two transforms of length $N/2$, plus $N/2$ multiplications by $\omega^{-k}$ (each one used twice, with a plus and a minus sign), give the transform of length $N$. This pair of outputs is a **butterfly**. Recursing gives $\log_2 N$ levels of $N/2$ butterflies each.
 
@@ -153,6 +153,10 @@ export default {
       T`<b>Sums of random variables.</b> The distribution of a sum of independent integer variables is a convolution, so many-fold sums are fast to compute.`,
       T`<b>Signals and compression.</b> Filtering, spectral analysis, and the discrete cosine transform inside JPEG and MP3.`,
       T`<b>Quantum algorithms.</b> The quantum Fourier transform is the heart of Shor's factoring algorithm, which finds the period of $x \mapsto a^x \bmod n$.`,
+    ],
+    refs: [
+      { title: "Introduction to Algorithms", by: "Thomas Cormen, Charles Leiserson, Ronald Rivest and Clifford Stein", year: 2022, note: T`The chapter on polynomials and the FFT develops the transform as evaluation at roots of unity, with the butterfly circuit.` },
+      { title: "Algorithms", by: "Sanjoy Dasgupta, Christos Papadimitriou and Umesh Vazirani", year: 2006, note: T`Chapter 2 ends with a clear, short derivation of the FFT for polynomial multiplication.` },
     ],
   },
 

@@ -1,8 +1,8 @@
-import { harmonic, normalTail, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { harmonic, normalTail, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -32,20 +32,20 @@ export default {
   blurb: "Geometric, exponential, uniform and normal. The handful of facts about them that keep coming up, and the paradoxes they explain.",
   seeAlso: ["poisson", "bins", "martingales"],
   learn: {
-    intro: T`A small zoo of distributions covers most of what shows up in analyses. There are **geometric** and **exponential** waiting times, **Poisson** counts, **uniform** order statistics, and the **normal** distribution of sums. Knowing their means and variances is the minimum. The facts that save real work are structural.
+    intro: T`A small zoo of distributions covers most of what shows up in analyses. The table further down gives each one's notation, mean and variance. For example, $\Expo(\lambda)$ is the exponential distribution with rate $\lambda$, density $\lambda e^{-\lambda x}$ and mean $\frac1\lambda$. There are **geometric** and **exponential** waiting times, **Poisson** counts, **uniform** order statistics, and the **normal** distribution of sums. Knowing their means and variances is the minimum. The facts that save real work are structural.
 
     <ul>
-      <li>Exponential and geometric times are **memoryless**. Having waited tells you nothing about how much longer you'll wait.</li>
+      <li>Exponential and geometric times are **memoryless**. Having waited tells you nothing about how much longer you'll wait. A bulb with an exponential lifetime that has already burned for a year is as good as new.</li>
       <li>The **minimum of independent exponentials** is exponential with the summed rate, and each one wins with probability proportional to its rate.</li>
-      <li>$n$ uniform points cut $[0,1]$ into $n+1$ pieces that are **exchangeable**, so each has expected length $\frac{1}{n+1}$.</li>
+      <li>$n$ uniform points cut $[0,1]$ into $n+1$ pieces that are **exchangeable**, meaning their joint distribution doesn't change when you reorder them, so each has expected length $\frac{1}{n+1}$.</li>
       <li>If you sample an interval by landing in it, you favour **long intervals**. This is the inspection paradox.</li>
       <li>The **maximum** of $n$ samples grows like $\sqrt{2\ln n}$ for Gaussians, $\ln n$ for exponentials, and polynomially in $n$ for heavy tails.</li>
     </ul>`,
     facts: [
       { name: "Memorylessness", tex: T`$$X \sim \Expo(\lambda) \implies \Pr[X > s + t \mid X > s] = \Pr[X > t] = e^{-\lambda t}$$`, when: T`The geometric distribution has the discrete version. These are the only memoryless distributions.` },
       { name: "Racing exponentials", tex: T`$$\min_i X_i \sim \Expo\Big(\sum_i \lambda_i\Big), \qquad \Pr[X_j \text{ is the minimum}] = \frac{\lambda_j}{\sum_i\lambda_i}$$`, when: T`For independent $X_i \sim \Expo(\lambda_i)$. The winner and the winning time are independent.` },
-      { name: "Uniform order statistics", tex: T`$$U_{(k)} \sim \Betad(k, n-k+1), \qquad \E\big[U_{(k)}\big] = \frac{k}{n+1}$$`, when: T`The $k$-th smallest of $n$ independent $\Unif[0,1]$ points.` },
-      { name: "Gaussian tail (Mills ratio)", tex: T`$$\Big(\frac1t - \frac1{t^3}\Big)\frac{e^{-t^2/2}}{\sqrt{2\pi}} \le \Pr[Z \ge t] \le \frac1t\cdot\frac{e^{-t^2/2}}{\sqrt{2\pi}}$$`, when: T`For $t > 0$. The cruder $\Pr[Z \ge t] \le e^{-t^2/2}$ is what most proofs need.` },
+      { name: "Uniform order statistics", tex: T`$$U_{(k)} \sim \Betad(k, n-k+1), \qquad \E\big[U_{(k)}\big] = \frac{k}{n+1}$$`, when: T`The $k$-th smallest of $n$ independent $\Unif[0,1]$ points. $\Betad(a, b)$ is the beta distribution on $[0, 1]$, with density proportional to $x^{a-1}(1 - x)^{b-1}$.` },
+      { name: "Gaussian tail (Mills ratio)", tex: T`$$\Big(\frac1t - \frac1{t^3}\Big)\frac{e^{-t^2/2}}{\sqrt{2\pi}} \le \Pr[Z \ge t] \le \frac1t\cdot\frac{e^{-t^2/2}}{\sqrt{2\pi}}$$`, when: T`For a standard normal $Z$ and $t > 0$. The cruder $\Pr[Z \ge t] \le e^{-t^2/2}$ is what most proofs need.` },
       { name: "Inspection paradox", tex: T`$$\E[\text{length of the gap you land in}] = \frac{\E[G^2]}{\E[G]} \ge \E[G], \qquad \E[\text{wait}] = \frac{\E[G^2]}{2\E[G]}$$`, when: "For a stationary stream of gaps G. Equality holds only when every gap is the same." },
     ],
     sections: [
@@ -172,6 +172,10 @@ export default {
       T`<b>Algorithms with random thresholds.</b> Random-shift partitioning, and consistent hashing, where each server's arc is a uniform spacing and the largest is $\Theta(\log n/n)$.`,
       T`<b>Streaming.</b> The minimum of $n$ uniform hash values is about $\frac{1}{n+1}$, the basis of distinct-element estimators.`,
       T`<b>Extreme values.</b> $\E[\max_i g_i] \le \sqrt{2\ln n}$ for standard Gaussians, which is used in Gaussian width and chaining arguments.`,
+    ],
+    refs: [
+      { title: "Introduction to Probability", by: "Joseph Blitzstein and Jessica Hwang", year: 2019, url: "http://probabilitybook.net", note: T`Chapters 3 to 5 introduce each distribution through a story, and chapter 8 covers order statistics and the beta distribution.` },
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 8 covers continuous distributions, memorylessness and the Poisson process with algorithmic examples.` },
     ],
   },
 

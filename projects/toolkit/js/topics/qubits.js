@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
-import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
+import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -38,7 +38,7 @@ export default {
   blurb: "The postulates of quantum mechanics, the Born rule and POVMs, measuring part of an entangled state, no-cloning, deferred measurement, and what they buy, from teleportation and BB84 to quantum money and the CHSH game.",
   seeAlso: ["hilbert", "qstates", "qalgorithms"],
   learn: {
-    intro: T`Quantum mechanics rests on four postulates. A **state** is a unit vector $\ket\psi$ in a Hilbert space, up to a global phase. A closed system **evolves** by a unitary, $\ket\psi \mapsto U\ket\psi$. Systems **combine** by the tensor product, so $n$ qubits live in $\C^{2^n}$. And a **measurement** with outcomes $i$ is a set of projectors $P_i$ summing to $I$. Outcome $i$ has probability $\bra\psi P_i\ket\psi$ and leaves the state $P_i\ket\psi$, renormalized. For a basis this is the **Born rule**, $\Pr[i] = |\braket{b_i|\psi}|^2$.
+    intro: T`Quantum mechanics rests on four postulates. A **state** is a unit vector $\ket\psi$ in a Hilbert space, up to a global phase. A closed system **evolves** by a unitary, $\ket\psi \mapsto U\ket\psi$. Systems **combine** by the tensor product, so $n$ qubits live in $\C^{2^n}$. And a **measurement** with outcomes $i$ is a set of projectors $P_i$ summing to $I$, where a projector is a Hermitian $P$ with $P^2 = P$, like $\ket0\bra0$. Outcome $i$ has probability $\bra\psi P_i\ket\psi$ and leaves the state $P_i\ket\psi$, renormalized. For a basis this is the **Born rule**, $\Pr[i] = |\braket{b_i|\psi}|^2$.
 
     Measurement is the strange postulate. It is random, it changes the state, and it only ever returns classical outcomes. A state that is certain in the standard basis is a fair coin in the Hadamard basis $\ket\pm = \tfrac{1}{\sqrt2}(\ket0 \pm \ket1)$, and measuring it there destroys the original value. With linearity, this gives the **no-cloning theorem**, which says no process copies an unknown state.
 
@@ -70,7 +70,7 @@ export default {
       },
       {
         title: "Teleportation and deferred measurement",
-        body: T`Alice holds $\ket\psi$ and half of a Bell pair $\tfrac{1}{\sqrt2}(\ket{00} + \ket{11})$, and Bob holds the other half. Alice applies a CNOT from $\ket\psi$ to her half and then $H$ to the $\ket\psi$ qubit. The three qubits are now
+        body: T`Alice holds $\ket\psi$ and half of a Bell pair $\tfrac{1}{\sqrt2}(\ket{00} + \ket{11})$, and Bob holds the other half. A CNOT flips its second qubit when its first is $1$, and the Hadamard gate $H$ maps $\ket0$ to $\ket+$ and $\ket1$ to $\ket-$. Alice applies a CNOT from $\ket\psi$ to her half and then $H$ to the $\ket\psi$ qubit. The three qubits are now
         $$\tfrac12\sum_{m_1, m_2 \in \{0,1\}}\ket{m_1m_2}\otimes X^{m_2}Z^{m_1}\ket\psi.$$
         Alice measures, gets $m_1m_2$ uniformly at random, and sends those two bits to Bob, who applies $X^{m_2}$ and then $Z^{m_1}$ to recover $\ket\psi$. Until the bits arrive, Bob holds each of the four states $X^{m_2}Z^{m_1}\ket\psi$ with probability $\tfrac14$, which averages to $I/2$, so nothing travels faster than light.
 
@@ -141,6 +141,11 @@ export default {
       T`<b>Quantum money and copy protection.</b> Wiesner's scheme, and the no-cloning arguments behind unclonable cryptography.`,
       T`<b>Nonlocal games.</b> CHSH certifies randomness and tests untrusted devices, and the MIP* = RE theorem is about games with entangled players.`,
       T`<b>Teleportation and superdense coding.</b> A Bell pair plus two classical bits moves a qubit, and a Bell pair plus one qubit carries two classical bits.`,
+    ],
+    refs: [
+      { title: "Quantum Computation and Quantum Information", by: "Michael Nielsen and Isaac Chuang", year: 2010, note: T`Chapters 1 and 2 cover the postulates, measurement and teleportation, and section 12.1 proves no-cloning.` },
+      { title: "Quantum Computing, Lecture Notes", by: "Ronald de Wolf", year: 2023, url: "https://arxiv.org/abs/1907.09415", note: T`Short chapters on measurement, teleportation, the CHSH game and quantum key distribution.` },
+      { title: "Introduction to Quantum Information Science, Lecture Notes", by: "Scott Aaronson", year: 2018, url: "https://www.scottaaronson.com/qclec.pdf", note: T`Informal and clear lecture notes, with quantum money, BB84 and Bell inequalities each given a lecture.` },
     ],
   },
 

@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -28,14 +28,14 @@ export default {
   blurb: "Pick the parameter that makes the data most probable. When that works beautifully, and the classic cases where it's biased.",
   seeAlso: ["bayes", "chernoff", "info"],
   learn: {
-    intro: T`Given data $x_1, \dots, x_n$ from a model $p_\theta$, the **likelihood** $L(\theta) = \prod_i p_\theta(x_i)$ is the probability of the data as a function of the parameter. The **maximum likelihood estimator** is $\hat\theta = \argmax_\theta L(\theta)$, usually found by maximizing the log-likelihood $\ell(\theta) = \sum_i \log p_\theta(x_i)$.
+    intro: T`Given data $x_1, \dots, x_n$ from a model $p_\theta$, the **likelihood** $L(\theta) = \prod_i p_\theta(x_i)$ is the probability of the data as a function of the parameter. For example, if a coin with heads probability $\theta$ gives $7$ heads in $10$ flips, then $L(\theta) = \theta^7(1 - \theta)^3$. The **maximum likelihood estimator** is $\hat\theta = \argmax_\theta L(\theta)$, usually found by maximizing the log-likelihood $\ell(\theta) = \sum_i \log p_\theta(x_i)$. For the coin, $\ell(\theta) = 7\ln\theta + 3\ln(1 - \theta)$ is largest at $\hat\theta = 0.7$, the fraction of heads.
 
-    The MLE is the default estimator for good reasons. It is consistent, asymptotically normal, and asymptotically as accurate as possible (it attains the Cramér–Rao bound). It is also **invariant**, meaning the MLE of $g(\theta)$ is $g(\hat\theta)$. But "asymptotically" is doing work there. In small samples the MLE can be noticeably biased (sample variance, the German tank problem), and when the likelihood has no interior maximum the calculus recipe fails.`,
+    The MLE is the default estimator for good reasons. It is consistent, meaning it converges to the true parameter as $n$ grows. It is asymptotically normal, and asymptotically as accurate as possible (it attains the Cramér–Rao bound). It is also **invariant**, meaning the MLE of $g(\theta)$ is $g(\hat\theta)$. But "asymptotically" is doing work there. In small samples the MLE can be noticeably biased (the sample variance, or the German tank problem of estimating how many tanks there are from the serial numbers seen), and when the likelihood has no interior maximum the calculus recipe fails.`,
     facts: [
       { name: "Definition", tex: T`$$\hat\theta = \argmax_\theta \sum_{i=1}^n \log p_\theta(x_i)$$`, when: "Usually you set the derivative (the score) to zero, then check the boundary." },
       { name: "Standard MLEs", tex: T`$$\Ber \to \hat p = \tfrac kn \quad \Poi \to \hat\lambda = \bar x \quad \Expo \to \hat\lambda = \tfrac{1}{\bar x} \quad N(\mu,\sigma^2) \to \hat\mu = \bar x,\ \hat\sigma^2 = \tfrac1n\textstyle\sum(x_i - \bar x)^2 \quad \Unif[0,\theta] \to \hat\theta = \max_i x_i$$`, when: T`The last two are biased, with $\E[\hat\sigma^2] = \frac{n-1}{n}\sigma^2$ and $\E[\max_i x_i] = \frac{n}{n+1}\theta$.` },
       { name: "Fisher information", tex: T`$$I(\theta) = \E\Big[\big(\tfrac{\partial}{\partial\theta}\log p_\theta(X)\big)^2\Big] = -\E\Big[\tfrac{\partial^2}{\partial\theta^2}\log p_\theta(X)\Big]$$`, when: T`For a Bernoulli, $I(p) = \frac{1}{p(1-p)}$. Information adds over independent samples.` },
-      { name: "Asymptotics and Cramér–Rao", tex: T`$$\sqrt n(\hat\theta - \theta) \to N\big(0, I(\theta)^{-1}\big), \qquad \Var[\tilde\theta] \ge \frac{1}{nI(\theta)} \text{ for unbiased } \tilde\theta$$`, when: T`So the MLE's standard error is about $1/\sqrt{nI(\hat\theta)}$, which for a coin is $\sqrt{\hat p(1-\hat p)/n}$.` },
+      { name: "Asymptotics and Cramér–Rao", tex: T`$$\sqrt n(\hat\theta - \theta) \to N\big(0, I(\theta)^{-1}\big), \qquad \Var[\tilde\theta] \ge \frac{1}{nI(\theta)} \text{ for unbiased } \tilde\theta$$`, when: T`Here $\tilde\theta$ is any unbiased estimator, one whose average is the true $\theta$. So the MLE's standard error is about $1/\sqrt{nI(\hat\theta)}$, which for a coin is $\sqrt{\hat p(1-\hat p)/n}$.` },
     ],
     sections: [
       {
@@ -166,6 +166,10 @@ export default {
       T`<b>Cross-entropy training</b> of classifiers and language models is maximum likelihood.`,
       T`<b>Estimating sizes.</b> Capture–recapture and collision counting estimate a hidden set's size from overlaps.`,
       T`<b>Lower bounds.</b> Fisher information and Cramér–Rao give sample-complexity lower bounds for parameter estimation.`,
+    ],
+    refs: [
+      { title: "All of Statistics", by: "Larry Wasserman", year: 2004, note: T`Chapter 9 covers maximum likelihood, Fisher information and the delta method, concisely and with examples.` },
+      { title: "Statistical Inference", by: "George Casella and Roger Berger", year: 2002, note: T`Chapters 7 and 10 treat point estimation and its large-sample theory in full.` },
     ],
   },
 

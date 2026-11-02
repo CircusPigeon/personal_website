@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmt } from "../format.js?v=69f47122a36d";
-import { curves } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { curves } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -26,13 +26,13 @@ export default {
   blurb: "Convexity makes local optima global, gradient descent converges at a rate set by the condition number, and semidefinite programs give Goemans–Williamson rounding.",
   seeAlso: ["lp", "norms", "ineq", "highdim"],
   learn: {
-    intro: T`A convex optimization problem minimizes a convex function over a convex set. The defining inequality, $f(\lambda x + (1-\lambda)y) \le \lambda f(x) + (1-\lambda)f(y)$, has one enormous consequence. **Every local minimum is a global minimum.** So simple local methods like gradient descent find the optimum, with running times governed by one number, the **condition number** $\kappa = L/\mu$, which measures how much the curvature varies between directions.
+    intro: T`A convex optimization problem minimizes a convex function over a convex set. The defining inequality, $f(\lambda x + (1-\lambda)y) \le \lambda f(x) + (1-\lambda)f(y)$, has one enormous consequence. **Every local minimum is a global minimum.** So simple local methods like gradient descent find the optimum, with running times governed by one number, the **condition number** $\kappa = L/\mu$, which measures how much the curvature varies between directions. A function is $L$-smooth if its curvature is at most $L$ in every direction, and $\mu$-strongly convex if it's at least $\mu$. For example, $f(x, y) = \frac12(x^2 + 10y^2)$ has $\mu = 1$, $L = 10$ and $\kappa = 10$.
 
     **Semidefinite programs** are the convex problems TCS uses most after LPs. Instead of a vector $x \ge 0$, the variable is a symmetric matrix $X \succeq 0$, which is the same as a Gram matrix $X_{ij} = \langle v_i, v_j\rangle$ of vectors. Relaxing "$x_i \in \{\pm1\}$" to "$v_i$ is a unit vector" turns MAX-CUT into an SDP, and Goemans and Williamson's random-hyperplane rounding gets back a cut within $0.878$ of the optimum.`,
     facts: [
-      { name: "Convexity", tex: T`$$f(y) \ge f(x) + \nabla f(x)^\top(y - x) \quad\text{for all } x, y \qquad\Longleftrightarrow\qquad \nabla^2 f \succeq 0$$`, when: T`The tangent plane is a global underestimate, so $\nabla f(x) = 0$ certifies a global minimum.` },
+      { name: "Convexity", tex: T`$$f(y) \ge f(x) + \nabla f(x)^\top(y - x) \quad\text{for all } x, y \qquad\Longleftrightarrow\qquad \nabla^2 f \succeq 0$$`, when: T`Here $\nabla^2 f$ is the Hessian, the matrix of second derivatives. The tangent plane is a global underestimate, so $\nabla f(x) = 0$ certifies a global minimum.` },
       { name: "Gradient descent rates", tex: T`$$L\text{-smooth: } f(x_t) - f^* \le \frac{L\|x_0 - x^*\|^2}{2t}, \qquad \text{plus } \mu\text{-strongly convex: } f(x_t) - f^* \le \Big(1 - \frac\mu L\Big)^t(f(x_0) - f^*)$$`, when: T`With step size $1/L$. Nesterov's acceleration needs only about $\sqrt{L/\mu}$ steps per factor of $e$, and gets $1/t^2$ in the smooth case.` },
-      { name: "Lagrange duality", tex: T`$$\min_x\max_{\lambda \ge 0}\ f(x) + \lambda^\top g(x) \ \ge\ \max_{\lambda\ge 0}\min_x\ f(x) + \lambda^\top g(x)$$`, when: T`The two sides are equal for convex problems that satisfy Slater's condition. The optimal multipliers are shadow prices, as in LP.` },
+      { name: "Lagrange duality", tex: T`$$\min_x\max_{\lambda \ge 0}\ f(x) + \lambda^\top g(x) \ \ge\ \max_{\lambda\ge 0}\min_x\ f(x) + \lambda^\top g(x)$$`, when: T`The two sides are equal for convex problems that satisfy Slater's condition, that some point satisfies every inequality strictly. The optimal multipliers are shadow prices, as in LP.` },
       { name: "Positive semidefinite", tex: T`$$X \succeq 0 \iff z^\top Xz \ge 0\ \forall z \iff \text{all eigenvalues} \ge 0 \iff X = V^\top V \ (\text{a Gram matrix})$$`, when: T`A $2\times2$ symmetric matrix is PSD exactly when its diagonal is nonnegative and $\det X \ge 0$.` },
       { name: "MAX-CUT SDP and Goemans–Williamson", tex: T`$$\max\sum_{ij\in E}\frac{1 - \langle v_i, v_j\rangle}{2}\ \text{ s.t. } \|v_i\| = 1, \qquad \Pr[\text{random hyperplane cuts } ij] = \frac{\theta_{ij}}{\pi}$$`, when: T`Since $\frac{\theta/\pi}{(1 - \cos\theta)/2} \ge 0.878$ for every angle, the expected cut is at least $0.878\cdot\text{SDP} \ge 0.878\cdot\text{MAXCUT}$.` },
     ],
@@ -145,6 +145,11 @@ export default {
       T`<b>The Lovász theta function.</b> An SDP value that sits between the clique number and the chromatic number, and is computable in polynomial time.`,
       T`<b>Learning and statistics.</b> Logistic regression and SVMs minimize convex losses, and gradient methods converge at $O(1/\eps)$ or $O(\log(1/\eps))$ rates.`,
       T`<b>Hardness.</b> The Unique Games Conjecture predicts that simple SDPs are the best possible algorithms for many constraint satisfaction problems.`,
+    ],
+    refs: [
+      { title: "Convex Optimization", by: "Stephen Boyd and Lieven Vandenberghe", year: 2004, url: "https://web.stanford.edu/~boyd/cvxbook/", note: T`Chapters 2 to 5 cover convex sets, functions and duality, and chapter 9 covers gradient descent and the condition number.` },
+      { title: "Convex Optimization, Algorithms and Complexity", by: "Sébastien Bubeck", year: 2015, url: "https://arxiv.org/abs/1405.4980", note: T`A short monograph proving the rates for gradient descent, acceleration and their lower bounds.` },
+      { title: "The Design of Approximation Algorithms", by: "David Williamson and David Shmoys", year: 2011, url: "https://www.designofapproxalgs.com/", note: T`Chapter 6 covers semidefinite programming and the Goemans–Williamson rounding.` },
     ],
   },
 

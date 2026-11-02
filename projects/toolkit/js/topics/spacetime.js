@@ -1,4 +1,4 @@
-import { controls, stats, div, animate } from "../widgets.js?v=69f47122a36d";
+import { controls, stats, div, animate } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -13,16 +13,16 @@ export default {
   blurb: "Savitch's theorem, counting configurations, the hierarchy theorems, NL = coNL, PSPACE-completeness, and why oracles block easy proofs of P ≠ NP.",
   seeAlso: ["npc", "computability", "pcp"],
   learn: {
-    intro: T`Space behaves differently from time because it can be reused. A machine that uses $s$ cells of work tape has at most $2^{O(s)}$ configurations, so it either halts within that many steps or loops forever. That gives $\cls{SPACE}(s) \subseteq \cls{TIME}(2^{O(s)})$ and the chain
+    intro: T`Space behaves differently from time because it can be reused. $\cls{TIME}(t)$ and $\cls{SPACE}(s)$ are the languages decidable in $O(t(n))$ steps or with $O(s(n))$ cells of work tape, and the versions with an N are for nondeterministic machines. $\cls{L}$ and $\cls{NL}$ are logarithmic space, $\cls{PSPACE}$ is polynomial space and $\cls{EXP}$ is time $2^{\mathrm{poly}(n)}$. A machine that uses $s$ cells of work tape has at most $2^{O(s)}$ configurations, the snapshots of its state, head positions and tape, so it either halts within that many steps or loops forever. That gives $\cls{SPACE}(s) \subseteq \cls{TIME}(2^{O(s)})$ and the chain
     $$\cls{L} \subseteq \cls{NL} \subseteq \cls{P} \subseteq \cls{NP} \subseteq \cls{PSPACE} \subseteq \cls{EXP}.$$
 
-    For space, nondeterminism is cheap. **Savitch's theorem** says $\cls{NSPACE}(s) \subseteq \cls{SPACE}(s^2)$, so $\cls{NPSPACE} = \cls{PSPACE}$, and the **Immerman–Szelepcsényi theorem** says $\cls{NL} = \cls{coNL}$. The analogous questions for time, $\cls{P}$ versus $\cls{NP}$ and $\cls{NP}$ versus $\cls{coNP}$, are wide open.
+    For space, nondeterminism is cheap. **Savitch's theorem** says $\cls{NSPACE}(s) \subseteq \cls{SPACE}(s^2)$, so $\cls{NPSPACE} = \cls{PSPACE}$, and the **Immerman–Szelepcsényi theorem** says $\cls{NL} = \cls{coNL}$, where $\cls{coNL}$ holds the complements of languages in $\cls{NL}$. The analogous questions for time, $\cls{P}$ versus $\cls{NP}$ and $\cls{NP}$ versus $\cls{coNP}$, are wide open.
 
     The **hierarchy theorems** prove that more of the same resource buys more power, by diagonalizing with a clock or a space budget. They give $\cls{P} \ne \cls{EXP}$ and $\cls{L} \ne \cls{PSPACE}$. But diagonalization can't settle $\cls{P}$ versus $\cls{NP}$. An **oracle** machine can ask questions about a fixed language $A$ in one step, and there are oracles relative to which $\cls{P} = \cls{NP}$ and others relative to which they differ. Any argument that works the same way with every oracle attached is too weak.`,
     facts: [
       { name: "Savitch", tex: T`$$\cls{NSPACE}(s) \subseteq \cls{SPACE}(s^2) \quad (s \ge \log n), \qquad \cls{NPSPACE} = \cls{PSPACE}$$`, when: "Recursively check for a path of length L by trying every midpoint and checking both halves. The recursion has depth O(s) and each frame stores O(s) bits." },
-      { name: "Counting configurations", tex: T`$$\#\text{configs} \le |Q| \cdot n \cdot s \cdot |\Gamma|^{s} = 2^{O(s)} \implies \cls{NSPACE}(s) \subseteq \cls{TIME}\big(2^{O(s)}\big)$$`, when: T`For $s \ge \log n$. The factors are the state, the input head, the work head and the work tape. With $s = O(\log n)$ this gives $\cls{NL} \subseteq \cls{P}$.` },
-      { name: "Hierarchy theorems", tex: T`$$\cls{SPACE}(o(s)) \subsetneq \cls{SPACE}(s), \qquad \cls{TIME}(t) \subsetneq \cls{TIME}(t\log^2 t)$$`, when: T`For space-constructible $s$ and time-constructible $t$. So $\cls{L} \ne \cls{PSPACE}$ and $\cls{P} \ne \cls{EXP}$.` },
+      { name: "Counting configurations", tex: T`$$\#\text{configs} \le |Q| \cdot n \cdot s \cdot |\Gamma|^{s} = 2^{O(s)} \implies \cls{NSPACE}(s) \subseteq \cls{TIME}\big(2^{O(s)}\big)$$`, when: T`For $s \ge \log n$, with $Q$ the set of states and $\Gamma$ the tape alphabet. The factors are the state, the input head, the work head and the work tape. With $s = O(\log n)$ this gives $\cls{NL} \subseteq \cls{P}$.` },
+      { name: "Hierarchy theorems", tex: T`$$\cls{SPACE}(o(s)) \subsetneq \cls{SPACE}(s), \qquad \cls{TIME}(t) \subsetneq \cls{TIME}(t\log^2 t)$$`, when: T`For space-constructible $s$ and time-constructible $t$, meaning a machine can compute them within that much space or time. Every function you'd normally write down qualifies. So $\cls{L} \ne \cls{PSPACE}$ and $\cls{P} \ne \cls{EXP}$.` },
       { name: "Immerman–Szelepcsényi", tex: T`$$\cls{NSPACE}(s) = \cls{coNSPACE}(s) \quad (s \ge \log n), \qquad \cls{NL} = \cls{coNL}$$`, when: "Non-reachability has short certificates that a log-space machine can check, by counting the vertices reachable in i steps for each i." },
       { name: "Baker–Gill–Solovay", tex: T`$$\exists A:\ \cls{P}^A = \cls{NP}^A, \qquad \exists B:\ \cls{P}^B \ne \cls{NP}^B$$`, when: "Any proof that relativizes, meaning it still works with an oracle attached, can't resolve P versus NP." },
     ],
@@ -50,9 +50,9 @@ export default {
         title: "Oracles and relativization",
         body: T`An oracle machine $M^A$ can write a string $q$ on a special tape and learn whether $q \in A$ in one step. $\cls{P}^A$ is everything a polynomial-time machine can decide with oracle $A$, and $\cls{NP}^A$ is defined the same way.
 
-        Diagonalization only uses the ability to simulate other machines, and a simulator with oracle $A$ can simulate other machines with oracle $A$. So the hierarchy theorems hold relative to every oracle. Baker, Gill and Solovay found an oracle $A$, any $\cls{PSPACE}$-complete language such as TQBF, with $\cls{P}^A = \cls{NP}^A = \cls{PSPACE}$, and built another oracle $B$ with $\cls{P}^B \ne \cls{NP}^B$. A proof that relativizes would give the same answer for both, so no such proof can settle the question.
+        Diagonalization only uses the ability to simulate other machines, and a simulator with oracle $A$ can simulate other machines with oracle $A$. So the hierarchy theorems hold relative to every oracle. Baker, Gill and Solovay found an oracle $A$, any $\cls{PSPACE}$-complete language such as TQBF, the true quantified Boolean formulas, with $\cls{P}^A = \cls{NP}^A = \cls{PSPACE}$, and built another oracle $B$ with $\cls{P}^B \ne \cls{NP}^B$. A proof that relativizes would give the same answer for both, so no such proof can settle the question.
 
-        Some theorems really don't relativize. $\cls{IP} = \cls{PSPACE}$ is proved by arithmetization, turning formulas into polynomials, and it fails relative to some oracles. Later barriers, natural proofs and algebrization, rule out further families of techniques.`,
+        Some theorems really don't relativize. $\cls{IP} = \cls{PSPACE}$, which says that interactive proofs with a randomized verifier capture polynomial space, is proved by arithmetization, turning formulas into polynomials, and it fails relative to some oracles. Later barriers, natural proofs and algebrization, rule out further families of techniques.`,
       },
       {
         title: "Slips to watch for",
@@ -138,6 +138,10 @@ export default {
       T`<b>Games and planning.</b> Generalized geography, Hex and many puzzle and planning problems are $\cls{PSPACE}$-complete. Chess and Go on $n \times n$ boards are $\cls{EXP}$-complete under some rules.`,
       T`<b>Streaming and memory-bounded algorithms.</b> Lower bounds there are space lower bounds, often proved by counting configurations or communication.`,
       T`<b>Knowing what not to try.</b> Relativization, natural proofs and algebrization explain why decades of standard techniques haven't resolved P versus NP.`,
+    ],
+    refs: [
+      { title: "Introduction to the Theory of Computation", by: "Michael Sipser", year: 2012, note: T`Chapter 8 covers Savitch, PSPACE, L, NL and NL = coNL, and chapter 9 covers the hierarchy theorems and relativization.` },
+      { title: "Computational Complexity, A Modern Approach", by: "Sanjeev Arora and Boaz Barak", year: 2009, url: "https://theory.cs.princeton.edu/complexity/", note: T`Chapter 3 is diagonalization and Baker–Gill–Solovay, and chapter 4 is space complexity.` },
     ],
   },
 

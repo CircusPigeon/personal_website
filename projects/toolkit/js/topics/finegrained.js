@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 // dimension at which N random vectors per side (each coordinate 1 with probability 1/2) expect one orthogonal pair
@@ -18,7 +18,7 @@ export default {
 
     The hypothesis behind most quadratic lower bounds is **orthogonal vectors** (OV). Given $N$ vectors $a_i$ and $N$ vectors $b_j$ in $\{0,1\}^d$, is some pair orthogonal, $\langle a_i, b_j\rangle = 0$? Brute force takes $N^2d$ time, and the OV hypothesis says that once $d = c\log N$ for a large enough constant $c$, no algorithm runs in $N^{2-\eps}$ time. OV reduces to edit distance, longest common subsequence, Fréchet distance, dynamic time warping and many other problems, so their classic quadratic algorithms are optimal up to $n^{o(1)}$ factors unless OV fails.
 
-    Hypotheses can fall. For a decade the field also leaned on the strong exponential time hypothesis (SETH) about $k$-SAT, which implies OV, and on the **3SUM** and **APSP** hypotheses, that $3$SUM needs $n^{2-o(1)}$ time and all-pairs shortest paths needs $n^{3-o(1)}$. In October 2026 all three were reported broken. Alman and Vassilevska Williams gave a $3$SUM algorithm running in about $n^{1.9992}$ time and APSP in about $n^{2.9995}$, with the core algorithm found by Claude, and OpenAI announced a refutation of the exponential time hypothesis, which SETH implies, with a proof checked in Lean. Both are new and still being checked by experts. OV doesn't depend on either result, so the lower bounds that go through OV still stand.`,
+    Hypotheses can fall. For a decade the field also leaned on the exponential time hypothesis (ETH), that $3$-SAT on $n$ variables needs $2^{\delta n}$ time for some $\delta > 0$. Its strong version (SETH) says that for every $\eps > 0$ some $k$ makes $k$-SAT need $2^{(1 - \eps)n}$ time, and it implies OV. The field also used the **3SUM** and **APSP** hypotheses, that $3$SUM needs $n^{2-o(1)}$ time and all-pairs shortest paths needs $n^{3-o(1)}$. In October 2026 all four were reported broken. Alman and Vassilevska Williams gave a $3$SUM algorithm running in about $n^{1.9992}$ time and APSP in about $n^{2.9995}$, with the core algorithm found by Claude, and OpenAI announced a refutation of the exponential time hypothesis, which SETH implies, with a proof checked in Lean. Both are new and still being checked by experts. OV doesn't depend on either result, so the lower bounds that go through OV still stand.`,
     facts: [
       { name: "The OV hypothesis", tex: T`$$\forall\eps > 0\ \exists c:\ \text{OV with } N \text{ vectors in } d = c\log N \text{ dimensions has no } O\big(N^{2-\eps}\big) \text{ algorithm}$$`, when: T`Brute force takes $N^2d$. The best algorithms, by Abboud, Williams and Yu and by Chan and Williams, run in $N^{2 - 1/O(\log c)}$, which gets closer to $N^2$ as $c$ grows.` },
       { name: "Quadratic lower bounds", tex: T`$$\text{OV hypothesis} \implies \text{edit distance, LCS, Fréchet distance, DTW need } n^{2 - o(1)}$$`, when: T`Backurs and Indyk for edit distance, Abboud, Backurs and Vassilevska Williams for LCS, Bringmann for Fréchet. Savings of polylog factors, like Masek and Paterson's $O(n^2/\log^2 n)$, are still allowed.` },
@@ -39,7 +39,7 @@ export default {
       },
       {
         title: "Why edit distance is quadratic",
-        body: T`Backurs and Indyk turn an OV instance into two strings of length $n = O(Nd)$. Each vector becomes a gadget string, built so that the edit distance between the gadgets for $a$ and $b$ is smaller by a fixed amount when $\langle a, b\rangle = 0$. The gadgets are then concatenated with padding that lets an optimal alignment match any one gadget of the first string against any one of the second, while the rest pay a fixed price. So the edit distance falls below a threshold exactly when some pair is orthogonal.
+        body: T`The edit distance between two strings is the fewest insertions, deletions and substitutions that turn one into the other. From kitten to sitting it's $3$, two substitutions and an insertion. Backurs and Indyk turn an OV instance into two strings of length $n = O(Nd)$. Each vector becomes a gadget string, built so that the edit distance between the gadgets for $a$ and $b$ is smaller by a fixed amount when $\langle a, b\rangle = 0$. The gadgets are then concatenated with padding that lets an optimal alignment match any one gadget of the first string against any one of the second, while the rest pay a fixed price. So the edit distance falls below a threshold exactly when some pair is orthogonal.
 
         An $n^{2-\eps}$ algorithm for edit distance would then solve OV in $(Nd)^{2-\eps}$, which is $N^{2-\eps}\polylog N$ when $d = O(\log N)$. The same template, a vector gadget plus a selection gadget, works for LCS, dynamic time warping and Fréchet distance. Approximation escapes it. Edit distance can be approximated within a constant factor in near-linear time (Andoni and Nosatzki).`,
       },
@@ -95,6 +95,10 @@ export default {
       T`<b>Graph problems.</b> Diameter and radius approximations in sparse graphs have tight trade-offs from OV.`,
       T`<b>Similarity search.</b> Exact nearest neighbours and closest pair in high dimensions are OV-hard, which is why approximate methods like locality-sensitive hashing dominate.`,
       T`<b>Algorithm discovery.</b> Broken hypotheses point to new techniques. The 2026 3SUM and APSP algorithms came from fast products of thin matrices.`,
+    ],
+    refs: [
+      { title: "On Some Fine-Grained Questions in Algorithms and Complexity", by: "Virginia Vassilevska Williams", year: 2018, url: "https://people.csail.mit.edu/virgi/eccentri.pdf", note: T`A survey of the hypotheses and the reductions between them, written before the 2026 algorithms.` },
+      { title: "Edit Distance Cannot Be Computed in Strongly Subquadratic Time (Unless SETH Is False)", by: "Arturs Backurs and Piotr Indyk", year: 2015, note: T`The original gadget reduction for edit distance, at STOC 2015.` },
     ],
   },
 

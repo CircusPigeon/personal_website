@@ -383,6 +383,13 @@ details.sec > .sec-body { padding: 0 18px 16px; line-height: 1.65; }
 .uses li { padding: 10px 14px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); font-size: 0.93rem; }
 .learn-cta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 20px; }
 .learn-cta p { margin: 0; flex: 1; min-width: 200px; color: var(--ink-2); }
+.refs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.refs li { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); border-left: 3px solid var(--c); font-size: 0.93rem; }
+.ref-title { font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ref-title cite { font-style: normal; }
+.ref-free { font-size: 0.75rem; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.ref-by { color: var(--ink-2); font-size: 0.88rem; }
+.ref-note { margin-top: 4px; line-height: 1.5; }
 .see-also { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.88rem; color: var(--ink-3); }
 .see-also a { color: var(--ink-2); }
 

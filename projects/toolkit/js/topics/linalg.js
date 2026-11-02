@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -21,15 +21,15 @@ export default {
   blurb: "Rank and null spaces, eigenvalues as the trace and determinant, the spectral theorem, Rayleigh quotients, and power iteration.",
   seeAlso: ["norms", "spectral", "convex"],
   learn: {
-    intro: T`A matrix $A$ is a linear map, and most questions about it are questions about what it does to vectors. Its **rank** is the dimension of everything it can output, and its **null space** is everything it sends to $0$. An **eigenvector** is a direction that $A$ only stretches, $Av = \lambda v$, and the stretch factor $\lambda$ is its **eigenvalue**.
+    intro: T`A matrix $A$ is a linear map, and most questions about it are questions about what it does to vectors. Its **rank** is the dimension of everything it can output, and its **null space** is everything it sends to $0$. An **eigenvector** is a direction that $A$ only stretches, $Av = \lambda v$, and the stretch factor $\lambda$ is its **eigenvalue**. For example, $\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$ has rank $1$, since every output is a multiple of $(1, 1)$. Its null space is spanned by $(1, -1)$, and its eigenvalues are $2$, for the direction $(1, 1)$, and $0$, for $(1, -1)$.
 
     Symmetric matrices are the ones TCS uses most, as adjacency matrices, Laplacians, covariance matrices and Hessians, and they are especially well behaved. The **spectral theorem** says a symmetric $n \times n$ matrix has $n$ real eigenvalues and an orthonormal basis of eigenvectors, so
     $$A = \sum_{i=1}^n \lambda_i\, v_iv_i^\top.$$
     In that basis $A$ just scales each coordinate, so powers, inverses and quadratic forms all become easy.
 
-    A few identities do a lot of the work. The trace is the sum of the eigenvalues and the determinant is their product. The largest eigenvalue is the maximum of the **Rayleigh quotient** $x^\top Ax / x^\top x$. And repeatedly applying $A$ to a vector, **power iteration**, finds the top eigenvector at a rate set by the gap between the top two eigenvalues.`,
+    A few identities do a lot of the work. The **trace** $\tr A$, the sum of the diagonal entries, is also the sum of the eigenvalues, and the determinant is their product. The example above has trace $2 = 2 + 0$ and determinant $0 = 2 \cdot 0$. The largest eigenvalue is the maximum of the **Rayleigh quotient** $x^\top Ax / x^\top x$. And repeatedly applying $A$ to a vector, **power iteration**, finds the top eigenvector at a rate set by the gap between the top two eigenvalues.`,
     facts: [
-      { name: "Rank–nullity", tex: T`$$\operatorname{rank}A + \dim\ker A = n \qquad (A \text{ is } m \times n)$$`, when: T`Row rank equals column rank, so $\operatorname{rank}A \le \min(m, n)$. A rank-one matrix is an outer product $uv^\top$.` },
+      { name: "Rank–nullity", tex: T`$$\operatorname{rank}A + \dim\ker A = n \qquad (A \text{ is } m \times n)$$`, when: T`Here $\ker A$ is the null space. Row rank equals column rank, so $\operatorname{rank}A \le \min(m, n)$. A rank-one matrix is an outer product $uv^\top$.` },
       { name: "Trace and determinant", tex: T`$$\tr A = \sum_i\lambda_i, \qquad \det A = \prod_i\lambda_i, \qquad \tr(AB) = \tr(BA)$$`, when: T`The cyclic trace rule gives tricks like $x^\top Ax = \tr(Axx^\top)$. Also $\tr(A^k) = \sum_i\lambda_i^k$.` },
       { name: "Spectral theorem", tex: T`$$A = A^\top \implies A = \sum_i\lambda_iv_iv_i^\top, \quad v_i \text{ orthonormal}, \quad A^k = \sum_i\lambda_i^kv_iv_i^\top$$`, when: "Real eigenvalues, and eigenvectors for different eigenvalues are orthogonal." },
       { name: "Rayleigh quotient", tex: T`$$\lambda_{\max} = \max_{x \ne 0}\frac{x^\top Ax}{x^\top x}, \qquad \lambda_2 = \max_{x \perp v_1}\frac{x^\top Ax}{x^\top x}$$`, when: T`For symmetric $A$. Any test vector gives a lower bound on $\lambda_{\max}$. This is the Courant–Fischer min-max principle.` },
@@ -131,6 +131,11 @@ export default {
       T`<b>PageRank and power iteration.</b> The top eigenvector of a huge sparse matrix, found by repeated multiplication.`,
       T`<b>Statistics and learning.</b> PCA is the top eigenvectors of a covariance matrix, and least squares is a projection onto a column space.`,
       T`<b>Randomized numerical linear algebra.</b> Trace estimation with random vectors, sketching for low-rank approximation, and random projections.`,
+    ],
+    refs: [
+      { title: "Linear Algebra Done Right", by: "Sheldon Axler", year: 2024, url: "https://linear.axler.net/", note: T`Chapters 5 and 7 build eigenvalues and the spectral theorem carefully, without determinants.` },
+      { title: "Introduction to Linear Algebra", by: "Gilbert Strang", year: 2023, note: T`A concrete, computational treatment, with the four subspaces and many worked examples.` },
+      { title: "Foundations of Data Science", by: "Avrim Blum, John Hopcroft and Ravi Kannan", year: 2020, url: "https://www.cs.cornell.edu/jeh/book.pdf", note: T`Chapter 3 develops the singular value decomposition and power iteration with data in mind.` },
     ],
   },
 

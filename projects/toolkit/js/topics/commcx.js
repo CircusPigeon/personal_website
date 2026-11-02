@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -53,8 +53,8 @@ export default {
     facts: [
       { name: "Rectangles", tex: T`$$c\text{-bit protocol} \implies M_f \text{ is partitioned into at most } 2^c \text{ monochromatic rectangles}$$`, when: T`A rectangle is a set $A\times B$, and the inputs consistent with any transcript form one. So $D(f) \ge \log_2$ of the fewest monochromatic rectangles that partition $M_f$.` },
       { name: "Fooling sets", tex: T`$$f(x_i, y_i) = z, \ \ f(x_i, y_j) \ne z \text{ or } f(x_j, y_i) \ne z \text{ for } i \ne j \implies D(f) \ge \log_2|S|$$`, when: T`No two pairs of a fooling set can lie in one monochromatic rectangle. For equality the diagonal $\{(x, x)\}$ is a fooling set of size $2^n$.` },
-      { name: "The rank bound", tex: T`$$D(f) \ge \log_2\operatorname{rank}(M_f)$$`, when: T`Each monochromatic $1$-rectangle has rank one. The log-rank conjecture says $D(f) \le \polylog(\operatorname{rank}M_f)$, and the best known bound is $O(\sqrt{\operatorname{rank}})$ (Lovett).` },
-      { name: "Randomized equality", tex: T`$$R^{\text{pub}}(\mathrm{EQ}) = O(1), \qquad R^{\text{priv}}(\mathrm{EQ}) = \Theta(\log n), \qquad D(\mathrm{EQ}) = n + 1$$`, when: T`With shared randomness, compare $k$ random parities for error $2^{-k}$. Newman's theorem says private coins cost at most $O(\log n)$ extra bits.` },
+      { name: "The rank bound", tex: T`$$D(f) \ge \log_2\operatorname{rank}(M_f)$$`, when: T`Each monochromatic $1$-rectangle has rank one. The log-rank conjecture says $D(f) \le \polylog(\operatorname{rank}M_f)$, some fixed power of $\log\operatorname{rank}M_f$, and the best known bound is $O(\sqrt{\operatorname{rank}})$ (Lovett).` },
+      { name: "Randomized equality", tex: T`$$R^{\text{pub}}(\mathrm{EQ}) = O(1), \qquad R^{\text{priv}}(\mathrm{EQ}) = \Theta(\log n), \qquad D(\mathrm{EQ}) = n + 1$$`, when: T`The labels pub and priv mean shared and private random bits. With shared randomness, compare $k$ random parities for error $2^{-k}$. Newman's theorem says private coins cost at most $O(\log n)$ extra bits.` },
       { name: "Hard functions", tex: T`$$R(\mathrm{DISJ}_n) = \Theta(n), \qquad R(\mathrm{IP}_n) = \Theta(n)$$`, when: T`Disjointness is by Kalyanasundaram and Schnitger, and Razborov. Inner product mod $2$ follows from Lindsey's lemma, which says the Hadamard matrix has no large biased rectangle.` },
       { name: "Streaming lower bounds", tex: T`$$p\text{-pass, } s\text{-bit streaming algorithm} \implies \text{protocol with } (2p - 1)s \text{ bits}$$`, when: T`Alice runs the algorithm on her half of the stream and sends the memory to Bob, back and forth once per pass. So exact distinct counting or detecting a repeated element needs $\Omega(n/p)$ memory, by disjointness.` },
     ],
@@ -76,7 +76,7 @@ export default {
       },
       {
         title: "From protocols to streaming",
-        body: T`Suppose a one-pass streaming algorithm uses $s$ bits of memory to decide whether a stream of numbers from $[n]$ contains a repeat. Alice, holding a set $X$, runs the algorithm on the elements of $X$ and sends the memory contents, $s$ bits, to Bob. Bob continues the run on the elements of his set $Y$ and reads off whether some element appeared twice, which happens exactly when $X$ and $Y$ intersect. So $s \ge R(\mathrm{DISJ}_n) = \Omega(n)$. With $p$ passes the memory goes back and forth $2p - 1$ times, so $s = \Omega(n/p)$. The same reduction from disjointness shows that computing the maximum frequency $F_\infty$, or the number of distinct elements exactly, needs linear memory.`,
+        body: T`Suppose a one-pass streaming algorithm uses $s$ bits of memory to decide whether a stream of numbers from $[n] = \{1, \dots, n\}$ contains a repeat. Alice, holding a set $X$, runs the algorithm on the elements of $X$ and sends the memory contents, $s$ bits, to Bob. Bob continues the run on the elements of his set $Y$ and reads off whether some element appeared twice, which happens exactly when $X$ and $Y$ intersect. So $s \ge R(\mathrm{DISJ}_n) = \Omega(n)$. With $p$ passes the memory goes back and forth $2p - 1$ times, so $s = \Omega(n/p)$. The same reduction from disjointness shows that computing the maximum frequency $F_\infty$, or the number of distinct elements exactly, needs linear memory.`,
       },
       {
         title: "Slips to watch for",
@@ -120,6 +120,11 @@ export default {
       T`<b>Circuit depth.</b> Karchmer–Wigderson games show that the depth of a circuit for $f$ equals the communication complexity of a related search problem.`,
       T`<b>Extended formulations.</b> The size of an LP describing a polytope is bounded below by the nonnegative rank of a slack matrix, which is how Fiorini et al. showed the TSP polytope needs exponential size.`,
       T`<b>Data structures.</b> Cell-probe lower bounds simulate a query as a conversation between the querier and the memory.`,
+    ],
+    refs: [
+      { title: "Communication Complexity", by: "Eyal Kushilevitz and Noam Nisan", year: 1997, note: T`The classic text on rectangles, fooling sets, rank and randomized protocols.` },
+      { title: "Communication Complexity and Applications", by: "Anup Rao and Amir Yehudayoff", year: 2020, note: T`A modern textbook with full proofs for disjointness and the applications to streaming and data structures.` },
+      { title: "Communication Complexity (for Algorithm Designers)", by: "Tim Roughgarden", year: 2015, url: "https://arxiv.org/abs/1509.06257", note: T`Lecture notes focused on using communication lower bounds for streaming and other algorithms.` },
     ],
   },
 

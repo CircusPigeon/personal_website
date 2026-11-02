@@ -1,9 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
-import { pow10, fromLog10 } from "../viz/tails.js?v=69f47122a36d";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
+import { pow10, fromLog10 } from "../viz/tails.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -63,13 +63,13 @@ export default {
       <li>With $m = n$, about $n/e$ bins stay **empty** and the **fullest** bin has about $\ln n/\ln\ln n$ balls. Letting each ball pick the lighter of two random bins drops that to $\ln\ln n/\ln 2 + O(1)$.</li>
     </ul>
 
-    The main tool is the **union bound**, $\Pr[\bigcup_i A_i] \le \sum_i \Pr[A_i]$. It needs no independence and is surprisingly sharp when the events are rare.`,
+    The main tool is the **union bound**, $\Pr[\bigcup_i A_i] \le \sum_i \Pr[A_i]$. It needs no independence and is surprisingly sharp when the events are rare. For example, the chance that one of $10$ given people shares your birthday is at most $\frac{10}{365}$, and the exact answer is about $\frac{9.9}{365}$.`,
     facts: [
       { name: "Union bound", tex: T`$$\Pr\Big[\bigcup_i A_i\Big] \le \sum_i \Pr[A_i], \qquad \text{equivalently } \Pr[X \ge 1] \le \E[X] \text{ for a count } X$$`, when: "Sharp when the events are rare and roughly disjoint." },
       { name: "Birthday bound", tex: T`$$\Pr[\text{no collision among } k] = \prod_{i<k}\Big(1 - \frac in\Big) \approx e^{-k^2/(2n)}$$`, when: T`The chance of a collision reaches 50% at $k \approx 1.177\sqrt n$. The expected first collision is at $\approx \sqrt{\pi n/2}$, and the expected number of colliding pairs is $\binom k2/n$.` },
-      { name: "Coupon collector", tex: T`$$\E[T] = nH_n = n\ln n + \gamma n + O(1), \qquad \Pr[T > n\ln n + cn] \le e^{-c}$$`, when: T`A sum of geometrics with success probabilities $\tfrac nn, \tfrac{n-1}n, \dots, \tfrac1n$.` },
-      { name: "Occupancy", tex: T`$$\E[\#\text{empty bins}] = n\Big(1 - \frac1n\Big)^m \approx n e^{-m/n}, \qquad \text{load of a bin} \approx \Poi(m/n)$$`, when: "Bin loads are not independent, but they are negatively associated, so Chernoff bounds still apply to them." },
-      { name: "Maximum load ($m = n$)", tex: T`$$\max \text{load} = (1+o(1))\frac{\ln n}{\ln\ln n}, \qquad \text{two choices give } \frac{\ln\ln n}{\ln 2} + O(1)$$`, when: "Both hold with high probability. The two-choice result is due to Azar, Broder, Karlin and Upfal." },
+      { name: "Coupon collector", tex: T`$$\E[T] = nH_n = n\ln n + \gamma n + O(1), \qquad \Pr[T > n\ln n + cn] \le e^{-c}$$`, when: T`Here $T$ is the number of balls until every bin is hit, $H_n = 1 + \frac12 + \dots + \frac1n$, and $\gamma \approx 0.577$ is Euler's constant. $T$ is a sum of geometrics with success probabilities $\tfrac nn, \tfrac{n-1}n, \dots, \tfrac1n$.` },
+      { name: "Occupancy", tex: T`$$\E[\#\text{empty bins}] = n\Big(1 - \frac1n\Big)^m \approx n e^{-m/n}, \qquad \text{load of a bin} \approx \Poi(m/n)$$`, when: "Here $\Poi(\lambda)$ is the Poisson distribution with mean $\lambda$. Bin loads are not independent, but they are negatively associated, which roughly means that a full bin makes the others emptier. Chernoff bounds still apply to them." },
+      { name: "Maximum load ($m = n$)", tex: T`$$\max \text{load} = (1+o(1))\frac{\ln n}{\ln\ln n}, \qquad \text{two choices give } \frac{\ln\ln n}{\ln 2} + O(1)$$`, when: "Both hold with high probability, meaning with probability tending to $1$ as $n$ grows. The two-choice result is due to Azar, Broder, Karlin and Upfal." },
     ],
     sections: [
       {
@@ -96,7 +96,7 @@ export default {
 
         <b>Why it works.</b> Let $\beta_i$ be the fraction of bins with load at least $i$. A ball can only land at height $i + 1$ if <i>both</i> of its choices already have load at least $i$, which happens with probability $\beta_i^2$. There are $n$ balls, so about $n\beta_i^2$ of them land that high, and $\beta_{i+1} \lesssim \beta_i^2$. With one choice the same count gives $\beta_{i+1} \lesssim \beta_i/(i+1)$, which only shrinks the fractions by a factorial. Squaring at every level makes them doubly exponentially small instead. Since there are only $n$ balls, $\beta_2 \le \tfrac12$, so $\beta_i \le 2^{-2^{i-2}}$, and that drops below $1/n$ once $2^{i-2} > \log_2 n$, that is at $i \approx \log_2\log_2 n$. Turning this sketch into a proof is the layered induction of Azar, Broder, Karlin and Upfal, which needs a Chernoff bound at each level because $\beta_i$ is random.
 
-        <b>More choices help less.</b> With $d$ choices, $\beta_{i+1} \lesssim \beta_i^d$ and the maximum is $\frac{\ln\ln n}{\ln d} + O(1)$. Going from one choice to two is an exponential improvement, while going from two to four only halves the $\ln\ln n$ term. Vöcking showed that splitting the bins into $d$ groups, taking one choice from each group and breaking ties toward the leftmost group does better still, with maximum $\frac{\ln\ln n}{d\ln\phi_d} + O(1)$, where $\phi_2 \approx 1.618$ is the golden ratio.
+        <b>More choices help less.</b> With $d$ choices, $\beta_{i+1} \lesssim \beta_i^d$ and the maximum is $\frac{\ln\ln n}{\ln d} + O(1)$. Going from one choice to two is an exponential improvement, while going from two to four only halves the $\ln\ln n$ term. Vöcking showed that splitting the bins into $d$ groups, taking one choice from each group and breaking ties toward the leftmost group does better still, with maximum $\frac{\ln\ln n}{d\ln\phi_d} + O(1)$, where $\phi_d$ is the growth rate of the $d$-step Fibonacci numbers, so $\phi_2 \approx 1.618$ is the golden ratio.
 
         <b>Many more balls than bins.</b> With $m \gg n$ balls and one choice, the fullest bin sits about $\sqrt{2(m/n)\ln n}$ above the average, a gap that keeps growing with $m$. With two choices the gap stays $\log_2\ln n + O(1)$ however many balls there are (Berenbrink, Czumaj, Steger and Vöcking). The second choice keeps correcting imbalance as it arises.
 
@@ -179,6 +179,10 @@ export default {
       T`<b>Cryptography.</b> Birthday attacks find collisions in a $b$-bit hash with about $2^{b/2}$ evaluations.`,
       T`<b>Random walks.</b> The cover time of the complete graph is the coupon collector, about $n\ln n$.`,
       T`<b>Distributed systems.</b> Random server assignment, and the two-choices trick in load balancers.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 5 covers balls and bins, the birthday problem and the Poisson approximation, and chapter 17 covers two choices and cuckoo hashing.` },
+      { title: "The Power of Two Random Choices, a Survey of Techniques and Results", by: "Michael Mitzenmacher, Andréa Richa and Ramesh Sitaraman", year: 2001, note: T`The layered induction and the differential-equation method for two choices, with many variations.` },
     ],
   },
 

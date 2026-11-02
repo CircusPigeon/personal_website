@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { pow10, fromLog10 } from "../viz/tails.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, div } from "../widgets.js?v=69f47122a36d";
+import { choose, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { pow10, fromLog10 } from "../viz/tails.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -31,7 +31,7 @@ export default {
     $$1 + x \le e^x \quad\text{for all real } x.$$
     So $(1-p)^k \le e^{-pk}$, which means $k = \frac1p\ln\frac1\delta$ independent tries at success probability $p$ fail with probability at most $\delta$. In the other direction, $1 - x \ge e^{-x - x^2}$ for $0 \le x \le \tfrac12$ shows this is tight when $p$ is small.
 
-    A second family closes the rest of the gaps, and it comes from convexity. **Jensen** says $\E[f(X)] \ge f(\E[X])$ for convex $f$, and **AM–GM** and **Cauchy–Schwarz** are special cases. Together they turn statements about averages into statements about extremes, and they power the classic bounds of extremal graph theory.`,
+    A second family closes the rest of the gaps, and it comes from convexity. A function is **convex** if its graph lies below every chord, like $x^2$ or $e^x$. **Jensen** says $\E[f(X)] \ge f(\E[X])$ for convex $f$. With $f(x) = x^2$ it says $\E[X^2] \ge \E[X]^2$, which is the statement that a variance is never negative. **AM–GM** and **Cauchy–Schwarz** are special cases too. Together they turn statements about averages into statements about extremes, and they power the classic bounds of extremal graph theory.`,
     facts: [
       { name: "The exponential inequality", tex: T`$$1 + x \le e^x, \qquad 1 - x \ge e^{-x - x^2}\ \ (0 \le x \le \tfrac12), \qquad \ln(1+x) \le x$$`, when: "The tangent line lies below a convex function." },
       { name: "The 1/e sandwich", tex: T`$$\Big(1 - \frac1n\Big)^n \le \frac1e \le \Big(1 - \frac1n\Big)^{n-1}, \qquad \Big(1 + \frac xn\Big)^n \uparrow e^x$$`, when: T`"Something with probability $1/n$, tried $n$ times, never happens" has probability about $1/e$.` },
@@ -48,7 +48,7 @@ export default {
           <li><b>With $1 - p \le e^{-p}$.</b> Each run succeeds with probability $p = \tfrac34$, so $(1 - p)^k \le e^{-3k/4}$, which is below $10^{-9}$ once $k \ge \frac{9\ln 10}{0.75} \approx 28$.</li>
         </ul>
 
-        The bound nearly doubled the count. That is expected, because $1 - p \le e^{-p}$ is only tight for small $p$, and here $p = \tfrac34$. When the per-run success probability is a constant, compute $(1-p)^k$ directly. When it is small, like the $1/\binom n2$ of Karger's algorithm, the exponential form is essentially exact and much easier to invert.`,
+        The bound nearly doubled the count. That is expected, because $1 - p \le e^{-p}$ is only tight for small $p$, and here $p = \tfrac34$. When the per-run success probability is a constant, compute $(1-p)^k$ directly. When it is small, like the chance $1/\binom n2$ that one run of Karger's random contraction algorithm finds a given minimum cut, the exponential form is essentially exact and much easier to invert.`,
       },
       {
         title: T`How tight is $1 - p \le e^{-p}$?`,
@@ -127,6 +127,11 @@ export default {
       T`<b>Random sampling.</b> $O(\frac1\eps\log\frac1\delta)$ samples hit an $\eps$-fraction set, which is the idea behind $\eps$-nets in learning theory.`,
       T`<b>Extremal graph theory.</b> Mantel, Turán and Kővári–Sós–Turán all follow from Cauchy–Schwarz on degrees.`,
       T`<b>Online algorithms and secretary problems.</b> The $1/e$ threshold rule.`,
+    ],
+    refs: [
+      { title: "The Cauchy–Schwarz Master Class", by: "J. Michael Steele", year: 2004, note: T`A whole book on Cauchy–Schwarz, AM–GM and Jensen, built around problems, with the equality cases explained.` },
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 2 proves Jensen's inequality, and the bounds in chapters 4 and 5 show the exponential inequality at work.` },
+      { title: "Useful Inequalities", by: "László Kozma", year: 2023, url: "https://www.lkozma.net/inequalities_cheat_sheet/", note: T`A two-page sheet of standard inequalities, handy for looking one up.` },
     ],
   },
 

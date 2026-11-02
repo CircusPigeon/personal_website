@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const probeMiss = (a) => 0.5 * (1 + 1 / (1 - a) ** 2);
@@ -54,12 +54,12 @@ export default {
 
     A truly random function would take far too many bits to store, so the real question is how little randomness suffices. A **universal** family only promises that two given keys collide with probability at most $\frac1m$, which takes two numbers to describe. That's already enough for chaining and for perfect hashing, since both analyses only count colliding pairs.
 
-    Other schemes need more. **Linear probing** is sensitive to clusters and needs more independence, and **cuckoo hashing** gets worst-case constant lookups as long as the load stays below $\tfrac12$. The recurring tool is to count colliding pairs, because a pair only involves two keys, and pairwise independence controls it exactly.`,
+    Other schemes need more. **Linear probing** stores a key in the first empty cell at or after its hash value. It's sensitive to clusters and needs more independence. **Cuckoo hashing** gives each key two possible cells and moves keys between them to make room. It gets worst-case constant lookups as long as the **load** $\alpha = \frac nm$, the ratio of keys to cells, stays below $\tfrac12$. The recurring tool is to count colliding pairs, because a pair only involves two keys, and pairwise independence controls it exactly.`,
     facts: [
       { name: "Universal hashing", tex: T`$$\begin{aligned} \Pr_h[h(x) = h(y)] &\le \frac1m \quad (x \ne y) \\ h(x) &= \big((ax + b) \bmod p\big) \bmod m \end{aligned}$$`, when: T`With a prime $p$ larger than the universe, and $a \ne 0$ and $b$ random. Two numbers below $p$ describe the function.` },
       { name: "Chaining", tex: T`$$\begin{aligned} \E[\text{chain at a new key}] &\le \frac nm \\ \E[\text{chain at a stored key}] &\le 1 + \frac{n - 1}{m} \end{aligned}$$`, when: T`It needs only universality. With a fully random function, the longest chain at $n = m$ is about $\frac{\log n}{\log\log n}$.` },
       { name: "Perfect hashing (FKS)", tex: T`$$\begin{gathered} \E\Big[\sum_in_i^2\Big] = n + \frac{n(n - 1)}{m} \\ m = n^2 \implies \Pr[\text{no collision}] \ge \tfrac12 \end{gathered}$$`, when: T`Here $n_i$ is the number of keys in cell $i$, and the identity holds with equality for a pairwise independent family. Hash into $n$ cells, then give cell $i$ its own table of size $n_i^2$. The total space is linear, with no collisions at all.` },
-      { name: "Linear probing", tex: T`$$\begin{aligned} \text{hit} &\to \frac12\Big(1 + \frac1{1 - \alpha}\Big) \\ \text{miss} &\to \frac12\Big(1 + \frac1{(1 - \alpha)^2}\Big) \end{aligned}$$`, when: T`Knuth's formulas for probes at load $\alpha$, with a fully random function. $5$-wise independence is enough for constant expected time (Pagh, Pagh and Ružić), and $4$-wise isn't (Pătraşcu and Thorup).` },
+      { name: "Linear probing", tex: T`$$\begin{aligned} \text{hit} &\to \frac12\Big(1 + \frac1{1 - \alpha}\Big) \\ \text{miss} &\to \frac12\Big(1 + \frac1{(1 - \alpha)^2}\Big) \end{aligned}$$`, when: T`Knuth's formulas for probes at load $\alpha$, with a fully random function. $5$-wise independence, where any $5$ keys get independent hash values, is enough for constant expected time (Pagh, Pagh and Ružić), and $4$-wise isn't (Pătraşcu and Thorup).` },
       { name: "Cuckoo hashing", tex: T`$$\begin{gathered} \text{two tables of size } r,\ n < r \\ \implies O(1) \text{ worst-case lookups} \end{gathered}$$`, when: "Each key has two possible cells, one per table, and a lookup checks both. An insertion evicts keys along a path, with constant expected time." },
     ],
     sections: [
@@ -145,6 +145,11 @@ export default {
       T`<b>Static dictionaries.</b> Perfect hashing gives constant worst-case lookups for a fixed key set.`,
       T`<b>Load balancing.</b> Consistent hashing assigns keys to servers so that a server leaving moves only a small fraction of keys.`,
       T`<b>Derandomization.</b> Pairwise independent hash functions need few random bits, so an algorithm that uses only them can be run by trying every seed.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 15 covers universal hashing and perfect hashing, and chapter 17 covers cuckoo hashing and two choices.` },
+      { title: "High Speed Hashing for Integers and Strings", by: "Mikkel Thorup", year: 2015, url: "https://arxiv.org/abs/1504.06804", note: T`Lecture notes on practical hash functions with provable guarantees, including tabulation.` },
+      { title: "The Art of Computer Programming, Volume 3", by: "Donald Knuth", year: 1998, note: T`Section 6.4 analyses chaining and linear probing exactly.` },
     ],
   },
 

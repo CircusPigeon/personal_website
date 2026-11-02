@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -69,9 +69,9 @@ export default {
   blurb: "Decision trees and the measures that bound them, sensitivity, block sensitivity, certificates and polynomial degree, with Huang's sensitivity theorem, the polynomial method and evasive graph properties.",
   seeAlso: ["qalgorithms", "commcx", "hyper"],
   learn: {
-    intro: T`In the **query model** an algorithm learns its input $x \in \{0,1\}^n$ only by asking for bits, and the cost is the number of questions. A deterministic algorithm is a **decision tree**, and $D(f)$ is the depth of the best one for $f$. $R(f)$ and $Q(f)$ are the costs for randomized and quantum algorithms that may err with probability $\tfrac13$. Query complexity is where lower bounds are actually provable, and it is the model behind Grover's and Simon's algorithms.
+    intro: T`In the **query model** an algorithm learns its input $x \in \{0,1\}^n$ only by asking for bits, and the cost is the number of questions. A deterministic algorithm is a **decision tree**, and $D(f)$ is the depth of the best one for $f$. $R(f)$ and $Q(f)$ are the costs for randomized and quantum algorithms that may err with probability $\tfrac13$. For example, a deterministic algorithm for the OR of $n$ bits can't stop early on the all-zero input, since any unread bit could be a $1$, so $D(\mathrm{OR}_n) = n$. Query complexity is where lower bounds are actually provable, and it is the model behind Grover's and Simon's algorithms.
 
-    The lower bounds come from simpler measures. The **sensitivity** $s(f)$ is the most bits of a single input whose flip changes $f$. **Block sensitivity** $bs(f)$ counts disjoint blocks of bits instead. **Certificate complexity** $C(f)$ is the most bits you need to see to be sure of the answer, and $\deg(f)$ is the degree of the unique multilinear polynomial that equals $f$ on $\{0,1\}^n$. They satisfy
+    The lower bounds come from simpler measures. The **sensitivity** $s(f)$ is the most bits of a single input whose flip changes $f$. The all-zero input is sensitive to every bit of OR, so $s(\mathrm{OR}_n) = n$. **Block sensitivity** $bs(f)$ is the most disjoint blocks of bits of one input such that flipping any one block changes $f$. **Certificate complexity** $C(f)$ is the most bits you need to see to be sure of the answer, over all inputs. For OR, a single $1$ certifies a $1$-input, but the all-zero input needs all $n$ bits, so $C(\mathrm{OR}_n) = n$. Finally $\deg(f)$ is the degree of the unique multilinear polynomial that equals $f$ on $\{0,1\}^n$. The AND of two bits is $x_1x_2$, of degree $2$. They satisfy
     $$s(f) \le bs(f) \le C(f) \le D(f) \le n,$$
     and every one of them, along with $R$ and $Q$, is polynomially related to the others. The last link, $\deg(f) \le s(f)^2$, was the sensitivity conjecture for almost thirty years until Huang proved it in 2019 with a short spectral argument.
 
@@ -81,7 +81,7 @@ export default {
       { name: "Polynomial relations", tex: T`$$D(f) \le C(f)\,bs(f) \le bs(f)^3, \qquad bs(f) \le 2\deg(f)^2, \qquad \deg(f) \le s(f)^2$$`, when: T`The last is Huang's sensitivity theorem. Together they give $bs(f) \le 2s(f)^4$, so sensitivity is polynomially related to everything else.` },
       { name: "Randomized and quantum", tex: T`$$D(f) = O\big(R(f)^3\big), \qquad D(f) = O\big(Q(f)^6\big), \qquad Q(f) \ge \tfrac12\widetilde{\deg}(f)$$`, when: T`For total functions, randomness and quantumness help only polynomially. $\widetilde{\deg}$ is the approximate degree, the least degree of a polynomial within $\tfrac13$ of $f$ everywhere. Exponential quantum speedups need a promise on the input, as in Simon's problem.` },
       { name: "Search", tex: T`$$D(\mathrm{OR}_n) = n, \qquad R(\mathrm{OR}_n) = \Theta(n), \qquad Q(\mathrm{OR}_n) = \Theta(\sqrt n), \qquad \widetilde{\deg}(\mathrm{OR}_n) = \Theta(\sqrt n)$$`, when: T`Grover's algorithm gives the upper bound, and the polynomial and adversary methods give matching lower bounds.` },
-      { name: "Evasive graph properties", tex: T`$$\text{every nontrivial monotone graph property needs } \Omega(n^2) \text{ edge queries}$$`, when: T`Rivest and Vuillemin. Kahn, Saks and Sturtevant showed all $\binom n2$ are needed when $n$ is a prime power, and Karp's conjecture says always. Connectivity and planarity are known to be evasive.` },
+      { name: "Evasive graph properties", tex: T`$$\text{every nontrivial monotone graph property needs } \Omega(n^2) \text{ edge queries}$$`, when: T`A monotone graph property is one that adding edges can't destroy, like being connected. Rivest and Vuillemin proved the bound. Kahn, Saks and Sturtevant showed all $\binom n2$ are needed when $n$ is a prime power, and Karp's conjecture says always. Connectivity and planarity are known to be evasive.` },
     ],
     sections: [
       {
@@ -149,6 +149,11 @@ export default {
       T`<b>Lifting theorems.</b> Composing a function with a small gadget turns query lower bounds into communication lower bounds, which is how many recent communication results are proved.`,
       T`<b>Property testing.</b> A tester's cost is its number of queries, and lower bounds come from adversaries and Yao's principle.`,
       T`<b>Circuit and proof complexity.</b> Polynomial degree and certificate complexity reappear in lower bounds for $\mathrm{AC}^0$ and for proof systems.`,
+    ],
+    refs: [
+      { title: "Complexity Measures and Decision Tree Complexity, a Survey", by: "Harry Buhrman and Ronald de Wolf", year: 2002, url: "https://homepages.cwi.nl/~rdewolf/publ/qc/dectree.pdf", note: T`Defines every measure here and proves the polynomial relations between them, including the quantum ones.` },
+      { title: "Computational Complexity, A Modern Approach", by: "Sanjeev Arora and Boaz Barak", year: 2009, url: "https://theory.cs.princeton.edu/complexity/", note: T`Chapter 12 covers decision trees, certificate complexity and lower bounds by adversaries.` },
+      { title: "Induced Subgraphs of Hypercubes and a Proof of the Sensitivity Conjecture", by: "Hao Huang", year: 2019, url: "https://arxiv.org/abs/1907.00847", note: T`The six-page proof, readable with only linear algebra.` },
     ],
   },
 

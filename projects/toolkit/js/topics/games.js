@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -16,15 +16,15 @@ export default {
   blurb: "Mixed strategies and Nash equilibria, the indifference principle, zero-sum games and minimax, correlated equilibria, the price of anarchy in routing, Braess's paradox, and why finding an equilibrium is PPAD-hard.",
   seeAlso: ["mwu", "lp", "stopping"],
   learn: {
-    intro: T`A game has players, each with a set of strategies, and payoffs that depend on everyone's choices. A **Nash equilibrium** is a profile of strategies where no player gains by changing their own strategy alone. Pure equilibria may not exist, as in matching pennies, but Nash proved that every finite game has one in **mixed strategies**, where players randomize.
+    intro: T`A game has players, each with a set of strategies, and payoffs that depend on everyone's choices. A **Nash equilibrium** is a profile of strategies where no player gains by changing their own strategy alone. Pure equilibria may not exist. In matching pennies each player shows heads or tails, and one wins if they match while the other wins if they differ, so whoever is losing always wants to switch, but Nash proved that every finite game has one in **mixed strategies**, where players randomize.
 
     Mixed equilibria are found with the **indifference principle**. If a player mixes between several strategies, each of them must give the same expected payoff, otherwise they'd drop the worse one. So each player's mix is pinned down by the requirement that it makes the *other* players indifferent. For two-player zero-sum games, von Neumann's **minimax theorem** says the equilibrium is the solution of an LP, and no-regret dynamics like multiplicative weights converge to it.
 
-    Equilibria can be bad for everyone. The **price of anarchy** compares the worst equilibrium with the social optimum. In selfish routing with linear latencies it is at most $\tfrac43$, achieved by Pigou's two-road example, and adding a road can make everyone slower, which is **Braess's paradox**. Computing a Nash equilibrium is hard in a precise sense. It is PPAD-complete even for two players, though correlated equilibria, which allow a shared signal, are computable by LP.`,
+    Equilibria can be bad for everyone. The **price of anarchy** compares the worst equilibrium with the social optimum. In selfish routing with linear latencies it is at most $\tfrac43$, achieved by Pigou's two-road example, and adding a road can make everyone slower, which is **Braess's paradox**. Computing a Nash equilibrium is hard in a precise sense. It is PPAD-complete even for two players. PPAD is the class of search problems whose solution is guaranteed to exist by a parity argument on a directed graph, like finding a fixed point, though correlated equilibria, which allow a shared signal, are computable by LP.`,
     facts: [
-      { name: "Nash equilibrium", tex: T`$$u_i(s_i, s_{-i}) \ge u_i(s_i', s_{-i}) \quad \text{for every player } i \text{ and every } s_i'$$`, when: T`Nash's theorem says a mixed equilibrium exists in every finite game, by a fixed-point argument.` },
-      { name: "Indifference principle", tex: T`$$s_i, s_i' \in \operatorname{supp}(\sigma_i) \implies u_i(s_i, \sigma_{-i}) = u_i(s_i', \sigma_{-i})$$`, when: T`Every strategy a player mixes over earns the same, and unused ones earn no more. In a $2\times2$ game, each player's mix solves one linear equation making the other indifferent.` },
-      { name: "Minimax theorem", tex: T`$$\max_x\min_y\, x^\top Ay = \min_y\max_x\, x^\top Ay$$`, when: T`For zero-sum games, von Neumann. It is LP duality, and both players' equilibrium strategies are LP solutions.` },
+      { name: "Nash equilibrium", tex: T`$$u_i(s_i, s_{-i}) \ge u_i(s_i', s_{-i}) \quad \text{for every player } i \text{ and every } s_i'$$`, when: T`Here $u_i$ is player $i$'s payoff, $s_i$ is their strategy and $s_{-i}$ is everyone else's. Nash's theorem says a mixed equilibrium exists in every finite game, by a fixed-point argument.` },
+      { name: "Indifference principle", tex: T`$$s_i, s_i' \in \operatorname{supp}(\sigma_i) \implies u_i(s_i, \sigma_{-i}) = u_i(s_i', \sigma_{-i})$$`, when: T`Here $\sigma_i$ is player $i$'s mixed strategy and $\operatorname{supp}(\sigma_i)$ the strategies it uses. Every strategy a player mixes over earns the same, and unused ones earn no more. In a $2\times2$ game, each player's mix solves one linear equation making the other indifferent.` },
+      { name: "Minimax theorem", tex: T`$$\max_x\min_y\, x^\top Ay = \min_y\max_x\, x^\top Ay$$`, when: T`For zero-sum games, von Neumann. Here $A$ is the payoff matrix and $x$ and $y$ are the two players' mixed strategies. It is LP duality, and both players' equilibrium strategies are LP solutions.` },
       { name: "Price of anarchy", tex: T`$$\text{PoA} = \frac{\text{cost of the worst equilibrium}}{\text{optimal cost}} \le \frac43 \ \text{ for affine latencies}$$`, when: T`Roughgarden and Tardos, for selfish routing. With polynomial latencies of degree $p$ it grows like $\frac{p}{\ln p}$.` },
       { name: "Potential games", tex: T`$$u_i(s_i', s_{-i}) - u_i(s_i, s_{-i}) = \Phi(s_i, s_{-i}) - \Phi(s_i', s_{-i})$$`, when: T`Congestion games have a potential (Rosenthal), so best-response dynamics strictly decrease $\Phi$ and must stop at a pure equilibrium.` },
       { name: "Complexity of equilibria", tex: T`$$\text{2-player Nash is } \cls{PPAD}\text{-complete}, \qquad \text{correlated equilibria are an LP}$$`, when: T`Chen, Deng and Teng, and Daskalakis, Goldberg and Papadimitriou. Since an equilibrium always exists, the problem is a total search problem, which is why NP-hardness is the wrong notion.` },
@@ -94,6 +94,11 @@ export default {
       T`<b>Auctions and markets.</b> Equilibrium analysis predicts bidding, and price-of-anarchy bounds apply to simple auctions too.`,
       T`<b>Learning in games.</b> No-regret algorithms like MWU converge to coarse correlated equilibria, and to minimax strategies in zero-sum games.`,
       T`<b>Security games.</b> Randomized patrol schedules at airports and ports are computed as Stackelberg equilibria.`,
+    ],
+    refs: [
+      { title: "Twenty Lectures on Algorithmic Game Theory", by: "Tim Roughgarden", year: 2016, url: "https://timroughgarden.org/f13/f13.html", note: T`Covers the price of anarchy, potential games, no-regret dynamics and the complexity of computing equilibria, one lecture each.` },
+      { title: "Game Theory, Alive", by: "Anna Karlin and Yuval Peres", year: 2017, url: "https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf", note: T`A mathematical introduction with zero-sum games, Nash's theorem and selfish routing.` },
+      { title: "Algorithmic Game Theory", by: "Noam Nisan, Tim Roughgarden, Éva Tardos and Vijay Vazirani", year: 2007, url: "https://www.cs.cmu.edu/~sandholm/cs15-892F13/algorithmic-game-theory.pdf", note: T`Chapter 2 covers the complexity of finding equilibria, and chapters 17 and 18 cover routing games and the price of anarchy.` },
     ],
   },
 

@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, div } from "../widgets.js?v=69f47122a36d";
+import { lgamma, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -26,11 +26,11 @@ export default {
   learn: {
     intro: T`Pictures drawn in two or three dimensions mislead badly in dimension $d = 1000$. Almost all of a ball's volume is in a thin shell at its surface, and also in a thin slab around any equator. Two random directions are almost exactly perpendicular. A Gaussian vector has length $\sqrt d$ give or take a constant, so a cloud of Gaussian points looks like a thin spherical shell in which every pair is at nearly the same distance.
 
-    These are all instances of **concentration of measure**. A sum of $d$ independent squared coordinates concentrates the way a Chernoff bound says. The payoff for algorithms is the Johnson–Lindenstrauss lemma. Any $n$ points can be mapped into $O(\log n/\eps^2)$ dimensions by a random linear map, with all pairwise distances preserved to within $1 \pm \eps$.`,
+    These are all instances of **concentration of measure**. A function of many independent coordinates that doesn't depend much on any one of them is nearly constant. The length of a Gaussian vector is the standard example. A sum of $d$ independent squared coordinates concentrates the way a Chernoff bound says. The payoff for algorithms is the Johnson–Lindenstrauss lemma. Any $n$ points can be mapped into $O(\log n/\eps^2)$ dimensions by a random linear map, with all pairwise distances preserved to within $1 \pm \eps$.`,
     facts: [
-      { name: "Volume of the unit ball", tex: T`$$V_d = \frac{\pi^{d/2}}{\Gamma(d/2 + 1)} \to 0, \qquad \frac{\operatorname{vol}\{x : 1-\eps \le \|x\| \le 1\}}{V_d} = 1 - (1-\eps)^d \ge 1 - e^{-\eps d}$$`, when: T`$V_d$ peaks at $d = 5$ and then decays super-exponentially.` },
-      { name: "Gaussian vectors", tex: T`$$g \sim N(0, I_d) \implies \E\big[\|g\|^2\big] = d, \qquad \|g\| = \sqrt d \pm O(1)$$`, when: T`$\|g\|^2$ is $\chi^2_d$, a sum of $d$ independent terms, so it concentrates. $\Pr\big[|\|g\|^2 - d| \ge \eps d\big] \le 2e^{-\eps^2 d/8}$ for $\eps \le 1$.` },
-      { name: "Near-orthogonality", tex: T`$$u, v \text{ uniform on } S^{d-1} \implies \E\big[\langle u,v\rangle\big] = 0,\ \ \Var\big[\langle u,v\rangle\big] = \frac1d, \qquad \Pr\big[|\langle u, v\rangle| \ge \eps\big] \le 2e^{-d\eps^2/2}$$`, when: T`So you can fit $e^{\Omega(\eps^2 d)}$ unit vectors with all pairwise $|\langle u,v\rangle| \le \eps$.` },
+      { name: "Volume of the unit ball", tex: T`$$V_d = \frac{\pi^{d/2}}{\Gamma(d/2 + 1)} \to 0, \qquad \frac{\operatorname{vol}\{x : 1-\eps \le \|x\| \le 1\}}{V_d} = 1 - (1-\eps)^d \ge 1 - e^{-\eps d}$$`, when: T`Here $\Gamma$ is the gamma function, with $\Gamma(k + 1) = k!$. $V_d$ peaks at $d = 5$ and then decays super-exponentially.` },
+      { name: "Gaussian vectors", tex: T`$$g \sim N(0, I_d) \implies \E\big[\|g\|^2\big] = d, \qquad \|g\| = \sqrt d \pm O(1)$$`, when: T`$N(0, I_d)$ is the standard Gaussian in $\R^d$, with independent $N(0, 1)$ coordinates. $\|g\|^2$ has the chi-squared distribution $\chi^2_d$, a sum of $d$ independent squared standard normals, so it concentrates. $\Pr\big[|\|g\|^2 - d| \ge \eps d\big] \le 2e^{-\eps^2 d/8}$ for $\eps \le 1$.` },
+      { name: "Near-orthogonality", tex: T`$$u, v \text{ uniform on } S^{d-1} \implies \E\big[\langle u,v\rangle\big] = 0,\ \ \Var\big[\langle u,v\rangle\big] = \frac1d, \qquad \Pr\big[|\langle u, v\rangle| \ge \eps\big] \le 2e^{-d\eps^2/2}$$`, when: T`Here $S^{d-1}$ is the unit sphere in $\R^d$. So you can fit $e^{\Omega(\eps^2 d)}$ unit vectors with all pairwise $|\langle u,v\rangle| \le \eps$.` },
       { name: "Johnson–Lindenstrauss", tex: T`$$k \ge \frac{4\ln n}{\eps^2/2 - \eps^3/3} \implies \exists\, f : \R^d \to \R^k \text{ with } (1-\eps)\|x-y\|^2 \le \|f(x)-f(y)\|^2 \le (1+\eps)\|x-y\|^2$$`, when: T`For all pairs among $n$ points. A random Gaussian matrix scaled by $1/\sqrt k$ works with high probability (these are the Dasgupta–Gupta constants), and $k$ does not depend on $d$.` },
     ],
     sections: [
@@ -124,6 +124,11 @@ export default {
       T`<b>Lower bounds.</b> Packing arguments with $e^{\Omega(d)}$ nearly orthogonal vectors in coding theory, compressed sensing and communication complexity.`,
       T`<b>Learning theory.</b> Margins and random projections, and the curse of dimensionality for nonparametric methods.`,
       T`<b>Approximation algorithms.</b> Goemans and Williamson's random hyperplane rounding of SDP vectors.`,
+    ],
+    refs: [
+      { title: "Foundations of Data Science", by: "Avrim Blum, John Hopcroft and Ravi Kannan", year: 2020, url: "https://www.cs.cornell.edu/jeh/book.pdf", note: T`Chapter 2 is a gentle tour of high-dimensional space, including the shell, the equator and random projection.` },
+      { title: "High-Dimensional Probability", by: "Roman Vershynin", year: 2018, url: "https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.pdf", note: T`Chapter 3 covers random vectors in high dimension, and section 5.3 proves the Johnson–Lindenstrauss lemma.` },
+      { title: "An Elementary Introduction to Modern Convex Geometry", by: "Keith Ball", year: 1997, url: "https://library.slmath.org/books/Book31/files/ball.pdf", note: T`Short lecture notes on volumes, sections and concentration on the sphere, with pictures.` },
     ],
   },
 

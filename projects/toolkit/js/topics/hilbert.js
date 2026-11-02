@@ -1,6 +1,6 @@
-import { fmtTex as N } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
-import { PAULI as P, H as HAD, mat, mmul, apply, kron, madd, mscale, eye, outer, inner, abs2, cexp, conj, cmul, hermEig, bloch } from "../qmath.js?v=69f47122a36d";
+import { fmtTex as N } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
+import { PAULI as P, H as HAD, mat, mmul, apply, kron, madd, mscale, eye, outer, inner, abs2, cexp, conj, cmul, hermEig, bloch } from "../qmath.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -26,21 +26,21 @@ export default {
   learn: {
     intro: T`Quantum mechanics is linear algebra over the complex numbers. The state space is a **Hilbert space**, a complex vector space with an inner product $\braket{\phi|\psi}$ that is linear in $\psi$, conjugate-linear in $\phi$, and positive, $\braket{\psi|\psi} > 0$ for $\psi \ne 0$. In finite dimensions it is $\C^d$ with $\braket{\phi|\psi} = \sum_i\overline{\phi_i}\psi_i$. Dirac notation writes vectors as kets $\ket\psi$, their conjugate transposes as bras $\bra\phi$, and outer products like $\ket\psi\bra\phi$ as operators.
 
-    Two kinds of operators do most of the work. **Hermitian** operators, $A^\dagger = A$, have real eigenvalues and an orthonormal basis of eigenvectors, and they are the observables. **Unitary** operators, $U^\dagger U = I$, preserve inner products, and they are the reversible dynamics. The two are linked, since $e^{-iHt}$ is unitary whenever $H$ is Hermitian.
+    Two kinds of operators do most of the work. Write $A^\dagger$ for the conjugate transpose of $A$. **Hermitian** operators, $A^\dagger = A$, have real eigenvalues and an orthonormal basis of eigenvectors, and they are the observables. **Unitary** operators, $U^\dagger U = I$, preserve inner products, and they are the reversible dynamics. The two are linked, since $e^{-iHt}$ is unitary whenever $H$ is Hermitian. For example, $Z = \operatorname{diag}(1, -1)$ is both, $\ket0\bra0 = \operatorname{diag}(1, 0)$ is Hermitian but not unitary, and $S = \operatorname{diag}(1, i)$ is unitary but not Hermitian.
 
-    Systems combine by the **tensor product**. A qubit is $\C^2$, and $n$ qubits are $(\C^2)^{\otimes n} = \C^{2^n}$. On one qubit, the unitaries up to global phase form $\mathrm{PU}(2) = \mathrm{U}(2)/\mathrm{U}(1)$, which is $\mathrm{SU}(2)/\{\pm I\}$, which is the rotation group $\mathrm{SO}(3)$. That is why every qubit state is a point on the **Bloch sphere** and every one-qubit gate is a rotation of it.`,
+    Systems combine by the **tensor product**. The product $\ket a\otimes\ket b$, also written $\ket{ab}$, has every product $a_ib_j$ as an amplitude, so $\ket0\otimes\ket1 = \ket{01} = (0, 1, 0, 0)$. A qubit is $\C^2$, and $n$ qubits are $(\C^2)^{\otimes n} = \C^{2^n}$. Write $\mathrm{U}(2)$ for the $2 \times 2$ unitaries, $\mathrm{SU}(2)$ for those with determinant $1$, $\mathrm{U}(1)$ for the phases $e^{i\alpha}$ and $\mathrm{SO}(3)$ for the rotations of space. On one qubit, the unitaries up to global phase form $\mathrm{PU}(2) = \mathrm{U}(2)/\mathrm{U}(1)$, which is $\mathrm{SU}(2)/\{\pm I\}$, which is the rotation group $\mathrm{SO}(3)$. That is why every qubit state is a point on the **Bloch sphere** and every one-qubit gate is a rotation of it.`,
     facts: [
       { name: "Inner products", tex: T`$$\braket{\phi|\psi} = \overline{\braket{\psi|\phi}}, \qquad |\braket{\phi|\psi}| \le \|\phi\|\,\|\psi\|$$`, when: T`Cauchy–Schwarz, with equality exactly when the vectors are parallel. An orthonormal basis gives $\ket\psi = \sum_i\braket{e_i|\psi}\ket{e_i}$ and $\sum_i\ket{e_i}\bra{e_i} = I$.` },
       { name: "Spectral theorem", tex: T`$$A = A^\dagger \implies A = \sum_i\lambda_i\ket{e_i}\bra{e_i}, \quad \lambda_i \in \R$$`, when: T`More generally, normal operators ($AA^\dagger = A^\dagger A$) are diagonal in an orthonormal basis, and unitaries are normal with eigenvalues on the unit circle. Then $f(A) = \sum_i f(\lambda_i)\ket{e_i}\bra{e_i}$.` },
       { name: "Pauli matrices", tex: T`$$X = \begin{pmatrix}0&1\\1&0\end{pmatrix},\ \ Y = \begin{pmatrix}0&-i\\i&0\end{pmatrix},\ \ Z = \begin{pmatrix}1&0\\0&-1\end{pmatrix}$$`, when: T`Hermitian and unitary, square to $I$, trace zero, and pairwise anticommuting, with $XY = iZ$. Together with $I$ they are an orthogonal basis of $2\times2$ matrices under $\tr(A^\dagger B)$.` },
-      { name: "Rotations", tex: T`$$e^{-i\theta P/2} = \cos\tfrac\theta2\,I - i\sin\tfrac\theta2\,P \quad \text{when } P^2 = I$$`, when: T`For $P = \hat n\cdot\vec\sigma = n_xX + n_yY + n_zZ$ this rotates the Bloch sphere by $\theta$ about $\hat n$. A $2\pi$ rotation gives $-I$, which is why $\mathrm{SU}(2)$ covers $\mathrm{SO}(3)$ twice.` },
-      { name: "Bloch sphere", tex: T`$$\ket\psi = \cos\tfrac\theta2\ket0 + e^{i\varphi}\sin\tfrac\theta2\ket1, \qquad \rho = \tfrac12\big(I + \vec r\cdot\vec\sigma\big)$$`, when: T`Here $\vec r = (\sin\theta\cos\varphi, \sin\theta\sin\varphi, \cos\theta)$. Orthogonal states are antipodal, $|\braket{\phi|\psi}|^2 = \tfrac12(1 + \vec r_\phi\cdot\vec r_\psi)$, and mixed states fill the ball $|\vec r| < 1$.` },
+      { name: "Rotations", tex: T`$$e^{-i\theta P/2} = \cos\tfrac\theta2\,I - i\sin\tfrac\theta2\,P \quad \text{when } P^2 = I$$`, when: T`For $P = \hat n\cdot\vec\sigma = n_xX + n_yY + n_zZ$ this rotates the Bloch sphere by $\theta$ about the unit vector $\hat n$, where $\vec\sigma = (X, Y, Z)$. A $2\pi$ rotation gives $-I$, which is why $\mathrm{SU}(2)$ covers $\mathrm{SO}(3)$ twice.` },
+      { name: "Bloch sphere", tex: T`$$\ket\psi = \cos\tfrac\theta2\ket0 + e^{i\varphi}\sin\tfrac\theta2\ket1, \qquad \rho = \tfrac12\big(I + \vec r\cdot\vec\sigma\big)$$`, when: T`Here $\vec r = (\sin\theta\cos\varphi, \sin\theta\sin\varphi, \cos\theta)$, and $\rho$ is the density matrix, which the quantum states topic introduces. Orthogonal states are antipodal, $|\braket{\phi|\psi}|^2 = \tfrac12(1 + \vec r_\phi\cdot\vec r_\psi)$, and mixed states fill the ball $|\vec r| < 1$.` },
       { name: "Tensor products", tex: T`$$(A\otimes B)(C\otimes D) = AC\otimes BD, \qquad \tr(A\otimes B) = \tr A\cdot\tr B$$`, when: T`$\dim(V\otimes W) = \dim V\cdot\dim W$, so $n$ qubits need $2^n$ amplitudes. The eigenvalues of $A\otimes B$ are the products $\lambda_i\mu_j$.` },
     ],
     sections: [
       {
         title: "Worked example, the Hadamard gate as a rotation",
-        body: T`$H = \tfrac{1}{\sqrt2}\begin{pmatrix}1 & 1\\ 1 & -1\end{pmatrix} = \tfrac{1}{\sqrt2}(X + Z)$ is Hermitian and unitary, so $H^2 = I$ and its eigenvalues are $\pm1$.
+        body: T`This example uses $\ket\pm = \tfrac{1}{\sqrt2}(\ket0 \pm \ket1)$ and $\ket{\pm i} = \tfrac{1}{\sqrt2}(\ket0 \pm i\ket1)$, the states on the $x$ and $y$ axes of the Bloch sphere. The Hadamard gate $H = \tfrac{1}{\sqrt2}\begin{pmatrix}1 & 1\\ 1 & -1\end{pmatrix} = \tfrac{1}{\sqrt2}(X + Z)$ is Hermitian and unitary, so $H^2 = I$ and its eigenvalues are $\pm1$.
         <ul>
           <li><b>As a Pauli.</b> With the unit vector $\hat n = \tfrac{1}{\sqrt2}(1, 0, 1)$, $H = \hat n\cdot\vec\sigma$.</li>
           <li><b>As a rotation.</b> A half turn about $\hat n$ is $e^{-i\pi\,\hat n\cdot\vec\sigma/2} = -i\,\hat n\cdot\vec\sigma = -iH$. So up to the phase $-i$, $H$ is a $180°$ rotation about the axis halfway between $x$ and $z$.</li>
@@ -126,6 +126,11 @@ export default {
       T`<b>Hamiltonian simulation.</b> Approximating $e^{-iHt}$ for a sum of local terms by Trotter formulas, which is the original reason to build a quantum computer.`,
       T`<b>Stabilizer codes.</b> Commuting Pauli observables like $Z\otimes Z$ and $X\otimes X$ are measured to detect errors without disturbing the encoded state.`,
       T`<b>Solovay–Kitaev.</b> A finite gate set whose products are dense in $\mathrm{SU}(2)$ approximates any gate to accuracy $\eps$ with $\polylog(1/\eps)$ gates.`,
+    ],
+    refs: [
+      { title: "Quantum Computation and Quantum Information", by: "Michael Nielsen and Isaac Chuang", year: 2010, note: T`Chapter 2 covers the linear algebra, Dirac notation and the postulates, with many exercises.` },
+      { title: "The Theory of Quantum Information", by: "John Watrous", year: 2018, url: "https://cs.uwaterloo.ca/~watrous/TQI/", note: T`Chapter 1 sets up the mathematical preliminaries carefully, in the notation used across quantum information.` },
+      { title: "Quantum Computing, Lecture Notes", by: "Ronald de Wolf", year: 2023, url: "https://arxiv.org/abs/1907.09415", note: T`Free lecture notes with a short appendix on the linear algebra needed for quantum computing.` },
     ],
   },
 

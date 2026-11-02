@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -44,14 +44,25 @@ export default {
   blurb: "Euler's formula, hulls, Voronoi diagrams and Delaunay triangulations, duality, and the backwards analysis behind randomized incremental algorithms.",
   seeAlso: ["highdim", "vcdim", "lp", "linearity"],
   learn: {
-    intro: T`Geometry in the plane is unusually well behaved, and a few facts explain why. **Euler's formula** $V - E + F = 2$ forces every planar graph to have at most $3V - 6$ edges, so structures built from $n$ points, like Voronoi diagrams and triangulations, have size $O(n)$ rather than $n^2$.
+    intro: T`Geometry in the plane is unusually well behaved, and a few facts explain why. First, some objects built from a set of $n$ points.
+
+    <ul>
+      <li>The **convex hull** is the smallest convex polygon containing the points. Its corners are some of the points.</li>
+      <li>A **triangulation** splits the hull into triangles whose corners are exactly the points.</li>
+      <li>The **Voronoi diagram** splits the plane into $n$ cells, one per point, each holding the locations closer to that point than to any other.</li>
+      <li>The **Delaunay triangulation** is the triangulation in which no point lies inside the circle through any triangle's corners. Its edges join the points whose Voronoi cells share a side.</li>
+    </ul>
+
+    For three points the hull and the triangulation are one triangle, and the Voronoi diagram is three rays meeting at the centre of the circle through them.
+
+    **Euler's formula** says that a connected planar graph with $V$ vertices, $E$ edges and $F$ faces, counting the outer one, has $V - E + F = 2$. A triangle has $3 - 3 + 2 = 2$. It forces every planar graph to have at most $3V - 6$ edges, so structures built from $n$ points, like Voronoi diagrams and triangulations, have size $O(n)$ rather than $n^2$.
 
     **Transformations** turn one problem into another. Duality swaps points and lines, so a question about lines through points becomes a question about points on lines. The lifting map sends the plane onto a paraboloid, where circles become planes, so a Delaunay triangulation is just a convex hull one dimension up.
 
     **Random insertion order** gives simple and fast algorithms. Add the input one piece at a time in random order and update the answer. **Backwards analysis** bounds the cost by a neat trick, by asking what the last piece inserted could have changed. Since only a few pieces define the current answer, it rarely changed anything.`,
     facts: [
       { name: "Euler's formula", tex: T`$$V - E + F = 2, \qquad E \le 3V - 6, \qquad F \le 2V - 4$$`, when: "For a connected planar graph. The inequalities use that each face has at least 3 edges and each edge borders at most 2 faces." },
-      { name: "Triangulations", tex: T`$$\text{triangles} = 2n - h - 2, \qquad \text{edges} = 3n - h - 3$$`, when: T`For $n$ points in general position with $h$ on the convex hull. Every triangulation of the same points has the same counts.` },
+      { name: "Triangulations", tex: T`$$\text{triangles} = 2n - h - 2, \qquad \text{edges} = 3n - h - 3$$`, when: T`For $n$ points in general position, meaning no three on a line and no four on a circle, with $h$ of them on the convex hull. Every triangulation of the same points has the same counts.` },
       { name: "Voronoi and Delaunay", tex: T`$$\begin{gathered} \text{Delaunay edge } uv \\ \iff \text{the cells of } u, v \text{ share a side} \end{gathered}$$`, when: T`A triangle is Delaunay exactly when its circumcircle contains no other point. Its circumcentre is a vertex of the Voronoi diagram. The Delaunay triangulation contains the minimum spanning tree and maximizes the smallest angle.` },
       { name: "Convex hulls", tex: T`$$\begin{gathered} \Omega(n\log n) \text{ in general} \\ O(n\log h) \text{ with } h \text{ hull vertices} \end{gathered}$$`, when: T`$n$ random points have about $3.4n^{1/3}$ hull vertices in a disk, and about $\frac{2k}{3}\ln n$ in a convex $k$-gon.` },
       { name: "Arrangements and duality", tex: T`$$\begin{gathered} \binom n2 + n + 1 \text{ regions for } n \text{ lines} \\ (a, b) \leftrightarrow y = ax - b \end{gathered}$$`, when: "The duality keeps incidence and reverses above and below, so collinear points become lines through a common point." },
@@ -184,6 +195,11 @@ export default {
       T`<b>Nearest neighbours.</b> Voronoi diagrams answer nearest-point queries in the plane, and in high dimensions the same goal leads to locality-sensitive hashing.`,
       T`<b>Low-dimensional optimization.</b> Seidel's algorithm solves LPs in fixed dimension $d$ in $O(d!\,n)$ expected time.`,
       T`<b>Robotics and graphics.</b> Motion planning, visibility and collision detection are built on hulls and arrangements.`,
+    ],
+    refs: [
+      { title: "Computational Geometry, Algorithms and Applications", by: "Mark de Berg, Otfried Cheong, Marc van Kreveld and Mark Overmars", year: 2008, note: T`The standard textbook, with chapters on convex hulls, linear programming, Voronoi diagrams, Delaunay triangulations and duality.` },
+      { title: "CMSC 754 Lecture Notes", by: "David Mount", year: 2020, url: "https://www.cs.umd.edu/class/spring2020/cmsc754/Lects/cmsc754-spring2020-lects.pdf", note: T`Free lecture notes covering the same ground, with randomized incremental algorithms and backwards analysis.` },
+      { title: "Computational Geometry in C", by: "Joseph O'Rourke", year: 1998, note: T`Gentle and concrete, with working code for hulls, triangulations and Voronoi diagrams.` },
     ],
   },
 

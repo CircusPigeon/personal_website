@@ -1,8 +1,8 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
-import { binomLogPmf } from "../num.js?v=69f47122a36d";
-import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
+import { binomLogPmf } from "../num.js?v=b72e1a2f49b1";
+import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -48,9 +48,9 @@ export default {
 
     So two ensembles with the same $\rho$ can't be told apart by any measurement. Half $\ket0$ and half $\ket1$ is the same state as half $\ket+$ and half $\ket-$, namely $I/2$.
 
-    For part of a larger system, the **partial trace** gives the density operator of the part. Half of a Bell pair is $I/2$, a perfectly random bit, though the pair is pure. That gap between the whole and its parts is **entanglement**, and the **von Neumann entropy** $S(\rho) = -\tr\rho\log\rho$ of a part measures it.
+    For part of a larger system, the **partial trace** gives the density operator of the part. Half of the Bell pair $\ket{\Phi^+} = \tfrac{1}{\sqrt2}(\ket{00} + \ket{11})$ is $I/2$, a perfectly random bit, though the pair is pure. That gap between the whole and its parts is **entanglement**, and the **von Neumann entropy** $S(\rho) = -\tr\rho\log\rho$ of a part measures it.
 
-    How well can a measurement tell $\rho$ from $\sigma$? The answer is the **trace distance** $\tfrac12\|\rho - \sigma\|_1$, half the sum of the absolute eigenvalues of $\rho - \sigma$. It plays the role that total variation plays for distributions, and it equals TV when both matrices are diagonal in one basis.`,
+    How well can a measurement tell $\rho$ from $\sigma$? The answer is the **trace distance** $\tfrac12\|\rho - \sigma\|_1$, half the sum of the absolute eigenvalues of $\rho - \sigma$. It plays the role that total variation plays for distributions, and it equals TV when both matrices are diagonal in one basis. For $\ket0$ and $\ket+$ it's $\sqrt{1 - \frac12} \approx 0.71$, so one copy can be identified correctly with probability about $0.85$.`,
     facts: [
       { name: "Density operators", tex: T`$$\rho = \sum_ip_i\ket{\psi_i}\bra{\psi_i}, \qquad \rho \succeq 0, \qquad \tr\rho = 1$$`, when: T`Pure exactly when $\tr\rho^2 = 1$. The maximally mixed state $I/d$ has purity $\tr\rho^2 = 1/d$, and a qubit's purity is $\tfrac12(1 + |\vec r|^2)$ for Bloch vector $\vec r$.` },
       { name: "The trace rule", tex: T`$$\Pr[b] = \bra b\rho\ket b, \qquad \E[M] = \tr(\rho M), \qquad \tr\big(U\rho U^\dagger M\big) = \tr\big(\rho\,U^\dagger MU\big)$$`, when: T`By the cyclic property of trace, rotating the state by $U$ is the same as rotating the measurement by $U^\dagger$.` },
@@ -85,9 +85,9 @@ export default {
       },
       {
         title: "Testing entanglement with the partial transpose",
-        body: T`A mixed state is **separable** if it is a mixture of product states, $\sum_ip_i\,\rho_i\otimes\sigma_i$, and **entangled** otherwise. Transposing the second system of a separable state gives $\sum_ip_i\,\rho_i\otimes\sigma_i^\top$, still a valid state, because $\sigma_i^\top$ is a valid state. So a negative eigenvalue in the partial transpose $\rho^{T_B}$ proves entanglement. For two qubits, and for a qubit with a qutrit, the converse holds too (Peres and Horodecki).
+        body: T`A mixed state is **separable** if it is a mixture of product states, $\sum_ip_i\,\rho_i\otimes\sigma_i$, and **entangled** otherwise. Transposing the second system of a separable state gives $\sum_ip_i\,\rho_i\otimes\sigma_i^\top$, still a valid state, because $\sigma_i^\top$ is a valid state. So a negative eigenvalue in the partial transpose $\rho^{T_B}$ proves entanglement. For two qubits, and for a qubit with a qutrit, a three-level system, the converse holds too (Peres and Horodecki).
 
-        For $\ket{\Phi^+}\bra{\Phi^+}$, the partial transpose is $\tfrac12\,\text{SWAP}$, with eigenvalues $\tfrac12, \tfrac12, \tfrac12, -\tfrac12$. Mixing in white noise, $p\ket{\Phi^+}\bra{\Phi^+} + (1 - p)\tfrac I4$, gives smallest eigenvalue $-\tfrac p2 + \tfrac{1 - p}4$, so the state stays entangled exactly when $p > \tfrac13$.`,
+        For $\ket{\Phi^+}\bra{\Phi^+}$, the partial transpose is $\tfrac12\,\text{SWAP}$, where SWAP exchanges the two qubits, with eigenvalues $\tfrac12, \tfrac12, \tfrac12, -\tfrac12$. Mixing in white noise, $p\ket{\Phi^+}\bra{\Phi^+} + (1 - p)\tfrac I4$, gives smallest eigenvalue $-\tfrac p2 + \tfrac{1 - p}4$, so the state stays entangled exactly when $p > \tfrac13$.`,
       },
       {
         title: "Slips to watch for",
@@ -134,6 +134,11 @@ export default {
       T`<b>Entanglement theory.</b> Entanglement entropy counts how many Bell pairs a pure state is worth, and partial transposes witness entanglement in mixed states.`,
       T`<b>Property testing and learning.</b> Telling states apart, testing purity with the swap test, and learning states from copies all reduce to trace distance and overlaps.`,
       T`<b>Many-body physics.</b> Area laws say ground states of local Hamiltonians have entanglement entropy proportional to boundary size, which is why tensor-network simulations work.`,
+    ],
+    refs: [
+      { title: "Quantum Computation and Quantum Information", by: "Michael Nielsen and Isaac Chuang", year: 2010, note: T`Section 2.4 introduces density operators and the partial trace, chapter 9 covers trace distance and fidelity, and chapter 11 covers entropy.` },
+      { title: "The Theory of Quantum Information", by: "John Watrous", year: 2018, url: "https://cs.uwaterloo.ca/~watrous/TQI/", note: T`Chapter 3 covers distinguishing states and the trace norm, and chapter 6 covers bipartite entanglement.` },
+      { title: "Quantum Information Theory", by: "Mark Wilde", year: 2017, url: "https://arxiv.org/abs/1106.1445", note: T`Chapters 4 and 9 treat density operators and distance measures with information theory in mind.` },
     ],
   },
 

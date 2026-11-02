@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=69f47122a36d";
-import { fmt, fmtTex } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng, normalPdf } from "../num.js?v=b72e1a2f49b1";
+import { fmt, fmtTex } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -27,13 +27,13 @@ export default {
 
     The **central limit theorem** says more. For large $n$, $\bar X$ is approximately normal with mean $\mu$ and standard deviation $\sigma/\sqrt n$, whatever the distribution of the samples, as long as $\sigma$ is finite. So about $68\%$ of averages land within one standard error of $\mu$ and about $95\%$ within two.
 
-    The law has two requirements, and both matter. The samples must be independent, or at least uncorrelated, since correlated errors don't cancel. And the variance must be finite. For heavy-tailed samples like the Cauchy distribution, averaging doesn't help at all.`,
+    The law has two requirements, and both matter. The samples must be independent, or at least uncorrelated, since correlated errors don't cancel. And the variance must be finite. For heavy-tailed samples averaging doesn't help at all. The standard example is the Cauchy distribution, with density $\frac1{\pi(1 + x^2)}$, which decays so slowly that it has no mean.`,
     facts: [
       { name: "The average", tex: T`$$\E[\bar X] = \mu, \qquad \Var[\bar X] = \frac{\sigma^2}{n}, \qquad \text{standard error } \frac{\sigma}{\sqrt n}$$`, when: T`For independent, or just pairwise uncorrelated, samples with mean $\mu$ and variance $\sigma^2$.` },
       { name: "Law of large numbers", tex: T`$$\Pr\big[|\bar X - \mu| \ge \eps\big] \le \frac{\sigma^2}{n\eps^2} \to 0$$`, when: T`This weak law is Chebyshev's inequality applied to the average. The strong law says $\bar X \to \mu$ with probability $1$, and it needs only a finite mean, not a finite variance.` },
-      { name: "A yes-or-no sample", tex: T`$$X \sim \Ber(p) \implies \sigma = \sqrt{p(1 - p)} \le \tfrac12$$`, when: T`Since $X^2 = X$, $\E[X^2] = p$ and $\Var[X] = p - p^2 = p(1 - p)$. The maximum is at $p = \tfrac12$, and $\sigma$ stays above $0.45$ for any $p$ between $0.3$ and $0.7$, so polls use $\tfrac12$. A $\pm1$ step is $2X - 1$, with twice the standard deviation, which is $1$ for a fair coin.` },
+      { name: "A yes-or-no sample", tex: T`$$X \sim \Ber(p) \implies \sigma = \sqrt{p(1 - p)} \le \tfrac12$$`, when: T`Here $\Ber(p)$ is the Bernoulli distribution, which is $1$ with probability $p$ and $0$ otherwise. Since $X^2 = X$, $\E[X^2] = p$ and $\Var[X] = p - p^2 = p(1 - p)$. The maximum is at $p = \tfrac12$, and $\sigma$ stays above $0.45$ for any $p$ between $0.3$ and $0.7$, so polls use $\tfrac12$. A $\pm1$ step is $2X - 1$, with twice the standard deviation, which is $1$ for a fair coin.` },
       { name: "The sum", tex: T`$$S_n = \sum_{i=1}^n X_i, \qquad \Var[S_n] = n\sigma^2, \qquad \text{standard deviation } \sigma\sqrt n$$`, when: T`The total drifts by about $\sqrt n$ while the average settles down. A fair $\pm1$ random walk is typically $\sqrt n$ from where it started.` },
-      { name: "Central limit theorem", tex: T`$$\frac{\bar X - \mu}{\sigma/\sqrt n} \to N(0, 1), \qquad \Pr\Big[|\bar X - \mu| \le 1.96\,\tfrac{\sigma}{\sqrt n}\Big] \approx 95\%$$`, when: "The 68, 95, 99.7 rule for 1, 2 and 3 standard errors. The approximation is good near the middle and poor far out in the tails, where Chernoff bounds are the right tool." },
+      { name: "Central limit theorem", tex: T`$$\frac{\bar X - \mu}{\sigma/\sqrt n} \to N(0, 1), \qquad \Pr\Big[|\bar X - \mu| \le 1.96\,\tfrac{\sigma}{\sqrt n}\Big] \approx 95\%$$`, when: "Here $N(0, 1)$ is the standard normal distribution. The 68, 95, 99.7 rule is for 1, 2 and 3 standard errors. The approximation is good near the middle and poor far out in the tails, where Chernoff bounds are the right tool." },
       { name: "How many samples", tex: T`$$n \approx \Big(\frac{z\,\sigma}{\eps}\Big)^2, \qquad z \approx 2 \text{ for } 95\%$$`, when: T`To get within $\eps$ of $\mu$. Halving $\eps$ takes four times as many samples.` },
       { name: "Correlated samples", tex: T`$$\Var[\bar X] = \frac{\sigma^2}{n}\big(1 + (n - 1)\rho\big) \;\to\; \rho\,\sigma^2$$`, when: T`When every pair has correlation $\rho > 0$. The error stops shrinking at $\sigma\sqrt\rho$, as if there were only about $1/\rho$ samples.` },
     ],
@@ -125,6 +125,10 @@ export default {
       T`<b>Randomized algorithms.</b> Averaging independent estimates is the first step of every sketch, followed by a median to control failures.`,
       T`<b>Statistics.</b> Confidence intervals, A/B tests and margins of error are all multiples of the standard error.`,
       T`<b>Stochastic gradient descent.</b> A minibatch of size $b$ cuts gradient noise by $\sqrt b$, which sets how learning rates and batch sizes trade off.`,
+    ],
+    refs: [
+      { title: "Introduction to Probability", by: "Joseph Blitzstein and Jessica Hwang", year: 2019, url: "http://probabilitybook.net", note: T`Chapter 10 proves the law of large numbers and the central limit theorem, with simulations and examples.` },
+      { title: "All of Statistics", by: "Larry Wasserman", year: 2004, note: T`Chapter 5 covers the kinds of convergence and the limit theorems as they're used in statistics.` },
     ],
   },
 

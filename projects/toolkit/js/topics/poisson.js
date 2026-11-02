@@ -1,8 +1,8 @@
-import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -28,7 +28,7 @@ export default {
     This is the **law of rare events**, and it is much more robust than the binomial setting suggests. The **Poisson paradigm** says that a count of many rare events, each nearly independent of most of the others, is approximately Poisson with the same mean. Fixed points of a permutation, coinciding birthdays, triangles in a sparse random graph and empty bins all work this way. Compute the expected count $\lambda$, and the probability of none is about $e^{-\lambda}$.`,
     facts: [
       { name: "The limit", tex: T`$$\Bin(n, \lambda/n) \to \Poi(\lambda), \qquad \Pr[\Poi(\lambda) = k] = e^{-\lambda}\frac{\lambda^k}{k!}$$`, when: T`The mean and the variance are both $\lambda$.` },
-      { name: "How close (Le Cam)", tex: T`$$\TV\Big(\textstyle\sum_i \Ber(p_i),\ \Poi\big(\sum_i p_i\big)\Big) \le \sum_i p_i^2$$`, when: T`For independent Bernoullis with different $p_i$. With $n$ copies of $\lambda/n$ this is $\lambda^2/n$.` },
+      { name: "How close (Le Cam)", tex: T`$$\TV\Big(\textstyle\sum_i \Ber(p_i),\ \Poi\big(\sum_i p_i\big)\Big) \le \sum_i p_i^2$$`, when: T`Here $\TV$ is the total variation distance, the largest difference between the probabilities that the two distributions give to one event. The bound is for independent Bernoullis with different $p_i$. With $n$ copies of $\lambda/n$ this is $\lambda^2/n$.` },
       { name: "Thinning and splitting", tex: T`$$N \sim \Poi(\lambda),\ \text{keep each point w.p. } q \implies \text{kept} \sim \Poi(\lambda q),\ \text{dropped} \sim \Poi(\lambda(1-q)), \text{ independent}$$`, when: T`The independence is the surprising part, and it fails for any non-Poisson $N$.` },
       { name: "Superposition", tex: T`$$\Poi(\lambda) + \Poi(\mu) = \Poi(\lambda + \mu)$$`, when: "For independent Poisson variables." },
       { name: "Poisson paradigm", tex: T`$$X = \sum_i \one[A_i] \text{ rare, weakly dependent} \implies \Pr[X = 0] \approx e^{-\E[X]}$$`, when: T`Made rigorous by Janson's inequality, Stein–Chen, or the method of moments (factorial moments $\E\big[\binom Xk\big] \to \lambda^k/k!$).` },
@@ -114,6 +114,11 @@ export default {
       T`<b>Hashing and sketching.</b> Bucket loads are approximately $\Poi(m/n)$, and Poissonization makes occupancy calculations exact.`,
       T`<b>Coding theory and networks.</b> Counts of rare errors, and packet arrivals.`,
       T`<b>Lower bounds.</b> Poissonized sample sizes in distribution testing make the counts of different symbols independent.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 5 uses the Poisson approximation for balls and bins, with an exact coupling argument.` },
+      { title: "The Probabilistic Method", by: "Noga Alon and Joel Spencer", year: 2016, note: T`Chapter 8 is the Poisson paradigm, with Janson's inequality and Brun's sieve.` },
+      { title: "Poisson Approximation", by: "Andrew Barbour, Lars Holst and Svante Janson", year: 1992, note: T`The reference for the Chen–Stein method and error bounds like Le Cam's.` },
     ],
   },
 

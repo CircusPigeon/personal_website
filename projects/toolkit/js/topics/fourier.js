@@ -1,8 +1,8 @@
-import { walsh, popcount, logChoose } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { walsh, popcount, logChoose } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -38,15 +38,15 @@ export default {
   learn: {
     intro: T`Every function $f : \{-1,1\}^n \to \R$ is a unique multilinear polynomial
     $$f(x) = \sum_{S \subseteq [n]}\hat f(S)\,\chi_S(x), \qquad \chi_S(x) = \prod_{i\in S}x_i, \qquad \hat f(S) = \E_x\big[f(x)\chi_S(x)\big].$$
-    The characters $\chi_S$ are the parities, and they form an orthonormal basis under $\langle f, g\rangle = \E_x[f(x)g(x)]$. So each coefficient is a correlation, and $\hat f(S)$ measures how much $f$ looks like the parity of the bits in $S$.
+    Here $[n] = \{1, \dots, n\}$, and $\E_x[\cdot]$ averages over all $2^n$ inputs. The characters $\chi_S$ are the parities, and they form an orthonormal basis under $\langle f, g\rangle = \E_x[f(x)g(x)]$. For example, the majority of three bits is $\frac12(x_1 + x_2 + x_3) - \frac12x_1x_2x_3$, with coefficient $\frac12$ on each single bit and $-\frac12$ on all three together. So each coefficient is a correlation, and $\hat f(S)$ measures how much $f$ looks like the parity of the bits in $S$.
 
-    The payoff is that natural combinatorial quantities become simple sums over the spectrum. For Boolean $f$ (with values $\pm1$), Parseval says $\sum_S\hat f(S)^2 = 1$. The influence of variable $i$ is $\sum_{S\ni i}\hat f(S)^2$. And the chance that $f$ changes when each bit is flipped with probability $\delta$ is $\tfrac12 - \tfrac12\sum_S(1-2\delta)^{|S|}\hat f(S)^2$. Low-degree (smooth) functions are noise-stable, and high-degree ones are noise-sensitive.`,
+    The payoff is that natural combinatorial quantities become simple sums over the spectrum. For Boolean $f$ (with values $\pm1$), Parseval says $\sum_S\hat f(S)^2 = 1$. The **influence** $\Inf_i[f]$ of variable $i$ is the chance that flipping bit $i$ of a random input changes $f$. For majority of three, bit $1$ matters exactly when the other two disagree, so its influence is $\frac12$. In Fourier terms it's $\sum_{S\ni i}\hat f(S)^2$, and for majority that's $\frac14 + \frac14 = \frac12$ again. And the chance that $f$ changes when each bit is flipped with probability $\delta$ is $\tfrac12 - \tfrac12\sum_S(1-2\delta)^{|S|}\hat f(S)^2$. Low-degree (smooth) functions are noise-stable, and high-degree ones are noise-sensitive.`,
     facts: [
       { name: "Parseval and Plancherel", tex: T`$$\sum_S \hat f(S)^2 = \E\big[f(x)^2\big] = 1, \qquad \E\big[f(x)g(x)\big] = \sum_S\hat f(S)\hat g(S)$$`, when: T`For $f, g : \{-1,1\}^n \to \{-1,1\}$. Also $\Pr[f \ne g] = \frac{1 - \E[fg]}{2}$.` },
-      { name: "Influence", tex: T`$$\Inf_i[f] = \Pr_x\big[f(x) \ne f(x^{\oplus i})\big] = \sum_{S \ni i}\hat f(S)^2, \qquad \mathbf I[f] = \sum_i\Inf_i[f] = \sum_S|S|\,\hat f(S)^2$$`, when: T`The total influence is the average sensitivity, the number of cube edges where $f$ changes divided by $2^{n-1}$.` },
+      { name: "Influence", tex: T`$$\Inf_i[f] = \Pr_x\big[f(x) \ne f(x^{\oplus i})\big] = \sum_{S \ni i}\hat f(S)^2, \qquad \mathbf I[f] = \sum_i\Inf_i[f] = \sum_S|S|\,\hat f(S)^2$$`, when: T`Here $x^{\oplus i}$ is $x$ with bit $i$ flipped. The total influence is the average sensitivity, the number of cube edges where $f$ changes divided by $2^{n-1}$.` },
       { name: "Noise sensitivity", tex: T`$$\NS_\delta[f] = \Pr\big[f(x) \ne f(y)\big] = \frac12 - \frac12\sum_S(1-2\delta)^{|S|}\hat f(S)^2$$`, when: T`Here $y$ flips each bit of $x$ independently with probability $\delta$. Weight on high levels makes $f$ noise-sensitive.` },
-      { name: "Linearity testing (BLR)", tex: T`$$\Pr\big[f(x)f(y) = f(xy)\big] = \frac12 + \frac12\sum_S\hat f(S)^3 \le \frac12 + \frac12\max_S\hat f(S)$$`, when: T`So passing with probability $1 - \eps$ forces some $\hat f(S) \ge 1 - 2\eps$, which means $f$ is $\eps$-close to a parity.` },
-      { name: "Majority", tex: T`$$\Inf_i[\Maj_n] = \binom{n-1}{\frac{n-1}2}2^{1-n} \approx \sqrt{\tfrac{2}{\pi n}}, \qquad \NS_\delta[\Maj_n] \to \frac{\arccos(1 - 2\delta)}{\pi}$$`, when: T`The second is Sheppard's formula. "Majority is stablest" among functions with small influences.` },
+      { name: "Linearity testing (BLR)", tex: T`$$\Pr\big[f(x)f(y) = f(xy)\big] = \frac12 + \frac12\sum_S\hat f(S)^3 \le \frac12 + \frac12\max_S\hat f(S)$$`, when: T`Here $xy$ is the coordinatewise product. Passing with probability $1 - \eps$ forces some $\hat f(S) \ge 1 - 2\eps$, which means $f$ agrees with a parity on all but an $\eps$ fraction of inputs.` },
+      { name: "Majority", tex: T`$$\Inf_i[\Maj_n] = \binom{n-1}{\frac{n-1}2}2^{1-n} \approx \sqrt{\tfrac{2}{\pi n}}, \qquad \NS_\delta[\Maj_n] \to \frac{\arccos(1 - 2\delta)}{\pi}$$`, when: T`$\Maj_n$ is the majority of $n$ bits, for odd $n$. The second formula is Sheppard's. "Majority is stablest" among functions with small influences.` },
     ],
     sections: [
       {
@@ -77,7 +77,7 @@ export default {
       },
       {
         title: "Why the parities are a basis, and where influence comes from",
-        body: T`Two parities multiply to a parity, $\chi_S\chi_T = \chi_{S\triangle T}$, because $x_i^2 = 1$ cancels the shared bits. And $\E[\chi_U] = 0$ unless $U = \emptyset$, because any one bit in $U$ is a fair sign independent of the rest. So $\langle\chi_S, \chi_T\rangle$ is $1$ when $S = T$ and $0$ otherwise. There are $2^n$ parities in the $2^n$-dimensional space of functions on the cube, so they form an orthonormal basis, and Parseval is the Pythagorean theorem in that basis.
+        body: T`Two parities multiply to a parity, $\chi_S\chi_T = \chi_{S\triangle T}$, where $S \triangle T$ is the set of elements in exactly one of $S$ and $T$, because $x_i^2 = 1$ cancels the shared bits. And $\E[\chi_U] = 0$ unless $U = \emptyset$, because any one bit in $U$ is a fair sign independent of the rest. So $\langle\chi_S, \chi_T\rangle$ is $1$ when $S = T$ and $0$ otherwise. There are $2^n$ parities in the $2^n$-dimensional space of functions on the cube, so they form an orthonormal basis, and Parseval is the Pythagorean theorem in that basis.
 
         The influence formula comes from the derivative $D_if(x) = \frac{f(x) - f(x^{\oplus i})}{2}$, where $x^{\oplus i}$ is $x$ with bit $i$ flipped. Flipping $x_i$ negates $\chi_S$ when $i \in S$ and fixes it otherwise, so $D_if = \sum_{S\ni i}\hat f(S)\chi_S$. For Boolean $f$, $D_if(x)$ is $\pm1$ when $i$ is pivotal at $x$ and $0$ otherwise. So $\Inf_i[f] = \E\big[(D_if)^2\big] = \sum_{S\ni i}\hat f(S)^2$ by Parseval.`,
       },
@@ -161,6 +161,10 @@ export default {
       T`<b>Hardness of approximation.</b> Håstad's 3-bit test and the long code, and Majority is Stablest behind optimal MAX-CUT hardness under the Unique Games Conjecture.`,
       T`<b>Learning.</b> Functions whose spectrum is concentrated on low degree, such as $\mathsf{AC}^0$ by Linial–Mansour–Nisan, are learnable from random examples.`,
       T`<b>Social choice and threshold phenomena.</b> Influences, Friedgut's junta theorem, and sharp thresholds of monotone graph properties.`,
+    ],
+    refs: [
+      { title: "Analysis of Boolean Functions", by: "Ryan O'Donnell", year: 2014, url: "https://www.cs.cmu.edu/~odonnell/boolean-analysis/", note: T`Chapters 1 and 2 cover the Fourier expansion, influences, noise stability and linearity testing, with exercises.` },
+      { title: "A Brief Introduction to Fourier Analysis on the Boolean Cube", by: "Ronald de Wolf", year: 2008, url: "https://theoryofcomputing.org/articles/gs001/", note: T`A short survey that goes from the basics to applications in complexity and learning.` },
     ],
   },
 

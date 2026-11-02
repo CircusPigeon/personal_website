@@ -8,23 +8,39 @@
 //           | { type: "choice", options(p), correct(p), why: [..] or why(p) => [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=69f47122a36d";
-import { evaluate } from "./expr.js?v=69f47122a36d";
-import { fmt } from "./format.js?v=69f47122a36d";
-import { rng } from "./num.js?v=69f47122a36d";
-import { record } from "./store.js?v=69f47122a36d";
-import { isRight, isClose } from "./grade.js?v=69f47122a36d";
+import { tex, escapeHtml } from "./tex.js?v=b72e1a2f49b1";
+import { evaluate } from "./expr.js?v=b72e1a2f49b1";
+import { fmt } from "./format.js?v=b72e1a2f49b1";
+import { rng } from "./num.js?v=b72e1a2f49b1";
+import { record } from "./store.js?v=b72e1a2f49b1";
+import { isRight, isClose } from "./grade.js?v=b72e1a2f49b1";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };
 const KEYS = "ABCDEFGH";
 
-// Blank lines separate paragraphs unless the text already has block markup.
+// Blank lines separate paragraphs unless the text already has paragraph markup.
+// A list or table inside a paragraph becomes its own block, so the text after it
+// is a paragraph too rather than loose text.
+const BLOCK = /<(ul|ol|div|table)\b[\s\S]*?<\/\1>/gi;
+function blocks(b) {
+  const out = [];
+  let last = 0;
+  for (const m of b.matchAll(BLOCK)) {
+    const before = b.slice(last, m.index).trim();
+    if (before) out.push(`<p>${before}</p>`);
+    out.push(m[0]);
+    last = m.index + m[0].length;
+  }
+  const rest = b.slice(last).trim();
+  if (rest) out.push(`<p>${rest}</p>`);
+  return out.join("");
+}
 export function para(s) {
   if (!s) return "";
   s = String(s).trim();
-  if (/^<(p|ul|ol|div|table|h\d)/i.test(s)) return s;
-  return s.split(/\n\s*\n/).map((b) => (/^<(ul|ol|div|table)/i.test(b.trim()) ? b : `<p>${b.trim()}</p>`)).join("");
+  if (/^<(p|h\d)/i.test(s)) return s;
+  return s.split(/\n\s*\n/).map(blocks).join("");
 }
 export const rich = (s) => tex(para(s));
 

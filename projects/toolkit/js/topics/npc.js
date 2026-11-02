@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
-import { drawGraph } from "../viz/graphs.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
+import { drawGraph } from "../viz/graphs.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -29,12 +29,12 @@ export default {
 
     A **polynomial-time reduction** $A \le_p B$ is a polynomial-time map $f$ with $x \in A \iff f(x) \in B$. It says $B$ is at least as hard as $A$, because a fast algorithm for $B$ would give one for $A$. A problem is **$\cls{NP}$-hard** if every problem in $\cls{NP}$ reduces to it, and **$\cls{NP}$-complete** if it is also in $\cls{NP}$.
 
-    The **Cook–Levin theorem** says SAT is $\cls{NP}$-complete. It is the one reduction done from scratch, by writing a whole computation as a formula. Every other $\cls{NP}$-completeness proof is a chain of reductions starting from SAT, usually through $3$SAT, and each one needs a gadget that translates one problem's constraints into another's.`,
+    SAT asks whether a Boolean formula has a satisfying assignment. 3SAT restricts it to formulas in conjunctive normal form, an AND of clauses that are each an OR of $3$ literals, like $(x_1 \lor \lnot x_2 \lor x_3) \land (\lnot x_1 \lor x_2 \lor x_4)$. The **Cook–Levin theorem** says SAT is $\cls{NP}$-complete. It is the one reduction done from scratch, by writing a whole computation as a formula. Every other $\cls{NP}$-completeness proof is a chain of reductions starting from SAT, usually through $3$SAT, and each one needs a gadget that translates one problem's constraints into another's.`,
     facts: [
       { name: "NP by verifiers", tex: T`$$x \in L \iff \exists\, y,\ |y| \le p(|x|),\ V(x, y) = 1$$`, when: "L is in NP when some polynomial-time V and polynomial p make this hold for every x. The certificate y is the guess a nondeterministic machine would make." },
       { name: "Reductions compose", tex: T`$$A \le_p B \text{ and } B \le_p C \implies A \le_p C, \qquad A \le_p B,\ B \in \cls{P} \implies A \in \cls{P}$$`, when: "A polynomial applied to a polynomial is still a polynomial. So one NP-complete problem in P would put all of NP in P." },
       { name: "Cook–Levin", tex: T`$$\mathrm{SAT} \text{ and } 3\mathrm{SAT} \text{ are } \cls{NP}\text{-complete}$$`, when: T`A machine running for $t$ steps becomes a formula of size $O(t^2)$ that is satisfiable exactly when some run accepts.` },
-      { name: "Independent set, cover and clique", tex: T`$$S \text{ independent in } G \iff V \setminus S \text{ covers } G \iff S \text{ is a clique in } \bar G$$`, when: T`So a graph on $N$ vertices has an independent set of size $k$ exactly when it has a vertex cover of size $N - k$. All three problems are $\cls{NP}$-complete.` },
+      { name: "Independent set, cover and clique", tex: T`$$S \text{ independent in } G \iff V \setminus S \text{ covers } G \iff S \text{ is a clique in } \bar G$$`, when: T`Here $\bar G$ is the complement graph, with an edge wherever $G$ has none. So a graph on $N$ vertices has an independent set of size $k$ exactly when it has a vertex cover of size $N - k$. All three problems are $\cls{NP}$-complete.` },
       { name: "Search reduces to decision", tex: T`$$\text{SAT decidable in time } T(n) \implies \text{a satisfying assignment can be found in time } O(n\,T(n))$$`, when: "Fix the variables one at a time, keeping each value that leaves the formula satisfiable." },
     ],
     sections: [
@@ -157,6 +157,11 @@ export default {
       T`<b>SAT solvers as a universal tool.</b> Hardware verification, planning and scheduling problems are reduced to SAT and handed to a solver, the Cook–Levin idea run in reverse.`,
       T`<b>Hardness of approximation.</b> Reductions that preserve gaps, built on the PCP theorem, show that many problems can't even be approximated well.`,
       T`<b>Cryptography.</b> Security needs problems that are hard on average, which is more than $\cls{NP}$-hardness gives, but the language of reductions is the same.`,
+    ],
+    refs: [
+      { title: "Introduction to the Theory of Computation", by: "Michael Sipser", year: 2012, note: T`Chapter 7 defines P and NP, proves Cook–Levin with the tableau and works through classic reductions.` },
+      { title: "Computers and Intractability", by: "Michael Garey and David Johnson", year: 1979, note: T`The classic guide to proving NP-completeness, with a catalogue of hundreds of problems.` },
+      { title: "Computational Complexity, A Modern Approach", by: "Sanjeev Arora and Boaz Barak", year: 2009, url: "https://theory.cs.princeton.edu/complexity/", note: T`Chapter 2 covers NP, reductions and Cook–Levin, with the verifier definition used here.` },
     ],
   },
 

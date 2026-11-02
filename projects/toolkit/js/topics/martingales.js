@@ -1,8 +1,8 @@
-import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -28,9 +28,9 @@ export default {
   blurb: "Fair games, optional stopping, and concentration for functions of many independent choices.",
   seeAlso: ["chernoff", "walks", "distributions"],
   learn: {
-    intro: T`A martingale is a fair game, a sequence $X_0, X_1, \dots$ with $\E[X_{t+1} \mid \text{history}] = X_t$. Two ideas make martingales a standard tool.
+    intro: T`A martingale is a fair game, a sequence $X_0, X_1, \dots$ with $\E[X_{t+1} \mid \text{history}] = X_t$. The standard example is your fortune when you bet on fair coin flips. Every bet has expected gain $0$, so your expected fortune after the next flip is your fortune now, however you choose your bets. Two ideas make martingales a standard tool.
 
-    **Optional stopping.** If you stop a fair game at a sensible random time $\tau$, it is still fair, so $\E[X_\tau] = \E[X_0]$. Choosing the right martingale and stopping time turns many hitting-time and ruin questions into one-line calculations.
+    **Optional stopping.** A **stopping time** $\tau$ is a rule for when to stop that only looks at the past, like "stop once you're $10$ ahead", but not "stop just before your next loss". If you stop a fair game at a sensible stopping time, it is still fair, so $\E[X_\tau] = \E[X_0]$. Choosing the right martingale and stopping time turns many hitting-time and ruin questions into one-line calculations.
 
     **Concentration without independence.** If $X_t$ changes by at most $c_t$ per step, then $X_n$ is concentrated like a sum of independent bounded terms (Azuma–Hoeffding). Revealing the inputs of a function one at a time (a Doob martingale) turns this into McDiarmid's inequality. Any function of independent inputs that no single input can change much is sharply concentrated.`,
     facts: [
@@ -79,7 +79,7 @@ export default {
       },
       {
         title: "Doob martingales, or revealing randomness one piece at a time",
-        body: T`For any $f(X_1, \dots, X_n)$, set $Z_t = \E[f \mid X_1, \dots, X_t]$. Then $Z_0 = \E[f]$, $Z_n = f$, and $Z_t$ is a martingale. If changing $X_t$ changes $f$ by at most $c_t$ and the $X_i$ are independent, then $|Z_t - Z_{t-1}| \le c_t$, and Azuma gives McDiarmid. In random graphs, revealing vertices one at a time (the vertex exposure martingale) shows the chromatic number of $G(n, p)$ is concentrated in an interval of length $O(\sqrt n)$, without knowing what it is.`,
+        body: T`For any $f(X_1, \dots, X_n)$, set $Z_t = \E[f \mid X_1, \dots, X_t]$. Then $Z_0 = \E[f]$, $Z_n = f$, and $Z_t$ is a martingale. If changing $X_t$ changes $f$ by at most $c_t$ and the $X_i$ are independent, then $|Z_t - Z_{t-1}| \le c_t$, and Azuma gives McDiarmid. In the random graph $G(n, p)$, where each edge is present independently with probability $p$, revealing vertices one at a time (the vertex exposure martingale) shows the chromatic number is concentrated in an interval of length $O(\sqrt n)$, without knowing what it is.`,
       },
     ],
     playground: {
@@ -181,16 +181,21 @@ export default {
       },
     },
     thumbs: [
-      T`For an expected hitting time or a hitting probability, look for a martingale that is constant on the boundary, such as $S_t$, $S_t^2 - t$, $(q/p)^{S_t}$ or $e^{\lambda S_t - t\psi(\lambda)}$.`,
+      T`For an expected hitting time or a hitting probability, look for a martingale that is constant on the boundary, such as $S_t$, $S_t^2 - t$, $(q/p)^{S_t}$ or $e^{\lambda S_t}/(\cosh\lambda)^t$.`,
       T`Check the optional stopping conditions. "Wait until a fair walk hits $+1$" gives $\E[S_\tau] = 1 \ne 0$, because that stopping time has infinite expectation.`,
       T`For concentration of a complicated function of independent choices, ask only how much one choice can change the answer. McDiarmid then gives a $\sqrt{\sum c_i^2}$ window.`,
-      T`A martingale that converges need not converge to its starting value. Pólya's urn converges to a random limit.`,
+      T`A martingale that converges need not converge to its starting value. Pólya's urn draws a ball and puts it back with another of the same colour, and its fraction of red balls is a martingale that converges to a random limit.`,
     ],
     uses: [
       T`<b>Random walk analysis.</b> Hitting times on paths, and the $O(n^2)$ bound for the random-walk 2-SAT algorithm.`,
       T`<b>Random graphs.</b> The chromatic number of $G(n,p)$ is concentrated on $O(\sqrt n)$ values (Shamir and Spencer), and on a few values for sparse graphs.`,
       T`<b>Algorithms.</b> Randomized rounding with adaptive choices, online algorithms, and regret bounds for bandits all use martingale concentration.`,
       T`<b>Pattern matching.</b> The gambler argument gives expected waiting times of patterns such as ABRACADABRA.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 13 covers martingales, stopping times, Azuma's inequality and bounded differences, with algorithmic applications.` },
+      { title: "The Probabilistic Method", by: "Noga Alon and Joel Spencer", year: 2016, note: T`Chapter 7 proves concentration for random graphs with vertex and edge exposure martingales.` },
+      { title: "Probability with Martingales", by: "David Williams", year: 1991, note: T`A short, careful book on martingales, including when optional stopping holds and why.` },
     ],
   },
 

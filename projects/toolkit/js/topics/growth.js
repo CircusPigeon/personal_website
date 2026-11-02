@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { div } from "../widgets.js?v=69f47122a36d";
+import { harmonic, lfact, logChoose } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -93,9 +93,9 @@ export default {
   learn: {
     intro: T`Most asymptotic comparisons become easy after taking logarithms. To compare $f$ and $g$, compare $\log f$ and $\log g$, and repeat if needed. $n^{\log\log n}$ and $(\log n)^{\log n}$ look different, but both have logarithm $\log n\cdot\log\log n$.
 
-    A few estimates do most of the remaining work. **Stirling** says $n! \approx \sqrt{2\pi n}\,(n/e)^n$, so $\log_2 n! = n\log_2 n - 1.44n + O(\log n)$. For **binomials**, $\binom nk \approx (en/k)^k$ for small $k$, $\binom{n}{n/2} \approx 2^n/\sqrt{\pi n/2}$, and $\binom{n}{\alpha n} = 2^{(h(\alpha) + o(1))n}$. **Harmonic numbers** satisfy $H_n = \ln n + 0.577 + O(1/n)$.`,
+    A few estimates do most of the remaining work. **Stirling** says $n! \approx \sqrt{2\pi n}\,(n/e)^n$, so $\log_2 n! = n\log_2 n - 1.44n + O(\log n)$. For **binomials**, $\binom nk \approx (en/k)^k$ for small $k$, $\binom{n}{n/2} \approx 2^n/\sqrt{\pi n/2}$, and $\binom{n}{\alpha n} = 2^{(h(\alpha) + o(1))n}$. Here $h(\alpha) = -\alpha\log_2\alpha - (1 - \alpha)\log_2(1 - \alpha)$ is the binary entropy, so $\binom{n}{n/4}$ is about $2^{0.81n}$. **Harmonic numbers** satisfy $H_n = \ln n + 0.577 + O(1/n)$.`,
     facts: [
-      { name: "The hierarchy", tex: T`$$1 \ll \log^* n \ll \log\log n \ll \log n \ll \log^{k} n \ll 2^{\sqrt{\log n}} \ll n^{\eps} \ll n \ll n\log n \ll n^{k} \ll n^{\log n} \ll 2^{n^{\eps}} \ll 2^n \ll n! \ll n^n$$`, when: T`$\log^* n$ is the number of times you apply $\log_2$ before reaching $1$. It's at most $5$ for $n \le 2^{65536}$.` },
+      { name: "The hierarchy", tex: T`$$1 \ll \log^* n \ll \log\log n \ll \log n \ll \log^{k} n \ll 2^{\sqrt{\log n}} \ll n^{\eps} \ll n \ll n\log n \ll n^{k} \ll n^{\log n} \ll 2^{n^{\eps}} \ll 2^n \ll n! \ll n^n$$`, when: T`Here $f \ll g$ means $f = o(g)$, and $k$ and $\eps > 0$ are any fixed constants. $\log^* n$ is the number of times you apply $\log_2$ before reaching $1$. It's at most $5$ for $n \le 2^{65536}$.` },
       { name: "Stirling", tex: T`$$n! = \sqrt{2\pi n}\left(\frac ne\right)^n\big(1 + O(1/n)\big), \qquad \ln n! = n\ln n - n + O(\log n)$$`, when: "It is accurate to within a factor of 1.01 already at n = 10." },
       { name: "Binomial coefficients", tex: T`$$\left(\frac nk\right)^k \le \binom nk \le \left(\frac{en}{k}\right)^k, \qquad \binom{2m}{m} \sim \frac{4^m}{\sqrt{\pi m}}$$`, when: "The first pair is the standard tool for union bounds over k-subsets." },
       { name: "Harmonic numbers", tex: T`$$H_n = \sum_{k=1}^n \frac1k = \ln n + \gamma + \frac{1}{2n} - O(n^{-2}), \qquad \gamma \approx 0.5772$$`, when: T`Also $\sum_{p \le n} 1/p = \ln\ln n + O(1)$ over primes.` },
@@ -110,9 +110,10 @@ export default {
           <li>If the ratio stays bounded, $f = O(g)$.</li>
           <li>If it tends to $0$, $f = o(g)$, and $f$ is negligible next to $g$.</li>
           <li>If it stays between two positive constants, $f = \Theta(g)$, and they're the same up to a constant.</li>
+          <li>The reverse comparisons are $f = \Omega(g)$ when $g = O(f)$, and $f = \omega(g)$ when $g = o(f)$.</li>
         </ul>
 
-        Constants are dropped because they depend on the machine, while the growth rate doesn't. The gaps between growth classes are enormous. At $n = 10^6$, a machine doing $10^9$ steps a second takes about $0.02$ seconds for $n\log_2n$ steps, $17$ minutes for $n^2$, $32$ years for $n^3$, and far longer than the age of the universe for $2^{\sqrt n}$. That's why the class matters more than any constant in front of it. To place a new function among the classes, you usually take logarithms, as in the next two sections.`,
+        For example, $3n^2 + 5n = \Theta(n^2)$, $n = o(n\log n)$, and $n^2 = \Omega(n\log n)$. Constants are dropped because they depend on the machine, while the growth rate doesn't. The gaps between growth classes are enormous. At $n = 10^6$, a machine doing $10^9$ steps a second takes about $0.02$ seconds for $n\log_2n$ steps, $17$ minutes for $n^2$, $32$ years for $n^3$, and far longer than the age of the universe for $2^{\sqrt n}$. That's why the class matters more than any constant in front of it. To place a new function among the classes, you usually take logarithms, as in the next two sections.`,
       },
       {
         title: "Worked example, ordering five functions",
@@ -198,6 +199,10 @@ export default {
       T`<b>Union bounds over subsets.</b> $\binom nk \le (en/k)^k$ turns "for every $k$-set" into a $k\log(n/k)$ term in an exponent.`,
       T`<b>Union–find.</b> It takes $O(\alpha(n))$ amortized time, where the inverse Ackermann function grows slower than $\log^* n$.`,
       T`<b>Fine-grained complexity.</b> Distinguishing $n^2/\log n$ from $n^2/2^{\Omega(\sqrt{\log n})}$ from $n^{2-\eps}$.`,
+    ],
+    refs: [
+      { title: "Concrete Mathematics", by: "Ronald Graham, Donald Knuth and Oren Patashnik", year: 1994, note: T`Chapter 9 is a full course on asymptotics, from $O$ notation to Stirling's formula and the Euler–Maclaurin formula.` },
+      { title: "Introduction to Algorithms", by: "Thomas Cormen, Charles Leiserson, Ronald Rivest and Clifford Stein", year: 2022, note: T`The chapter on characterizing running times defines each notation carefully, with exercises.` },
     ],
   },
 

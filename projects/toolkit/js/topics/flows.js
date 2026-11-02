@@ -1,5 +1,5 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -119,13 +119,13 @@ export default {
   blurb: "Max-flow min-cut and what follows from it, then multicommodity flow, sparsest cut and the logarithmic gap between them.",
   seeAlso: ["lp", "expanders", "spectral"],
   learn: {
-    intro: T`A **flow** from $s$ to $t$ puts an amount between $0$ and the capacity on each edge, so that what enters every other vertex equals what leaves it. A **cut** is a set $S$ containing $s$ but not $t$, and its capacity $c(S, \bar S)$ is the total capacity of the edges leaving $S$. Every unit of flow has to leave $S$ at some point, so every flow is at most every cut. The **max-flow min-cut theorem** says the largest flow equals the smallest cut, and with integer capacities some maximum flow is integral. Menger's theorem on disjoint paths, König's theorem on bipartite matching and Hall's marriage theorem are all special cases.
+    intro: T`A **flow** from $s$ to $t$ puts an amount between $0$ and the capacity on each edge, so that what enters every other vertex equals what leaves it. A **cut** is a set $S$ containing $s$ but not $t$. Write $\bar S$ for the rest of the vertices. The capacity $c(S, \bar S)$ of the cut is the total capacity of the edges from $S$ to $\bar S$. For example, take the path $s \to a \to t$ with capacities $3$ and $2$. The cut $\{s, a\}$ has capacity $2$, and the largest flow sends $2$ units. Every unit of flow has to leave $S$ at some point, so every flow is at most every cut. The **max-flow min-cut theorem** says the largest flow equals the smallest cut, and with integer capacities some maximum flow is integral. Menger's theorem on disjoint paths, König's theorem on bipartite matching and Hall's marriage theorem are all special cases.
 
     With many pairs at once, things change. In **multicommodity flow** each pair $(s_i, t_i)$ has a demand $D_i$, and the goal is the largest $\lambda$ such that $\lambda D_i$ units can be sent between every pair at the same time. The analogue on the cut side is **sparsest cut**, the cut minimizing its capacity divided by the demand it separates. Flow is still at most cut, but they're no longer equal. Leighton and Rao showed the gap is at most $O(\log n)$, and expanders show that $\log n$ is sometimes needed.`,
     facts: [
       { name: "Max-flow min-cut", tex: T`$$\max_f\,|f| = \min_{S \ni s,\ t \notin S} c(S, \bar S)$$`, when: "With integer capacities there is an integral maximum flow, and augmenting paths find it." },
-      { name: "Residual graph", tex: T`$$\begin{aligned} c_f(u, v) &= c(u, v) - f(u, v) \\ c_f(v, u) &= f(u, v) \end{aligned}$$`, when: T`Push flow along any $s$–$t$ path of the residual graph, including backward edges that undo earlier flow. With shortest paths (Edmonds–Karp) there are at most $O(nm)$ augmentations.` },
-      { name: "Menger and König", tex: T`$$\begin{aligned} \#\text{disjoint } s\text{–}t \text{ paths} &= \#\text{edges in a min cut} \\ \nu(G) &= \tau(G) \text{ (bipartite } G) \end{aligned}$$`, when: T`Unit capacities turn max-flow min-cut into these. Here $\nu$ is the largest matching and $\tau$ the smallest vertex cover. Hall's condition $|N(X)| \ge |X|$ says there's no small cut.` },
+      { name: "Residual graph", tex: T`$$\begin{aligned} c_f(u, v) &= c(u, v) - f(u, v) \\ c_f(v, u) &= f(u, v) \end{aligned}$$`, when: T`Here $c_f$ is the residual capacity, how much more can be pushed in each direction. Push flow along any $s$–$t$ path of the residual graph, including backward edges that undo earlier flow. With shortest paths (Edmonds–Karp) there are at most $O(nm)$ augmentations.` },
+      { name: "Menger and König", tex: T`$$\begin{aligned} \#\text{disjoint } s\text{–}t \text{ paths} &= \#\text{edges in a min cut} \\ \nu(G) &= \tau(G) \text{ (bipartite } G) \end{aligned}$$`, when: T`Unit capacities turn max-flow min-cut into these. Here $\nu$ is the largest matching and $\tau$ the smallest vertex cover. Hall's condition $|N(X)| \ge |X|$, where $N(X)$ is the set of neighbours of $X$, says there's no small cut.` },
       { name: "Multicommodity flow versus sparsest cut", tex: T`$$\lambda^* \le \min_S\frac{c(S, \bar S)}{D(S, \bar S)} \le O(\log n)\,\lambda^*$$`, when: T`$D(S, \bar S)$ is the total demand of the pairs the cut separates. The second inequality is Leighton–Rao for uniform demands. For $k$ arbitrary pairs the factor is $O(\log k)$ (Linial, London and Rabinovich, and Aumann and Rabani).` },
       { name: "Capacity counting", tex: T`$$\lambda\sum_i D_i\,\operatorname{dist}(s_i, t_i) \le \sum_e c_e$$`, when: T`Each unit of flow between a pair uses at least their distance in capacity. This upper bound on $\lambda$ can beat every cut.` },
     ],
@@ -154,7 +154,7 @@ export default {
 
         On the flow side, fewer than $3\cdot2^r$ vertices lie within distance $r$ of any vertex, so most pairs are at distance about $\log_2 n$. Routing $\lambda$ units between all $\binom n2$ pairs uses about $\lambda\binom n2\log_2 n$ units of capacity, and there are only $\frac{3n}{2}$ edges. So $\lambda^* = O\big(\frac{1}{n\log n}\big)$, a factor of $\log n$ below every cut. The cuts are large and the paths are long at the same time.
 
-        On the cycle and the hypercube the two sides agree exactly, as the problems below show. Leighton and Rao proved that $\log n$ is the worst case by rounding the dual metric to a cut with region growing. Later proofs embed the metric into $\ell_1$ with distortion $O(\log n)$ using Bourgain's theorem, and Arora, Rao and Vazirani got an $O(\sqrt{\log n})$ approximation to sparsest cut from a semidefinite program.`,
+        On the cycle and the hypercube the two sides agree exactly, as the problems below show. Leighton and Rao proved that $\log n$ is the worst case by rounding the dual metric to a cut with region growing. Later proofs embed the metric into $\ell_1$, where distance is the sum of the coordinate differences, with distortion $O(\log n)$ using Bourgain's theorem, and Arora, Rao and Vazirani got an $O(\sqrt{\log n})$ approximation to sparsest cut from a semidefinite program.`,
       },
       {
         title: "Slips to watch for",
@@ -232,6 +232,11 @@ export default {
       T`<b>Selection and segmentation.</b> Min cuts with infinite edges solve project selection and the binary labelling problems behind graph cuts in vision.`,
       T`<b>Fast algorithms.</b> Max flow now runs in almost-linear time (Chen, Kyng, Liu, Peng, Probst Gutenberg and Sachdeva, 2022), using interior point methods and dynamic data structures.`,
       T`<b>Graph partitioning.</b> Sparsest cut, balanced separators and expander decompositions start from multicommodity flow or from the cut-matching game, which uses single-commodity flows instead.`,
+    ],
+    refs: [
+      { title: "Algorithm Design", by: "Jon Kleinberg and Éva Tardos", year: 2005, note: T`Chapter 7 develops max flow from augmenting paths, with many applications to matching, scheduling and selection.` },
+      { title: "Network Flow Algorithms", by: "David Williamson", year: 2019, url: "https://www.networkflowalgs.com/", note: T`A modern book on flow algorithms, from augmenting paths to the fastest known methods.` },
+      { title: "The Design of Approximation Algorithms", by: "David Williamson and David Shmoys", year: 2011, url: "https://www.designofapproxalgs.com/", note: T`Chapters 8 and 15 treat cut problems through metrics, including sparsest cut and the logarithmic flow-cut gap.` },
     ],
   },
 

@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -94,15 +94,15 @@ export default {
   blurb: "Every LP comes with a dual that certifies its optimum. Duality, complementary slackness, integrality gaps and rounding.",
   seeAlso: ["convex", "mwu", "norms"],
   learn: {
-    intro: T`A linear program maximizes a linear function over a polyhedron. Its optimum is attained at a vertex, and it always comes with a certificate, the **dual LP**. Every feasible dual solution gives an upper bound on the primal, and strong duality says the best such bound equals the optimum. So an LP optimum can always be proved in a few lines. This solution achieves $v$, and this nonnegative combination of the constraints shows nothing beats $v$.
+    intro: T`A linear program maximizes a linear function over a polyhedron, the region cut out by finitely many linear inequalities. Its optimum is attained at a vertex, and it always comes with a certificate, the **dual LP**. Every feasible dual solution gives an upper bound on the primal, and strong duality says the best such bound equals the optimum. So an LP optimum can always be proved in a few lines. This solution achieves $v$, and this nonnegative combination of the constraints shows nothing beats $v$.
 
-    In algorithms, LPs mostly appear as **relaxations**. Write an integer program for a hard problem, drop the integrality constraints, solve the LP, and round. The **integrality gap**, how far the LP optimum can be from the integer optimum, limits what any rounding of that LP can achieve. Duality also gives primal–dual algorithms, max-flow min-cut, the minimax theorem and much more.`,
+    In algorithms, LPs mostly appear as **relaxations**. Write an integer program for a hard problem, drop the integrality constraints, solve the LP, and round. The **integrality gap**, how far the LP optimum can be from the integer optimum, limits what any rounding of that LP can achieve. For vertex cover on a triangle, the LP puts $\frac12$ on each vertex for a value of $\frac32$, while every actual cover needs $2$ vertices. Duality also gives primal–dual algorithms, max-flow min-cut, the minimax theorem and much more.`,
     facts: [
       { name: "Primal and dual", tex: T`$$\max\ c^\top x \ \text{ s.t. } Ax \le b,\ x \ge 0 \qquad\longleftrightarrow\qquad \min\ b^\top y\ \text{ s.t. } A^\top y \ge c,\ y \ge 0$$`, when: "There is one dual variable per primal constraint, and one dual constraint per primal variable." },
       { name: "Weak and strong duality", tex: T`$$c^\top x \le (A^\top y)^\top x = y^\top Ax \le y^\top b, \qquad \max = \min \text{ when both are feasible}$$`, when: "Weak duality is this one line. Strong duality takes Farkas' lemma, which is a separating hyperplane argument." },
       { name: "Complementary slackness", tex: T`$$x_j > 0 \Rightarrow (A^\top y)_j = c_j, \qquad y_i > 0 \Rightarrow (Ax)_i = b_i$$`, when: "At an optimum, a constraint with slack gets dual value 0, and a variable in use has a tight dual constraint." },
       { name: "Integrality gap", tex: T`$$\text{gap} = \sup_{\text{instances}}\frac{\text{integer optimum}}{\text{LP optimum}} \quad(\text{for minimization})$$`, when: T`It is $2$ for the vertex cover LP and $\Theta(\log n)$ for the set cover LP. No rounding of an LP can beat its gap.` },
-      { name: "Integral polytopes", tex: T`$$A \text{ totally unimodular},\ b \text{ integral} \implies \text{every vertex of } \{x : Ax \le b\} \text{ is integral}$$`, when: "Incidence matrices of bipartite graphs and of directed graphs are totally unimodular, so max flow, bipartite matching and shortest paths are LPs with integral optima." },
+      { name: "Integral polytopes", tex: T`$$A \text{ totally unimodular},\ b \text{ integral} \implies \text{every vertex of } \{x : Ax \le b\} \text{ is integral}$$`, when: T`A matrix is totally unimodular when every square submatrix has determinant $0$, $1$ or $-1$. Incidence matrices of bipartite graphs and of directed graphs are totally unimodular, so max flow, bipartite matching and shortest paths are LPs with integral optima.` },
     ],
     sections: [
       {
@@ -178,6 +178,11 @@ export default {
       T`<b>Combinatorial min-max theorems.</b> Max-flow min-cut, König's theorem and Menger's theorem are all LP duality on integral polytopes.`,
       T`<b>Game theory.</b> Von Neumann's minimax theorem is LP duality, and multiplicative weights solves it approximately.`,
       T`<b>Complexity.</b> LP is in $\cls{P}$, by the ellipsoid and interior point methods, and extended formulation lower bounds show some polytopes need exponentially many inequalities.`,
+    ],
+    refs: [
+      { title: "Understanding and Using Linear Programming", by: "Jiří Matoušek and Bernd Gärtner", year: 2007, note: T`A short, friendly book on modelling, duality and the simplex method, with applications in combinatorics.` },
+      { title: "The Design of Approximation Algorithms", by: "David Williamson and David Shmoys", year: 2011, url: "https://www.designofapproxalgs.com/", note: T`Chapter 1 introduces LP relaxations and rounding through set cover, and later chapters use duality throughout.` },
+      { title: "Theory of Linear and Integer Programming", by: "Alexander Schrijver", year: 1998, note: T`The reference for polyhedra, duality and total unimodularity.` },
     ],
   },
 

@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
-import { pow10, fromLog10 } from "../viz/tails.js?v=69f47122a36d";
+import { binomTailGE, binomLogPmf } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
+import { pow10, fromLog10 } from "../viz/tails.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -19,7 +19,7 @@ export default {
   learn: {
     intro: T`Chebyshev's inequality is Markov applied to $(X - \mu)^2$, which gives $\Pr[|X - \mu| \ge t] \le \Var[X]/t^2$. Its tails decay only like $1/t^2$, far more slowly than Chernoff's. Two things keep it indispensable.
 
-    First, the variance of a sum only involves **pairs** of summands. So Chebyshev works with pairwise-independent randomness, which can be generated from very few random bits (hash functions, small sample spaces), while Chernoff needs full independence. Second, there is the **second moment method**. If $\Var[X] \ll \E[X]^2$ then $X$ is concentrated around its mean, and in particular $X > 0$ with high probability. That is how thresholds in random graphs are proved.`,
+    First, the variance of a sum only involves **pairs** of summands. So Chebyshev works with pairwise-independent randomness, where any two of the random choices are independent but three may not be, which can be generated from very few random bits (hash functions, small sample spaces), while Chernoff needs full independence. Second, there is the **second moment method**. If $\Var[X] \ll \E[X]^2$ then $X$ is concentrated around its mean, and in particular $X > 0$ with high probability. That is how thresholds in random graphs are proved.`,
     facts: [
       { name: "Chebyshev", tex: T`$$\Pr\big[|X - \E[X]| \ge t\big] \le \frac{\Var[X]}{t^2}, \qquad \Pr\big[|X - \E[X]| \ge k\sigma\big] \le \frac1{k^2}$$`, when: "Holds for any X with finite variance." },
       { name: "Variance of a sum", tex: T`$$\Var\Big[\sum_i X_i\Big] = \sum_i \Var[X_i] + \sum_{i \ne j}\Cov[X_i, X_j]$$`, when: T`Pairwise independence makes every covariance $0$, so the variances simply add.` },
@@ -52,7 +52,7 @@ export default {
           <li>Expand $\Var[X] = \sum_{\tau, \tau'}\Cov[\one_\tau, \one_{\tau'}]$. Pairs of copies built from disjoint random choices are independent and contribute $0$.</li>
           <li>Show the remaining overlapping pairs contribute $o(\E[X]^2)$. Then $\Pr[X = 0] \le \Var[X]/\E[X]^2 \to 0$.</li>
         </ol>
-        Almost all of the work is step 3, counting the pairs of copies that overlap and how much they overlap. The triangle problem below goes through it for $G(n, p)$.`,
+        Almost all of the work is step 3, counting the pairs of copies that overlap and how much they overlap. The triangle problem below goes through it for $G(n, p)$, the random graph on $n$ vertices in which each edge is present independently with probability $p$.`,
       },
       {
         title: "Why only pairs matter",
@@ -116,6 +116,10 @@ export default {
       T`<b>Streaming.</b> The AMS estimator for $F_2$ uses 4-wise independent signs and Chebyshev, then the median trick.`,
       T`<b>Derandomization.</b> Pairwise-independent sample spaces of size $O(n)$ give deterministic algorithms (for MAX-CUT, by trying every seed).`,
       T`<b>Coupon collector concentration.</b> $\Var[T] < \tfrac{\pi^2}{6}n^2$, so $T = n\ln n \pm O(n)$ with constant probability.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 3 covers Chebyshev's inequality, the second moment method and the median trick.` },
+      { title: "The Probabilistic Method", by: "Noga Alon and Joel Spencer", year: 2016, note: T`Chapter 4 is the second moment method, with thresholds for random graphs worked in detail.` },
     ],
   },
 

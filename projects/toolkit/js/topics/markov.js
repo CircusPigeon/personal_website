@@ -1,8 +1,8 @@
-import { choose } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls } from "../widgets.js?v=69f47122a36d";
+import { choose } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -35,7 +35,7 @@ export default {
     sections: [
       {
         title: "The proof, and why it's tight",
-        body: T`For $X \ge 0$ we have $a\cdot\one[X \ge a] \le X$ at every outcome. If $X \ge a$ the left side is $a \le X$, and otherwise it is $0 \le X$. Taking expectations gives $a\Pr[X \ge a] \le \E[X]$.
+        body: T`Write $\one[X \ge a]$ for the indicator that is $1$ when $X \ge a$ and $0$ otherwise. For $X \ge 0$ we have $a\cdot\one[X \ge a] \le X$ at every outcome. If $X \ge a$ the left side is $a \le X$, and otherwise it is $0 \le X$. Taking expectations gives $a\Pr[X \ge a] \le \E[X]$.
 
         Equality needs $a\cdot\one[X\ge a] = X$ almost surely, which means $X \in \{0, a\}$. So the extremal distribution for threshold $a$ is unique, and it is useless at every other threshold since it has $\Pr[X \ge 2a] = 0$. This is why Markov can be tight at one point but loose almost everywhere else.`,
       },
@@ -72,7 +72,7 @@ export default {
       },
       {
         title: "Las Vegas to Monte Carlo",
-        body: T`If an algorithm always answers correctly but its running time $R$ has $\E[R] = T$, stop it after $cT$ steps. By Markov it has finished with probability at least $1 - 1/c$. Restarting with fresh randomness turns this into an exponentially small failure probability, and the first problem asks how to do that as well as possible.`,
+        body: T`A **Las Vegas** algorithm always answers correctly but takes a random amount of time, like randomized quicksort. A **Monte Carlo** algorithm takes a fixed amount of time but can be wrong, like a randomized primality test. If a Las Vegas algorithm's running time $R$ has $\E[R] = T$, stop it after $cT$ steps. By Markov it has finished with probability at least $1 - 1/c$. Restarting with fresh randomness turns this into an exponentially small failure probability, and the first problem asks how to do that as well as possible.`,
       },
     ],
     playground: {
@@ -116,6 +116,10 @@ export default {
       T`<b>Perfect hashing (FKS).</b> $\E[\sum_i b_i^2] < 2n$, so a random hash function gives total space below $4n$ with probability above $\tfrac12$.`,
       T`<b>Karger's min cut, random walks and cover times.</b> Expected-time bounds become probability bounds through Markov plus restarts.`,
       T`<b>Approximation algorithms.</b> An algorithm whose output is near optimal in expectation does well with constant probability, by reverse Markov.`,
+    ],
+    refs: [
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 3 starts with Markov's inequality and builds Chebyshev from it.` },
+      { title: "Randomized Algorithms", by: "Rajeev Motwani and Prabhakar Raghavan", year: 1995, note: T`Chapters 3 and 4 develop the moment and tail inequalities with algorithmic examples, including Las Vegas and Monte Carlo algorithms in chapter 1.` },
     ],
   },
 

@@ -1,7 +1,7 @@
-import { walsh, popcount } from "../num.js?v=69f47122a36d";
-import { fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { walsh, popcount } from "../num.js?v=b72e1a2f49b1";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -39,7 +39,7 @@ export default {
   learn: {
     intro: T`This topic picks up where Boolean Fourier analysis leaves off. For $f : \{-1,1\}^n \to \R$ and $-1 \le \rho \le 1$, let $y$ be a **$\rho$-correlated** copy of $x$, keeping each bit $x_i$ with probability $\tfrac{1+\rho}{2}$ and flipping it otherwise. The **noise operator** averages $f$ over that noise, and it acts on the Fourier expansion level by level,
     $$T_\rho f(x) = \E_y\big[f(y)\big] = \sum_S \rho^{|S|}\,\hat f(S)\,\chi_S(x).$$
-    High-degree parts are damped by $\rho^{|S|}$, so noise smooths $f$. The **noise stability** $\Stab_\rho[f] = \E[f(x)f(y)] = \sum_S\rho^{|S|}\hat f(S)^2$ measures how well $f$ survives it.
+    High-degree parts are damped by $\rho^{|S|}$, so noise smooths $f$. The **noise stability** $\Stab_\rho[f] = \E[f(x)f(y)] = \sum_S\rho^{|S|}\hat f(S)^2$ measures how well $f$ survives it. A dictator $f(x) = x_1$ has $\Stab_\rho = \rho$, and the parity of all $n$ bits has $\Stab_\rho = \rho^n$, which is tiny unless $\rho$ is close to $1$.
 
     It helps to think of the squared coefficients as a probability distribution. By Parseval, a Boolean $f$ has $\sum_S\hat f(S)^2 = 1$, so you can draw a random set $\boldsymbol S$ with probability $\hat f(S)^2$, the **spectral sample**. Then the total influence is $\mathbf I[f] = \E\big[|\boldsymbol S|\big]$, stability is $\E\big[\rho^{|\boldsymbol S|}\big]$, and Markov's inequality says little weight sits above level $k \gg \mathbf I[f]$. A function whose weight sits on low levels can be learned from random examples by estimating its low-degree coefficients.
 
@@ -48,8 +48,8 @@ export default {
       { name: "Noise stability", tex: T`$$\Stab_\rho[f] = \sum_S\rho^{|S|}\hat f(S)^2, \qquad \Pr\big[f(x) \ne f(y)\big] = \frac{1 - \Stab_\rho[f]}{2}$$`, when: T`For Boolean $f$ and $\rho$-correlated $x, y$. Flipping each bit with probability $\delta$ is $\rho = 1 - 2\delta$.` },
       { name: "Tail of the spectral sample", tex: T`$$\sum_{|S| \ge k}\hat f(S)^2 \le \frac{\mathbf I[f]}{k}$$`, when: "Markov's inequality on |S| under the spectral sample. Small total influence means concentration on low degrees." },
       { name: "Decision trees", tex: T`$$\text{depth } d \implies \deg f \le d, \quad \hat f(S) \in 2^{1-d}\,\Z$$`, when: T`So a depth-$d$ tree has at most $4^{d-1}$ nonzero coefficients, since each nonzero one has $\hat f(S)^2 \ge 4^{1-d}$.` },
-      { name: "Bonami lemma", tex: T`$$\deg f \le d \implies \E\big[f^4\big] \le 9^d\,\E\big[f^2\big]^2$$`, when: T`A consequence of the hypercontractive inequality $\|T_\rho f\|_4 \le \|f\|_2$ for $\rho \le 1/\sqrt3$. Low-degree functions behave like Gaussians.` },
-      { name: "KKL and Friedgut", tex: T`$$\max_i\Inf_i[f] \ge c\,\Var[f]\,\frac{\log n}{n}, \qquad f \approx_\eps \text{a } 2^{O(\mathbf I[f]/\eps)}\text{-junta}$$`, when: "KKL says some variable has influence at least log n / n times a constant. Friedgut says small total influence means f nearly depends on few variables." },
+      { name: "Bonami lemma", tex: T`$$\deg f \le d \implies \E\big[f^4\big] \le 9^d\,\E\big[f^2\big]^2$$`, when: T`Here $\|f\|_p = \E\big[|f|^p\big]^{1/p}$. It's a consequence of the hypercontractive inequality $\|T_\rho f\|_4 \le \|f\|_2$ for $\rho \le 1/\sqrt3$. Low-degree functions behave like Gaussians.` },
+      { name: "KKL and Friedgut", tex: T`$$\max_i\Inf_i[f] \ge c\,\Var[f]\,\frac{\log n}{n}, \qquad f \approx_\eps \text{a } 2^{O(\mathbf I[f]/\eps)}\text{-junta}$$`, when: T`KKL says some variable has influence at least a constant times $\frac{\log n}{n}$. A $k$-junta is a function of only $k$ of its variables, and $\approx_\eps$ means agreeing on all but an $\eps$ fraction of inputs. Friedgut says small total influence means $f$ nearly depends on few variables.` },
     ],
     sections: [
       {
@@ -68,7 +68,7 @@ export default {
           <li>Each one is an average of $\pm1$ values, so $O(\log(n^d)/\gamma^2)$ samples get them all within $\gamma$ at once, by Chernoff and a union bound.</li>
           <li>The error is $\Pr[h \ne f] \le \E[(f - g)^2] \le \eps + n^d\gamma^2$, where $g$ is the estimated polynomial. Taking $\gamma^2 = \eps/n^d$ gives error $2\eps$.</li>
         </ul>
-        So the running time is about $n^{O(d)}/\eps$. Functions with total influence $\mathbf I$ have $d = \mathbf I/\eps$. Monotone functions have $\mathbf I \le \sqrt n$, and constant-depth circuits have their weight below $\polylog(n)$ (Linial, Mansour and Nisan), so both are learnable this way.`,
+        So the running time is about $n^{O(d)}/\eps$. Functions with total influence $\mathbf I$ have $d = \mathbf I/\eps$. Monotone functions have $\mathbf I \le \sqrt n$, and constant-depth circuits have their weight below $\polylog(n)$, some fixed power of $\log n$ (Linial, Mansour and Nisan), so both are learnable this way.`,
       },
       {
         title: "Hypercontractivity in one paragraph",
@@ -126,6 +126,10 @@ export default {
       T`<b>Hardness of approximation.</b> Dictator tests in PCPs analyse noise stability, and "majority is stablest" gives the optimal $0.878$ hardness for MAX-CUT under the Unique Games Conjecture.`,
       T`<b>Social choice.</b> Every fair voting rule has a voter with influence at least $c\log n/n$ (KKL), and Kalai's Fourier proof of Arrow's theorem uses noise stability.`,
       T`<b>Percolation.</b> Benjamini, Kalai and Schramm showed that crossing events in critical percolation are noise-sensitive, using these tools.`,
+    ],
+    refs: [
+      { title: "Analysis of Boolean Functions", by: "Ryan O'Donnell", year: 2014, url: "https://www.cs.cmu.edu/~odonnell/boolean-analysis/", note: T`Chapter 3 covers spectral concentration and the low-degree algorithm, and chapter 9 proves the Bonami lemma, KKL and Friedgut's theorem.` },
+      { title: "Lecture Notes on Boolean Function Analysis", by: "Ryan O'Donnell", year: 2021, url: "https://arxiv.org/abs/2105.10386", note: T`The arXiv version of the same book, convenient for searching.` },
     ],
   },
 

@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
-import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
+import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const s2 = Math.SQRT1_2;
@@ -39,13 +39,13 @@ export default {
   blurb: "Completely positive trace-preserving maps, Kraus operators and Stinespring dilations, the Choi–Jamiołkowski isomorphism and Choi's theorem, and the standard noise channels.",
   seeAlso: ["qstates", "hilbert", "qubits"],
   learn: {
-    intro: T`A **quantum channel** is the most general thing that can happen to a state. It is a linear map $\Phi$ on operators, and it must send density operators to density operators. That has to hold even when $\Phi$ acts on one part of an entangled system, so $\Phi$ must be **completely positive**, meaning $\Phi\otimes\mathrm{id}$ is positive for every size of the other system, and **trace preserving**.
+    intro: T`A **quantum channel** is the most general thing that can happen to a state. It is a linear map $\Phi$ on operators, and it must send density operators to density operators. That has to hold even when $\Phi$ acts on one part of an entangled system, so $\Phi$ must be **completely positive**, meaning $\Phi\otimes\mathrm{id}$ is positive for every size of the other system, where $\mathrm{id}$ is the identity map. It must also be **trace preserving**, so that traces stay equal to $1$.
 
     Every such map has a **Kraus form** $\Phi(\rho) = \sum_iK_i\rho K_i^\dagger$ with $\sum_iK_i^\dagger K_i = I$. A unitary is one Kraus operator. Noise needs several, such as dephasing, which applies $Z$ with probability $q$. And every channel is a unitary on the system plus an environment, followed by forgetting the environment, which is the **Stinespring dilation**. Noise is entanglement with something you can't see.
 
     The **Choi–Jamiołkowski isomorphism** turns channels into states. Apply $\Phi$ to one half of the unnormalized maximally entangled state $\sum_i\ket{ii}$ and you get the **Choi matrix**
     $$J(\Phi) = \sum_{i,j}\Phi\big(\ket i\bra j\big)\otimes\ket i\bra j.$$
-    **Choi's theorem** says $\Phi$ is completely positive exactly when $J(\Phi) \succeq 0$, so checking a map is one eigenvalue computation. The transpose shows why complete positivity is needed. It sends every state to a state, yet its Choi matrix is the SWAP, with eigenvalue $-1$.`,
+    **Choi's theorem** says $\Phi$ is completely positive exactly when $J(\Phi) \succeq 0$, so checking a map is one eigenvalue computation. The transpose shows why complete positivity is needed. It sends every state to a state, yet its Choi matrix is the SWAP, which exchanges the two systems and has eigenvalue $-1$.`,
     facts: [
       { name: "Kraus form", tex: T`$$\Phi(\rho) = \sum_iK_i\rho K_i^\dagger, \qquad \sum_iK_i^\dagger K_i = I$$`, when: T`Every completely positive trace-preserving map has one, with at most $d^2$ Kraus operators. Kraus operators are not unique, since $K_i' = \sum_ju_{ij}K_j$ for a unitary $u$ gives the same channel.` },
       { name: "Choi matrix", tex: T`$$J(\Phi) = \sum_{i,j}\Phi\big(\ket i\bra j\big)\otimes\ket i\bra j = (\Phi\otimes\mathrm{id})\big(\ket\Omega\bra\Omega\big)$$`, when: T`Here $\ket\Omega = \sum_i\ket{ii}$, unnormalized. The map $\Phi \mapsto J(\Phi)$ is a linear bijection, so $J$ determines $\Phi$.` },
@@ -130,6 +130,11 @@ export default {
       T`<b>Process tomography.</b> Experiments characterize a gate by preparing half of an entangled pair, sending the other half through, and reconstructing the Choi state.`,
       T`<b>Channel capacities.</b> How much classical or quantum information a noisy channel carries, with entanglement-breaking channels carrying no quantum information.`,
       T`<b>Semidefinite programs.</b> Choi's theorem turns optimization over channels into optimization over positive semidefinite matrices, as in the diamond norm and in Watrous's SDPs.`,
+    ],
+    refs: [
+      { title: "Quantum Computation and Quantum Information", by: "Michael Nielsen and Isaac Chuang", year: 2010, note: T`Chapter 8 introduces quantum operations through Kraus operators and the environment, with the standard noise channels.` },
+      { title: "The Theory of Quantum Information", by: "John Watrous", year: 2018, url: "https://cs.uwaterloo.ca/~watrous/TQI/", note: T`Chapter 2 proves the Kraus, Stinespring and Choi representations and the equivalences between them.` },
+      { title: "Quantum Information Theory", by: "Mark Wilde", year: 2017, url: "https://arxiv.org/abs/1106.1445", note: T`Chapter 4 builds channels from the noisy-evolution point of view, with many examples.` },
     ],
   },
 

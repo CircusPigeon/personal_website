@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const bloomFP = (b, k) => Math.pow(1 - Math.exp(-k / b), k);
@@ -16,7 +16,7 @@ export default {
   blurb: "Bloom filters, distinct-element counting, reservoir sampling and approximate counters, randomness that saves space.",
   seeAlso: ["hashing", "bins", "chebyshev", "smallbias"],
   learn: {
-    intro: T`A **sketch** is a small summary of a large data set that still answers some questions approximately. The recurring trick is to hash each item to a random-looking value and keep only a few statistics of those values. A Bloom filter keeps which bits have been set, a distinct-elements counter keeps the smallest hash seen, and a count-min sketch keeps a few rows of counters.
+    intro: T`A **sketch** is a small summary of a large data set that still answers some questions approximately. The recurring trick is to hash each item to a random-looking value and keep only a few statistics of those values. A Bloom filter keeps which bits have been set, a distinct-elements counter keeps the smallest hash seen, and a count-min sketch keeps a few rows of counters. Each is defined with an example below.
 
     The analysis uses the same small toolkit every time. Compute an expectation by linearity, bound the variance using pairwise independence, then average independent copies to shrink the variance and take a median of averages to shrink the failure probability.
 
@@ -25,13 +25,15 @@ export default {
       { name: "Universal hashing", tex: T`$$\Pr_h\big[h(x) = h(y)\big] \le \frac1m \quad (x \ne y), \qquad h_{a,b}(x) = ((ax + b) \bmod p) \bmod m$$`, when: "Pairwise independence is enough for most expectation and variance arguments, and these families are cheap to store and evaluate." },
       { name: "Bloom filter", tex: T`$$\Pr[\text{false positive}] \approx \big(1 - e^{-kn/m}\big)^k, \qquad k^* = \frac mn\ln 2, \qquad \text{FP at } k^* \approx 0.6185^{m/n}$$`, when: T`For $m$ bits, $n$ items and $k$ hash functions. A false-positive rate of $\eps$ takes about $1.44\log_2(1/\eps)$ bits per item.` },
       { name: "Distinct elements", tex: T`$$\E\Big[\min_{i\le d}h(x_i)\Big] = \frac{1}{d+1}, \qquad \hat d = \frac{k - 1}{v_{(k)}} \text{ from the } k\text{-th smallest hash}$$`, when: T`With hashes uniform in $[0, 1]$ and $d$ distinct items. The $k$-th smallest gives multiplicative error about $1/\sqrt k$.` },
-      { name: "Count-min sketch", tex: T`$$\text{width } \tfrac2\eps,\ \text{depth } \log_2\tfrac1\delta \implies f_x \le \hat f_x \le f_x + \eps\|f\|_1 \text{ with probability } 1 - \delta$$`, when: T`Each row overcounts by more than $\eps\|f\|_1$ with probability at most $\tfrac12$, by Markov. The estimate is the minimum over the rows.` },
+      { name: "Count-min sketch", tex: T`$$\text{width } \tfrac2\eps,\ \text{depth } \log_2\tfrac1\delta \implies f_x \le \hat f_x \le f_x + \eps\|f\|_1 \text{ with probability } 1 - \delta$$`, when: T`Here $f_x$ is the true count of $x$, $\hat f_x$ is the estimate and $\|f\|_1$ is the length of the stream. Each row overcounts by more than $\eps\|f\|_1$ with probability at most $\tfrac12$, by Markov. The estimate is the minimum over the rows.` },
       { name: "Reservoir sampling", tex: T`$$\text{keep item } t \text{ with probability } \frac kt \implies \text{every item ends up in the sample with probability } \frac kn$$`, when: "One pass, k items of memory, and the stream length n doesn't need to be known in advance." },
     ],
     sections: [
       {
         title: "The Bloom filter optimum, intuitively",
-        body: T`After inserting $n$ items with $k$ hashes each into $m$ bits, a given bit is still $0$ with probability $(1 - \frac1m)^{kn} \approx e^{-kn/m}$. A false positive needs all $k$ bits probed by a new item to be $1$, which happens with probability about $(1 - e^{-kn/m})^k$.
+        body: T`A **Bloom filter** stores a set in an array of $m$ bits, all $0$ at first. Each item sets the $k$ bits that its $k$ hash functions point to, and a query answers yes when all $k$ of its bits are set. For example, with $m = 10$ and $k = 2$, inserting an item that hashes to bits $3$ and $7$ sets those two. A query for an item that hashes to $3$ and $5$ answers no, because bit $5$ is still $0$. A query that hashes to $7$ and $3$ answers yes even if that item was never inserted, which is a false positive.
+
+        After inserting $n$ items with $k$ hashes each into $m$ bits, a given bit is still $0$ with probability $(1 - \frac1m)^{kn} \approx e^{-kn/m}$. A false positive needs all $k$ bits probed by a new item to be $1$, which happens with probability about $(1 - e^{-kn/m})^k$.
 
         More hash functions give a new item more chances to hit a $0$, but they also set more bits. The best balance is when exactly half the bits are set, $e^{-kn/m} = \tfrac12$, which means $k = \frac mn\ln 2$. A filter that is half full carries the most information per bit, just as a fair coin carries the most entropy. At that point the false-positive rate is $2^{-k}$.`,
       },
@@ -117,6 +119,11 @@ export default {
       T`<b>Large-scale analytics.</b> HyperLogLog counts distinct users, and MinHash estimates the Jaccard similarity of documents for deduplication.`,
       T`<b>Streaming theory.</b> The AMS sketch estimates frequency moments in small space, and communication complexity shows which problems need large space.`,
       T`<b>Sampling.</b> Reservoir sampling draws a uniform sample from a stream of unknown length in one pass, and weighted versions handle weighted streams.`,
+    ],
+    refs: [
+      { title: "Small Summaries for Big Data", by: "Graham Cormode and Ke Yi", year: 2020, note: T`A book of sketches, from Bloom filters and count-min to quantiles and linear sketches, each with its analysis.` },
+      { title: "Data Stream Algorithms", by: "Amit Chakrabarti", year: 2020, url: "https://www.cs.dartmouth.edu/~ac/Teach/data-streams-lecnotes.pdf", note: T`Lecture notes covering distinct elements, frequency estimation and the communication lower bounds.` },
+      { title: "Network Applications of Bloom Filters, a Survey", by: "Andrei Broder and Michael Mitzenmacher", year: 2004, note: T`The analysis of Bloom filters and their variants, with the uses that made them popular.` },
     ],
   },
 

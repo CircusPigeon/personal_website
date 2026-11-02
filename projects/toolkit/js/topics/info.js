@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { curves, pairedBars } from "../viz/pics.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { curves, pairedBars } from "../viz/pics.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -27,20 +27,20 @@ export default {
   blurb: "Entropy counts bits. It lower-bounds compression, comparisons and weighings, and estimates binomial coefficients.",
   seeAlso: ["fourier", "chernoff", "bayes"],
   learn: {
-    intro: T`The entropy of a random variable, $H(X) = \sum_x p(x)\log_2\frac{1}{p(x)}$, is the number of bits needed, on average, to describe it. That one sentence has three faces.
+    intro: T`The entropy of a random variable, $H(X) = \sum_x p(x)\log_2\frac{1}{p(x)}$, is the number of bits needed, on average, to describe it. A fair coin has $H = 1$ bit, and a uniform choice among $8$ values has $H = 3$. That one sentence has three faces.
 
     <ul>
-      <li>**Compression.** No prefix code beats $H(X)$ bits per symbol on average, and Huffman coding gets within $1$ bit, or less per symbol when it codes blocks.</li>
+      <li>**Compression.** A **prefix code** gives each symbol a codeword so that no codeword is the start of another, like $0$, $10$ and $11$, which lets a stream of codewords be read back without separators. No prefix code beats $H(X)$ bits per symbol on average, and Huffman coding gets within $1$ bit, or less per symbol when it codes blocks.</li>
       <li>**Lower bounds.** An algorithm that learns $X$ by asking questions with $k$ possible answers needs at least $\log_k(\#\text{possibilities})$ questions in the worst case. Sorting needs $\log_2 n!$ comparisons, and finding a fake coin needs $\log_3(\cdot)$ weighings.</li>
-      <li>**Counting.** $\binom{n}{\alpha n} = 2^{n h(\alpha) - O(\log n)}$, where $h$ is the binary entropy. A source has about $2^{nH}$ typical sequences of length $n$.</li>
+      <li>**Counting.** $\binom{n}{\alpha n} = 2^{n h(\alpha) - O(\log n)}$, where $h(\alpha) = -\alpha\log_2\alpha - (1 - \alpha)\log_2(1 - \alpha)$ is the binary entropy. A source has about $2^{nH}$ typical sequences of length $n$.</li>
     </ul>
-    The relative entropy (KL divergence) $\KL(p\|q) = \sum_x p(x)\log\frac{p(x)}{q(x)}$ measures how distinguishable two distributions are, and it is exactly the exponent in Chernoff bounds.`,
+    The relative entropy (KL divergence) $\KL(p\|q) = \sum_x p(x)\log\frac{p(x)}{q(x)}$ measures how distinguishable two distributions are, and it is exactly the exponent in Chernoff bounds. A fair coin against a coin with heads probability $\frac14$ has $\KL = \frac12\log_2 2 + \frac12\log_2\frac23 \approx 0.21$ bits.`,
     facts: [
-      { name: "Entropy", tex: T`$$H(X) = \sum_x p(x)\log_2\frac1{p(x)}, \qquad 0 \le H(X) \le \log_2|\operatorname{supp}X|$$`, when: T`The binary entropy is $h(p) = -p\log_2 p - (1-p)\log_2(1-p)$, with $h(\tfrac12) = 1$ and $h(0.11) \approx \tfrac12$.` },
-      { name: "Chain rule and friends", tex: T`$$H(X,Y) = H(X) + H(Y\mid X), \qquad H(Y \mid X) \le H(Y), \qquad I(X;Y) = H(Y) - H(Y\mid X) \ge 0$$`, when: "Conditioning never increases entropy on average, and mutual information is symmetric." },
-      { name: "Source coding", tex: T`$$H(X) \le \E[\text{length of an optimal prefix code}] < H(X) + 1, \qquad \sum_x 2^{-\ell(x)} \le 1 \ \ (\text{Kraft})$$`, when: "Coding blocks of k symbols brings the overhead down to 1/k bits per symbol." },
+      { name: "Entropy", tex: T`$$H(X) = \sum_x p(x)\log_2\frac1{p(x)}, \qquad 0 \le H(X) \le \log_2|\operatorname{supp}X|$$`, when: T`Here $\operatorname{supp}X$ is the set of values $X$ takes with positive probability. The binary entropy is $h(p) = -p\log_2 p - (1-p)\log_2(1-p)$, with $h(\tfrac12) = 1$ and $h(0.11) \approx \tfrac12$.` },
+      { name: "Chain rule and friends", tex: T`$$H(X,Y) = H(X) + H(Y\mid X), \qquad H(Y \mid X) \le H(Y), \qquad I(X;Y) = H(Y) - H(Y\mid X) \ge 0$$`, when: T`$H(Y \mid X)$ is the entropy of $Y$ once $X$ is known, averaged over $X$, and the mutual information $I(X; Y)$ is how much knowing $X$ reduces the uncertainty about $Y$. Conditioning never increases entropy on average, and mutual information is symmetric.` },
+      { name: "Source coding", tex: T`$$H(X) \le \E[\text{length of an optimal prefix code}] < H(X) + 1, \qquad \sum_x 2^{-\ell(x)} \le 1 \ \ (\text{Kraft})$$`, when: T`Here $\ell(x)$ is the length of the codeword for $x$. Coding blocks of $k$ symbols brings the overhead down to $\frac1k$ bits per symbol.` },
       { name: "Counting with entropy", tex: T`$$\frac{2^{nh(\alpha)}}{n+1} \le \binom{n}{\alpha n} \le 2^{nh(\alpha)}, \qquad \sum_{k \le \alpha n}\binom nk \le 2^{nh(\alpha)} \ (\alpha \le \tfrac12)$$`, when: T`More precisely, $\binom{n}{\alpha n} \approx 2^{nh(\alpha)}/\sqrt{2\pi n\alpha(1-\alpha)}$.` },
-      { name: "Channel capacity", tex: T`$$C_{\text{BSC}(p)} = 1 - h(p), \qquad C_{\text{BEC}(\eps)} = 1 - \eps$$`, when: "Reliable communication is possible exactly at rates below capacity (Shannon)." },
+      { name: "Channel capacity", tex: T`$$C_{\text{BSC}(p)} = 1 - h(p), \qquad C_{\text{BEC}(\eps)} = 1 - \eps$$`, when: T`$\text{BSC}(p)$ flips each bit with probability $p$, and $\text{BEC}(\eps)$ erases each bit with probability $\eps$. Reliable communication is possible exactly at rates below capacity (Shannon).` },
     ],
     sections: [
       {
@@ -134,6 +134,11 @@ export default {
       T`<b>Communication complexity.</b> Information complexity and the direct-sum theorems behind lower bounds for set disjointness.`,
       T`<b>Data structures and succinctness.</b> Storing a $k$-subset of $[n]$ in $\log_2\binom nk + o(\cdot)$ bits.`,
       T`<b>Coding theory.</b> The Gilbert–Varshamov bound, list decoding radii, and capacity-achieving codes such as polar codes.`,
+    ],
+    refs: [
+      { title: "Elements of Information Theory", by: "Thomas Cover and Joy Thomas", year: 2006, note: T`Chapter 2 covers entropy, relative entropy and mutual information, and chapter 5 covers prefix codes, Kraft and Huffman.` },
+      { title: "Information Theory, Inference, and Learning Algorithms", by: "David MacKay", year: 2003, url: "https://www.inference.org.uk/itila/book.html", note: T`Chapters 4 and 5 explain the source coding theorem and symbol codes with many worked examples and puzzles.` },
+      { title: "Information Theory, From Coding to Learning", by: "Yury Polyanskiy and Yihong Wu", year: 2025, url: "https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf", note: T`A modern graduate text that connects entropy and divergence to statistics and learning.` },
     ],
   },
 

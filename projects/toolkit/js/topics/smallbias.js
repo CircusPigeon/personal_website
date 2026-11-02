@@ -1,7 +1,7 @@
-import { popcount } from "../num.js?v=69f47122a36d";
-import { fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { popcount } from "../num.js?v=b72e1a2f49b1";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -39,7 +39,7 @@ export default {
     The same numbers show up as eigenvalues. A set $S$ of vectors in $\F_2^n$ is $\eps$-biased exactly when the Cayley graph that joins $x$ to $x + s$ for each $s \in S$ is an expander with every nontrivial eigenvalue at most $\eps$ in absolute value.`,
     facts: [
       { name: "Parities detect independence", tex: T`$$D \text{ is } k\text{-wise independent} \iff \E_D[\chi_S] = 0 \text{ for all } 1 \le |S| \le k$$`, when: T`With $k = n$ this says $D$ is uniform. The marginal of $D$ on a set $K$ of coordinates has the biases of the subsets of $K$ as its Fourier coefficients.` },
-      { name: "Vazirani's XOR lemma", tex: T`$$\TV(D, U) \le \frac12\Big(\sum_{S \ne \emptyset}\E_D[\chi_S]^2\Big)^{1/2} \le \frac12\,2^{n/2}\,\eps$$`, when: T`For $\eps$-biased $D$ on $n$ bits. Applied to any $k$ coordinates it gives distance at most $\tfrac12 2^{k/2}\eps$ there.` },
+      { name: "Vazirani's XOR lemma", tex: T`$$\TV(D, U) \le \frac12\Big(\sum_{S \ne \emptyset}\E_D[\chi_S]^2\Big)^{1/2} \le \frac12\,2^{n/2}\,\eps$$`, when: T`Here $U$ is the uniform distribution and $\TV$ the total variation distance, the most that one event's probability can differ between them. The bound is for $\eps$-biased $D$ on $n$ bits. Applied to any $k$ coordinates it gives distance at most $\tfrac12 2^{k/2}\eps$ there.` },
       { name: "Pairwise independence from a short seed", tex: T`$$x_T = \sum_{i\in T}s_i \bmod 2 \ \text{ for all nonempty } T \subseteq [m]$$`, when: T`From $m$ uniform seed bits $s$ this gives $2^m - 1$ pairwise independent bits, the Hadamard code. They are not $3$-wise independent, since $x_T \oplus x_{T'} = x_{T \triangle T'}$.` },
       { name: "Small-bias sets exist", tex: T`$$m = O\!\left(\frac{n}{\eps^2}\right) \text{ random points of } \{0,1\}^n \text{ are } \eps\text{-biased with high probability}$$`, when: T`Hoeffding for each test and a union bound over the $2^n - 1$ tests. Explicit constructions reach $\poly(n/\eps)$, and Ta-Shma's come close to $n/\eps^2$.` },
       { name: "Cayley graphs", tex: T`$$\lambda_T = \E_{s\in S}\big[\chi_T(s)\big] \text{ is the eigenvalue of } \chi_T \text{ on } \mathrm{Cay}(\F_2^n, S)$$`, when: T`The characters are the eigenvectors of every Cayley graph on the cube, so $S$ is $\eps$-biased exactly when every eigenvalue other than $\lambda_\emptyset = 1$ is at most $\eps$ in absolute value.` },
@@ -149,6 +149,11 @@ export default {
       T`<b>Codes.</b> $S$ is $\eps$-biased exactly when the code whose codewords are $(\chi_T(s))_{s\in S}$ has every nonzero codeword with relative weight in $\big[\tfrac{1-\eps}2, \tfrac{1+\eps}2\big]$.`,
       T`<b>Pseudorandom generators.</b> Small-bias spaces are building blocks for generators that fool small-space algorithms, and polylog-wise independence fools constant-depth circuits (Braverman).`,
       T`<b>Hashing.</b> $k$-wise independent hash families, from random polynomials of degree $k - 1$, give the guarantees used in load balancing and streaming.`,
+    ],
+    refs: [
+      { title: "Analysis of Boolean Functions", by: "Ryan O'Donnell", year: 2014, url: "https://www.cs.cmu.edu/~odonnell/boolean-analysis/", note: T`Chapter 6 covers pseudorandomness for parities, small-bias spaces and their constructions.` },
+      { title: "Small-Bias Probability Spaces, Efficient Constructions and Applications", by: "Joseph Naor and Moni Naor", year: 1993, note: T`The paper that introduced small-bias spaces, in the SIAM Journal on Computing.` },
+      { title: "Simple Constructions of Almost k-wise Independent Random Variables", by: "Noga Alon, Oded Goldreich, Johan Håstad and René Peralta", year: 1992, note: T`Three short constructions of small-bias sets from polynomials and characters.` },
     ],
   },
 

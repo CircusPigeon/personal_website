@@ -1,4 +1,4 @@
-import { stats, controls, div } from "../widgets.js?v=69f47122a36d";
+import { stats, controls, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -25,14 +25,14 @@ export default {
   learn: {
     intro: T`Two events are **independent** when learning that one happened doesn't change the chance of the other, $\Pr[A \mid B] = \Pr[A]$. The cleaner way to write it, which also works when $\Pr[B] = 0$, is
     $$\Pr[A \cap B] = \Pr[A]\,\Pr[B].$$
-    Random variables $X$ and $Y$ are independent when every event about $X$ is independent of every event about $Y$, so $\Pr[X = x, Y = y] = \Pr[X = x]\Pr[Y = y]$ for all values.
+    For example, two flips of a fair coin are independent, since both come up heads with probability $\frac14 = \frac12\cdot\frac12$. Random variables $X$ and $Y$ are independent when every event about $X$ is independent of every event about $Y$, so $\Pr[X = x, Y = y] = \Pr[X = x]\Pr[Y = y]$ for all values.
 
     Independence is what lets you multiply. Probabilities of joint events multiply, $\E[XY] = \E[X]\,\E[Y]$, and variances of sums add. It is also easy to get wrong. Disjoint events are almost never independent, events can be independent in pairs without being independent as a group, and independence can appear or disappear when you condition on something else.
 
-    **Conditioning** is the other half of the story. $\Pr[A \mid B] = \Pr[A \cap B]/\Pr[B]$ restricts attention to the outcomes where $B$ happened. Breaking a problem into cases and averaging, the law of total probability and its cousin the **tower rule** $\E[X] = \E\big[\E[X \mid Y]\big]$, is one of the most useful moves in probability.`,
+    **Conditioning** is the other half of the story. $\Pr[A \mid B] = \Pr[A \cap B]/\Pr[B]$ restricts attention to the outcomes where $B$ happened. For example, given that a fair die shows an even number, it shows $6$ with probability $\frac{1/6}{1/2} = \frac13$. Breaking a problem into cases and averaging, the law of total probability and its cousin the **tower rule** $\E[X] = \E\big[\E[X \mid Y]\big]$, is one of the most useful moves in probability. Here $\E[X \mid Y]$ is the average of $X$ once the value of $Y$ is known, and the section on conditioning below works an example.`,
     facts: [
       { name: "Independence", tex: T`$$\Pr[A \cap B] = \Pr[A]\Pr[B], \qquad \Pr[X = x,\, Y = y] = \Pr[X = x]\Pr[Y = y]\ \ \forall x, y$$`, when: T`Functions of independent variables are independent, so $f(X)$ and $g(Y)$ are too.` },
-      { name: "Mutual independence", tex: T`$$\Pr\Big[\bigcap_{i \in S}A_i\Big] = \prod_{i\in S}\Pr[A_i] \quad \text{for every } S \subseteq [n]$$`, when: T`Checking only pairs is not enough. With $n$ events there are $2^n - n - 1$ conditions, one per subset of size at least $2$.` },
+      { name: "Mutual independence", tex: T`$$\Pr\Big[\bigcap_{i \in S}A_i\Big] = \prod_{i\in S}\Pr[A_i] \quad \text{for every } S \subseteq [n]$$`, when: T`Here $[n] = \{1, \dots, n\}$. Checking only pairs is not enough. With $n$ events there are $2^n - n - 1$ conditions, one per subset of size at least $2$.` },
       { name: "Total probability and Bayes", tex: T`$$\Pr[A] = \sum_i \Pr[A \mid B_i]\Pr[B_i], \qquad \Pr[B \mid A] = \frac{\Pr[A \mid B]\Pr[B]}{\Pr[A]}$$`, when: T`For events $B_i$ that split the outcomes into cases. Note $\Pr[A \mid B]$ and $\Pr[B \mid A]$ are usually different.` },
       { name: "Tower rule and total variance", tex: T`$$\E[X] = \E\big[\E[X \mid Y]\big], \qquad \Var[X] = \E\big[\Var[X \mid Y]\big] + \Var\big[\E[X \mid Y]\big]$$`, when: "Average within each case, then average over the cases. The variance splits into the noise within cases plus the spread between them." },
       { name: "Products of independent variables", tex: T`$$X, Y \text{ independent} \implies \E[XY] = \E[X]\,\E[Y], \quad \Var[X + Y] = \Var[X] + \Var[Y]$$`, when: T`The converse fails. $\E[XY] = \E[X]\E[Y]$ only says $X$ and $Y$ are uncorrelated.` },
@@ -121,6 +121,11 @@ export default {
       T`<b>Hashing and derandomization.</b> Pairwise and $k$-wise independent families replace full independence when only a few variables interact.`,
       T`<b>Graphical models and causality.</b> Conditional independence structures are the basis of Bayesian networks.`,
       T`<b>Bayesian reasoning.</b> Updating beliefs from evidence is conditioning, and base rates matter through the law of total probability.`,
+    ],
+    refs: [
+      { title: "Introduction to Probability", by: "Joseph Blitzstein and Jessica Hwang", year: 2019, url: "http://probabilitybook.net", note: T`Chapter 2 covers conditional probability and independence, and chapter 9 covers conditional expectation and the tower rule, both with many examples.` },
+      { title: "Probability and Computing", by: "Michael Mitzenmacher and Eli Upfal", year: 2017, note: T`Chapter 15 shows how pairwise independence is built cheaply and where it's enough.` },
+      { title: "Pseudorandomness", by: "Salil Vadhan", year: 2012, url: "https://people.seas.harvard.edu/~salil/pseudorandomness/", note: T`Chapter 3 uses pairwise independent hash functions to remove randomness from algorithms.` },
     ],
   },
 

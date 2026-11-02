@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { controls, div } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { controls, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -36,7 +36,7 @@ export default {
   blurb: "Which problems no program can solve, how diagonalization proves it, and the map of decidable, recognizable and co-recognizable languages.",
   seeAlso: ["npc", "spacetime"],
   learn: {
-    intro: T`A language $L \subseteq \Sigma^*$ is **decidable** if some Turing machine halts on every input and accepts exactly the strings in $L$. It is **recognizable** (recursively enumerable) if some machine accepts exactly the strings in $L$, possibly running forever on strings outside it. And it is **co-recognizable** if its complement is recognizable.
+    intro: T`A **language** is a set of strings, $L \subseteq \Sigma^*$, where $\Sigma^*$ is the set of all finite strings over the alphabet $\Sigma$. It is **decidable** if some Turing machine halts on every input and accepts exactly the strings in $L$. For example, the binary strings with an even number of $1$s form a decidable language. It is **recognizable** (recursively enumerable) if some machine accepts exactly the strings in $L$, possibly running forever on strings outside it. And it is **co-recognizable** if its complement is recognizable. The classes of recognizable and co-recognizable languages are written $\cls{RE}$ and $\cls{coRE}$. Write $\langle M\rangle$ for the description of a machine $M$ as a string, and $L(M)$ for the language it accepts. The halting problem, the set of pairs $\langle M, x\rangle$ where $M$ halts on $x$, is recognizable, since you can run $M$ and wait, but it isn't decidable, as the diagonal argument below shows.
 
     Two facts organize everything. First, $L$ is decidable exactly when it is both recognizable and co-recognizable, because you can run the two recognizers side by side and wait for one of them to accept. Second, **diagonalization** shows that natural languages, starting with the halting problem, are not decidable. From there, **reductions** spread the damage. If $A$ reduces to $B$ and $A$ is undecidable, so is $B$.
 
@@ -46,7 +46,7 @@ export default {
       { name: "The halting problem", tex: T`$$\mathrm{HALT} = \{\langle M, x\rangle : M \text{ halts on } x\} \in \cls{RE} \setminus \cls{coRE}$$`, when: "It is recognizable by simulation and undecidable by diagonalization, so its complement is not recognizable." },
       { name: "Rice's theorem", tex: T`$$P \text{ a nontrivial property of recognizable languages} \implies \{\langle M\rangle : L(M) \in P\} \text{ is undecidable}$$`, when: "Nontrivial means some recognizable languages have the property and some don't. It covers properties of the language L(M) only, not of the machine's code or running time." },
       { name: "Mapping reductions", tex: T`$$A \le_m B \text{ via a computable } f \text{ with } x \in A \iff f(x) \in B$$`, when: T`If $B$ is decidable or recognizable, so is $A$. Also $A \le_m B$ implies $\bar A \le_m \bar B$.` },
-      { name: "Counting", tex: T`$$\#\{\text{Turing machines}\} = \aleph_0 \;<\; 2^{\aleph_0} = \#\{\text{languages over } \{0,1\}\}$$`, when: "So almost every language is undecidable, and almost every language is not even recognizable." },
+      { name: "Counting", tex: T`$$\#\{\text{Turing machines}\} = \aleph_0 \;<\; 2^{\aleph_0} = \#\{\text{languages over } \{0,1\}\}$$`, when: T`Here $\aleph_0$ is the size of the natural numbers and $2^{\aleph_0}$ the size of the reals. So almost every language is undecidable, and almost every language is not even recognizable.` },
     ],
     sections: [
       {
@@ -117,6 +117,10 @@ export default {
       T`<b>The time and space hierarchy theorems.</b> Diagonalization with a clock separates $\cls{P}$ from $\cls{EXP}$ and $\cls{L}$ from $\cls{PSPACE}$.`,
       T`<b>Logic.</b> Gödel's incompleteness theorem and the undecidability of first-order logic are the same diagonal argument.`,
       T`<b>Limits of compression.</b> Kolmogorov complexity is uncomputable, by a diagonal argument about the shortest description of a string.`,
+    ],
+    refs: [
+      { title: "Introduction to the Theory of Computation", by: "Michael Sipser", year: 2012, note: T`Chapters 3 to 5 cover Turing machines, decidability, the halting problem, reductions and Rice's theorem, slowly and with exercises.` },
+      { title: "Computational Complexity, A Modern Approach", by: "Sanjeev Arora and Boaz Barak", year: 2009, url: "https://theory.cs.princeton.edu/complexity/", note: T`Chapter 1 sets up the computational model and proves the halting problem undecidable.` },
     ],
   },
 

@@ -1,4 +1,4 @@
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -30,10 +30,10 @@ export default {
     The central tension is between rate and distance. Repeating every bit $5$ times gives distance $5$ at rate $\tfrac15$. Good codes do far better. **Reed–Solomon codes** evaluate a polynomial at many points and reach the best possible distance $n - k + 1$. **Hamming codes** correct one error with only $\log_2 n$ check bits. Codes are everywhere in TCS, inside PCPs, pseudorandom generators, hardness amplification and secret sharing, as well as in every QR code and hard drive.`,
     facts: [
       { name: "What distance buys", tex: T`$$\text{detect } d - 1 \text{ errors}, \qquad \text{correct } \Big\lfloor\frac{d - 1}{2}\Big\rfloor \text{ errors}, \qquad \text{fill in } d - 1 \text{ erasures}$$`, when: "An erasure is a symbol known to be missing. Knowing where the damage is makes it twice as easy to repair." },
-      { name: "Linear codes", tex: T`$$C = \{\, xG : x \in \F_q^k \,\}, \qquad d = \min_{c \in C,\ c \ne 0}\operatorname{wt}(c)$$`, when: T`For a linear code the distance is the smallest weight of a nonzero codeword, since $c - c'$ is a codeword. A parity check matrix $H$ has $Hc^\top = 0$ exactly on codewords.` },
+      { name: "Linear codes", tex: T`$$C = \{\, xG : x \in \F_q^k \,\}, \qquad d = \min_{c \in C,\ c \ne 0}\operatorname{wt}(c)$$`, when: T`Here $G$ is a $k \times n$ generator matrix and $\operatorname{wt}(c)$ is the weight of $c$, its number of nonzero positions. For a linear code the distance is the smallest weight of a nonzero codeword, since $c - c'$ is a codeword. A parity check matrix $H$ has $Hc^\top = 0$ exactly on codewords.` },
       { name: "Singleton bound", tex: T`$$d \le n - k + 1$$`, when: T`Delete any $d - 1$ positions and the codewords stay distinct, so there can't be more than $q^{n-d+1}$ of them. Codes meeting it are called MDS.` },
       { name: "Hamming bound", tex: T`$$q^k\sum_{i=0}^{t}\binom ni(q - 1)^i \le q^n, \qquad t = \Big\lfloor\frac{d-1}2\Big\rfloor$$`, when: "Balls of radius t around the codewords can't overlap. Codes that fill the space exactly, like the binary Hamming codes, are called perfect." },
-      { name: "Reed–Solomon and Gilbert–Varshamov", tex: T`$$\text{RS}: [n, k, n - k + 1]_q \text{ for } q \ge n, \qquad \text{random binary codes}: R \ge 1 - H(\delta)$$`, when: T`Reed–Solomon codes meet Singleton but need an alphabet at least as big as $n$. Over bits, random linear codes with relative distance $\delta = d/n$ achieve rate $1 - H(\delta)$.` },
+      { name: "Reed–Solomon and Gilbert–Varshamov", tex: T`$$\text{RS}: [n, k, n - k + 1]_q \text{ for } q \ge n, \qquad \text{random binary codes}: R \ge 1 - H(\delta)$$`, when: T`A code written $[n, k, d]_q$ has length $n$, dimension $k$ and distance $d$ over an alphabet of size $q$. Reed–Solomon codes meet Singleton but need an alphabet at least as big as $n$. Over bits, random linear codes with relative distance $\delta = d/n$ achieve rate $1 - H(\delta)$, where $H$ is the binary entropy.` },
     ],
     sections: [
       {
@@ -114,6 +114,10 @@ export default {
       T`<b>PCPs and property testing.</b> Locally testable and decodable codes, like the Hadamard code, are what make proofs checkable by a few random queries.`,
       T`<b>Pseudorandomness.</b> Small-bias spaces are binary codes with all distances near $\tfrac12$, and extractors and hardness amplification use list-decodable codes.`,
       T`<b>Cryptography and distributed computing.</b> Secret sharing and secure multiparty computation are Reed–Solomon codes in disguise.`,
+    ],
+    refs: [
+      { title: "Essential Coding Theory", by: "Venkatesan Guruswami, Atri Rudra and Madhu Sudan", year: 2023, url: "https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/", note: T`A textbook written for computer scientists, from Hamming codes through Reed–Solomon to list decoding.` },
+      { title: "The Theory of Error-Correcting Codes", by: "Florence MacWilliams and Neil Sloane", year: 1977, note: T`The classic reference on algebraic codes and the bounds between rate and distance.` },
     ],
   },
 

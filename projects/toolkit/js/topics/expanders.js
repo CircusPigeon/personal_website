@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -96,9 +96,9 @@ export default {
   learn: {
     intro: T`A $d$-regular graph is a good **expander** when every eigenvalue of its adjacency matrix except the top one, $d$, is small. Write $\lambda = \max(|\lambda_2|, |\lambda_n|)$ for the largest of the others in absolute value. An expander family has $d$ fixed and $\lambda \le (1 - \epsilon)d$ for every $n$. Random $d$-regular graphs are expanders with high probability, and explicit constructions exist too.
 
-    The spectral definition matches a combinatorial one through Cheeger's inequality. The **edge expansion** $h(G) = \min_{|S| \le n/2}\frac{|E(S, \bar S)|}{|S|}$ satisfies $\frac{d - \lambda_2}{2} \le h(G) \le \sqrt{2d(d - \lambda_2)}$, so an expander is a sparse graph with no bottleneck. It behaves like the complete graph in many ways. Edge counts between any two sets are close to what a random graph would give, the diameter is $O(\log n)$, random walks mix in $O(\log n)$ steps, and a walk's visits to a set concentrate almost like independent samples while using far fewer random bits.`,
+    The spectral definition matches a combinatorial one through Cheeger's inequality. The **edge expansion** $h(G) = \min_{|S| \le n/2}\frac{|E(S, \bar S)|}{|S|}$ satisfies $\frac{d - \lambda_2}{2} \le h(G) \le \sqrt{2d(d - \lambda_2)}$, so an expander is a sparse graph with no bottleneck. Here $\bar S$ is the complement of $S$ and $E(S, \bar S)$ the set of edges between them. For example, cutting a cycle into two arcs of $\frac n2$ vertices cuts only $2$ edges, so the cycle has $h = \frac4n$ and isn't an expander. It behaves like the complete graph in many ways. Edge counts between any two sets are close to what a random graph would give, the diameter is $O(\log n)$, random walks mix in $O(\log n)$ steps, and a walk's visits to a set concentrate almost like independent samples while using far fewer random bits.`,
     facts: [
-      { name: "Expander mixing lemma", tex: T`$$\Big|e(S, T) - \frac{d\,|S|\,|T|}{n}\Big| \le \lambda\sqrt{|S|\,|T|}$$`, when: T`$e(S, T)$ counts adjacent pairs $(s, t) \in S \times T$, so an edge inside $S \cap T$ counts twice. With $S = T$ independent it gives $\alpha(G) \le \frac\lambda d n$.` },
+      { name: "Expander mixing lemma", tex: T`$$\Big|e(S, T) - \frac{d\,|S|\,|T|}{n}\Big| \le \lambda\sqrt{|S|\,|T|}$$`, when: T`$e(S, T)$ counts adjacent pairs $(s, t) \in S \times T$, so an edge inside $S \cap T$ counts twice. With $S = T$ independent it gives $\alpha(G) \le \frac\lambda d n$, where $\alpha(G)$ is the size of the largest independent set.` },
       { name: "Hoffman's bound", tex: T`$$\alpha(G) \le n\cdot\frac{-\lambda_n}{d - \lambda_n}$$`, when: "It uses only the smallest eigenvalue, and it's often exact on symmetric graphs." },
       { name: "Alon–Boppana", tex: T`$$\lambda_2 \ge 2\sqrt{d - 1} - o(1) \quad \text{as } n \to \infty$$`, when: T`Graphs with $\lambda \le 2\sqrt{d - 1}$ are called Ramanujan. Bipartite ones exist for every $d$ (Marcus, Spielman and Srivastava), and random $d$-regular graphs come within any $\epsilon$ (Friedman).` },
       { name: "Walks on expanders", tex: T`$$\begin{aligned} \Big\|\Big(\frac Ad\Big)^t p - u\Big\|_2 &\le \Big(\frac\lambda d\Big)^t \\ \Pr[\text{walk stays in } B] &\le \Big(\mu + \frac\lambda d\Big)^t \end{aligned}$$`, when: T`Here $p$ is any starting distribution and $u$ is uniform. In the second bound the walk takes $t$ steps from a uniformly random vertex, and $B$ has density $\mu$. The walk costs $\log_2 n + t\log_2 d$ random bits rather than $t\log_2 n$.` },
@@ -193,6 +193,11 @@ export default {
       T`<b>Codes.</b> Expander codes (Sipser and Spielman) decode in linear time, and good LDPC codes are built on expanders.`,
       T`<b>Graph algorithms.</b> Expander decompositions split any graph into expanders with few edges between them, the basis of recent almost-linear time algorithms for flow and dynamic connectivity.`,
       T`<b>Complexity.</b> Dinur's proof of the PCP theorem amplifies the gap by walking on an expander.`,
+    ],
+    refs: [
+      { title: "Expander Graphs and Their Applications", by: "Shlomo Hoory, Nathan Linial and Avi Wigderson", year: 2006, url: "https://www.cs.huji.ac.il/~nati/PAPERS/expander_survey.pdf", note: T`The standard survey, covering the mixing lemma, Alon–Boppana, explicit constructions and uses in complexity.` },
+      { title: "Pseudorandomness", by: "Salil Vadhan", year: 2012, url: "https://people.seas.harvard.edu/~salil/pseudorandomness/", note: T`Chapter 4 is about expanders as pseudorandom objects, including walks that save random bits.` },
+      { title: "Graph Partitioning Using Single Commodity Flows", by: "Rohit Khandekar, Satish Rao and Umesh Vazirani", year: 2009, note: T`The paper behind the cut-matching game, in the Journal of the ACM.` },
     ],
   },
 

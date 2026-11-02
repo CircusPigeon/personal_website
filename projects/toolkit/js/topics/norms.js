@@ -1,7 +1,7 @@
-import { symEigen, rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { symEigen, rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -32,17 +32,17 @@ export default {
   blurb: T`$\ell_p$ norms and how far apart they can be, Hölder duality, and the operator, Frobenius and nuclear norms of a matrix.`,
   seeAlso: ["highdim", "convex", "ineq", "spectral"],
   learn: {
-    intro: T`On $\R^n$ all norms are equivalent, but the constants depend on $n$, and in TCS the constants are the whole story. For the three norms that come up most,
+    intro: T`On $\R^n$ all norms are equivalent, but the constants depend on $n$, and in TCS the constants are the whole story. The three norms that come up most are $\|x\|_1 = \sum_i|x_i|$, $\|x\|_2 = \sqrt{\sum_ix_i^2}$ and $\|x\|_\infty = \max_i|x_i|$. For $x = (3, -4)$ they are $7$, $5$ and $4$. In general,
     $$\|x\|_\infty \le \|x\|_2 \le \|x\|_1 \le \sqrt n\,\|x\|_2 \le n\,\|x\|_\infty,$$
     and every inequality is tight. The left ends are equalities for a vector with a single nonzero entry, and the right ends for a vector with all entries equal. Concentrated and spread-out vectors sit at opposite extremes, which is why switching norms costs a factor of $\sqrt n$ in so many arguments.
 
-    Matrices have several natural norms too. The **operator norm** $\|A\|_2$, the largest singular value, is the most $A$ can stretch a unit vector. The **Frobenius norm** $\|A\|_F = \sqrt{\sum_{ij}a_{ij}^2}$ is the $\ell_2$ norm of the entries, and equals $\sqrt{\sum_i\sigma_i^2}$. The **nuclear norm** $\|A\|_* = \sum_i\sigma_i$ adds up the singular values. These are the $\ell_\infty$, $\ell_2$ and $\ell_1$ norms of the vector of singular values, so the same inequalities hold, with the rank in place of $n$.`,
+    Matrices have several natural norms too, and they're built from the **singular values** $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$ of $A$, the square roots of the eigenvalues of $A^\top A$. For a symmetric matrix they're the absolute values of the eigenvalues, so $\begin{pmatrix} 3 & 0 \\ 0 & -4 \end{pmatrix}$ has singular values $4$ and $3$. The **operator norm** $\|A\|_2$, the largest singular value, is the most $A$ can stretch a unit vector. The **Frobenius norm** $\|A\|_F = \sqrt{\sum_{ij}a_{ij}^2}$ is the $\ell_2$ norm of the entries, and equals $\sqrt{\sum_i\sigma_i^2}$. The **nuclear norm** $\|A\|_* = \sum_i\sigma_i$ adds up the singular values. These are the $\ell_\infty$, $\ell_2$ and $\ell_1$ norms of the vector of singular values, so the same inequalities hold, with the rank in place of $n$.`,
     facts: [
-      { name: "Norm equivalence", tex: T`$$\|x\|_q \le \|x\|_p \le n^{1/p - 1/q}\,\|x\|_q \qquad (1 \le p \le q \le \infty)$$`, when: T`The left side is tight for $x = e_1$ and the right side for $x = \one$, by Hölder.` },
+      { name: "Norm equivalence", tex: T`$$\|x\|_q \le \|x\|_p \le n^{1/p - 1/q}\,\|x\|_q \qquad (1 \le p \le q \le \infty)$$`, when: T`Here $e_1$ is the first standard basis vector and $\one$ is the all-ones vector. The left side is tight for $x = e_1$ and the right side for $x = \one$, by Hölder.` },
       { name: "Hölder and duality", tex: T`$$|\langle x, y\rangle| \le \|x\|_p\|y\|_q \quad (\tfrac1p + \tfrac1q = 1), \qquad \max_{\|x\|_p \le 1}\langle x, y\rangle = \|y\|_q$$`, when: T`The dual pairs are $\ell_1$ with $\ell_\infty$, and $\ell_2$ with itself. Cauchy–Schwarz is the case $p = q = 2$.` },
       { name: "Matrix norms from singular values", tex: T`$$\|A\|_2 = \sigma_1, \qquad \|A\|_F = \sqrt{\textstyle\sum_i\sigma_i^2} = \sqrt{\tr(A^\top A)}, \qquad \|A\|_* = \textstyle\sum_i\sigma_i$$`, when: "For a symmetric matrix, the singular values are the absolute values of the eigenvalues." },
       { name: "Their equivalence", tex: T`$$\|A\|_2 \le \|A\|_F \le \sqrt{r}\,\|A\|_2, \qquad \|A\|_F \le \|A\|_* \le \sqrt r\,\|A\|_F \qquad (r = \operatorname{rank} A)$$`, when: "The left sides are equalities for rank one, and the right sides when all nonzero singular values are equal." },
-      { name: "Best low-rank approximation", tex: T`$$\min_{\operatorname{rank}B \le k}\|A - B\|_2 = \sigma_{k+1}, \qquad \min_{\operatorname{rank}B \le k}\|A - B\|_F = \Big(\sum_{i > k}\sigma_i^2\Big)^{1/2}$$`, when: T`This is the Eckart–Young theorem. Both minima come from keeping the top $k$ terms of the SVD.` },
+      { name: "Best low-rank approximation", tex: T`$$\min_{\operatorname{rank}B \le k}\|A - B\|_2 = \sigma_{k+1}, \qquad \min_{\operatorname{rank}B \le k}\|A - B\|_F = \Big(\sum_{i > k}\sigma_i^2\Big)^{1/2}$$`, when: T`This is the Eckart–Young theorem. The singular value decomposition writes $A = \sum_i\sigma_iu_iv_i^\top$ with orthonormal $u_i$ and orthonormal $v_i$, and both minima come from keeping its top $k$ terms.` },
     ],
     sections: [
       {
@@ -141,6 +141,11 @@ export default {
       T`<b>Low-rank approximation and PCA.</b> Eckart–Young says truncating the SVD is optimal, and the nuclear norm is a convex stand-in for rank in matrix completion.`,
       T`<b>Streaming.</b> Sketches estimate $\ell_p$ norms of frequency vectors, $\ell_2$ by the AMS sketch and $\ell_0$ by counting distinct elements.`,
       T`<b>Spectral algorithms.</b> Operator norm bounds for random matrices drive graph sparsification and the recovery of planted structure.`,
+    ],
+    refs: [
+      { title: "Matrix Analysis", by: "Roger Horn and Charles Johnson", year: 2013, note: T`Chapter 5 covers vector and matrix norms, their duals and the inequalities between them.` },
+      { title: "Foundations of Data Science", by: "Avrim Blum, John Hopcroft and Ravi Kannan", year: 2020, url: "https://www.cs.cornell.edu/jeh/book.pdf", note: T`Chapter 3 proves the best low-rank approximation theorem through the singular value decomposition.` },
+      { title: "High-Dimensional Probability", by: "Roman Vershynin", year: 2018, url: "https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.pdf", note: T`Chapter 4 explains why a random sign matrix has operator norm about $2\sqrt n$.` },
     ],
   },
 

@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { fmt } from "../format.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { fmt } from "../format.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats, div } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 
@@ -15,14 +15,14 @@ export default {
   learn: {
     intro: T`A **probabilistically checkable proof** system for $L$ is a verifier that gets the input $x$ and random access to a proof string $\pi$. It flips $r(n)$ random coins, uses them to choose $q(n)$ positions of $\pi$, reads only those bits, and accepts or rejects. If $x \in L$, some proof makes it accept with probability $1$. If $x \notin L$, every proof makes it accept with probability at most $\tfrac12$.
 
-    The **PCP theorem** says $\cls{NP} = \cls{PCP}(O(\log n), O(1))$. Every $\cls{NP}$ statement has a proof, of polynomial length, that can be checked by reading a constant number of its bits. The proof has to be written in a special, very redundant encoding, so that any error in the claim spreads to a constant fraction of the proof.
+    Write $\cls{PCP}(r, q)$ for the languages with such a verifier. The **PCP theorem** says $\cls{NP} = \cls{PCP}(O(\log n), O(1))$. Every $\cls{NP}$ statement has a proof, of polynomial length, that can be checked by reading a constant number of its bits. The proof has to be written in a special, very redundant encoding, so that any error in the claim spreads to a constant fraction of the proof.
 
     The equivalent form is about approximation. There is a constant $\eps > 0$ such that it is $\cls{NP}$-hard to tell a satisfiable $3$CNF from one where every assignment violates at least an $\eps$ fraction of the clauses. That **gap** is the starting point for showing that many optimization problems can't be approximated better than some ratio unless $\cls{P} = \cls{NP}$.`,
     facts: [
-      { name: "The PCP theorem", tex: T`$$\cls{NP} = \cls{PCP}\big(O(\log n),\, O(1)\big)$$`, when: "Logarithmically many random bits pick a constant number of proof positions. Completeness 1, soundness 1/2." },
-      { name: "Gap form", tex: T`$$\text{GAP-3SAT}_{1,\,1-\eps}\ \text{is } \cls{NP}\text{-hard}$$`, when: T`Distinguishing satisfiable formulas from those where every assignment fails an $\eps$ fraction of clauses is $\cls{NP}$-hard. So MAX-3SAT has no PTAS unless $\cls{P} = \cls{NP}$.` },
+      { name: "The PCP theorem", tex: T`$$\cls{NP} = \cls{PCP}\big(O(\log n),\, O(1)\big)$$`, when: "Logarithmically many random bits pick a constant number of proof positions. Completeness 1, soundness 1/2. Completeness is the acceptance probability of a true claim with the right proof, and soundness is the most that any proof of a false claim can get." },
+      { name: "Gap form", tex: T`$$\text{GAP-3SAT}_{1,\,1-\eps}\ \text{is } \cls{NP}\text{-hard}$$`, when: T`Distinguishing satisfiable formulas from those where every assignment fails an $\eps$ fraction of clauses is $\cls{NP}$-hard. The subscripts say that yes-instances are fully satisfiable and no-instances at most a $1 - \eps$ fraction satisfiable. So MAX-3SAT has no PTAS, an algorithm getting within $1 + \eps$ of the optimum for every fixed $\eps$, unless $\cls{P} = \cls{NP}$.` },
       { name: "Random assignments", tex: T`$$\E\big[\#\text{satisfied clauses}\big] = \tfrac78 m$$`, when: "For m clauses with exactly 3 distinct literals each. Each clause fails only when all three literals are false, with probability 1/8." },
-      { name: "Håstad's optimal bounds", tex: T`$$\text{MAX-3SAT} \text{ beyond } \tfrac78 + \eps, \qquad \text{MAX-3LIN} \text{ beyond } \tfrac12 + \eps \quad \text{are } \cls{NP}\text{-hard}$$`, when: "A random assignment already achieves 7/8 and 1/2, so these trivial algorithms are the best possible." },
+      { name: "Håstad's optimal bounds", tex: T`$$\text{MAX-3SAT} \text{ beyond } \tfrac78 + \eps, \qquad \text{MAX-3LIN} \text{ beyond } \tfrac12 + \eps \quad \text{are } \cls{NP}\text{-hard}$$`, when: "MAX-3LIN is a system of linear equations mod 2 with three variables in each. A random assignment already achieves 7/8 and 1/2, so these trivial algorithms are the best possible." },
       { name: "Repetition", tex: T`$$\Pr\big[\text{accept a false claim in } k \text{ independent runs}\big] \le s^k$$`, when: "For a verifier with soundness s. The random bits and queries grow by a factor of k, and k = O(1) keeps both in range." },
     ],
     sections: [
@@ -56,7 +56,7 @@ export default {
         title: "Slips to watch for",
         body: T`<ul>
           <li><b>The proof has to be encoded.</b> The verifier reads a constant number of bits of a specially built proof, not of an ordinary certificate like a satisfying assignment.</li>
-          <li><b>The random bits matter.</b> With $\poly(n)$ random bits instead of $O(\log n)$ the class becomes $\cls{NEXP}$. The $\log n$ is what keeps the proof polynomially long.</li>
+          <li><b>The random bits matter.</b> With $\poly(n)$ random bits instead of $O(\log n)$ the class becomes $\cls{NEXP}$, nondeterministic exponential time. The $\log n$ is what keeps the proof polynomially long.</li>
           <li><b>$\tfrac78$ needs exactly three literals.</b> Clauses with fewer literals are satisfied less often by a random assignment, $\tfrac34$ for two and $\tfrac12$ for one.</li>
           <li><b>Hardness of approximation needs gaps.</b> An ordinary reduction maps yes to yes and no to no. To rule out approximation, the no-instances must be far from yes.</li>
         </ul>`,
@@ -109,6 +109,11 @@ export default {
       T`<b>The Unique Games Conjecture.</b> If it holds, the Goemans–Williamson $0.878$ algorithm for MAX-CUT and the factor $2$ for vertex cover are optimal.`,
       T`<b>Succinct arguments in cryptography.</b> PCPs and their interactive cousins are behind proof systems where a verifier checks a long computation by reading very little.`,
       T`<b>Property testing.</b> Local tests like linearity testing are the building blocks of PCPs, and they are useful on their own.`,
+    ],
+    refs: [
+      { title: "Computational Complexity, A Modern Approach", by: "Sanjeev Arora and Boaz Barak", year: 2009, url: "https://theory.cs.princeton.edu/complexity/", note: T`Chapter 11 states the PCP theorem and its consequences for approximation, and chapter 22 proves it, including Håstad's results.` },
+      { title: "On Dinur's Proof of the PCP Theorem", by: "Jaikumar Radhakrishnan and Madhu Sudan", year: 2007, note: T`An accessible account of the combinatorial proof by gap amplification, in the Bulletin of the AMS.` },
+      { title: "The Design of Approximation Algorithms", by: "David Williamson and David Shmoys", year: 2011, url: "https://www.designofapproxalgs.com/", note: T`Chapter 16 shows how to prove hardness of approximation from the PCP theorem, problem by problem.` },
     ],
   },
 

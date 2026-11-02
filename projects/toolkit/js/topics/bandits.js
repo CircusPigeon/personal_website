@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
-import { rng as makeRng } from "../num.js?v=69f47122a36d";
-import { chart } from "../plot.js?v=69f47122a36d";
-import { controls, stats } from "../widgets.js?v=69f47122a36d";
+import { fmtTex as N, fmt } from "../format.js?v=b72e1a2f49b1";
+import { rng as makeRng } from "../num.js?v=b72e1a2f49b1";
+import { chart } from "../plot.js?v=b72e1a2f49b1";
+import { controls, stats } from "../widgets.js?v=b72e1a2f49b1";
 
 const T = String.raw;
 const klBern = (p, q) => p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q));
@@ -49,16 +49,16 @@ export default {
   learn: {
     intro: T`A slot machine has $K$ arms with unknown reward distributions and means $\mu_1, \dots, \mu_K$. Each round you pull one arm and see only its reward. You want to earn nearly as much as if you'd always pulled the best arm, measured by the **regret**
     $$R_T = T\mu^* - \E\Big[\sum_{t=1}^T\text{reward}_t\Big] = \sum_i\Delta_i\,\E[n_i(T)],$$
-    where $\Delta_i = \mu^* - \mu_i$ is arm $i$'s gap and $n_i(T)$ counts its pulls. Unlike the experts setting of multiplicative weights, you never learn what the arms you didn't pull would have paid, so you must **explore** to learn and **exploit** to earn.
+    where $\mu^* = \max_i\mu_i$ is the best mean, $\Delta_i = \mu^* - \mu_i$ is arm $i$'s gap and $n_i(T)$ counts its pulls. For example, with means $0.6$ and $0.5$, every pull of the worse arm costs $0.1$, so pulling it $100$ times is regret $10$. Unlike the experts setting of multiplicative weights, you never learn what the arms you didn't pull would have paid, so you must **explore** to learn and **exploit** to earn.
 
-    The simplest strategy, **explore then commit**, pulls each arm $m$ times and then sticks with the best-looking one. **UCB** is smarter. It pulls the arm with the highest upper confidence bound $\hat\mu_i + \sqrt{2\ln t/n_i}$, optimism in the face of uncertainty, and its regret is $O\big(\sum_i\frac{\log T}{\Delta_i}\big)$. The Lai–Robbins lower bound shows $\log T$ growth is unavoidable, and in the worst case over gaps the regret is $\Theta(\sqrt{KT})$ up to logs. **Thompson sampling** pulls each arm with the posterior probability that it is best, and matches the lower bound.
+    The simplest strategy, **explore then commit**, pulls each arm $m$ times and then sticks with the best-looking one. **UCB** is smarter. It pulls the arm with the highest upper confidence bound $\hat\mu_i + \sqrt{2\ln t/n_i}$, where $\hat\mu_i$ is arm $i$'s average reward so far and $n_i$ its number of pulls, optimism in the face of uncertainty, and its regret is $O\big(\sum_i\frac{\log T}{\Delta_i}\big)$. The Lai–Robbins lower bound shows $\log T$ growth is unavoidable, and in the worst case over gaps the regret is $\Theta(\sqrt{KT})$ up to logs. **Thompson sampling** pulls each arm with the posterior probability that it is best, and matches the lower bound.
 
     When rewards are chosen by an adversary, **EXP3** runs multiplicative weights on importance-weighted estimates, dividing each observed reward by the probability of having pulled that arm, and gets regret $O(\sqrt{TK\log K})$.`,
     facts: [
       { name: "Regret", tex: T`$$R_T = \sum_i\Delta_i\,\E\big[n_i(T)\big], \qquad \Delta_i = \mu^* - \mu_i$$`, when: T`Each pull of a suboptimal arm costs its gap. Good algorithms pull arm $i$ about $\frac{\log T}{\Delta_i^2}$ times.` },
       { name: "Explore then commit", tex: T`$$\Pr[\text{commit to a worse arm}] \le e^{-m\Delta^2/4}, \qquad R_T \le mK\Delta + T\Delta\,e^{-m\Delta^2/4}$$`, when: T`For two arms with rewards in $[0, 1]$. Tuning $m$ needs to know $\Delta$ and $T$, and gap-free tuning gives $T^{2/3}$ regret.` },
       { name: "UCB1", tex: T`$$\text{pull } \arg\max_i\ \hat\mu_i + \sqrt{\frac{2\ln t}{n_i}}, \qquad R_T = O\Big(\sum_{i:\Delta_i>0}\frac{\log T}{\Delta_i}\Big)$$`, when: T`Auer, Cesa-Bianchi and Fischer. Without knowing the gaps it also guarantees $O(\sqrt{KT\log T})$.` },
-      { name: "Lower bounds", tex: T`$$\liminf_{T\to\infty}\frac{R_T}{\ln T} \ge \sum_{i:\Delta_i>0}\frac{\Delta_i}{\KL(\mu_i\|\mu^*)}, \qquad \sup R_T = \Omega(\sqrt{KT})$$`, when: T`Lai and Robbins, for consistent algorithms. For Bernoulli arms with means near $\tfrac12$, $\KL \approx 2\Delta^2$, so each bad arm costs about $\frac{\ln T}{2\Delta}$.` },
+      { name: "Lower bounds", tex: T`$$\liminf_{T\to\infty}\frac{R_T}{\ln T} \ge \sum_{i:\Delta_i>0}\frac{\Delta_i}{\KL(\mu_i\|\mu^*)}, \qquad \sup R_T = \Omega(\sqrt{KT})$$`, when: T`Lai and Robbins, for consistent algorithms, the ones whose regret grows slower than every power of $T$ on every instance. For Bernoulli arms with means near $\tfrac12$, $\KL \approx 2\Delta^2$, so each bad arm costs about $\frac{\ln T}{2\Delta}$.` },
       { name: "Thompson sampling", tex: T`$$\text{sample } \theta_i \sim \text{posterior}_i, \quad \text{pull } \arg\max_i\theta_i$$`, when: T`With Beta priors on Bernoulli arms the posterior after $s$ successes and $f$ failures is $\mathrm{Beta}(1 + s, 1 + f)$. It matches the Lai–Robbins constant (Kaufmann, Korda and Munos).` },
       { name: "EXP3", tex: T`$$\hat r_i = \frac{r_i}{p_i}\one[\text{arm } i \text{ pulled}], \qquad \E[\hat r_i] = r_i, \qquad R_T = O\big(\sqrt{TK\log K}\big)$$`, when: T`Auer, Cesa-Bianchi, Freund and Schapire. The estimates are unbiased but have variance about $\frac1{p_i}$, which costs a factor $\sqrt K$ over full-information experts.` },
     ],
@@ -132,6 +132,10 @@ export default {
       T`<b>Clinical trials.</b> Adaptive designs, which motivated Thompson's original 1933 paper, assign more patients to treatments that look better.`,
       T`<b>Reinforcement learning.</b> UCB-style optimism and posterior sampling are the exploration engines of many RL algorithms, including the UCT tree search in game-playing programs.`,
       T`<b>Online advertising and pricing.</b> Choosing which ad or price to show, with bandit feedback, at enormous scale.`,
+    ],
+    refs: [
+      { title: "Bandit Algorithms", by: "Tor Lattimore and Csaba Szepesvári", year: 2020, url: "https://tor-lattimore.com/downloads/book/book.pdf", note: T`The standard text, with explore-then-commit, UCB, the lower bounds and EXP3 each given a careful chapter.` },
+      { title: "Introduction to Multi-Armed Bandits", by: "Aleksandrs Slivkins", year: 2019, url: "https://arxiv.org/abs/1904.07272", note: T`A shorter, gentler book covering the same core with an eye to algorithms.` },
     ],
   },
 
