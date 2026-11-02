@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=3e6dbe0901f7";
-import { rng as makeRng } from "../num.js?v=3e6dbe0901f7";
-import { controls, stats, div } from "../widgets.js?v=3e6dbe0901f7";
-import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=3e6dbe0901f7";
+import { fmtTex as N, fmt } from "../format.js?v=69f47122a36d";
+import { rng as makeRng } from "../num.js?v=69f47122a36d";
+import { controls, stats, div } from "../widgets.js?v=69f47122a36d";
+import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=69f47122a36d";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;

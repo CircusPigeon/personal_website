@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=3e6dbe0901f7";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=3e6dbe0901f7";
-import { tex, escapeHtml } from "./tex.js?v=3e6dbe0901f7";
-import { store, progress } from "./store.js?v=3e6dbe0901f7";
-import { watchMath } from "./fitmath.js?v=3e6dbe0901f7";
-import { AREA_ICONS } from "./viz/areaicons.js?v=3e6dbe0901f7";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=69f47122a36d";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=69f47122a36d";
+import { tex, escapeHtml } from "./tex.js?v=69f47122a36d";
+import { store, progress } from "./store.js?v=69f47122a36d";
+import { watchMath } from "./fitmath.js?v=69f47122a36d";
+import { AREA_ICONS } from "./viz/areaicons.js?v=69f47122a36d";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -210,7 +210,7 @@ function renderTopic(t, tab) {
   body.innerHTML = `
     <div class="learn" style="--c:var(--a-${t.area})">
       <div class="learn-intro">${rich(L.intro)}</div>
-      ${L.facts?.length ? `<details class="card sec facts-box"${store.get("facts.open", false) ? " open" : ""}>
+      ${L.facts?.length ? `<details class="card sec facts-box" open>
         <summary><span>Key facts, for quick reference</span></summary>
         <div class="facts">${L.facts.map((f) => `
         <div class="card fact">
@@ -238,7 +238,6 @@ function renderTopic(t, tab) {
       </div>
       ${t.seeAlso?.length ? `<div class="see-also">See also ${t.seeAlso.filter((id) => byId[id]).map((id) => `<a href="#/t/${id}">${tex(byId[id].name)}</a>`).join(" · ")}</div>` : ""}
     </div>`;
-  body.querySelector(".facts-box")?.addEventListener("toggle", (e) => store.set("facts.open", e.target.open));
   if (L.playground) {
     try {
       L.playground.mount(body.querySelector(".pg-host"));
