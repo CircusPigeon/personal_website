@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=b064fa0ac4af";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=b064fa0ac4af";
-import { tex, escapeHtml } from "./tex.js?v=b064fa0ac4af";
-import { store, progress } from "./store.js?v=b064fa0ac4af";
-import { watchMath } from "./fitmath.js?v=b064fa0ac4af";
-import { AREA_ICONS } from "./viz/areaicons.js?v=b064fa0ac4af";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=95f58cb260a8";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=95f58cb260a8";
+import { tex, escapeHtml } from "./tex.js?v=95f58cb260a8";
+import { store, progress } from "./store.js?v=95f58cb260a8";
+import { watchMath } from "./fitmath.js?v=95f58cb260a8";
+import { AREA_ICONS } from "./viz/areaicons.js?v=95f58cb260a8";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -466,7 +466,7 @@ function renderSet() {
   setTitle(set.title || "Practice");
   screen.innerHTML = `
     <div class="play-head">
-      <span class="eyebrow">${escapeHtml(set.title || "Practice")} · problem ${i + 1} of ${set.items.length}</span>
+      <span class="eyebrow">${tex(set.title || "Practice")} · problem ${i + 1} of ${set.items.length}</span>
       <div class="pdots${set.items.length > 20 ? " bar" : ""}${set.items.length > 60 ? " dense" : ""}">${set.items.map((_, k) => `<span class="pdot ${k === i ? "current" : set.results[k] || ""}"></span>`).join("")}</div>
       <button class="link-btn" id="end">End set</button>
     </div>
@@ -524,7 +524,7 @@ function renderSummary() {
   const skipped = set.results.filter((s) => s === "skipped").length;
   screen.innerHTML = `
     <section class="card summary">
-      <p class="eyebrow">${escapeHtml(set.title || "Practice")}</p>
+      <p class="eyebrow">${tex(set.title || "Practice")}</p>
       <div><span class="big">${solved}</span> <span class="of">/ ${n} without help</span></div>
       <p class="muted">${hinted ? `${hinted} more with a hint or a second pick. ` : ""}${skipped ? `${skipped} skipped. ` : ""}Revisit any of them below. Follow-ups stay available on each problem's page.</p>
       <ul class="recap">${set.items.map((it, k) => `

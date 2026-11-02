@@ -8,12 +8,12 @@
 //           | { type: "choice", options(p), correct(p), why: [..] or why(p) => [..] },
 //     hints: [p => ...], solution(p), visual(el, p), takeaway, followups: [problem, ...] }
 
-import { tex, escapeHtml } from "./tex.js?v=b064fa0ac4af";
-import { evaluate } from "./expr.js?v=b064fa0ac4af";
-import { fmt } from "./format.js?v=b064fa0ac4af";
-import { rng } from "./num.js?v=b064fa0ac4af";
-import { record } from "./store.js?v=b064fa0ac4af";
-import { isRight, isClose } from "./grade.js?v=b064fa0ac4af";
+import { tex, escapeHtml } from "./tex.js?v=95f58cb260a8";
+import { evaluate } from "./expr.js?v=95f58cb260a8";
+import { fmt } from "./format.js?v=95f58cb260a8";
+import { rng } from "./num.js?v=95f58cb260a8";
+import { record } from "./store.js?v=95f58cb260a8";
+import { isRight, isClose } from "./grade.js?v=95f58cb260a8";
 
 const val = (x, p) => (typeof x === "function" ? x(p) : x);
 const LEVELS = { 1: "Warm-up", 2: "Standard", 3: "Tricky" };
@@ -75,7 +75,7 @@ export function mountProblem(host, opts) {
   const fuTotal = isFu ? opts.chain.list.length : 0;
   card.innerHTML = `
     <div class="pmeta">
-      ${isFu ? `<span class="fu-label">Follow-up ${opts.chain.index + 1} of ${fuTotal}</span>` : `<a class="pill" href="#/t/${topic.id}">${escapeHtml(topic.name)}</a>`}
+      ${isFu ? `<span class="fu-label">Follow-up ${opts.chain.index + 1} of ${fuTotal}</span>` : `<a class="pill" href="#/t/${topic.id}">${tex(topic.name)}</a>`}
       ${levelDots(problem.level || 2)}
       <span class="spacer"></span>
       ${topic.learn?.facts?.length ? '<button type="button" class="link-btn" data-act="facts" aria-expanded="false" title="The topic\'s key formulas (doesn\'t count as a hint)">Key facts</button>' : ""}

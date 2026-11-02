@@ -1,8 +1,8 @@
-import { fmtTex as N, fmt } from "../format.js?v=b064fa0ac4af";
-import { chart } from "../plot.js?v=b064fa0ac4af";
-import { controls, stats } from "../widgets.js?v=b064fa0ac4af";
-import { binomLogPmf } from "../num.js?v=b064fa0ac4af";
-import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=b064fa0ac4af";
+import { fmtTex as N, fmt } from "../format.js?v=95f58cb260a8";
+import { chart } from "../plot.js?v=95f58cb260a8";
+import { controls, stats } from "../widgets.js?v=95f58cb260a8";
+import { binomLogPmf } from "../num.js?v=95f58cb260a8";
+import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=95f58cb260a8";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;

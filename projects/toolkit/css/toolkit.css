@@ -114,6 +114,9 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .katex .tp { font-family: var(--body); font-size: 0.8264em; font-style: normal; font-weight: inherit; }
 /* set by js/fitmath.js on inline formulas that fit their column */
 .katex.nw, .katex .nwc { white-space: nowrap; }
+/* uppercase labels can hold a topic name with math in it, and ε must stay ε */
+.katex .mathnormal { text-transform: none; }
+.pill .katex, .eyebrow .katex { font-weight: inherit; }
 code { font-size: 0.88em; background: var(--card-2); border: 1px solid var(--line); padding: 0 5px; border-radius: 5px; }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
 
@@ -328,8 +331,9 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; line-height: 
 /* ------------------------------------------------------------ topic page */
 
 .crumbs { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--ink-3); margin: 4px 0 6px; }
-.crumbs a { color: var(--ink-2); text-decoration: none; }
-@media (hover: hover) { .crumbs a:hover { color: var(--ink); text-decoration: underline; } }
+/* Hover underlines are drawn as a background line too, so they run under formulas. */
+.crumbs a { color: var(--ink-2); text-decoration: none; line-height: 1.25; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; }
+@media (hover: hover) { .crumbs a:hover { color: var(--ink); background-size: 100% 1px; } }
 .topic-head { --c: var(--accent); margin: 2px 0 14px; }
 .topic-head h1 { font-size: clamp(1.7rem, 4.4vw, 2.3rem); margin: 6px 0 6px; }
 .topic-head p { margin: 0; color: var(--ink-2); }
@@ -391,7 +395,12 @@ details.sec > .sec-body { padding: 0 18px 16px; line-height: 1.65; }
 .ref-by { color: var(--ink-2); font-size: 0.88rem; }
 .ref-note { margin-top: 4px; line-height: 1.5; }
 .see-also { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.88rem; color: var(--ink-3); }
-.see-also a { color: var(--ink-2); }
+/* Names can hold a formula, which KaTeX draws as inline blocks that a text underline
+   skips, so these links draw their underline as a background line instead. */
+.see-also a {
+  color: var(--ink-2); text-decoration: none; line-height: 1.25;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+}
 
 .prob-list { display: flex; flex-direction: column; gap: 8px; }
 .prob-row {
@@ -564,8 +573,8 @@ details.sec > .sec-body { padding: 0 18px 16px; line-height: 1.65; }
 .summary .of { font-family: var(--display); color: var(--ink-3); font-size: 1.2rem; font-weight: 600; }
 .recap { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .recap li { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); }
-.recap a { color: var(--ink); text-decoration: none; font-weight: 600; }
-@media (hover: hover) { .recap a:hover { text-decoration: underline; } }
+.recap a { color: var(--ink); text-decoration: none; font-weight: 600; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; }
+@media (hover: hover) { .recap a:hover { background-size: 100% 1px; } }
 .recap .rt { font-size: 0.8rem; color: var(--ink-3); }
 .summary .actions { display: flex; justify-content: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
 
