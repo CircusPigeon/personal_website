@@ -1,6 +1,6 @@
-import { fmtTex as N } from "../format.js?v=95f58cb260a8";
-import { controls, stats, div } from "../widgets.js?v=95f58cb260a8";
-import { PAULI as P, H as HAD, mat, mmul, apply, kron, madd, mscale, eye, outer, inner, abs2, cexp, conj, cmul, hermEig, bloch } from "../qmath.js?v=95f58cb260a8";
+import { fmtTex as N } from "../format.js?v=312ace1f50c3";
+import { controls, stats, div } from "../widgets.js?v=312ace1f50c3";
+import { PAULI as P, H as HAD, mat, mmul, apply, kron, madd, mscale, eye, outer, inner, abs2, cexp, conj, cmul, hermEig, bloch } from "../qmath.js?v=312ace1f50c3";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;

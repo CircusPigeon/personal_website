@@ -1,7 +1,30 @@
-import { controls, stats, div } from "../widgets.js?v=95f58cb260a8";
+import { controls, stats, div } from "../widgets.js?v=312ace1f50c3";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
+
+// Binary words as bitmasks. The minimum weight of a nonzero word w with H w = 0,
+// where cols[i] is column i of H as a bitmask, found by trying every word.
+const popcount = (x) => { let c = 0; while (x) { c += x & 1; x >>>= 1; } return c; };
+function minWeight(cols) {
+  let best = Infinity;
+  for (let w = 1; w < 1 << cols.length; w++) {
+    let syn = 0;
+    for (let i = 0; i < cols.length; i++) if ((w >> i) & 1) syn ^= cols[i];
+    if (syn === 0) best = Math.min(best, popcount(w));
+  }
+  return best;
+}
+const codewords = (cols) => {
+  const out = [];
+  for (let w = 0; w < 1 << cols.length; w++) {
+    let syn = 0;
+    for (let i = 0; i < cols.length; i++) if ((w >> i) & 1) syn ^= cols[i];
+    if (syn === 0) out.push(w);
+  }
+  return out;
+};
+const HAMMING_COLS = [1, 2, 3, 4, 5, 6, 7];
 
 // Hamming(7,4) with positions 1..7: data at 3, 5, 6, 7 and parity at 1, 2, 4.
 // A word is a codeword exactly when the XOR of the positions holding a 1 is 0.
@@ -20,17 +43,17 @@ export default {
   name: "Error-correcting codes",
   short: "Codes",
   area: "algebra",
-  blurb: "Distance, rate and how many errors a code can fix. Hamming codes, Reed–Solomon codes from polynomials, the Hadamard code, and the bounds that limit them all.",
+  blurb: "Distance, rate and how many errors a code can fix. Linear codes and their matrices, Hamming codes, Reed–Solomon codes from polynomials, the Hadamard code, and the bounds that limit them all.",
   seeAlso: ["polys", "info", "smallbias"],
   learn: {
     intro: T`An **error-correcting code** encodes a message of $k$ symbols as a longer codeword of $n$ symbols, so that the message survives even if some symbols get corrupted. Two numbers describe it. The **rate** $R = k/n$ says how much of each codeword is real information. The **distance** $d$ is the smallest number of positions in which two different codewords differ.
 
     Distance is what buys protection. If every two codewords differ in at least $d$ places, then changing fewer than $d$ symbols can never turn one codeword into another, so up to $d - 1$ errors are always noticed. And if at most $\lfloor (d-1)/2\rfloor$ symbols change, the original codeword is still the unique closest one, so those errors can be corrected.
 
-    The central tension is between rate and distance. Repeating every bit $5$ times gives distance $5$ at rate $\tfrac15$. Good codes do far better. **Reed–Solomon codes** evaluate a polynomial at many points and reach the best possible distance $n - k + 1$. **Hamming codes** correct one error with only $\log_2 n$ check bits. Codes are everywhere in TCS, inside PCPs, pseudorandom generators, hardness amplification and secret sharing, as well as in every QR code and hard drive.`,
+    The central tension is between rate and distance. Repeating every bit $5$ times gives distance $5$ at rate $\tfrac15$. Good codes do far better. **Reed–Solomon codes** evaluate a polynomial at many points and reach the best possible distance $n - k + 1$. **Hamming codes** correct one error with only $\log_2 n$ check bits. Both are **linear codes**, the kind used almost everywhere, because a matrix describes them and makes decoding a matter of linear algebra. Codes are everywhere in TCS, inside PCPs, pseudorandom generators, hardness amplification and secret sharing, as well as in every QR code and hard drive.`,
     facts: [
       { name: "What distance buys", tex: T`$$\text{detect } d - 1 \text{ errors}, \qquad \text{correct } \Big\lfloor\frac{d - 1}{2}\Big\rfloor \text{ errors}, \qquad \text{fill in } d - 1 \text{ erasures}$$`, when: "An erasure is a symbol known to be missing. Knowing where the damage is makes it twice as easy to repair." },
-      { name: "Linear codes", tex: T`$$C = \{\, xG : x \in \F_q^k \,\}, \qquad d = \min_{c \in C,\ c \ne 0}\operatorname{wt}(c)$$`, when: T`Here $G$ is a $k \times n$ generator matrix and $\operatorname{wt}(c)$ is the weight of $c$, its number of nonzero positions. For a linear code the distance is the smallest weight of a nonzero codeword, since $c - c'$ is a codeword. A parity check matrix $H$ has $Hc^\top = 0$ exactly on codewords.` },
+      { name: "Linear codes", tex: T`$$C = \{\, xG : x \in \F_q^k \,\}, \qquad d = \min_{c \in C,\ c \ne 0}\operatorname{wt}(c)$$`, when: T`Here $G$ is a $k \times n$ generator matrix and $\operatorname{wt}(c)$ is the weight of $c$, its number of nonzero positions. For a linear code the distance is the smallest weight of a nonzero codeword, since $c - c'$ is a codeword. A parity-check matrix $H$ has $Hc^\top = 0$ exactly on codewords, and the distance is the fewest columns of $H$ that are linearly dependent.` },
       { name: "Singleton bound", tex: T`$$d \le n - k + 1$$`, when: T`Delete any $d - 1$ positions and the codewords stay distinct, so there can't be more than $q^{n-d+1}$ of them. Codes meeting it are called MDS.` },
       { name: "Hamming bound", tex: T`$$q^k\sum_{i=0}^{t}\binom ni(q - 1)^i \le q^n, \qquad t = \Big\lfloor\frac{d-1}2\Big\rfloor$$`, when: "Balls of radius t around the codewords can't overlap. Codes that fill the space exactly, like the binary Hamming codes, are called perfect." },
       { name: "Reed–Solomon and Gilbert–Varshamov", tex: T`$$\text{RS}: [n, k, n - k + 1]_q \text{ for } q \ge n, \qquad \text{random binary codes}: R \ge 1 - H(\delta)$$`, when: T`A code written $[n, k, d]_q$ has length $n$, dimension $k$ and distance $d$ over an alphabet of size $q$. Reed–Solomon codes meet Singleton but need an alphabet at least as big as $n$. Over bits, random linear codes with relative distance $\delta = d/n$ achieve rate $1 - H(\delta)$, where $H$ is the binary entropy.` },
@@ -47,10 +70,30 @@ export default {
         The code is perfect. Its $2^4 = 16$ codewords, each with the $1 + 7 = 8$ words within distance $1$, cover all $2^7 = 128$ words exactly once.`,
       },
       {
+        title: "Linear codes, generator and parity-check matrices",
+        body: T`A code over a field $\F_q$ is **linear** if the sum of two codewords, and any multiple of one, is again a codeword. Then the codewords form a subspace of $\F_q^n$, of some dimension $k$, and there are $q^k$ of them. For example, the binary words of length $3$ with an even number of $1$s, which are $000$, $011$, $101$ and $110$, form a linear code with $k = 2$, since the XOR of two words of even weight has even weight.
+
+        A linear code can be written down in two ways.
+        <ul>
+          <li>A **generator matrix** $G$ is a $k \times n$ matrix whose rows are a basis of the code, and the message $x$ becomes the codeword $xG$. For the even-weight code, $G = \begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \end{pmatrix}$ sends $x_1x_2$ to $x_1\,x_2\,(x_1 \oplus x_2)$.</li>
+          <li>A **parity-check matrix** $H$ is an $(n - k) \times n$ matrix with $Hc^\top = 0$ exactly when $c$ is a codeword. For the even-weight code it's the single row $H = \begin{pmatrix} 1 & 1 & 1 \end{pmatrix}$, which checks that the bits add up to $0$.</li>
+        </ul>
+
+        <b>Distance is the smallest weight.</b> The **weight** $\operatorname{wt}(c)$ of a word is its number of nonzero positions. The distance between codewords $c$ and $c'$ is the weight of $c - c'$, which is itself a codeword. So the distance of a linear code is the smallest weight of a nonzero codeword, and you never have to compare pairs. The even-weight code has distance $2$.
+
+        <b>Reading distance off $H$.</b> $Hc^\top$ is the combination of the columns of $H$ with coefficients from $c$, so a codeword of weight $w$ is a set of $w$ columns that combine to $0$. The distance is the fewest columns of $H$ that are linearly dependent. Over $\F_2$, that means the fewest columns that add up to zero.
+
+        <b>Hamming codes again.</b> The XOR rule in the worked example is a parity-check matrix in disguise. Column $i$ of its $3 \times 7$ matrix is $i$ written in binary.
+        $$H = \begin{pmatrix} 0&0&0&1&1&1&1 \\ 0&1&1&0&0&1&1 \\ 1&0&1&0&1&0&1 \end{pmatrix}$$
+        No column is zero and no two are equal, so no one or two columns add up to zero, but columns $1$, $2$ and $3$ do. So the distance is exactly $3$. A received word $r = c + e_i$ with one error, where $e_i$ has a single $1$ at position $i$, has **syndrome** $Hr^\top = He_i^\top$, which is column $i$, the binary address of the error. Using all $2^m - 1$ nonzero columns of length $m$ gives a Hamming code of length $2^m - 1$ with $m$ check bits.
+
+        <b>Dual codes.</b> The rows of $H$ generate a code of their own, the **dual code** $C^\perp$, made of all words orthogonal to every codeword of $C$. The dual of the even-weight code is the repetition code $\{000, 111\}$. Taking the dual swaps the two descriptions, since a generator matrix of $C$ is a parity-check matrix of $C^\perp$.`,
+      },
+      {
         title: "Reed–Solomon codes from polynomials",
         body: T`Over a field $\F_q$ with $q \ge n$, treat the message $(m_0, \dots, m_{k-1})$ as the polynomial $m(x) = \sum_i m_ix^i$ of degree less than $k$, and send its values at $n$ distinct points $\alpha_1, \dots, \alpha_n$.
 
-        Two different messages give polynomials whose difference is nonzero with degree less than $k$, so it has at most $k - 1$ roots. The two codewords therefore agree in at most $k - 1$ positions and differ in at least $n - k + 1$. That meets the Singleton bound, so no code with the same $n$ and $k$ has larger distance. Erasures are easy too. Any $k$ surviving values determine $m$ by interpolation. Correcting errors takes more work, but the Berlekamp–Welch algorithm does it efficiently up to half the distance, and Guruswami–Sudan list decoding goes further.`,
+        Two different messages give polynomials whose difference is nonzero with degree less than $k$, so it has at most $k - 1$ roots. The two codewords therefore agree in at most $k - 1$ positions and differ in at least $n - k + 1$. That meets the Singleton bound, so no code with the same $n$ and $k$ has larger distance. The code is linear, since adding two message polynomials adds their values. Erasures are easy too. Any $k$ surviving values determine $m$ by interpolation. Correcting errors takes more work, but the Berlekamp–Welch algorithm does it efficiently up to half the distance, and Guruswami–Sudan list decoding goes further.`,
       },
       {
         title: "Slips to watch for",
@@ -105,7 +148,7 @@ export default {
     },
     thumbs: [
       T`To read off what a code can do, find its distance $d$. Then it detects $d - 1$ errors, corrects $\lfloor(d-1)/2\rfloor$, and fills in $d - 1$ erasures.`,
-      T`For a linear code, the distance is the minimum weight of a nonzero codeword. You never need to compare pairs.`,
+      T`For a linear code, the distance is the minimum weight of a nonzero codeword, which is the fewest columns of $H$ that add up to zero. You never need to compare pairs.`,
       T`Polynomials make great codes. Two low-degree polynomials can't agree in many places, which is exactly a distance guarantee.`,
       T`Sphere packing, the Hamming bound, limits how many codewords fit. Singleton limits distance. Random codes come close to the best known tradeoff over bits.`,
     ],
@@ -185,6 +228,95 @@ export default {
           hints: [T`XOR the positions, written in binary. For example $3 \oplus 5 = 011 \oplus 101 = 110 = 6$.`, T`A codeword gives $0$. Flipping position $i$ changes the XOR by exactly $i$.`],
           solution: (p) => T`The XOR is $${p.ones.join(" \\oplus ")} = ${p.e}$, in binary $${p.e.toString(2).padStart(3, "0")}$. A codeword would give $0$, and flipping position $i$ changes the XOR by $i$, so the error is at position $${p.e}$.`,
           takeaway: "In a Hamming code the syndrome is the binary address of the error.",
+        },
+      ],
+    },
+
+    {
+      id: "oddcols",
+      title: "Odd columns",
+      level: 2,
+      prompt: () => T`A binary code has a $4 \times 8$ parity-check matrix whose columns are the $8$ vectors of length $4$ with an odd number of $1$s, namely the $4$ of weight $1$ and the $4$ of weight $3$. What is its minimum distance?`,
+      answer: {
+        type: "number", int: true, value: () => 4,
+        traps: [{ value: () => 3, say: "In a Hamming code three columns add up to zero. Check whether three of these can." }],
+      },
+      hints: [
+        T`The distance is the fewest columns that add up to zero. No column is zero and no two are equal, so it's at least $3$.`,
+        T`What is the parity of the weight of a sum of three vectors of odd weight? Then look for four columns that do add up to zero.`,
+      ],
+      solution: () => T`Adding vectors over $\F_2$ adds their weights mod $2$, so a sum of three odd-weight vectors has odd weight and can't be zero. No two columns are equal and none is zero either, so the distance is at least $4$. Four columns do add up to zero, for example $1000 + 0100 + 0010 + 1110 = 0000$. So the distance is $4$. This is the extended Hamming code, which adds an overall parity bit to Hamming$(7,4)$ and turns its distance $3$ into $4$, so it corrects one error and also detects two.`,
+      takeaway: "Restricting the columns of H to odd weight rules out three columns summing to zero, which raises the distance from 3 to 4.",
+      check: () => ({ value: minWeight([1, 2, 4, 8, 7, 11, 13, 14]), tol: 1e-9 }),
+      followups: [
+        {
+          id: "oddcols-size",
+          title: "How many codewords?",
+          teaser: "Dimension from rank.",
+          level: 1,
+          prompt: () => T`How many codewords does this code have?`,
+          answer: { type: "number", int: true, value: () => 16, traps: [{ value: () => 256, say: T`That's every word of length $8$. Only the ones with $Hc^\top = 0$ are codewords.` }] },
+          hints: [T`The codewords are the solutions of $Hc^\top = 0$, a subspace of dimension $n - \operatorname{rank}H$.`, T`The columns include the four vectors of weight $1$, so what is the rank of $H$?`],
+          solution: () => T`The four weight-$1$ columns already span $\F_2^4$, so $H$ has rank $4$. The code has dimension $8 - 4 = 4$ and $2^4 = 16$ codewords. It's an $[8, 4, 4]_2$ code.`,
+          takeaway: T`A parity-check matrix of full rank $r$ leaves a code of dimension $n - r$.`,
+          check: () => ({ value: codewords([1, 2, 4, 8, 7, 11, 13, 14]).length, tol: 1e-9 }),
+        },
+      ],
+    },
+
+    {
+      id: "weight3",
+      title: "Counting the lightest codewords",
+      level: 3,
+      prompt: () => T`How many codewords of Hamming$(7,4)$ have weight exactly $3$? Use the parity-check matrix whose column $i$ is $i$ written in binary.`,
+      answer: {
+        type: "number", int: true, value: () => 7,
+        traps: [
+          { value: () => 35, say: T`That's every choice of $3$ positions out of $7$. Only the triples whose columns add up to zero are codewords.` },
+          { value: () => 21, say: "That counts pairs of columns. Each codeword of weight 3 contains three pairs." },
+        ],
+      },
+      hints: [
+        T`A word of weight $3$ is a codeword exactly when its three columns add up to zero, which means $i \oplus j \oplus k = 0$ for its positions.`,
+        T`Pick any two positions $i \ne j$. Is there always a third position that completes them, and is it different from both?`,
+        T`Count the pairs, then ask how many pairs each such triple contains.`,
+      ],
+      solution: () => T`Positions $i, j, k$ form a codeword exactly when $i \oplus j \oplus k = 0$, that is $k = i \oplus j$. For any two distinct positions, $i \oplus j$ is nonzero and differs from both, so every pair lies in exactly one such triple. There are $\binom72 = 21$ pairs and each triple contains $3$ of them, so there are $7$ codewords of weight $3$. These seven triples are the lines of the Fano plane, the smallest projective plane, in which every two points lie on exactly one line.`,
+      takeaway: T`Codewords of weight $w$ are sets of $w$ columns of $H$ adding up to zero. For Hamming$(7,4)$ the seven weight-$3$ codewords are the lines of the Fano plane.`,
+      check: () => ({ value: codewords(HAMMING_COLS).filter((w) => popcount(w) === 3).length, tol: 1e-9 }),
+      followups: [
+        {
+          id: "weight4",
+          title: "The rest of the weights",
+          teaser: "One codeword gives you all the others.",
+          level: 2,
+          prompt: () => T`How many codewords of Hamming$(7,4)$ have weight exactly $4$?`,
+          answer: { type: "number", int: true, value: () => 7, traps: [{ value: () => 8, say: "The 16 codewords also include 0000000 and 1111111. Those have weights 0 and 7." }] },
+          hints: [T`Is the all-ones word $1111111$ a codeword? Add up all seven columns.`, T`If it is, adding it to a codeword flips every bit, turning weight $w$ into $7 - w$.`],
+          solution: () => T`The seven columns add up to $1 \oplus 2 \oplus \dots \oplus 7 = 0$, so $1111111$ is a codeword. Adding it complements a word, so the codewords of weight $4$ are exactly the complements of the $7$ of weight $3$. The full weight distribution is $1$, $7$, $7$, $1$ at weights $0$, $3$, $4$, $7$, which adds up to the $16$ codewords.`,
+          takeaway: "When the all-ones word is a codeword, the weight distribution is symmetric.",
+          check: () => ({ value: codewords(HAMMING_COLS).filter((w) => popcount(w) === 4).length, tol: 1e-9 }),
+        },
+        {
+          id: "simplex",
+          title: "The dual of the Hamming code",
+          teaser: "A code where every distance is the same.",
+          level: 2,
+          prompt: () => T`The three rows of the Hamming$(7,4)$ parity-check matrix generate its dual code, with $8$ codewords of length $7$. What is the weight of each nonzero codeword?`,
+          answer: { type: "number", int: true, value: () => 4, traps: [{ value: () => 3, say: "That's the distance of the Hamming code itself. The dual is a different code." }] },
+          hints: [
+            T`A codeword of the dual is $yH$ for some $y \in \F_2^3$. Its entry at position $i$ is the parity $\langle y, a_i\rangle$, where $a_i$ is $i$ in binary.`,
+            T`The $a_i$ are the $7$ nonzero vectors of $\F_2^3$. For $y \ne 0$, on how many of all $8$ vectors is $\langle y, a\rangle = 1$?`,
+          ],
+          solution: () => T`The codeword for $y \ne 0$ lists $\langle y, a\rangle$ over the $7$ nonzero $a \in \F_2^3$. A nonzero linear function is $1$ on exactly half of $\F_2^3$, $4$ vectors, and the missing $a = 0$ would give $0$ anyway. So every nonzero codeword has weight $4$, and every two codewords are at distance exactly $4$. This is the simplex code. Adding back the position for $a = 0$ gives the Hadamard code, so the dual of a Hamming code is a Hadamard code with one coordinate removed.`,
+          takeaway: T`The dual of the Hamming code is the simplex code, with every nonzero weight equal to $2^{m-1}$.`,
+          check: () => {
+            // Rows of H as 7-bit words, and the weights of all their nonzero combinations.
+            const rows = [0, 1, 2].map((b) => HAMMING_COLS.reduce((w, c, i) => w | (((c >> b) & 1) << i), 0));
+            const ws = new Set();
+            for (let y = 1; y < 8; y++) { let w = 0; for (let b = 0; b < 3; b++) if ((y >> b) & 1) w ^= rows[b]; ws.add(popcount(w)); }
+            return { value: ws.size === 1 ? [...ws][0] : -1, tol: 1e-9 };
+          },
         },
       ],
     },
