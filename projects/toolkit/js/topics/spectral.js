@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=798b15297dfd";
+import { symEigen } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -186,7 +186,7 @@ export default {
       title: "The cycle, where Cheeger's square root is real",
       level: 1,
       gen: (r) => ({ n: r.pick([50, 100, 1000]) }),
-      prompt: (p) => T`For the cycle $C_{${N(p.n)}}$, which is 2-regular so that $\mathcal L = L/2$, $\lambda_2(\mathcal L) = 1 - \cos\frac{2\pi}{n}$. Estimate it.`,
+      prompt: (p) => T`For the cycle $C_{${N(p.n)}}$, which is 2-regular so that $\mathcal L = L/2$, $\lambda_2(\mathcal L) = 1 - \cos\frac{2\pi}{n}$ with $n = ${N(p.n)}$. Estimate it.`,
       answer: { type: "number", approx: true, tol: 0.01, value: (p) => 1 - Math.cos((2 * Math.PI) / p.n) },
       hints: [
         T`For small $\theta$, $1 - \cos\theta \approx \theta^2/2$.`,
@@ -224,7 +224,7 @@ export default {
         T`Leave out the zero eigenvalue, multiply the other seven, and divide by $n = 8$.`,
       ],
       solution: () => T`$\frac18\cdot 2^3\cdot 4^3\cdot 6 = \frac{8\cdot 64\cdot 6}{8} = 384$. In general $Q_d$ has eigenvalue $2i$ with multiplicity $\binom di$, so $\tau(Q_d) = 2^{-d}\prod_{i=1}^d(2i)^{\binom di}$, which for $Q_4$ is $42{,}467{,}328$.`,
-      takeaway: "Counting spanning trees is a determinant. Multiply the nonzero eigenvalues and divide by n.",
+      takeaway: "Counting spanning trees is a determinant. Multiply the nonzero eigenvalues and divide by $n$, the number of vertices.",
       followups: [
         {
           id: "cayley",
@@ -232,7 +232,7 @@ export default {
           teaser: "The complete graph, in one line.",
           level: 1,
           gen: (r) => ({ n: r.pick([4, 5, 6, 10]) }),
-          prompt: (p) => T`The Laplacian of $K_{${p.n}}$ has eigenvalues $0$ and $${p.n}$, with multiplicity $${p.n - 1}$. How many spanning trees does $K_{${p.n}}$ have?`,
+          prompt: (p) => T`The Laplacian of $K_{${p.n}}$ has eigenvalue $0$ once and $${p.n}$ with multiplicity $${p.n - 1}$. How many spanning trees does $K_{${p.n}}$ have?`,
           answer: { type: "number", int: true, value: (p) => Math.pow(p.n, p.n - 2) },
           hints: [
             T`Use the matrix-tree theorem, $\tau = \frac1n\prod_{i\ge2}\lambda_i$.`,
@@ -316,7 +316,7 @@ export default {
           title: "Relaxation time of the cycle",
           teaser: "Put a number on the cycle.",
           level: 2,
-          prompt: () => T`The lazy walk on $C_{100}$ has transition matrix $\frac12(I + P)$, with second eigenvalue $\frac12(1 + \cos\frac{2\pi}{100})$. Its relaxation time is $1/(1 - \text{that})$. Estimate it.`,
+          prompt: () => T`The lazy walk on $C_{100}$ has transition matrix $\frac12(I + P)$, with second eigenvalue $\frac12(1 + \cos\frac{2\pi}{100})$. Its relaxation time is $1/(1 - \lambda_2)$, where $\lambda_2$ is that eigenvalue. Estimate it.`,
           answer: { type: "number", approx: true, tol: 0.02, value: () => 1 / (0.5 * (1 - Math.cos((2 * Math.PI) / 100))) },
           hints: [
             T`$1 - \tfrac12(1 + \cos\theta) = \tfrac12(1 - \cos\theta) \approx \theta^2/4$.`,

@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
-import { pow10, fromLog10 } from "../viz/tails.js?v=798b15297dfd";
+import { binomTailGE, binomLogPmf } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
+import { pow10, fromLog10 } from "../viz/tails.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -21,7 +21,7 @@ export default {
 
     First, the variance of a sum only involves **pairs** of summands. So Chebyshev works with pairwise-independent randomness, where any two of the random choices are independent but three may not be, which can be generated from very few random bits (hash functions, small sample spaces), while Chernoff needs full independence. Second, there is the **second moment method**. If $\Var[X] \ll \E[X]^2$ then $X$ is concentrated around its mean, and in particular $X > 0$ with high probability. That is how thresholds in random graphs are proved.`,
     facts: [
-      { name: "Chebyshev", tex: T`$$\Pr\big[|X - \E[X]| \ge t\big] \le \frac{\Var[X]}{t^2}, \qquad \Pr\big[|X - \E[X]| \ge k\sigma\big] \le \frac1{k^2}$$`, when: "Holds for any X with finite variance." },
+      { name: "Chebyshev", tex: T`$$\Pr\big[|X - \E[X]| \ge t\big] \le \frac{\Var[X]}{t^2}, \qquad \Pr\big[|X - \E[X]| \ge k\sigma\big] \le \frac1{k^2}$$`, when: T`Holds for any $X$ with finite variance.` },
       { name: "Variance of a sum", tex: T`$$\Var\Big[\sum_i X_i\Big] = \sum_i \Var[X_i] + \sum_{i \ne j}\Cov[X_i, X_j]$$`, when: T`Pairwise independence makes every covariance $0$, so the variances simply add.` },
       { name: "Second moment method", tex: T`$$\Pr[X = 0] \le \frac{\Var[X]}{\E[X]^2}, \qquad \Pr[X > 0] \ge \frac{\E[X]^2}{\E[X^2]}$$`, when: T`The first is Chebyshev with $t = \E[X]$. The second is stronger, comes from Cauchy–Schwarz and needs $X \ge 0$.` },
       { name: "One-sided (Cantelli)", tex: T`$$\Pr[X - \mu \ge t] \le \frac{\sigma^2}{\sigma^2 + t^2}$$`, when: "Slightly better than Chebyshev when only one tail matters." },
@@ -159,7 +159,7 @@ export default {
           title: "One in a million",
           teaser: "Now ask for failure probability one in a million.",
           level: 1,
-          prompt: (p) => T`Keep $\eps = ${p.eps}$ but demand failure probability $\delta = 10^{-6}$. How many samples does the <b>Chebyshev</b> argument need?`,
+          prompt: (p) => T`Keep the accuracy $\eps = ${p.eps}$ but demand failure probability $\delta = 10^{-6}$. How many samples does the <b>Chebyshev</b> argument need?`,
           answer: { type: "number", tol: 0.005, value: (p) => 1 / (4 * p.eps * p.eps * 1e-6) },
           hints: [
             T`Chebyshev's requirement was $\frac{1}{4n\eps^2} \le \delta$. Only $\delta$ changes.`,
@@ -346,7 +346,7 @@ export default {
           title: "What Chebyshev predicts",
           teaser: "Is Chebyshev's bound close to that?",
           level: 2,
-          prompt: (p) => T`For the same $n = 2^{${p.k}} - 1$ bits, use Chebyshev to upper-bound $\Pr[S = 0] \le \Pr\big[|S - \tfrac n2| \ge \tfrac n2\big]$.`,
+          prompt: (p) => T`For the same $n = 2^{${p.k}} - 1$ bits, let $S$ be the number of them equal to $1$. Use Chebyshev to upper-bound $\Pr[S = 0] \le \Pr\big[|S - \tfrac n2| \ge \tfrac n2\big]$.`,
           answer: { type: "number", tol: 0.002, value: (p) => 1 / (2 ** p.k - 1) },
           hints: [
             T`Chebyshev says $\Pr[|S - \E[S]| \ge t] \le \Var[S]/t^2$. What are $\E[S]$ and $\Var[S]$?`,
@@ -364,7 +364,7 @@ export default {
       id: "triangles",
       title: "Does a random graph contain a triangle?",
       level: 2,
-      prompt: () => T`To show $G(n, p)$ contains a triangle with high probability, you bound $\Pr[X = 0] \le \Var[X]/\E[X]^2$, where $X = \sum_\tau \one_\tau$ counts triangles. Writing $\Var[X] = \sum_{\tau, \tau'}\Cov[\one_\tau, \one_{\tau'}]$, which pairs of triangles $(\tau, \tau')$ contribute nonzero covariance?`,
+      prompt: () => T`To show $G(n, p)$ contains a triangle with high probability, you bound $\Pr[X = 0] \le \Var[X]/\E[X]^2$, where $X = \sum_\tau \one_\tau$ counts triangles, summing over all vertex triples $\tau$, and $\one_\tau$ is $1$ when all three edges of $\tau$ are present. Writing $\Var[X] = \sum_{\tau, \tau'}\Cov[\one_\tau, \one_{\tau'}]$, which pairs of triangles $(\tau, \tau')$ contribute nonzero covariance?`,
       answer: {
         type: "choice",
         options: () => ["All pairs", "Pairs that share at least one vertex", T`Pairs that share an edge (including $\tau = \tau'$)`, T`Only $\tau = \tau'$`],
@@ -386,7 +386,7 @@ export default {
           teaser: "What does the bound give right at the threshold?",
           level: 2,
           gen: (r) => ({ c: r.pick([2, 3, 6]) }),
-          prompt: (p) => T`Take $p = ${p.c}/n$ with $n \to \infty$. Using $\frac{\Var[X]}{\E[X]^2} \approx \frac{1}{\E[X]} + \frac{18}{n^2p}$ and $\E[X] \to c^3/6$, what does the second moment method's bound on $\Pr[\text{no triangle}]$ tend to?`,
+          prompt: (p) => T`Take $p = c/n$ with $c = ${p.c}$ and $n \to \infty$. Using $\frac{\Var[X]}{\E[X]^2} \approx \frac{1}{\E[X]} + \frac{18}{n^2p}$ and $\E[X] \to c^3/6$, what does the second moment method's bound on $\Pr[\text{no triangle}]$ tend to?`,
           answer: { type: "number", tol: 0.002, value: (p) => 6 / p.c ** 3 },
           hints: [
             T`With $p = c/n$ the second term is $\frac{18}{n^2p} = \frac{18}{cn} \to 0$.`,

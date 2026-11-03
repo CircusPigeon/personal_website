@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -99,7 +99,7 @@ export default {
     The spectral definition matches a combinatorial one through Cheeger's inequality. The **edge expansion** $h(G) = \min_{|S| \le n/2}\frac{|E(S, \bar S)|}{|S|}$ satisfies $\frac{d - \lambda_2}{2} \le h(G) \le \sqrt{2d(d - \lambda_2)}$, so an expander is a sparse graph with no bottleneck. Here $\bar S$ is the complement of $S$ and $E(S, \bar S)$ the set of edges between them. For example, cutting a cycle into two arcs of $\frac n2$ vertices cuts only $2$ edges, so the cycle has $h = \frac4n$ and isn't an expander. It behaves like the complete graph in many ways. Edge counts between any two sets are close to what a random graph would give, the diameter is $O(\log n)$, random walks mix in $O(\log n)$ steps, and a walk's visits to a set concentrate almost like independent samples while using far fewer random bits.`,
     facts: [
       { name: "Expander mixing lemma", tex: T`$$\Big|e(S, T) - \frac{d\,|S|\,|T|}{n}\Big| \le \lambda\sqrt{|S|\,|T|}$$`, when: T`$e(S, T)$ counts adjacent pairs $(s, t) \in S \times T$, so an edge inside $S \cap T$ counts twice. With $S = T$ independent it gives $\alpha(G) \le \frac\lambda d n$, where $\alpha(G)$ is the size of the largest independent set.` },
-      { name: "Hoffman's bound", tex: T`$$\alpha(G) \le n\cdot\frac{-\lambda_n}{d - \lambda_n}$$`, when: "It uses only the smallest eigenvalue, and it's often exact on symmetric graphs." },
+      { name: "Hoffman's bound", tex: T`$$\alpha(G) \le n\cdot\frac{-\lambda_n}{d - \lambda_n}$$`, when: T`Here $\lambda_n$ is the smallest adjacency eigenvalue of the $d$-regular graph. It uses only that eigenvalue, and it's often exact on symmetric graphs.` },
       { name: "Alon–Boppana", tex: T`$$\lambda_2 \ge 2\sqrt{d - 1} - o(1) \quad \text{as } n \to \infty$$`, when: T`Graphs with $\lambda \le 2\sqrt{d - 1}$ are called Ramanujan. Bipartite ones exist for every $d$ (Marcus, Spielman and Srivastava), and random $d$-regular graphs come within any $\epsilon$ (Friedman).` },
       { name: "Walks on expanders", tex: T`$$\begin{aligned} \Big\|\Big(\frac Ad\Big)^t p - u\Big\|_2 &\le \Big(\frac\lambda d\Big)^t \\ \Pr[\text{walk stays in } B] &\le \Big(\mu + \frac\lambda d\Big)^t \end{aligned}$$`, when: T`Here $p$ is any starting distribution and $u$ is uniform. In the second bound the walk takes $t$ steps from a uniformly random vertex, and $B$ has density $\mu$. The walk costs $\log_2 n + t\log_2 d$ random bits rather than $t\log_2 n$.` },
       { name: "Cut-matching game", tex: T`$$\begin{gathered} O(\log^2 n) \text{ rounds} \\ \implies \text{the matchings form an expander} \end{gathered}$$`, when: T`This is Khandekar, Rao and Vazirani's game. Each round costs one single-commodity max flow, which gives an $O(\log^2 n)$ approximation to sparsest cut in nearly linear time. A better cut player from Orecchia, Schulman, Vazirani and Vishnoi gives $O(\log n)$.` },
@@ -190,7 +190,7 @@ export default {
     ],
     uses: [
       T`<b>Derandomization.</b> Walks on expanders amplify success with few random bits, and Reingold decided undirected connectivity in log space by turning any graph into an expander with the zig-zag product.`,
-      T`<b>Codes.</b> Expander codes (Sipser and Spielman) decode in linear time, and good LDPC codes are built on expanders.`,
+      T`<b>Codes.</b> Expander codes (Sipser and Spielman) decode in linear time, and good low-density parity-check codes are built on expanders.`,
       T`<b>Graph algorithms.</b> Expander decompositions split any graph into expanders with few edges between them, the basis of recent almost-linear time algorithms for flow and dynamic connectivity.`,
       T`<b>Complexity.</b> Dinur's proof of the PCP theorem amplifies the gap by walking on an expander.`,
     ],
@@ -207,7 +207,7 @@ export default {
       title: "No large independent set",
       level: 1,
       gen: (r) => r.pick([{ d: 20, lam: 9 }, { d: 50, lam: 15 }]),
-      prompt: (p) => T`A $${p.d}$-regular graph on $1000$ vertices has $\lambda = ${p.lam}$. What upper bound does the expander mixing lemma give on the size of an independent set?`,
+      prompt: (p) => T`A $${p.d}$-regular graph on $1000$ vertices has every eigenvalue other than $${p.d}$ at most $\lambda = ${p.lam}$ in absolute value. What upper bound does the expander mixing lemma give on the size of an independent set?`,
       answer: { type: "number", value: (p) => (p.lam * 1000) / p.d },
       hints: [
         T`Apply the lemma with $S = T$ an independent set, so that $e(S, S) = 0$.`,
@@ -260,7 +260,7 @@ export default {
         T`So at most $1 + 3(2^k - 1) = 3\cdot2^k - 2$ vertices lie within distance $k$. Find the first $k$ where that reaches $10^6$.`,
       ],
       solution: () => T`$3\cdot2^{18} - 2 = 786430$ is too small, and $3\cdot2^{19} - 2 = 1572862$ is enough, so the diameter is at least $19$. Expanders nearly reach this. A random $3$-regular graph has diameter about $\log_2 n + \log_2\log_2 n$, only a few more steps. A cycle on the same vertices has diameter $500000$. Logarithmic diameter is what constant degree allows, and expanders achieve it.`,
-      takeaway: "Constant degree forces diameter at least about log n, and expanders come close to that.",
+      takeaway: T`Constant degree forces diameter at least about $\log n$, and expanders come close to that.`,
     },
 
     {

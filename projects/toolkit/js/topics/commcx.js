@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -49,10 +49,10 @@ export default {
 
     The key structure is the **communication matrix** $M_f$, with rows indexed by $x$ and columns by $y$. Every protocol, after any sequence of messages, has narrowed the inputs to a **combinatorial rectangle** $A\times B$, so a $c$-bit protocol partitions $M_f$ into at most $2^c$ rectangles on which $f$ is constant. Lower bounds come from showing that no large rectangle is monochromatic. **Fooling sets** find many inputs that can't share a rectangle, the **rank bound** gives $D(f) \ge \log_2\operatorname{rank}M_f$, and **discrepancy** handles randomized protocols.
 
-    Randomness can help enormously. **Equality** needs $n + 1$ bits deterministically but only $O(1)$ with shared randomness, by comparing a few random parities. Other functions stay hard. **Disjointness**, whether two sets intersect, needs $\Omega(n)$ bits even with randomness, and **inner product** mod $2$ needs $\Omega(n)$ too. Because a streaming algorithm or a data structure can be turned into a protocol, these are the source of most lower bounds for them.`,
+    Randomness can help a great deal. **Equality** needs $n + 1$ bits deterministically but only $O(1)$ with shared randomness, by comparing a few random parities. Other functions stay hard. **Disjointness**, whether two sets intersect, needs $\Omega(n)$ bits even with randomness, and **inner product** mod $2$ needs $\Omega(n)$ too. Because a streaming algorithm or a data structure can be turned into a protocol, these are the source of most lower bounds for them.`,
     facts: [
       { name: "Rectangles", tex: T`$$c\text{-bit protocol} \implies M_f \text{ is partitioned into at most } 2^c \text{ monochromatic rectangles}$$`, when: T`A rectangle is a set $A\times B$, and the inputs consistent with any transcript form one. So $D(f) \ge \log_2$ of the fewest monochromatic rectangles that partition $M_f$.` },
-      { name: "Fooling sets", tex: T`$$f(x_i, y_i) = z, \ \ f(x_i, y_j) \ne z \text{ or } f(x_j, y_i) \ne z \text{ for } i \ne j \implies D(f) \ge \log_2|S|$$`, when: T`No two pairs of a fooling set can lie in one monochromatic rectangle. For equality the diagonal $\{(x, x)\}$ is a fooling set of size $2^n$.` },
+      { name: "Fooling sets", tex: T`$$f(x_i, y_i) = z, \ \ f(x_i, y_j) \ne z \text{ or } f(x_j, y_i) \ne z \text{ for } i \ne j \implies D(f) \ge \log_2|S|$$`, when: T`Here $S = \{(x_i, y_i)\}$ is the fooling set, and no two of its pairs can lie in one monochromatic rectangle. For equality the diagonal $\{(x, x)\}$ is a fooling set of size $2^n$.` },
       { name: "The rank bound", tex: T`$$D(f) \ge \log_2\operatorname{rank}(M_f)$$`, when: T`Each monochromatic $1$-rectangle has rank one. The log-rank conjecture says $D(f) \le \polylog(\operatorname{rank}M_f)$, some fixed power of $\log\operatorname{rank}M_f$, and the best known bound is $O(\sqrt{\operatorname{rank}})$ (Lovett).` },
       { name: "Randomized equality", tex: T`$$R^{\text{pub}}(\mathrm{EQ}) = O(1), \qquad R^{\text{priv}}(\mathrm{EQ}) = \Theta(\log n), \qquad D(\mathrm{EQ}) = n + 1$$`, when: T`The labels pub and priv mean shared and private random bits. With shared randomness, compare $k$ random parities for error $2^{-k}$. Newman's theorem says private coins cost at most $O(\log n)$ extra bits.` },
       { name: "Hard functions", tex: T`$$R(\mathrm{DISJ}_n) = \Theta(n), \qquad R(\mathrm{IP}_n) = \Theta(n)$$`, when: T`Disjointness is by Kalyanasundaram and Schnitger, and Razborov. Inner product mod $2$ follows from Lindsey's lemma, which says the Hadamard matrix has no large biased rectangle.` },
@@ -118,7 +118,7 @@ export default {
     uses: [
       T`<b>Streaming.</b> Lower bounds for frequency moments, distinct elements and graph problems come from disjointness and its variants.`,
       T`<b>Circuit depth.</b> Karchmer–Wigderson games show that the depth of a circuit for $f$ equals the communication complexity of a related search problem.`,
-      T`<b>Extended formulations.</b> The size of an LP describing a polytope is bounded below by the nonnegative rank of a slack matrix, which is how Fiorini et al. showed the TSP polytope needs exponential size.`,
+      T`<b>Extended formulations.</b> The size of an LP describing a polytope is bounded below by the nonnegative rank of a slack matrix, which is how Fiorini et al. showed the travelling salesman polytope needs exponential size.`,
       T`<b>Data structures.</b> Cell-probe lower bounds simulate a query as a conversation between the querier and the memory.`,
     ],
     refs: [
@@ -150,7 +150,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => Math.ceil(p.e * Math.log2(10)), traps: [{ value: (p) => p.e, say: (p) => T`Each parity halves the error, so you need $2^{-k} \le 10^{-${p.e}}$, not $10^{-k}$.` }] },
       hints: [T`If $x \ne y$, then $\langle x, r\rangle \ne \langle y, r\rangle$ exactly when $\langle x \oplus y, r\rangle = 1$, which has probability $\tfrac12$.`, (p) => T`You need $2^{-k} \le 10^{-${p.e}}$, and $\log_2 10 \approx 3.32$.`],
       solution: (p) => T`$k \ge ${p.e}\log_2 10 \approx ${N(p.e * Math.log2(10), 3)}$, so $k = ${Math.ceil(p.e * Math.log2(10))}$ bits, independent of $n$. Equal strings always agree, so the error is one-sided. This exponential gap between $D(\mathrm{EQ}) = n + 1$ and $R(\mathrm{EQ}) = O(1)$ is the largest possible.`,
-      takeaway: "With shared randomness, equality costs O(1) bits for constant error.",
+      takeaway: "With shared randomness, equality costs $O(1)$ bits for constant error.",
       followups: [
         {
           id: "eqrand-private",
@@ -175,7 +175,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => 2 ** p.n - 1, traps: [{ value: (p) => 2 ** p.n, say: T`The row for $x = 0$ is all zeros.` }] },
       hints: [T`Order rows and columns by value. The matrix is strictly lower triangular, with every entry below the diagonal equal to $1$.`, T`Rows $x = 1, 2, \dots$ each have one more $1$ than the previous row.`],
       solution: (p) => T`Rows $1$ through $2^{${p.n}} - 1$ are $1$s up to position $x - 1$, a staircase of independent rows, and row $0$ is zero, so the rank is $2^{${p.n}} - 1$ and $D(\mathrm{GT}) \ge \log_2(2^n - 1) \approx n$. With randomness, binary search for the first bit where $x$ and $y$ differ, comparing prefixes by hashing, costs only $O(\log n)$ bits, or $O(\log n\log\log n)$ for very small error.`,
-      takeaway: "Greater-than has nearly full rank, so it needs about n bits deterministically, and O(log n) with randomness.",
+      takeaway: T`Greater-than has nearly full rank, so it needs about $n$ bits deterministically, and $O(\log n)$ with randomness.`,
       check: (p) => p.n > 8 ? { value: 2 ** p.n - 1, tol: 1e-9 } : { value: rank(Array.from({ length: 2 ** p.n }, (_, x) => Array.from({ length: 2 ** p.n }, (_, y) => +(x > y)))), tol: 1e-9 },
     },
 
@@ -187,7 +187,7 @@ export default {
       answer: { type: "number", int: true, slack: 1, value: () => 20, traps: [{ value: () => 10, say: T`A monochromatic rectangle has area at most $2^{20}$, but there are $2^{40}$ entries to cover.` }, { value: () => 40, say: T`Each monochromatic rectangle can have area up to $2^{20}$, not $1$.` }] },
       hints: [T`In a monochromatic rectangle every term is $+1$ or every term is $-1$, so the sum is $\pm|A||B|$.`, T`So $|A||B| \le 2^{20}$, while the matrix has $2^{40}$ entries.`],
       solution: () => T`A monochromatic rectangle has $|A||B| \le \sqrt{|A||B|\,2^{20}}$, so area at most $2^{20}$. Covering $2^{40}$ entries needs at least $2^{20}$ rectangles, so $D(\mathrm{IP}) \ge 20 = n$. Since every rectangle, monochromatic or not, is within $\sqrt{|A||B|2^n}$ of balanced, the same argument gives $R(\mathrm{IP}) = \Omega(n)$, which is the discrepancy method.`,
-      takeaway: "Inner product has no large nearly-monochromatic rectangles, so it needs Ω(n) bits even with randomness.",
+      takeaway: T`Inner product has no large nearly-monochromatic rectangles, so it needs $\Omega(n)$ bits even with randomness.`,
     },
 
     {
@@ -203,7 +203,7 @@ export default {
       },
       hints: [T`Alice's set goes first in the stream and Bob's second. A repeat exists exactly when the sets intersect.`, T`Each pass, Alice hands the memory to Bob in the middle, and Bob hands it back at the end for the next pass.`],
       solution: () => T`Alice simulates the algorithm on her half and sends the memory, $s$ bits, to Bob, who continues. Each pass costs one transfer each way, except the last needs only one, so $p$ passes give a protocol with $(2p - 1)s$ bits. Disjointness then forces $(2p - 1)s = \Omega(n)$, so $s = \Omega(n/p)$. Sorting-based algorithms show this is tight up to log factors.`,
-      takeaway: "p-pass streaming algorithms with s bits give (2p − 1)s-bit protocols, so disjointness forces s = Ω(n/p).",
+      takeaway: T`A $p$-pass streaming algorithm with $s$ bits of memory gives a protocol with $(2p - 1)s$ bits, so disjointness forces $s = \Omega(n/p)$.`,
     },
     {
       id: "disjrank",
@@ -236,13 +236,13 @@ export default {
       title: "Certifying that two strings differ",
       level: 3,
       prompt: () => T`The nondeterministic complexity of $f$ is $\log_2$ of the fewest rectangles, each containing only $1$s of $M_f$, that together cover every $1$ of $M_f$. For non-equality on $64$-bit strings, $f(x, y) = 1$ when $x \ne y$, what is it, rounded up to a whole number of bits?`,
-      answer: { type: "number", int: true, value: () => 7, traps: [{ value: () => 64, say: "That's equality. A certificate that two strings differ can be much shorter than one that they agree." }, { value: () => 6, say: "64 rectangles aren't enough. The sets of rectangles that contain each x must form an antichain." }] },
+      answer: { type: "number", int: true, value: () => 7, traps: [{ value: () => 64, say: "That's equality. A certificate that two strings differ can be much shorter than one that they agree." }, { value: () => 6, say: T`$64$ rectangles aren't enough. The sets of rectangles that contain each $x$ must form an antichain.` }] },
       hints: [
         T`A certificate can name a position $i$ where the strings differ, and the bit $x_i$. That gives the $128$ rectangles $\{x : x_i = b\}\times\{y : y_i \ne b\}$.`,
         T`For the lower bound, let $S(x)$ be the set of rectangles whose row set contains $x$. Covering $(x, y)$ but never $(x, x)$ forces $S(x) \not\subseteq S(y)$ for $x \ne y$, so the $S(x)$ form an antichain of $2^{64}$ sets, and Sperner's theorem needs $\binom{k}{k/2} \ge 2^{64}$.`,
       ],
       solution: () => T`The position-and-bit cover uses $128 = 2^7$ rectangles. Sperner's theorem says at least $68$ are needed, since $\binom{66}{33} < 2^{64} \le \binom{68}{34}$, and $68$ is achievable by giving each string its own half-size subset of $[68]$. Either way the answer rounds up to $7$ bits, against $64$ for certifying equality. So nondeterministic communication can be exponentially smaller for a function than for its complement, and $D(f) = O(N^0(f)\,N^1(f))$ shows the two sides together pin down deterministic complexity.`,
-      takeaway: "Inequality has short certificates (log n bits). Equality doesn't (n bits).",
+      takeaway: T`Inequality has short certificates, of about $\log n$ bits. Equality doesn't, and needs about $n$.`,
       check: () => {
         const lc = (k) => { let s = 0; for (let i = 1; i <= k; i++) s += Math.log2(i); return s; };
         let k = 1;

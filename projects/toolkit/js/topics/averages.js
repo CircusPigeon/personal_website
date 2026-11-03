@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=798b15297dfd";
-import { fmt, fmtTex } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng, normalPdf } from "../num.js?v=e758dfa0b900";
+import { fmt, fmtTex } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -15,8 +15,8 @@ const DISTS = {
 
 export default {
   id: "averages",
-  name: "Averages & the √n law",
-  short: "Averages & √n",
+  name: T`Averages & the $\sqrt n$ law`,
+  short: T`Averages & $\sqrt n$`,
   area: "prob",
   blurb: T`The law of large numbers, why averaging $n$ samples shrinks the error like $1/\sqrt n$, what the central limit theorem adds, and when it all breaks down.`,
   seeAlso: ["moments", "chebyshev", "chernoff"],
@@ -61,7 +61,7 @@ export default {
           <li><b>Standard error is not standard deviation.</b> $\sigma$ describes single samples and doesn't shrink. $\sigma/\sqrt n$ describes the average.</li>
           <li><b>Correlated samples don't average out.</b> Asking the same people twice, or measuring with a biased instrument, adds samples without adding information.</li>
           <li><b>Heavy tails.</b> The average of $n$ standard Cauchy samples is again standard Cauchy. Without a finite variance there's no $\sqrt n$ law.</li>
-          <li><b>Far tails need more than the CLT.</b> The normal approximation can be badly off for events many standard errors out. Use Chernoff or Hoeffding there.</li>
+          <li><b>Far tails need more than the central limit theorem.</b> The normal approximation can be badly off for events many standard errors out. Use Chernoff or Hoeffding there.</li>
           <li><b>Sample variance divides by $n - 1$.</b> The data sit closer to their own average than to the true mean, so $\frac1n\sum(X_i - \bar X)^2$ underestimates $\sigma^2$.</li>
         </ul>`,
       },
@@ -208,7 +208,7 @@ export default {
         {
           id: "walk-frac",
           title: "The fraction of heads",
-          teaser: "Same flips, now divided by n.",
+          teaser: T`Same flips, now as a fraction.`,
           level: 1,
           prompt: () => T`What is the standard deviation of the fraction of flips that came up heads?`,
           answer: { type: "number", value: (p) => 0.5 / Math.sqrt(p.n), traps: [{ value: (p) => 1 / Math.sqrt(p.n), say: T`A flip recorded as $0$ or $1$ has standard deviation $\sqrt{\tfrac12\cdot\tfrac12} = \tfrac12$, not $1$.` }] },
@@ -278,7 +278,7 @@ export default {
         type: "choice",
         options: () => ["It stays exactly the same", T`It shrinks like $1/\sqrt n$`, T`It shrinks like $1/n$`, T`It grows like $\sqrt n$`],
         correct: () => 0,
-        why: [null, "That needs a finite variance, and the Cauchy distribution doesn't have one.", "Not even close. A single huge sample keeps dominating.", "The extreme samples are offset by dividing by n, exactly."],
+        why: [null, "That needs a finite variance, and the Cauchy distribution doesn't have one.", "Not even close. A single huge sample keeps dominating.", T`The extreme samples are offset by dividing by $n$, exactly.`],
       },
       hints: [T`The average of $n$ independent standard Cauchy samples has exactly the same distribution as a single one. Try the playground.`],
       solution: () => T`It stays exactly the same. The average of $n$ standard Cauchy samples is again standard Cauchy, for every $n$. The tails are so heavy that the largest of the $n$ samples is about $n$ in size, and dividing by $n$ just cancels it. The $\sqrt n$ law needs a finite variance, and the law of large numbers needs a finite mean.`,
@@ -287,7 +287,7 @@ export default {
 
     {
       id: "sampvar",
-      title: "Why divide by n − 1?",
+      title: T`Why divide by $n - 1$?`,
       level: 2,
       gen: (r) => r.pick([{ n: 5, v: 4 }, { n: 10, v: 1 }, { n: 3, v: 9 }]),
       prompt: (p) => T`$X_1, \dots, X_{${p.n}}$ are independent with variance $\sigma^2 = ${p.v}$, and $\bar X$ is their average. What is $\E\big[\sum_i (X_i - \bar X)^2\big]$?`,

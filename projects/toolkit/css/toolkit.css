@@ -114,6 +114,9 @@ button, input, select { font: inherit; color: inherit; }
 a { color: var(--accent); text-underline-offset: 3px; }
 /* Wide display formulas scroll inside their own box instead of widening the page. */
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+/* js/fitmath.js resets one that is still too wide as display-style inline math, which breaks into lines */
+.katex-display.wrap > .katex { display: block; text-align: center; white-space: normal; line-height: 1.6; }
+.katex-display.wrap > .katex > .katex-html { display: block; }
 /* punctuation that follows inline math, set inside it so it can't wrap to its own line */
 .katex .tp { font-family: var(--body); font-size: 0.8264em; font-style: normal; font-weight: inherit; }
 /* set by js/fitmath.js on inline formulas that fit their column */

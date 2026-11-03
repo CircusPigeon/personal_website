@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -31,7 +31,7 @@ export default {
 
     The basic answers are short. A learner that outputs any hypothesis from a finite class $\mathcal H$ that is consistent with all the examples needs only $\frac1\epsilon\big(\ln|\mathcal H| + \ln\frac1\delta\big)$ of them. For infinite classes the VC dimension takes the place of $\ln|\mathcal H|$. And when no rule in the class is perfect, the **agnostic** setting, the cost rises from $\frac1\epsilon$ to $\frac1{\epsilon^2}$.`,
     facts: [
-      { name: "The PAC guarantee", tex: T`$$\begin{gathered} \Pr_{\text{examples}}\big[\operatorname{err}(h) \le \epsilon\big] \ge 1 - \delta \\ \operatorname{err}(h) = \Pr_{x \sim D}\big[h(x) \ne c(x)\big] \end{gathered}$$`, when: T`For every distribution $D$ and every target in the class. Efficient PAC learning also asks for running time polynomial in $\frac1\epsilon$, $\frac1\delta$ and the size of an input.` },
+      { name: "The PAC guarantee", tex: T`$$\begin{gathered} \Pr_{\text{examples}}\big[\operatorname{err}(h) \le \epsilon\big] \ge 1 - \delta \\ \operatorname{err}(h) = \Pr_{x \sim D}\big[h(x) \ne c(x)\big] \end{gathered}$$`, when: T`For every distribution $D$ and every target $c$ in the class. Efficient PAC learning also asks for running time polynomial in $\frac1\epsilon$, $\frac1\delta$ and the size of an input.` },
       { name: "Finite classes", tex: T`$$m \ge \frac1\epsilon\Big(\ln|\mathcal H| + \ln\frac1\delta\Big)$$`, when: T`For a learner that outputs any hypothesis in $\mathcal H$ consistent with the examples, when the target is in $\mathcal H$. A hypothesis with error above $\epsilon$ survives $m$ examples with probability at most $(1 - \epsilon)^m \le e^{-\epsilon m}$, and a union bound covers all of them.` },
       { name: "Occam's razor", tex: T`$$\begin{gathered} \text{for } b\text{-bit hypotheses,} \\ m \ge \frac1\epsilon\Big(b\ln2 + \ln\frac1\delta\Big) \end{gathered}$$`, when: T`There are at most $2^b$ hypotheses that take $b$ bits to write down, so a learner that finds a short explanation of the examples generalizes. Blumer, Ehrenfeucht, Haussler and Warmuth.` },
       { name: "VC dimension", tex: T`$$\begin{gathered} m = O\Big(\frac{d\log\frac1\epsilon + \log\frac1\delta}{\epsilon}\Big) \\ m = \Omega\Big(\frac{d + \log\frac1\delta}{\epsilon}\Big) \end{gathered}$$`, when: T`For a class of VC dimension $d$, the largest number of points it labels in every possible way. The upper bound is the $\epsilon$-net theorem, and Hanneke removed its logarithm in 2016. A class is PAC-learnable exactly when $d$ is finite.` },

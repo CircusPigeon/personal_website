@@ -1,6 +1,6 @@
-import { fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -37,7 +37,7 @@ export default {
   name: "The discrete Fourier transform & FFT",
   short: "DFT & FFT",
   area: "four",
-  blurb: "Fourier analysis on the cyclic group, the convolution theorem, the O(N log N) algorithm, and fast polynomial multiplication.",
+  blurb: T`Fourier analysis on the cyclic group, the convolution theorem, the $O(N\log N)$ algorithm, and fast polynomial multiplication.`,
   seeAlso: ["fourier", "smallbias", "sums"],
   learn: {
     intro: T`For a function $f : \Z_N \to \mathbb{C}$ on the integers mod $N$, let $\omega = e^{2\pi i/N}$ and define
@@ -53,7 +53,7 @@ export default {
       { name: "Convolution theorem", tex: T`$$\widehat{f * g}(k) = \hat f(k)\,\hat g(k)$$`, when: T`Convolution on $\Z_N$ is cyclic. For ordinary (linear) convolution, pad with zeros so nothing wraps around.` },
       { name: "Parseval", tex: T`$$\sum_x |f(x)|^2 = \frac1N\sum_k|\hat f(k)|^2$$`, when: T`With this normalization the $1/N$ sits on the frequency side. Other books split it as $1/\sqrt N$ on each side.` },
       { name: "Shift and modulation", tex: T`$$f(x - s) \;\longmapsto\; \omega^{-ks}\hat f(k), \qquad \omega^{ax}f(x) \;\longmapsto\; \hat f(k - a)$$`, when: T`Shifting $f$ only changes phases, so $|\hat f|$ is shift-invariant. Multiplying by a wave shifts the spectrum.` },
-      { name: "The FFT", tex: T`$$T(N) = 2\,T(N/2) + O(N) = O(N\log N), \qquad \tfrac N2\log_2 N \text{ butterflies}$$`, when: "For N a power of 2. Each butterfly combines one even-half value and one odd-half value with one multiplication by a root of unity." },
+      { name: "The FFT", tex: T`$$T(N) = 2\,T(N/2) + O(N) = O(N\log N), \qquad \tfrac N2\log_2 N \text{ butterflies}$$`, when: "For $N$ a power of $2$. Each butterfly combines one even-half value and one odd-half value with one multiplication by a root of unity." },
       { name: "Uncertainty principle", tex: T`$$|\mathrm{supp}\,f| \cdot |\mathrm{supp}\,\hat f| \ge N$$`, when: T`For nonzero $f$, where $\mathrm{supp}\,f$ is the set of points where $f$ isn't zero. Equality holds for indicators of subgroups, such as the multiples of $d$ when $d$ divides $N$.` },
     ],
     sections: [
@@ -242,7 +242,7 @@ export default {
         type: "number", int: true, value: (p) => nextPow2(p.a + p.b + 1),
         traps: [
           { value: (p) => nextPow2(Math.max(p.a, p.b) + 1), say: "The product has higher degree than either factor." },
-          { value: (p) => nextPow2(p.a + p.b), say: "A polynomial of degree d has d + 1 coefficients." },
+          { value: (p) => nextPow2(p.a + p.b), say: T`A polynomial of degree $d$ has $d + 1$ coefficients.` },
         ],
       },
       hints: [(p) => T`The product has degree $${p.a + p.b}$, so how many coefficients?`],
@@ -300,7 +300,7 @@ export default {
         {
           id: "conv-hat",
           title: "The transform of the convolution",
-          teaser: "Check the convolution theorem at k = 0.",
+          teaser: T`Check the convolution theorem at $k = 0$.`,
           level: 1,
           prompt: () => T`What is $\widehat{f * f}(0)$?`,
           answer: { type: "number", int: true, value: () => 36, traps: [{ value: () => 6, say: T`That's $\hat f(0)$. The convolution theorem squares it.` }] },
@@ -330,14 +330,14 @@ export default {
       prompt: (p) => T`On $\Z_{${p.N}}$, let $f$ be the indicator of the multiples of $${p.d}$, so $f$ is $1$ at $0, ${p.d}, ${2 * p.d}, \dots$ and $0$ elsewhere. For how many $k \in \Z_{${p.N}}$ is $\hat f(k) \ne 0$?`,
       answer: {
         type: "number", int: true, value: (p) => p.d,
-        traps: [{ value: (p) => p.N / p.d, say: "That's the support of f itself. The spectrum is supported on multiples of N/d." }],
+        traps: [{ value: (p) => p.N / p.d, say: T`That's the support of $f$ itself. The spectrum is supported on multiples of $N/d$.` }],
       },
       hints: [
         (p) => T`$\hat f(k) = \sum_{j=0}^{${p.N / p.d - 1}} \omega^{-${p.d}jk}$ is a geometric series in $\omega^{-${p.d}k}$.`,
         (p) => T`It is $${p.N / p.d}$ when $\omega^{${p.d}k} = 1$, and $0$ otherwise.`,
       ],
       solution: (p) => T`$\hat f(k)$ sums $\omega^{-${p.d}jk}$ over $j = 0, \dots, ${p.N / p.d - 1}$. If $${p.N / p.d}$ divides $k$, every term is $1$ and the sum is $${p.N / p.d}$. Otherwise it is a full geometric series of a nontrivial root of unity, which is $0$. The multiples of $${p.N / p.d}$ in $\Z_{${p.N}}$ number $${p.d}$. So $|\mathrm{supp}\,f| \cdot |\mathrm{supp}\,\hat f| = ${p.N / p.d} \cdot ${p.d} = ${p.N}$, exactly the uncertainty bound.`,
-      takeaway: "A subgroup of size N/d has a spectrum on a subgroup of size d, making the uncertainty principle tight.",
+      takeaway: T`A subgroup of size $N/d$ has a spectrum on a subgroup of size $d$, making the uncertainty principle tight.`,
       followups: [
         {
           id: "subgroup-tight",
@@ -347,9 +347,9 @@ export default {
           prompt: (p) => T`Could a nonzero function on $\Z_{${p.N}}$ be supported on $${Math.floor(Math.sqrt(p.N)) - 2}$ points and have a transform supported on $${Math.floor(Math.sqrt(p.N)) - 2}$ points?`,
           answer: {
             type: "choice",
-            options: (p) => [T`No, because $${(Math.floor(Math.sqrt(p.N)) - 2) ** 2} < ${p.N}$`, "Yes, take a shifted comb", "Yes, any function supported on few points works", "Only if N is prime"],
+            options: (p) => [T`No, because $${(Math.floor(Math.sqrt(p.N)) - 2) ** 2} < ${p.N}$`, "Yes, take a shifted comb", "Yes, any function supported on few points works", T`Only if $N$ is prime`],
             correct: () => 0,
-            why: [null, "Shifting changes phases, not supports. The product of supports is still N for a comb.", "A spike has a single point of support but a spectrum on all N frequencies.", "For prime N the bound is even stronger. The supports must add to more than N."],
+            why: [null, "Shifting changes phases, not supports. The product of supports is still $N$ for a comb.", T`A spike has a single point of support but a spectrum on all $N$ frequencies.`, T`For prime $N$ the bound is even stronger. The supports must add to more than $N$.`],
           },
           hints: [T`Compare the product of the two supports with $N$.`],
           solution: (p) => T`No. The uncertainty principle says $|\mathrm{supp}\,f| \cdot |\mathrm{supp}\,\hat f| \ge ${p.N}$, and $${Math.floor(Math.sqrt(p.N)) - 2}^2 = ${(Math.floor(Math.sqrt(p.N)) - 2) ** 2}$ is too small. For prime $N$, Tao proved the stronger bound $|\mathrm{supp}\,f| + |\mathrm{supp}\,\hat f| \ge N + 1$.`,
@@ -365,9 +365,9 @@ export default {
       prompt: () => T`Let $g(x) = f(x - 3)$ on $\Z_N$. How does $|\hat g(k)|$ compare with $|\hat f(k)|$?`,
       answer: {
         type: "choice",
-        options: () => [T`They are equal for every $k$`, T`$|\hat g(k)| = |\hat f(k - 3)|$`, T`$|\hat g(k)| = 3\,|\hat f(k)|$`, "It depends on f"],
+        options: () => [T`They are equal for every $k$`, T`$|\hat g(k)| = |\hat f(k - 3)|$`, T`$|\hat g(k)| = 3\,|\hat f(k)|$`, T`It depends on $f$`],
         correct: () => 0,
-        why: [null, "That's what multiplying f by a wave does. Shifting f changes phases.", "Shifting doesn't change the size of anything.", "It holds for every f."],
+        why: [null, T`That's what multiplying $f$ by a wave does. Shifting $f$ changes phases.`, "Shifting doesn't change the size of anything.", T`It holds for every $f$.`],
       },
       hints: [T`Substitute $y = x - 3$ in $\sum_x f(x - 3)\,\omega^{-kx}$.`],
       solution: () => T`With $y = x - 3$, $\hat g(k) = \sum_y f(y)\,\omega^{-k(y + 3)} = \omega^{-3k}\hat f(k)$. Multiplying by a root of unity doesn't change the absolute value, so $|\hat g(k)| = |\hat f(k)|$. The magnitudes say which frequencies are present, and the phases say where things are.`,

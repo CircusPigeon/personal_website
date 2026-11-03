@@ -1,9 +1,9 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats, div, animate } from "../widgets.js?v=798b15297dfd";
-import { GRAPHS, drawGraph } from "../viz/graphs.js?v=798b15297dfd";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats, div, animate } from "../widgets.js?v=e758dfa0b900";
+import { GRAPHS, drawGraph } from "../viz/graphs.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -38,7 +38,7 @@ export default {
   learn: {
     intro: T`A simple random walk on a graph moves from the current vertex to a uniformly random neighbour. On a connected graph it settles into a **stationary distribution** that depends only on degrees, $\pi(v) = \frac{d(v)}{2m}$, where $d(v)$ is the degree of $v$ and $m$ is the number of edges. On a path of three vertices, the walk spends half its time in the middle and a quarter at each end. Many questions then have one-line answers. The expected time to return to $v$ is $1/\pi(v) = 2m/d(v)$, and in the long run each edge is crossed in each direction a $\frac1{2m}$ fraction of the time.
 
-    Hitting and cover times take more work, and the slickest tool is an analogy with **electrical networks**. Put a $1\,\Omega$ resistor on each edge. The **effective resistance** $R_{\text{eff}}(u,v)$ is the resistance you'd measure between $u$ and $v$. Resistances in series add, and resistances $R_1$ and $R_2$ in parallel combine to $\frac{1}{1/R_1 + 1/R_2}$. For example, two vertices joined by two separate paths of length $2$ have $R_{\text{eff}} = 1$.
+    Hitting and cover times take more work, and the best tool is an analogy with **electrical networks**. Put a $1\,\Omega$ resistor on each edge. The **effective resistance** $R_{\text{eff}}(u,v)$ is the resistance you'd measure between $u$ and $v$. Resistances in series add, and resistances $R_1$ and $R_2$ in parallel combine to $\frac{1}{1/R_1 + 1/R_2}$. For example, two vertices joined by two separate paths of length $2$ have $R_{\text{eff}} = 1$.
 
     Write $T_v$ for the first time the walk reaches $v$, and $\E_u[\cdot]$ for an expectation when the walk starts at $u$. Then the commute time between $u$ and $v$, the expected time to go from $u$ to $v$ and back, is exactly $\E_u[T_v] + \E_v[T_u] = 2m\cdot R_{\text{eff}}(u,v)$. Effective resistance is easy to compute on trees, paths and symmetric graphs.`,
     facts: [
@@ -76,7 +76,7 @@ export default {
         title: T`Why $\pi(v)$ is proportional to degree`,
         body: T`Check that $\pi(v) = d(v)/2m$ is preserved by one step. The probability of being at $v$ next is $\sum_{u \sim v}\pi(u)\cdot\frac{1}{d(u)} = \sum_{u\sim v}\frac{1}{2m} = \frac{d(v)}{2m}$. Equivalently, the stationary flow across every directed edge is $\pi(u)/d(u) = \frac{1}{2m}$. The walk is reversible, and uniform on edges.
 
-        So a random walk is a way to sample edges uniformly (and vertices proportionally to degree) using only local moves. That is the basis of MCMC and of crawling large graphs.`,
+        So a random walk is a way to sample edges uniformly (and vertices proportionally to degree) using only local moves. That is the basis of Markov chain Monte Carlo (MCMC) and of crawling large graphs.`,
       },
       {
         title: "The electrical network picture",
@@ -286,7 +286,7 @@ export default {
             T`So the graph is regular, and the stationary distribution is uniform over the squares.`,
           ],
           solution: () => T`Every square has degree $14$, so the graph is regular, the stationary distribution is uniform, and the return time to any square is the number of squares, $64$. A queen, whose degree varies from $21$ to $27$, gives $1456/21 \approx 69.3$ from a corner.`,
-          takeaway: "On a regular graph, the expected return time is n.",
+          takeaway: T`On a regular graph, the expected return time is $n$, the number of vertices.`,
         },
       ],
     },

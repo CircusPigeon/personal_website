@@ -1,9 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
-import { pow10, fromLog10 } from "../viz/tails.js?v=798b15297dfd";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
+import { pow10, fromLog10 } from "../viz/tails.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -63,12 +63,12 @@ export default {
       <li>With $m = n$, about $n/e$ bins stay **empty** and the **fullest** bin has about $\ln n/\ln\ln n$ balls. Letting each ball pick the lighter of two random bins drops that to $\ln\ln n/\ln 2 + O(1)$.</li>
     </ul>
 
-    The main tool is the **union bound**, $\Pr[\bigcup_i A_i] \le \sum_i \Pr[A_i]$. It needs no independence and is surprisingly sharp when the events are rare. For example, the chance that one of $10$ given people shares your birthday is at most $\frac{10}{365}$, and the exact answer is about $\frac{9.9}{365}$.`,
+    The main tool is the **union bound**, $\Pr[\bigcup_i A_i] \le \sum_i \Pr[A_i]$. It needs no independence, and it is nearly exact when the events are rare. For example, the chance that one of $10$ given people shares your birthday is at most $\frac{10}{365}$, and the exact answer is about $\frac{9.9}{365}$.`,
     facts: [
       { name: "Union bound", tex: T`$$\Pr\Big[\bigcup_i A_i\Big] \le \sum_i \Pr[A_i], \qquad \text{equivalently } \Pr[X \ge 1] \le \E[X] \text{ for a count } X$$`, when: "Sharp when the events are rare and roughly disjoint." },
       { name: "Birthday bound", tex: T`$$\Pr[\text{no collision among } k] = \prod_{i<k}\Big(1 - \frac in\Big) \approx e^{-k^2/(2n)}$$`, when: T`The chance of a collision reaches 50% at $k \approx 1.177\sqrt n$. The expected first collision is at $\approx \sqrt{\pi n/2}$, and the expected number of colliding pairs is $\binom k2/n$.` },
       { name: "Coupon collector", tex: T`$$\E[T] = nH_n = n\ln n + \gamma n + O(1), \qquad \Pr[T > n\ln n + cn] \le e^{-c}$$`, when: T`Here $T$ is the number of balls until every bin is hit, $H_n = 1 + \frac12 + \dots + \frac1n$, and $\gamma \approx 0.577$ is Euler's constant. $T$ is a sum of geometrics with success probabilities $\tfrac nn, \tfrac{n-1}n, \dots, \tfrac1n$.` },
-      { name: "Occupancy", tex: T`$$\E[\#\text{empty bins}] = n\Big(1 - \frac1n\Big)^m \approx n e^{-m/n}, \qquad \text{load of a bin} \approx \Poi(m/n)$$`, when: "Here $\Poi(\lambda)$ is the Poisson distribution with mean $\lambda$. Bin loads are not independent, but they are negatively associated, which roughly means that a full bin makes the others emptier. Chernoff bounds still apply to them." },
+      { name: "Occupancy", tex: T`$$\E[\#\text{empty bins}] = n\Big(1 - \frac1n\Big)^m \approx n e^{-m/n}, \qquad \text{load of a bin} \approx \Poi(m/n)$$`, when: T`Here $\Poi(\lambda)$ is the Poisson distribution with mean $\lambda$. Bin loads are not independent, but they are negatively associated, which roughly means that a full bin makes the others emptier. Chernoff bounds still apply to them.` },
       { name: "Maximum load ($m = n$)", tex: T`$$\max \text{load} = (1+o(1))\frac{\ln n}{\ln\ln n}, \qquad \text{two choices give } \frac{\ln\ln n}{\ln 2} + O(1)$$`, when: "Both hold with high probability, meaning with probability tending to $1$ as $n$ grows. The two-choice result is due to Azar, Broder, Karlin and Upfal." },
     ],
     sections: [
@@ -82,10 +82,10 @@ export default {
           <li><b>To be collision-free with probability $99\%$.</b> You need $\binom{1000}{2}/m \le 0.01$, so $m \approx 5\times 10^7$, fifty thousand times more buckets than keys.</li>
         </ul>
 
-        That last number is why real hash tables tolerate collisions instead of avoiding them, and why perfect hashing schemes like FKS use two levels.`,
+        That last number is why real hash tables tolerate collisions instead of avoiding them, and why the perfect hashing scheme of Fredman, Komlós and Szemerédi (FKS) uses two levels.`,
       },
       {
-        title: "Why the maximum load is ln n / ln ln n",
+        title: T`Why the maximum load is $\ln n/\ln\ln n$`,
         body: T`A given bin gets at least $k$ balls with probability about $\Pr[\Poi(1) \ge k] \approx \frac{1}{e\,k!}$. By the union bound, some bin gets $k$ balls with probability at most $n/k!$, which is small once $k! \gg n$. That means $k\ln k \gtrsim \ln n$, so $k \approx \ln n/\ln\ln n$. Conversely, near that $k$ the expected number of bins with load $k$ is large, and a second moment argument (or Poissonization) shows one exists.
 
         It grows very slowly. For $n = 10^6$ the maximum load is usually $9$, sometimes $8$ or $10$, and for $n = 10^{12}$ only about $14$.`,
@@ -576,7 +576,7 @@ export default {
             T`With two choices, a bin that has fallen behind is the one that gets picked. Can the gap keep growing?`,
           ],
           solution: () => T`With two choices the gap between the fullest bin and the average stays $\log_2\ln n + O(1)$ no matter how many balls are thrown (Berenbrink, Czumaj, Steger and Vöcking). With one choice it is about $\sqrt{2(m/n)\ln n}$, which for $m = 1000n$ and $n = 10^6$ is about $166$ balls. The second choice acts like a restoring force. Whenever a bin falls behind, it gets picked more often and catches up.`,
-          takeaway: "With two choices the imbalance stays log log n, however heavily loaded the bins are.",
+          takeaway: T`With two choices the imbalance stays about $\log\log n$, however heavily loaded the bins are.`,
         },
       ],
     },

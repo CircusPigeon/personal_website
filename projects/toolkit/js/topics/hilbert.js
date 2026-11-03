@@ -1,6 +1,6 @@
-import { fmtTex as N } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
-import { PAULI as P, H as HAD, mat, mmul, apply, kron, madd, mscale, eye, outer, inner, abs2, cexp, conj, cmul, hermEig, bloch } from "../qmath.js?v=798b15297dfd";
+import { fmtTex as N } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
+import { PAULI as P, H as HAD, mat, mmul, apply, kron, madd, mscale, eye, outer, inner, abs2, cexp, conj, cmul, hermEig, bloch } from "../qmath.js?v=e758dfa0b900";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -155,7 +155,7 @@ export default {
       ],
       solution: (p) => T`$$\begin{aligned}\Pr[+i] &= \tfrac14\big|1 + e^{i(\varphi - 90°)}\big|^2\\ &= \tfrac12\big(1 + \cos(\varphi - 90°)\big)\\ &= \tfrac12(1 + \sin\varphi) = ${N((1 + Math.sin(deg(p.phi))) / 2, 3)}.\end{aligned}$$
       On the Bloch sphere, $\ket\psi$ sits on the equator at longitude $\varphi$ and $\ket{+i}$ at longitude $90°$. The probability is $\cos^2$ of half the angle between them, here $\cos^2\big(\tfrac{${Math.abs(p.phi - 90) > 180 ? 360 - Math.abs(p.phi - 90) : Math.abs(p.phi - 90)}°}{2}\big)$.`,
-      takeaway: "Bras conjugate. Forgetting that turns a y-basis measurement into an x-basis one.",
+      takeaway: "Bras conjugate. Forgetting that turns a $y$-basis measurement into an $x$-basis one.",
       check: (p) => {
         const psi = [[s2, 0], cmul([s2, 0], cexp(deg(p.phi)))];
         return { value: abs2(inner(plusI, psi)), tol: 1e-9 };
@@ -180,7 +180,7 @@ export default {
         T`$e^{-i\omega tZ/2}$ multiplies $\ket0$ by $e^{-i\omega t/2}$ and $\ket1$ by $e^{i\omega t/2}$. Only the relative phase $e^{i\omega t}$ matters.`,
         T`$\ket-$ needs the relative phase to be $-1$, so $\omega t = \pi$.`,
       ],
-      solution: (p) => T`Up to a global phase the state is $\tfrac{1}{\sqrt2}\big(\ket0 + e^{i\omega t}\ket1\big)$, a point circling the equator of the Bloch sphere at angular frequency $\omega$. It reaches $\ket-$ when $\omega t = \pi$, at $t = \frac{1}{2\cdot${p.f}} = ${N(1 / (2 * p.f))}$ microseconds. This is Larmor precession, and it is how NMR and many qubit platforms implement $Z$ rotations, by waiting.`,
+      solution: (p) => T`Up to a global phase the state is $\tfrac{1}{\sqrt2}\big(\ket0 + e^{i\omega t}\ket1\big)$, a point circling the equator of the Bloch sphere at angular frequency $\omega$. It reaches $\ket-$ when $\omega t = \pi$, at $t = \frac{1}{2\cdot${p.f}} = ${N(1 / (2 * p.f))}$ microseconds. This is Larmor precession, and it is how nuclear magnetic resonance and many qubit platforms implement $Z$ rotations, by waiting.`,
       takeaway: T`$e^{-i\omega tZ/2}$ turns the Bloch sphere about $z$ at angular frequency $\omega$.`,
       followups: [
         {

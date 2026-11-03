@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const klBern = (p, q) => p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q));
@@ -55,9 +55,9 @@ export default {
 
     When rewards are chosen by an adversary, **EXP3** runs multiplicative weights on importance-weighted estimates, dividing each observed reward by the probability of having pulled that arm, and gets regret $O(\sqrt{TK\log K})$.`,
     facts: [
-      { name: "Regret", tex: T`$$R_T = \sum_i\Delta_i\,\E\big[n_i(T)\big], \qquad \Delta_i = \mu^* - \mu_i$$`, when: T`Each pull of a suboptimal arm costs its gap. Good algorithms pull arm $i$ about $\frac{\log T}{\Delta_i^2}$ times.` },
-      { name: "Explore then commit", tex: T`$$\Pr[\text{commit to a worse arm}] \le e^{-m\Delta^2/4}, \qquad R_T \le mK\Delta + T\Delta\,e^{-m\Delta^2/4}$$`, when: T`For two arms with rewards in $[0, 1]$. Tuning $m$ needs to know $\Delta$ and $T$, and gap-free tuning gives $T^{2/3}$ regret.` },
-      { name: "UCB1", tex: T`$$\text{pull } \arg\max_i\ \hat\mu_i + \sqrt{\frac{2\ln t}{n_i}}, \qquad R_T = O\Big(\sum_{i:\Delta_i>0}\frac{\log T}{\Delta_i}\Big)$$`, when: T`Auer, Cesa-Bianchi and Fischer. Without knowing the gaps it also guarantees $O(\sqrt{KT\log T})$.` },
+      { name: "Regret", tex: T`$$R_T = \sum_i\Delta_i\,\E\big[n_i(T)\big], \qquad \Delta_i = \mu^* - \mu_i$$`, when: T`Here $\mu_i$ is arm $i$'s mean, $\mu^*$ the best mean and $n_i(T)$ the number of pulls of arm $i$ in $T$ rounds. Each pull of a suboptimal arm costs its gap. Good algorithms pull arm $i$ about $\frac{\log T}{\Delta_i^2}$ times.` },
+      { name: "Explore then commit", tex: T`$$\Pr[\text{commit to a worse arm}] \le e^{-m\Delta^2/4}, \qquad R_T \le mK\Delta + T\Delta\,e^{-m\Delta^2/4}$$`, when: T`Here $K$ is the number of arms and $\Delta$ the gap, shown for $K = 2$ with rewards in $[0, 1]$. Tuning $m$ needs to know $\Delta$ and $T$, and gap-free tuning gives $T^{2/3}$ regret.` },
+      { name: "UCB1", tex: T`$$\text{pull } \arg\max_i\ \hat\mu_i + \sqrt{\frac{2\ln t}{n_i}}, \qquad R_T = O\Big(\sum_{i:\Delta_i>0}\frac{\log T}{\Delta_i}\Big)$$`, when: T`Auer, Cesa-Bianchi and Fischer. With $K$ arms and without knowing the gaps, it also guarantees $O(\sqrt{KT\log T})$.` },
       { name: "Lower bounds", tex: T`$$\liminf_{T\to\infty}\frac{R_T}{\ln T} \ge \sum_{i:\Delta_i>0}\frac{\Delta_i}{\KL(\mu_i\|\mu^*)}, \qquad \sup R_T = \Omega(\sqrt{KT})$$`, when: T`Lai and Robbins, for consistent algorithms, the ones whose regret grows slower than every power of $T$ on every instance. For Bernoulli arms with means near $\tfrac12$, $\KL \approx 2\Delta^2$, so each bad arm costs about $\frac{\ln T}{2\Delta}$.` },
       { name: "Thompson sampling", tex: T`$$\text{sample } \theta_i \sim \text{posterior}_i, \quad \text{pull } \arg\max_i\theta_i$$`, when: T`With Beta priors on Bernoulli arms the posterior after $s$ successes and $f$ failures is $\mathrm{Beta}(1 + s, 1 + f)$. It matches the Lai–Robbins constant (Kaufmann, Korda and Munos).` },
       { name: "EXP3", tex: T`$$\hat r_i = \frac{r_i}{p_i}\one[\text{arm } i \text{ pulled}], \qquad \E[\hat r_i] = r_i, \qquad R_T = O\big(\sqrt{TK\log K}\big)$$`, when: T`Auer, Cesa-Bianchi, Freund and Schapire. The estimates are unbiased but have variance about $\frac1{p_i}$, which costs a factor $\sqrt K$ over full-information experts.` },
@@ -130,7 +130,7 @@ export default {
     uses: [
       T`<b>A/B testing and recommendations.</b> Bandits allocate traffic to better variants while still learning, instead of splitting it evenly.`,
       T`<b>Clinical trials.</b> Adaptive designs, which motivated Thompson's original 1933 paper, assign more patients to treatments that look better.`,
-      T`<b>Reinforcement learning.</b> UCB-style optimism and posterior sampling are the exploration engines of many RL algorithms, including the UCT tree search in game-playing programs.`,
+      T`<b>Reinforcement learning.</b> UCB-style optimism and posterior sampling are the exploration engines of many reinforcement learning algorithms, including the tree search in game-playing programs, which runs UCB at every node.`,
       T`<b>Online advertising and pricing.</b> Choosing which ad or price to show, with bandit feedback, at enormous scale.`,
     ],
     refs: [
@@ -196,7 +196,7 @@ export default {
       level: 2,
       prompt: () => T`An arm has a uniform prior on its success probability and has given $3$ successes in $4$ pulls, so its posterior is $\mathrm{Beta}(4, 2)$. Thompson sampling draws $\theta$ from this posterior. What is the probability that $\theta > \tfrac12$?`,
       answer: { type: "number", value: () => 13 / 16, traps: [{ value: () => 0.75, say: "That's the observed success rate, not a posterior probability." }] },
-      hints: [T`$\mathrm{Beta}(4, 2)$ has density proportional to $\theta^3(1 - \theta)$. Its CDF at $x$ is $\Pr[\text{at least } 4 \text{ of } 5 \text{ uniforms are} \le x]$.`, T`At $x = \tfrac12$ that's $5\cdot\tfrac1{32} + \tfrac1{32} = \tfrac6{32}$.`],
+      hints: [T`$\mathrm{Beta}(4, 2)$ has density proportional to $\theta^3(1 - \theta)$. Its cumulative distribution function at $x$ is $\Pr[\text{at least } 4 \text{ of } 5 \text{ uniforms are} \le x]$.`, T`At $x = \tfrac12$ that's $5\cdot\tfrac1{32} + \tfrac1{32} = \tfrac6{32}$.`],
       solution: () => T`$\Pr[\theta \le \tfrac12] = \tfrac{6}{32}$, so $\Pr[\theta > \tfrac12] = \tfrac{26}{32} = \tfrac{13}{16} \approx 0.81$. So this arm beats a known $\tfrac12$-arm in about $81\%$ of rounds, and Thompson sampling pulls it that often. That's exploration in proportion to the chance of being best.`,
       takeaway: "Thompson sampling pulls each arm with the posterior probability that it's best.",
       check: (p, r) => {

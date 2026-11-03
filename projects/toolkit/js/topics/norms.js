@@ -1,7 +1,7 @@
-import { symEigen, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { symEigen, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -138,7 +138,7 @@ export default {
     ],
     uses: [
       T`<b>Sparsity and compressed sensing.</b> The $\ell_1$ norm is a convex stand-in for sparsity, and $\|x\|_1 \le \sqrt k\,\|x\|_2$ for vectors with $k$ nonzero entries.`,
-      T`<b>Low-rank approximation and PCA.</b> Eckart–Young says truncating the SVD is optimal, and the nuclear norm is a convex stand-in for rank in matrix completion.`,
+      T`<b>Low-rank approximation and principal components.</b> Eckart–Young says truncating the SVD is optimal, and the nuclear norm is a convex stand-in for rank in matrix completion.`,
       T`<b>Streaming.</b> Sketches estimate $\ell_p$ norms of frequency vectors, $\ell_2$ by the AMS sketch and $\ell_0$ by counting distinct elements.`,
       T`<b>Spectral algorithms.</b> Operator norm bounds for random matrices drive graph sparsification and the recovery of planted structure.`,
     ],
@@ -264,7 +264,7 @@ export default {
       title: "The best rank-one approximation",
       level: 2,
       gen: (r) => ({ s: r.pick([[10, 6, 3, 2], [8, 4, 4, 2], [12, 8, 4, 1], [5, 2, 2, 1]]) }),
-      prompt: (p) => T`A matrix has singular values $${p.s.join(", ")}$. What is the smallest possible Frobenius-norm error $\|A - B\|_F$ over all rank-one matrices $B$?`,
+      prompt: (p) => T`A matrix $A$ has singular values $${p.s.join(", ")}$. What is the smallest possible Frobenius-norm error $\|A - B\|_F$ over all rank-one matrices $B$?`,
       answer: { type: "number", value: (p) => Math.sqrt(sq(p.s.slice(1))), traps: [{ value: (p) => p.s[1], say: "That's the best error in the operator norm. In Frobenius, every discarded singular value counts." }] },
       hints: [T`By Eckart–Young, keep only the top term of the SVD.`, T`The error is the square root of the sum of squares of the singular values you drop.`],
       solution: (p) => T`Keep $\sigma_1 = ${p.s[0]}$ and drop the rest. The error is $\sqrt{${p.s.slice(1).map((v) => `${v}^2`).join(" + ")}} = \sqrt{${sq(p.s.slice(1))}} = ${Math.sqrt(sq(p.s.slice(1)))}$. In the operator norm the error would be just $\sigma_2 = ${p.s[1]}$.`,
@@ -287,7 +287,7 @@ export default {
           prompt: () => T`What fraction of $\|A\|_F^2$ does the best rank-two approximation capture?`,
           answer: { type: "number", value: (p) => (p.s[0] ** 2 + p.s[1] ** 2) / sq(p.s) },
           hints: [T`Divide $\sigma_1^2 + \sigma_2^2$ by $\sum_i\sigma_i^2$.`],
-          solution: (p) => T`$\frac{\sigma_1^2 + \sigma_2^2}{\sum\sigma_i^2} = \frac{${p.s[0] ** 2 + p.s[1] ** 2}}{${sq(p.s)}} \approx ${fmt((p.s[0] ** 2 + p.s[1] ** 2) / sq(p.s), 3)}$. This fraction is the explained variance that PCA reports.`,
+          solution: (p) => T`$\frac{\sigma_1^2 + \sigma_2^2}{\sum\sigma_i^2} = \frac{${p.s[0] ** 2 + p.s[1] ** 2}}{${sq(p.s)}} \approx ${fmt((p.s[0] ** 2 + p.s[1] ** 2) / sq(p.s), 3)}$. This fraction is the explained variance that principal component analysis reports.`,
           takeaway: "PCA keeps the top singular directions, and the energy captured is the sum of their squares.",
         },
       ],
@@ -320,7 +320,7 @@ export default {
         {
           id: "randommatrix-ratio",
           title: "Put numbers on it",
-          teaser: "How far apart are the two norms at n = 10,000?",
+          teaser: T`How far apart are the two norms at $n = 10{,}000$?`,
           level: 1,
           prompt: () => T`For $n = 10{,}000$, about what is $\|A\|_2/\|A\|_F$?`,
           answer: { type: "number", approx: true, value: () => 0.02 },

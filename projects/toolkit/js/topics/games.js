@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -26,7 +26,7 @@ export default {
       { name: "Indifference principle", tex: T`$$s_i, s_i' \in \operatorname{supp}(\sigma_i) \implies u_i(s_i, \sigma_{-i}) = u_i(s_i', \sigma_{-i})$$`, when: T`Here $\sigma_i$ is player $i$'s mixed strategy and $\operatorname{supp}(\sigma_i)$ the strategies it uses. Every strategy a player mixes over earns the same, and unused ones earn no more. In a $2\times2$ game, each player's mix solves one linear equation making the other indifferent.` },
       { name: "Minimax theorem", tex: T`$$\max_x\min_y\, x^\top Ay = \min_y\max_x\, x^\top Ay$$`, when: T`For zero-sum games, von Neumann. Here $A$ is the payoff matrix and $x$ and $y$ are the two players' mixed strategies. It is LP duality, and both players' equilibrium strategies are LP solutions.` },
       { name: "Price of anarchy", tex: T`$$\text{PoA} = \frac{\text{cost of the worst equilibrium}}{\text{optimal cost}} \le \frac43 \ \text{ for affine latencies}$$`, when: T`Roughgarden and Tardos, for selfish routing. With polynomial latencies of degree $p$ it grows like $\frac{p}{\ln p}$.` },
-      { name: "Potential games", tex: T`$$u_i(s_i', s_{-i}) - u_i(s_i, s_{-i}) = \Phi(s_i, s_{-i}) - \Phi(s_i', s_{-i})$$`, when: T`Congestion games have a potential (Rosenthal), so best-response dynamics strictly decrease $\Phi$ and must stop at a pure equilibrium.` },
+      { name: "Potential games", tex: T`$$u_i(s_i', s_{-i}) - u_i(s_i, s_{-i}) = \Phi(s_i, s_{-i}) - \Phi(s_i', s_{-i})$$`, when: T`Here $\Phi$ is the potential, one function of everyone's strategies that drops by exactly what a deviating player gains. Congestion games have one (Rosenthal), so best-response dynamics strictly decrease $\Phi$ and must stop at a pure equilibrium.` },
       { name: "Complexity of equilibria", tex: T`$$\text{2-player Nash is } \cls{PPAD}\text{-complete}, \qquad \text{correlated equilibria are an LP}$$`, when: T`Chen, Deng and Teng, and Daskalakis, Goldberg and Papadimitriou. Since an equilibrium always exists, the problem is a total search problem, which is why NP-hardness is the wrong notion.` },
     ],
     sections: [
@@ -92,7 +92,7 @@ export default {
     uses: [
       T`<b>Network routing and traffic.</b> Price-of-anarchy bounds say how much central planning could save, and Braess's paradox warns against naive capacity increases.`,
       T`<b>Auctions and markets.</b> Equilibrium analysis predicts bidding, and price-of-anarchy bounds apply to simple auctions too.`,
-      T`<b>Learning in games.</b> No-regret algorithms like MWU converge to coarse correlated equilibria, and to minimax strategies in zero-sum games.`,
+      T`<b>Learning in games.</b> No-regret algorithms like multiplicative weights converge to coarse correlated equilibria, and to minimax strategies in zero-sum games.`,
       T`<b>Security games.</b> Randomized patrol schedules at airports and ports are computed as Stackelberg equilibria.`,
     ],
     refs: [
@@ -132,7 +132,7 @@ export default {
       title: "A road that makes traffic worse",
       level: 2,
       prompt: () => T`$4000$ drivers go from $s$ to $t$. One route uses a road from $s$ to $A$ taking $x/100$ minutes when $x$ drivers use it, then a highway from $A$ to $t$ taking $45$ minutes. The other uses a $45$-minute highway from $s$ to $B$, then a road from $B$ to $t$ taking $x/100$ minutes. A new road from $A$ to $B$ takes no time. What is everyone's travel time at the new equilibrium?`,
-      answer: { type: "number", value: () => 80, traps: [{ value: () => 65, say: "That's before the new road. Check whether any driver wants to switch to it." }, { value: () => 40, say: "If everyone takes the shortcut, both x/100 roads carry all 4000 drivers." }] },
+      answer: { type: "number", value: () => 80, traps: [{ value: () => 65, say: "That's before the new road. Check whether any driver wants to switch to it." }, { value: () => 40, say: "If everyone takes the shortcut, both $x/100$ roads carry all $4000$ drivers." }] },
       hints: [T`Before the new road, the drivers split evenly and each takes $20 + 45 = 65$ minutes.`, T`With the shortcut, $s \to A \to B \to t$ takes at most $40 + 0 + 40$, never more than either other route, so everyone takes it.`],
       solution: () => T`With all $4000$ drivers on the route through the shortcut, each $x/100$ road takes $40$ minutes, so everyone spends $80$ minutes, up from $65$. No driver gains by switching, since either highway route now takes $45 + 40 = 85$. That's Braess's paradox, and it's the price of anarchy at work in a network where the shortcut looks harmless.`,
       takeaway: "Adding capacity can make every driver's equilibrium time longer.",
@@ -189,7 +189,7 @@ export default {
         why: [null, "That's true only for zero-sum games.", "With two players and rational payoffs, there is always an equilibrium with rational probabilities.", "Checking an equilibrium is easy. Compare each pure strategy's payoff against the mix."],
       },
       hints: [T`What is the yes/no question "does this game have an equilibrium?" always answered with?`],
-      solution: () => T`Nash's theorem guarantees an equilibrium, so the problem is in TFNP, total search problems with checkable solutions. Megiddo and Papadimitriou showed that if a TFNP problem were NP-hard, then NP = coNP. Papadimitriou's class PPAD captures problems whose solutions exist by a parity argument on a directed graph, like Sperner's lemma and Brouwer fixed points, and two-player Nash is PPAD-complete. Three or more players lead to irrational equilibria and the class FIXP.`,
+      solution: () => T`Nash's theorem guarantees an equilibrium, so the problem is in TFNP, total search problems with checkable solutions. Megiddo and Papadimitriou showed that if a TFNP problem were NP-hard, then NP = coNP. Papadimitriou's class PPAD captures problems whose solutions exist by a parity argument on a directed graph, like Sperner's lemma and Brouwer fixed points, and two-player Nash is PPAD-complete. Three or more players lead to irrational equilibria, and finding one exactly is complete for FIXP, the class of fixed points of arithmetic circuits (Etessami and Yannakakis).`,
       takeaway: "Nash equilibria always exist, so finding one is a TFNP problem, and it's PPAD-complete.",
     },
     {

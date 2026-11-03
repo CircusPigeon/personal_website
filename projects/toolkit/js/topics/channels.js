@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
-import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
+import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=e758dfa0b900";
 
 const T = String.raw;
 const s2 = Math.SQRT1_2;
@@ -47,7 +47,7 @@ export default {
     $$J(\Phi) = \sum_{i,j}\Phi\big(\ket i\bra j\big)\otimes\ket i\bra j.$$
     **Choi's theorem** says $\Phi$ is completely positive exactly when $J(\Phi) \succeq 0$, so checking a map is one eigenvalue computation. The transpose shows why complete positivity is needed. It sends every state to a state, yet its Choi matrix is the SWAP, which exchanges the two systems and has eigenvalue $-1$.`,
     facts: [
-      { name: "Kraus form", tex: T`$$\Phi(\rho) = \sum_iK_i\rho K_i^\dagger, \qquad \sum_iK_i^\dagger K_i = I$$`, when: T`Every completely positive trace-preserving map has one, with at most $d^2$ Kraus operators. Kraus operators are not unique, since $K_i' = \sum_ju_{ij}K_j$ for a unitary $u$ gives the same channel.` },
+      { name: "Kraus form", tex: T`$$\Phi(\rho) = \sum_iK_i\rho K_i^\dagger, \qquad \sum_iK_i^\dagger K_i = I$$`, when: T`Every completely positive trace-preserving map has one, with at most $d^2$ Kraus operators on a $d$-dimensional system. Kraus operators are not unique, since $K_i' = \sum_ju_{ij}K_j$ for a unitary $u$ gives the same channel.` },
       { name: "Choi matrix", tex: T`$$J(\Phi) = \sum_{i,j}\Phi\big(\ket i\bra j\big)\otimes\ket i\bra j = (\Phi\otimes\mathrm{id})\big(\ket\Omega\bra\Omega\big)$$`, when: T`Here $\ket\Omega = \sum_i\ket{ii}$, unnormalized. The map $\Phi \mapsto J(\Phi)$ is a linear bijection, so $J$ determines $\Phi$.` },
       { name: "Choi's theorem", tex: T`$$\Phi \text{ completely positive} \iff J(\Phi) \succeq 0, \qquad \Phi \text{ trace preserving} \iff \tr_{\text{out}}J(\Phi) = I$$`, when: T`Eigenvectors of $J$ reshape into Kraus operators, so the smallest number of Kraus operators is the rank of $J$.` },
       { name: "Positive is not enough", tex: T`$$T(\rho) = \rho^\top \ \text{ is positive, but } \ J(T) = \text{SWAP} \text{ has eigenvalue } -1$$`, when: T`Transposing a state gives a state, but transposing half of a Bell pair doesn't. The same fact gives the partial-transpose test for entanglement.` },
@@ -152,7 +152,7 @@ export default {
       },
       hints: [T`$\bra0\Delta(\ket0\bra0)\ket0 = (1 - p)\cdot1 + p\cdot\tfrac12$.`],
       solution: (p) => T`$(1 - ${p.p}) + \tfrac{${p.p}}{2} = ${N(1 - p.p / 2)}$. In Bloch terms, depolarizing shrinks $\vec r$ by $1 - p$, and the probability of $0$ is $\tfrac12(1 + r_z)$.`,
-      takeaway: "Depolarizing with parameter p shrinks the Bloch vector by 1 − p.",
+      takeaway: T`Depolarizing with parameter $p$ shrinks the Bloch vector by a factor $1 - p$.`,
       check: (p) => ({ value: CHANNELS.depol.map((4 * p.p) / 4)(outer(ket(1, 0)))[0][0][0], tol: 1e-9 }),
       followups: [
         {
@@ -207,7 +207,7 @@ export default {
         type: "number", int: true,
         value: () => 4,
         traps: [
-          { value: () => 1, say: "One Kraus operator means a single linear map K with K ρ K† = I/2 for every state, which is impossible." },
+          { value: () => 1, say: T`One Kraus operator means a single linear map $K$ with $K\rho K^\dagger = I/2$ for every state $\rho$, which is impossible.` },
           { value: () => 2, say: "Compute the rank of the Choi matrix." },
         ],
       },

@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -198,7 +198,7 @@ export default {
           answer: { type: "number", int: true, value: () => 10, traps: [{ value: () => 100, say: "A certificate only has to prove the answer, not find it." }] },
           hints: [T`A $1$-input is proved by one $1$ in each block. How is a $0$-input proved?`],
           solution: () => T`A $1$-input needs one $1$ per block, $10$ bits, and a $0$-input needs one all-zero block, also $10$ bits, so $C(f) = 10 = \sqrt n$ while $D(f) = n$. Since $D \le C\cdot bs$ and here $bs = 10$, this example shows that bound is tight.`,
-          takeaway: "D can be the square of C, as for an AND of ORs.",
+          takeaway: T`$D(f)$ can be the square of $C(f)$, as for an AND of ORs.`,
         },
       ],
     },
@@ -224,11 +224,11 @@ export default {
       title: "Sensitivity of majority",
       level: 2,
       gen: (r) => ({ n: r.pick([101, 1001]) }),
-      prompt: (p) => T`What is the sensitivity of majority on $n = ${p.n}$ bits, the largest number of single bits whose flip changes the output of one input?`,
+      prompt: (p) => T`What is the sensitivity of majority on $n = ${p.n}$ bits, the largest number, over all inputs, of single bits whose flip changes the output?`,
       answer: { type: "number", int: true, value: (p) => (p.n + 1) / 2, traps: [{ value: (p) => p.n, say: "Most flips don't move the count of ones across the threshold." }] },
       hints: [T`A flip changes the output only when it moves the number of ones across the threshold.`, (p) => T`Look at an input with exactly $${(p.n + 1) / 2}$ ones.`],
       solution: (p) => T`With exactly $${(p.n + 1) / 2}$ ones, flipping any of them makes the majority $0$, so $s(f) = ${(p.n + 1) / 2}$, and no input has more sensitive bits. Majority has $s = bs = C \approx \frac n2$ while $D = n$.`,
-      takeaway: "Majority has sensitivity about n/2, attained at the threshold.",
+      takeaway: T`Majority on $n$ bits has sensitivity $\frac{n+1}{2}$, attained at the threshold.`,
       followups: [
         {
           id: "majsens-huang",

@@ -1,8 +1,8 @@
-import { harmonic, normalTail, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { harmonic, normalTail, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -46,7 +46,7 @@ export default {
       { name: "Racing exponentials", tex: T`$$\min_i X_i \sim \Expo\Big(\sum_i \lambda_i\Big), \qquad \Pr[X_j \text{ is the minimum}] = \frac{\lambda_j}{\sum_i\lambda_i}$$`, when: T`For independent $X_i \sim \Expo(\lambda_i)$. The winner and the winning time are independent.` },
       { name: "Uniform order statistics", tex: T`$$U_{(k)} \sim \Betad(k, n-k+1), \qquad \E\big[U_{(k)}\big] = \frac{k}{n+1}$$`, when: T`The $k$-th smallest of $n$ independent $\Unif[0,1]$ points. $\Betad(a, b)$ is the beta distribution on $[0, 1]$, with density proportional to $x^{a-1}(1 - x)^{b-1}$.` },
       { name: "Gaussian tail (Mills ratio)", tex: T`$$\Big(\frac1t - \frac1{t^3}\Big)\frac{e^{-t^2/2}}{\sqrt{2\pi}} \le \Pr[Z \ge t] \le \frac1t\cdot\frac{e^{-t^2/2}}{\sqrt{2\pi}}$$`, when: T`For a standard normal $Z$ and $t > 0$. The cruder $\Pr[Z \ge t] \le e^{-t^2/2}$ is what most proofs need.` },
-      { name: "Inspection paradox", tex: T`$$\E[\text{length of the gap you land in}] = \frac{\E[G^2]}{\E[G]} \ge \E[G], \qquad \E[\text{wait}] = \frac{\E[G^2]}{2\E[G]}$$`, when: "For a stationary stream of gaps G. Equality holds only when every gap is the same." },
+      { name: "Inspection paradox", tex: T`$$\E[\text{length of the gap you land in}] = \frac{\E[G^2]}{\E[G]} \ge \E[G], \qquad \E[\text{wait}] = \frac{\E[G^2]}{2\E[G]}$$`, when: "For a stationary stream of gaps $G$. Equality holds only when every gap is the same." },
     ],
     sections: [
       {

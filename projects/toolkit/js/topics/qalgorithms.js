@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const comma = (x) => Math.round(x).toLocaleString("en-US").replace(/,/g, "{,}");
@@ -143,7 +143,7 @@ export default {
       T`Look for a hidden subgroup. Periods, XOR masks and parities are where exponential quantum speedups come from.`,
       T`For unstructured search, budget $\sqrt N$, and stop on time. Overshooting is as bad as stopping early.`,
       T`Phase kickback plus Hadamards reads out Fourier coefficients. If the function's spectrum is concentrated, one or a few samples reveal it.`,
-      T`To argue a quantum lower bound, ask how much amplitude one query can move. That is the idea behind both BBBV and the polynomial and adversary methods.`,
+      T`To argue a quantum lower bound, ask how much amplitude one query can move. That is the idea behind the hybrid argument of Bennett, Bernstein, Brassard and Vazirani, and behind the polynomial and adversary methods.`,
     ],
     uses: [
       T`<b>Cryptography.</b> Shor breaks RSA and elliptic-curve cryptography, which is why standards are moving to lattice-based schemes. Grover halves the effective key length of symmetric ciphers.`,
@@ -239,7 +239,7 @@ export default {
       },
       hints: [T`Querying the unit vector $e_i$ reveals $s_i$. Could fewer queries ever be enough?`, (p) => T`Each answer is one bit, and there are $2^{${p.n}}$ possible values of $s$.`],
       solution: (p) => T`$${p.n}$ queries suffice, one per unit vector, and are needed, since $k$ one-bit answers distinguish at most $2^k$ values of $s$. Randomness doesn't help much either. Quantumly, one query makes $2^{-n/2}\sum_x(-1)^{s\cdot x}\ket x$, and $H^{\otimes n}$ turns that into exactly $\ket s$.`,
-      takeaway: "Bernstein–Vazirani learns s with one query, against n classically.",
+      takeaway: T`Bernstein–Vazirani learns $s$ with one query, against $n$ classically.`,
       followups: [
         {
           id: "bv-flip",
@@ -251,7 +251,7 @@ export default {
             type: "choice",
             options: () => [T`$s$`, T`the complement of $s$`, "a uniformly random string", T`$0^n$`],
             correct: () => 0,
-            why: [null, T`The extra $1$ multiplies every amplitude by $-1$, which is a global phase.`, "The output is still deterministic.", "That would happen if f were constant."],
+            why: [null, T`The extra $1$ multiplies every amplitude by $-1$, which is a global phase.`, "The output is still deterministic.", T`That would happen if $f$ were constant.`],
           },
           hints: [T`$(-1)^{s\cdot x\oplus1} = -(-1)^{s\cdot x}$.`],
           solution: () => T`The state is $-2^{-n/2}\sum_x(-1)^{s\cdot x}\ket x$, the same as before up to a global phase, so the output is still $s$.`,
@@ -272,7 +272,7 @@ export default {
       },
       hints: [T`Start with amplitudes $(\tfrac12, \tfrac12, \tfrac12, \tfrac12)$. The oracle makes the marked one $-\tfrac12$.`, T`The mean is now $\tfrac14$. Reflect each amplitude about it.`],
       solution: () => T`The unmarked amplitudes become $2\cdot\tfrac14 - \tfrac12 = 0$ and the marked one $2\cdot\tfrac14 + \tfrac12 = 1$, so the marked item is found with certainty. In the rotation picture $\sin\theta = \tfrac12$, so $\theta = 30°$, and one iteration turns $30°$ into $90°$.`,
-      takeaway: "With N = 4, one Grover iteration finds the marked item for sure.",
+      takeaway: "With $N = 4$, one Grover iteration finds the marked item for sure.",
       check: () => ({ value: groverList(4, 1), tol: 1e-9 }),
       followups: [
         {
@@ -345,7 +345,7 @@ export default {
         (p) => T`So the guess is right exactly when $\gcd(k, ${p.r}) = 1$.`,
       ],
       solution: (p) => T`The guess is right when $k$ is coprime to $${p.r}$, which happens for $\varphi(${p.r}) = ${phi(p.r)}$ of the $${p.r}$ values, probability $${N(phi(p.r) / p.r, 3)}$. In general $\varphi(r)/r$ is at least about $1/\log\log r$, so a few repetitions find $r$. When $r$ doesn't divide the transform size, continued fractions recover $k/r$ from the measured fraction.`,
-      takeaway: "One QFT sample reveals the period with probability φ(r)/r.",
+      takeaway: T`One sample after the quantum Fourier transform reveals the period with probability $\varphi(r)/r$, where $\varphi$ is Euler's totient function.`,
       check: (p) => { let ok = 0; for (let k = 0; k < p.r; k++) if (60 / gcd(k * (60 / p.r), 60) === p.r) ok++; return { value: ok / p.r, tol: 1e-9 }; },
       followups: [
         {
@@ -394,7 +394,7 @@ export default {
           answer: { type: "number", approx: true, value: (p) => { let e = 0; for (let m = 1; m <= p.n - 1; m++) e += 1 / (1 - 2 ** -m); return e; } },
           hints: [T`With $j$ independent vectors in hand, a new uniform vector of an $m$-dimensional space falls outside their span with probability $1 - 2^{j - m}$.`, T`So the expected number is $\sum_{d=1}^{m}\frac{1}{1 - 2^{-d}} = m + \sum_{d=1}^m\frac{1}{2^d - 1}$, and $\sum_{d\ge1}\frac{1}{2^d - 1} \approx 1.61$.`],
           solution: (p) => T`About $${p.n - 1} + 1.61 \approx ${N(p.n + 0.607, 3)}$ runs. Each is one query, so Simon's algorithm finds $s$ with about $n$ queries and polynomial time.`,
-          takeaway: "Simon's algorithm needs n + O(1) runs on average.",
+          takeaway: T`Simon's algorithm needs $n + O(1)$ runs on average.`,
         },
       ],
     },
@@ -430,7 +430,7 @@ export default {
       },
       hints: [T`With $M$ marked items, $\sin\theta = \sqrt{M/N}$, so for small angles $\theta$ doubles when $M$ goes from $1$ to $4$.`, T`After $k$ iterations the success probability is $\sin^2((2k+1)\theta)$. With twice the angle, the state has turned about $180°$ instead of $90°$.`],
       solution: () => T`The state ends up at about $(2\cdot804 + 1)\cdot\frac{2}{1024} \approx 3.1426$ radians, almost exactly $\pi$, so the success probability is about $10^{-6}$. Four times as many solutions made the search fail. When $M$ is unknown, the fix is to choose the number of iterations at random from a growing range (Boyer, Brassard, Høyer and Tapp), or to estimate $M$ first with amplitude estimation.`,
-      takeaway: "Grover's algorithm overshoots when M is larger than assumed. Its success isn't monotone.",
+      takeaway: "Grover's algorithm overshoots when more items are marked than assumed. Its success isn't monotone.",
       check: () => ({ value: groverReflect(2 ** 20, 4, 804), abs: 1e-6 }),
       followups: [
         {
@@ -442,7 +442,7 @@ export default {
           answer: { type: "number", approx: true, value: () => groverSuccess(2 ** 20, 2, 804) },
           hints: [T`$\theta$ grows by $\sqrt2$, so the final angle is about $\sqrt2\cdot90° \approx 127°$.`],
           solution: () => T`About $\sin^2 127° \approx ${N(groverSuccess(2 ** 20, 2, 804), 2)}$, worse than it should be but not a disaster. The success probability depends on $M$ through $\sin^2\big(\frac\pi2\sqrt M\big)$ for this fixed iteration count.`,
-          takeaway: "With a fixed iteration count, success depends sharply on M.",
+          takeaway: "With a fixed iteration count, success depends sharply on the number of marked items.",
           check: () => ({ value: groverReflect(2 ** 20, 2, 804), tol: 1e-6 }),
         },
       ],

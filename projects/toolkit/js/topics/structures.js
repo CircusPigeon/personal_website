@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -41,7 +41,7 @@ export default {
       { name: "Potential method", tex: T`$$\begin{aligned} \hat c_i &= c_i + \Phi_i - \Phi_{i-1} \\ \sum_ic_i &\le \sum_i\hat c_i \quad (\Phi_n \ge \Phi_0) \end{aligned}$$`, when: T`Here $c_i$ is the real cost of operation $i$, $\Phi_i$ is the potential after it and $\hat c_i$ is its amortized cost. Choose the potential so that an expensive operation is paid for by a large drop in it.` },
       { name: "Treaps", tex: T`$$\begin{aligned} \Pr[i \text{ is an ancestor of } j] &= \frac{1}{|i - j| + 1} \\ \E[\operatorname{depth}(k)] &= H_k + H_{n-k+1} - 2 \end{aligned}$$`, when: T`Keys are ranked $1, \dots, n$. Key $i$ is an ancestor of $j$ exactly when it has the highest priority among all the keys from $i$ to $j$.` },
       { name: "Union-find", tex: T`$$\begin{aligned} \text{by size, depth} &\le \log_2n \\ \text{with compression, cost} &= O(\alpha(n)) \end{aligned}$$`, when: T`Union-find keeps disjoint sets of elements under merging two sets and asking which set an element is in. $\alpha$ is the inverse Ackermann function, at most $4$ for any $n$ you will ever store. Tarjan proved this bound, and Fredman and Saks showed it can't be beaten.` },
-      { name: "van Emde Boas trees", tex: T`$$T(u) = T(\sqrt u) + O(1) = O(\log\log u)$$`, when: T`Predecessor search on $w$-bit keys in $O(\log w)$ steps. Halving the bits at each level is what gives the double log.` },
+      { name: "van Emde Boas trees", tex: T`$$T(u) = T(\sqrt u) + O(1) = O(\log\log u)$$`, when: T`Here $u = 2^w$ is the number of possible $w$-bit keys, so predecessor search takes $O(\log w)$ steps. Halving the bits at each level is what gives the double log.` },
       { name: "Self-adjusting structures", tex: T`$$\begin{aligned} \text{splay trees} &\to O(\log n) \text{ amortized} \\ \text{move-to-front} &\to 2\text{-competitive} \end{aligned}$$`, when: T`A splay tree rotates each accessed key to the root, and move-to-front moves each accessed item to the front of a list. Being $2$-competitive means costing at most twice as much as the best algorithm that knows the requests in advance. Neither stores balance information. Whether splay trees are dynamically optimal is a famous open problem.` },
     ],
     sections: [
@@ -81,7 +81,7 @@ export default {
           <li><b>Amortized isn't average.</b> An amortized bound holds for every sequence of operations, with no randomness and no typical case. Single operations can still be slow.</li>
           <li><b>Expected isn't amortized either.</b> A treap's bounds hold in expectation over its own coins against any fixed input, but they assume that the input doesn't depend on the priorities.</li>
           <li><b>Check the potential's start and end.</b> The sum telescopes to $\Phi_n - \Phi_0$, so $\Phi_n$ must not fall below $\Phi_0$. Otherwise you have to charge the difference.</li>
-          <li><b>Lower bounds have assumptions.</b> The $\log_2n$ bound applies to comparisons. van Emde Boas trees and hashing avoid it by reading the bits of a key.</li>
+          <li><b>Lower bounds have assumptions.</b> The $\log_2n$ bound applies to comparisons. Van Emde Boas trees and hashing avoid it by reading the bits of a key.</li>
           <li><b>Mixed operations can break amortization.</b> Increments alone are cheap on a counter, but adding decrements lets an adversary repeat the most expensive step.</li>
         </ul>`,
       },
@@ -236,7 +236,7 @@ export default {
         (p) => T`So whichever key in the range has the highest priority decides things. If it's strictly between them, they're split, and neither is an ancestor of the other. If it's $${p.i}$, then $${p.i}$ is an ancestor of $${p.j}$.`,
       ],
       solution: (p) => T`Key $${p.i}$ is an ancestor of key $${p.j}$ exactly when it has the highest priority among the $${p.j - p.i + 1}$ keys from $${p.i}$ to $${p.j}$. By symmetry that probability is $\frac1{${p.j - p.i + 1}}$. It doesn't depend on the other keys at all.`,
-      takeaway: "Only the keys between i and j matter, and each is equally likely to have the top priority.",
+      takeaway: "Only the keys between $i$ and $j$ matter, and each is equally likely to have the top priority.",
       check: (p, r) => { let c = 0; const m = 100000; for (let t = 0; t < m; t++) { let best = -1, arg = -1; for (let k = p.i; k <= p.j; k++) { const v = r(); if (v > best) { best = v; arg = k; } } if (arg === p.i) c++; } return { value: c / m, tol: 0.05 }; },
       followups: [
         {

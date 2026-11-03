@@ -1,5 +1,5 @@
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -172,7 +172,7 @@ export default {
       prompt: () => T`A binary code of length $15$ corrects every pattern of $2$ errors. By the Hamming bound, at most how many message bits $k$ can it carry?`,
       answer: { type: "number", int: true, value: () => 8, traps: [{ value: () => 11, say: T`That's the bound for one error, with balls of $16$ words. Balls of radius $2$ are much bigger.` }] },
       hints: [T`A ball of radius $2$ holds $1 + 15 + \binom{15}{2}$ words.`, T`That's $121$, so you need $2^k\cdot121 \le 2^{15}$, which means $2^k \le 270$.`],
-      solution: () => T`Each ball holds $1 + 15 + 105 = 121$ words, so $2^k \le \frac{32768}{121} \approx 270.8$ and $k \le 8$. The best linear code here, a BCH code, carries only $7$ bits, but a nonlinear one, the shortened Nordstrom–Robinson code, has $256 = 2^8$ codewords. It still isn't perfect, since $256\cdot121 < 2^{15}$. Apart from Hamming codes and repetition codes, the only perfect binary code is the Golay code, which corrects $3$ errors at length $23$.`,
+      solution: () => T`Each ball holds $1 + 15 + 105 = 121$ words, so $2^k \le \frac{32768}{121} \approx 270.8$ and $k \le 8$. The best linear code here, a BCH code (after Bose, Chaudhuri and Hocquenghem), carries only $7$ bits, but a nonlinear one, the shortened Nordstrom–Robinson code, has $256 = 2^8$ codewords. It still isn't perfect, since $256\cdot121 < 2^{15}$. Apart from Hamming codes and repetition codes, the only perfect binary code is the Golay code, which corrects $3$ errors at length $23$.`,
       takeaway: T`Correcting $t$ errors costs about $t\log_2n$ check bits, by the Hamming bound.`,
       check: () => { const ball = 1 + 15 + 105; return { value: Math.floor(Math.log2(2 ** 15 / ball)), tol: 1e-9 }; },
     },
@@ -216,7 +216,7 @@ export default {
         T`A coordinate where $w$ of the $M$ codewords have a $1$ contributes $w(M - w) \le \frac{M^2}{4}$ to that sum.`,
       ],
       solution: () => T`$\binom M2 d \le n\frac{M^2}{4}$ gives $(M - 1)d \le \frac{nM}{2}$, so $M(2d - n) \le 2d$ and $M \le \frac{2d}{2d - n} = \frac{12}{2} = 6$. Six is achievable. This is the Plotkin bound, and it says that codes with relative distance above $\tfrac12$ have bounded size, which is why the interesting regime for binary codes, where the Gilbert–Varshamov bound lives, is $\delta < \tfrac12$.`,
-      takeaway: "Binary codes with distance above n/2 have at most 2d/(2d − n) codewords.",
+      takeaway: T`A binary code of length $n$ with distance $d > n/2$ has at most $\frac{2d}{2d - n}$ codewords.`,
       check: () => ({ value: Math.floor((2 * 6) / (2 * 6 - 10)), tol: 1e-9 }),
     },
   ],

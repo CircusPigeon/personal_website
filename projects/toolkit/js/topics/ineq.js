@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -21,14 +21,14 @@ export default {
   blurb: "AM–GM, Cauchy–Schwarz, Hölder, Jensen and the triangle inequality, and the real skill of choosing the split that makes them tight.",
   seeAlso: ["einequalities", "norms", "convex"],
   learn: {
-    intro: T`A handful of inequalities do most of the work in analysis-style proofs. They are **AM–GM**, **Cauchy–Schwarz**, **Hölder**, **Jensen** and the **triangle inequality**. For example, AM–GM says $\frac{a + b}{2} \ge \sqrt{ab}$ for $a, b \ge 0$, so a rectangle with perimeter $4$ has area at most $1$, with equality for the square. Knowing them is easy, and using them well is not. Applied carelessly, an inequality gives a true but weak bound. Applied well, it gives the exact optimum, and the way to tell is the **equality case**. AM–GM is tight when all the terms are equal, Cauchy–Schwarz when the vectors are parallel, and Jensen when the variable is constant.
+    intro: T`A handful of inequalities do most of the work in analysis-style proofs. They are **AM–GM**, **Cauchy–Schwarz**, **Hölder**, **Jensen** and the **triangle inequality**. For example, AM–GM, the inequality between arithmetic and geometric means, says $\frac{a + b}{2} \ge \sqrt{ab}$ for $a, b \ge 0$, so a rectangle with perimeter $4$ has area at most $1$, with equality for the square. Knowing them is easy, and using them well is not. Applied carelessly, an inequality gives a true but weak bound. Applied well, it gives the exact optimum, and the way to tell is the **equality case**. AM–GM is tight when all the terms are equal, Cauchy–Schwarz when the vectors are parallel, and Jensen when the variable is constant.
 
     So the method is to guess where the optimum is, then split or weight the expression so that the inequality's equality case happens exactly there. The problems here are all of that form.`,
     facts: [
       { name: "AM–GM (weighted)", tex: T`$$\prod_i x_i^{w_i} \le \sum_i w_ix_i \qquad (x_i \ge 0,\ w_i \ge 0,\ \textstyle\sum w_i = 1)$$`, when: T`Equality holds exactly when all the $x_i$ with positive weight are equal. It is Jensen for the concave log.` },
       { name: "Cauchy–Schwarz, and its Engel form", tex: T`$$\Big(\sum_i a_ib_i\Big)^2 \le \sum_i a_i^2\sum_i b_i^2, \qquad \sum_i\frac{a_i^2}{b_i} \ge \frac{(\sum_i a_i)^2}{\sum_i b_i}\ \ (b_i > 0)$$`, when: T`Equality holds when $a$ and $b$ are parallel, or for the Engel form when $a_i/b_i$ is constant.` },
       { name: "Hölder", tex: T`$$\sum_i|a_ib_i| \le \|a\|_p\|b\|_q, \qquad \tfrac1p + \tfrac1q = 1$$`, when: T`Here $\|a\|_p = \big(\sum_i |a_i|^p\big)^{1/p}$. Equality holds when $|a_i|^p \propto |b_i|^q$. Cauchy–Schwarz is the case $p = q = 2$.` },
-      { name: "Jensen and power means", tex: T`$$f(\E[X]) \le \E[f(X)] \text{ for convex } f, \qquad \min \le \text{HM} \le \text{GM} \le \text{AM} \le \text{QM} \le \max$$`, when: T`The power mean is $M_p = \big(\frac1n\sum_i x_i^p\big)^{1/p}$, and $p = -1, 0, 1, 2$ give the harmonic, geometric, arithmetic and quadratic means. For $1$ and $4$ they're $1.6$, $2$, $2.5$ and about $2.92$. They increase with $p$ and coincide when the numbers are equal.` },
+      { name: "Jensen and power means", tex: T`$$f(\E[X]) \le \E[f(X)] \text{ for convex } f, \qquad \min \le \text{HM} \le \text{GM} \le \text{AM} \le \text{QM} \le \max$$`, when: T`The power mean is $M_p = \big(\frac1n\sum_i x_i^p\big)^{1/p}$, and $p = -1, 0, 1, 2$ give the harmonic, geometric, arithmetic and quadratic means, written HM, GM, AM and QM. For $1$ and $4$ they're $1.6$, $2$, $2.5$ and about $2.92$. They increase with $p$ and coincide when the numbers are equal.` },
       { name: "Triangle inequality", tex: T`$$\big|d(x, y) - d(y, z)\big| \le d(x, z) \le d(x, y) + d(y, z)$$`, when: T`For any metric $d$, such as Euclidean distance. Squared distances are not a metric. The best you get is $\|x - z\|^2 \le 2\|x - y\|^2 + 2\|y - z\|^2$.` },
     ],
     sections: [

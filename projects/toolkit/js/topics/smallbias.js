@@ -1,7 +1,7 @@
-import { popcount } from "../num.js?v=798b15297dfd";
-import { fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { popcount } from "../num.js?v=e758dfa0b900";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -217,12 +217,12 @@ export default {
           prompt: () => T`Are the bits $x_T$ $3$-wise independent?`,
           answer: {
             type: "choice",
-            options: () => [T`No, $x_T \oplus x_{T'} \oplus x_{T \triangle T'} = 0$ for any $T \ne T'$`, "Yes, every triple is uniform", "Only when m is large enough", "Yes, but not 4-wise"],
+            options: () => [T`No, $x_T \oplus x_{T'} \oplus x_{T \triangle T'} = 0$ for any $T \ne T'$`, "Yes, every triple is uniform", T`Only when $m$ is large enough`, "Yes, but not 4-wise"],
             correct: () => 0,
-            why: [null, T`The triple $x_T, x_{T'}, x_{T \triangle T'}$ always has even parity.`, "The relation holds for every m.", T`It already fails for triples like $x_{\{1\}}, x_{\{2\}}, x_{\{1,2\}}$.`],
+            why: [null, T`The triple $x_T, x_{T'}, x_{T \triangle T'}$ always has even parity.`, T`The relation holds for every $m$.`, T`It already fails for triples like $x_{\{1\}}, x_{\{2\}}, x_{\{1,2\}}$.`],
           },
           hints: [T`Take $T = \{1\}$, $T' = \{2\}$ and look at $x_{\{1,2\}}$.`],
-          solution: () => T`No. $x_{\{1\}} \oplus x_{\{2\}} = s_1 \oplus s_2 = x_{\{1,2\}}$, so that triple always has even parity, a test with bias $1$. For $k$-wise independence you need more seed, about $\tfrac k2\log_2 n$ bits for $n$ outputs, from BCH codes or random polynomials.`,
+          solution: () => T`No. $x_{\{1\}} \oplus x_{\{2\}} = s_1 \oplus s_2 = x_{\{1,2\}}$, so that triple always has even parity, a test with bias $1$. For $k$-wise independence you need more seed. A random polynomial of degree $k - 1$ uses about $k\log_2 n$ bits for $n$ outputs, and the duals of BCH codes (Bose, Chaudhuri and Hocquenghem) get it down to about $\tfrac k2\log_2 n$.`,
           takeaway: "Linear constructions satisfy linear relations, which caps their independence.",
         },
         {
@@ -258,7 +258,7 @@ export default {
           title: "How long is the seed?",
           teaser: "Indexing into the sample.",
           level: 1,
-          prompt: (p) => T`To sample from this sample space you pick one of its $m \approx ${fmt(2 * (p.n + 1) * Math.LN2 * p.inv ** 2, 3)}$ points uniformly. How many random bits does that take, rounded up?`,
+          prompt: (p) => T`To sample from this sample space you pick one of its $m \approx ${fmt(2 * (p.n + 1) * Math.LN2 * p.inv ** 2, 3).replace(/,/g, "{,}")}$ points uniformly. How many random bits does that take, rounded up?`,
           answer: { type: "number", int: true, value: (p) => Math.ceil(Math.log2(2 * (p.n + 1) * Math.LN2 * p.inv ** 2)) },
           hints: [T`$\lceil\log_2 m\rceil$ bits index $m$ points. Use $2^{10} \approx 1000$.`],
           solution: (p) => T`$\log_2 ${fmt(2 * (p.n + 1) * Math.LN2 * p.inv ** 2, 3)} \approx ${fmt(Math.log2(2 * (p.n + 1) * Math.LN2 * p.inv ** 2), 3)}$, so $${Math.ceil(Math.log2(2 * (p.n + 1) * Math.LN2 * p.inv ** 2))}$ bits, instead of the $${p.n}$ a uniform point needs. In general it is $\log_2 n + 2\log_2(1/\eps) + O(1)$.`,
@@ -281,13 +281,13 @@ export default {
         {
           id: "vazirani-local",
           title: "Looking at a few bits",
-          teaser: "Small bias gives almost k-wise independence.",
+          teaser: T`Small bias gives almost $k$-wise independence.`,
           level: 2,
           prompt: () => T`A distribution on $1000$ bits is $\tfrac1{64}$-biased. Look at any $6$ of the bits. Their joint distribution is also $\tfrac1{64}$-biased. What does the XOR lemma say about its distance from uniform on $\{0,1\}^6$?`,
           answer: { type: "number", value: () => 1 / 16, traps: [{ value: () => 0.5 * 2 ** 500 / 64, say: "Apply the lemma to the 6 bits, not to all 1000." }] },
           hints: [T`Every test on the $6$ bits is also a test on the $1000$ bits.`, T`Use $n = 6$ in the lemma.`],
           solution: () => T`Tests on the $6$ chosen bits are tests on the full distribution, so they have bias at most $\tfrac1{64}$. The lemma with $n = 6$ gives $\tfrac12\cdot 2^3\cdot\tfrac1{64} = \tfrac1{16}$. So an $\eps$-biased distribution is almost $k$-wise independent, with error $\tfrac12 2^{k/2}\eps$.`,
-          takeaway: "Small bias on n bits gives almost k-wise independence on every k of them.",
+          takeaway: T`Small bias on $n$ bits gives almost $k$-wise independence on every $k$ of them.`,
         },
       ],
     },
@@ -305,7 +305,7 @@ export default {
       },
       hints: [T`Expand the fourth power. How many distinct bits appear in each term?`],
       solution: () => T`Each term of $\big(\sum x_i\big)^4$ is a product of at most $4$ distinct bits, and its expectation only depends on the joint distribution of those $4$. So the fourth moment is $3n^2 - 2n$, just as for independent bits, and the fourth-moment tail bound $\Pr\big[|\sum x_i| \ge t\big] \le \frac{3n^2}{t^4}$ holds. That's why $4$-wise independent hash functions are enough for many streaming estimates.`,
-      takeaway: "k-wise independence preserves every moment up to the k-th.",
+      takeaway: T`$k$-wise independence preserves every moment up to the $k$-th.`,
       followups: [
         {
           id: "kwise-seed",

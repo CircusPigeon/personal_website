@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -44,7 +44,7 @@ export default {
       { name: "Telescoping", tex: T`$$\sum_{k=1}^{n} (a_{k+1} - a_k) = a_{n+1} - a_1, \qquad \prod_{k=1}^{n}\frac{a_{k+1}}{a_k} = \frac{a_{n+1}}{a_1}$$` },
       { name: "Geometric series", tex: T`$$\sum_{k=0}^{n} x^k = \frac{x^{n+1} - 1}{x - 1}, \qquad \sum_{k\ge 1} kx^k = \frac{x}{(1-x)^2}\ \ (|x| < 1)$$`, when: T`So $\sum_{k \ge 1} k/2^k = 2$, and the average height of a node in a balanced binary tree is $O(1)$.` },
       { name: "Master theorem", tex: T`$$T(n) = aT(n/b) + \Theta(n^c) \implies T(n) = \begin{cases}\Theta(n^c) & c > \log_b a \\ \Theta(n^c\log n) & c = \log_b a \\ \Theta(n^{\log_b a}) & c < \log_b a\end{cases}$$`, when: "The three cases are a root-heavy, a balanced and a leaf-heavy recursion tree." },
-      { name: "Akra–Bazzi (uneven splits)", tex: T`$$T(n) = \sum_i a_iT(b_in) + g(n),\ \ \sum_i a_ib_i^p = 1 \implies T(n) = \Theta\Big(n^p\Big(1 + \int_1^n \frac{g(u)}{u^{p+1}}du\Big)\Big)$$`, when: T`For $T(n) = T(n/2) + T(n/3) + n$ the exponent $p$ is below $1$, so $T = \Theta(n)$.` },
+      { name: "Akra–Bazzi (uneven splits)", tex: T`$$T(n) = \sum_i a_iT(b_in) + g(n),\ \ \sum_i a_ib_i^p = 1 \implies T(n) = \Theta\Big(n^p\Big(1 + \int_1^n \frac{g(u)}{u^{p+1}}du\Big)\Big)$$`, when: T`Here $p$ is the solution of $\sum_i a_ib_i^p = 1$. For $T(n) = T(n/2) + T(n/3) + n$ it is below $1$, so $T = \Theta(n)$.` },
       { name: "Sum versus integral", tex: T`$$\int_1^{n+1} f(x)\,dx \le \sum_{k=1}^n f(k) \le f(1) + \int_1^n f(x)\,dx \quad (f \text{ decreasing})$$`, when: T`This gives $\ln(n+1) \le H_n \le 1 + \ln n$.` },
     ],
     sections: [
@@ -243,7 +243,7 @@ export default {
             T`So the product splits into $\prod\frac{k-1}{k+1}$ and $\prod\frac{k^2+k+1}{k^2-k+1}$, and each one telescopes.`,
           ],
           solution: () => T`$\prod\frac{k-1}{k+1}$ telescopes (with a shift of $2$) to $\frac{1\cdot 2}{n(n+1)}$, and $\prod\frac{k^2+k+1}{k^2-k+1}$ telescopes because the numerator at $k$ equals the denominator at $k+1$, giving $\frac{n^2+n+1}{3}$. The product up to $n$ is $\frac{2(n^2+n+1)}{3n(n+1)} \to \frac23$.`,
-          takeaway: "Look for a factor whose value at k matches another's at k + 1.",
+          takeaway: T`Look for a factor whose value at $k$ matches another's at $k + 1$.`,
         },
       ],
     },
@@ -303,7 +303,7 @@ export default {
           teaser: "Now allow deletions. When should it shrink?",
           level: 2,
           prompt: () => T`With deletions, the array also halves its capacity to save memory. Which rule keeps every operation $O(1)$ amortized?`,
-          answer: { type: "choice", options: () => ["Halve when the array becomes half full", "Halve when the array becomes a quarter full", "Halve when it becomes 90% full", "Never shrink"], correct: () => 1, why: [T`At exactly half full, alternating insertions and deletions force a doubling and a halving every operation, costing $\Theta(n)$ each.`, null, T`It would shrink when nearly full and immediately need to grow again.`, "That's O(1) amortized time, but it doesn't save memory, which was the point."] },
+          answer: { type: "choice", options: () => ["Halve when the array becomes half full", "Halve when the array becomes a quarter full", "Halve when it becomes 90% full", "Never shrink"], correct: () => 1, why: [T`At exactly half full, alternating insertions and deletions force a doubling and a halving every operation, costing $\Theta(n)$ each.`, null, T`It would shrink when nearly full and immediately need to grow again.`, T`That's $O(1)$ amortized time, but it doesn't save memory, which was the point.`] },
           hints: [
             T`Look for a sequence of operations that forces a resize every single time.`,
             T`After any resize you want $\Theta(n)$ cheap operations before the next one, so leave room on both sides.`,
@@ -350,7 +350,7 @@ export default {
         T`Summing over $0 \le i < \log_2 n$ gives $n$ times a harmonic sum with $\log_2 n$ terms.`,
       ],
       solution: () => T`$T(n) = n\sum_{j=1}^{\log_2 n}\frac1j = n\,H_{\log_2 n} = \Theta(n\log\log n)$. This is the gap the basic master theorem leaves open, $f(n) = n^{\log_b a}/\log n$. The extended version says $f(n) = n^{\log_b a}\log^k n$ gives $n^{\log_b a}\log^{k+1}n$ for $k > -1$, $n^{\log_b a}\log\log n$ for $k = -1$, and $n^{\log_b a}$ for $k < -1$.`,
-      takeaway: "When every level costs about the same up to a 1/(depth) factor, you get a harmonic sum and log log n.",
+      takeaway: T`When level $j$ costs $\frac{n}{\log_2 n - j}$, the levels form a harmonic sum, and the total is $\Theta(n\log\log n)$.`,
     },
   ],
 };

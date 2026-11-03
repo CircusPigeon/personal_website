@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const mod = (a, p) => ((a % p) + p) % p;
@@ -23,7 +23,7 @@ export default {
   name: "Polynomials over finite fields",
   short: "Polynomials",
   area: "algebra",
-  blurb: "Arithmetic mod a prime, why a degree-d polynomial has at most d roots, interpolation, and the Schwartz–Zippel lemma behind fingerprinting and identity testing.",
+  blurb: "Arithmetic mod a prime, why a degree-$d$ polynomial has at most $d$ roots, interpolation, and the Schwartz–Zippel lemma behind fingerprinting and identity testing.",
   seeAlso: ["codes", "linearcodes", "smallbias", "dft"],
   learn: {
     intro: T`For a prime $p$, the integers mod $p$ form a **field** $\F_p$. You can add, subtract and multiply as usual, and every nonzero element has a multiplicative inverse, so you can also divide. Over a field, polynomials behave the way they do over the reals, and one fact does most of the work.
@@ -79,7 +79,7 @@ export default {
       },
     ],
     playground: {
-      title: "Two polynomials agree in at most d places",
+      title: T`Two polynomials agree in at most $d$ places`,
       caption: T`Each dot is a point $(x, y)$ in $\F_p \times \F_p$. Blue dots are the graph of $P$ and orange dots the graph of $Q$, two different random polynomials of degree at most $d$. Where they meet, the dot is purple. They can meet at most $d$ times, because $P - Q$ is a nonzero polynomial of degree at most $d$. So a random $x$ tells them apart with probability at least $1 - d/p$.`,
       mount(el) {
         const r = makeRng();
@@ -139,7 +139,7 @@ export default {
   problems: [
     {
       id: "inverse",
-      title: "Dividing mod p",
+      title: T`Dividing mod $p$`,
       level: 1,
       gen: (r) => r.pick([{ p: 7, a: 3 }, { p: 11, a: 2 }, { p: 13, a: 5 }, { p: 7, a: 2 }, { p: 11, a: 4 }]),
       prompt: (p) => T`In $\F_{${p.p}}$, the integers mod $${p.p}$, what is the inverse of $${p.a}$? Give the number $x$ in $\{1, \dots, ${p.p - 1}\}$ with $${p.a}x \equiv 1$.`,
@@ -174,7 +174,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => evalPoly(p.c, 3, 7) },
       hints: [T`Either solve for the coefficients, or use the shortcut that the third difference of a quadratic is zero.`, T`$P(3) - 3P(2) + 3P(1) - P(0) = 0$, so $P(3) = P(0) - 3P(1) + 3P(2)$, reduced mod $7$.`],
       solution: (p) => T`$P(3) = P(0) - 3P(1) + 3P(2) = ${p.v[0]} - ${3 * p.v[1]} + ${3 * p.v[2]} = ${p.v[0] - 3 * p.v[1] + 3 * p.v[2]} \equiv ${evalPoly(p.c, 3, 7)} \pmod 7$. Solving for the coefficients gives the same answer, $P(x) = ${showPoly(p.c.map((x) => x)).replace(/x²/g, "x^2")}$. Three values determine a quadratic, so the fourth is forced.`,
-      takeaway: "d + 1 values determine a polynomial of degree at most d.",
+      takeaway: T`$d + 1$ values determine a polynomial of degree at most $d$.`,
       followups: [
         {
           id: "interp-count",
@@ -185,7 +185,7 @@ export default {
           answer: { type: "number", int: true, value: () => 7, traps: [{ value: () => 1, say: "Two points don't determine a quadratic." }] },
           hints: [T`Any value of $P(2)$ gives three points, and three points give exactly one quadratic.`],
           solution: () => T`$7$, one for each possible value of $P(2)$. Knowing two values of a quadratic tells you nothing at all about a third point. Shamir's secret sharing hides the secret $P(0)$ this way, from anyone holding too few shares.`,
-          takeaway: "d values of a degree-d polynomial leave any other value completely free.",
+          takeaway: T`$d$ values of a polynomial of degree at most $d$ leave any other value completely free.`,
         },
         {
           id: "interp-mod6",
@@ -207,10 +207,10 @@ export default {
       level: 1,
       gen: (r) => r.pick([{ d: 10, S: 1000, k: 3 }, { d: 4, S: 100, k: 5 }, { d: 20, S: 1000, k: 4 }, { d: 3, S: 30, k: 6 }]),
       prompt: (p) => T`$P$ is a nonzero polynomial in many variables with total degree $${p.d}$. You set each variable independently to a uniform element of a set $S$ with $|S| = ${comma(p.S)}$. At most what is the probability that $P$ evaluates to $0$?`,
-      answer: { type: "number", value: (p) => p.d / p.S, traps: [{ value: (p) => 1 / p.S, say: "The degree matters. A nonzero polynomial can vanish on up to d/|S| of the points." }] },
+      answer: { type: "number", value: (p) => p.d / p.S, traps: [{ value: (p) => 1 / p.S, say: "The degree matters. A nonzero polynomial can vanish on up to $d/|S|$ of the points." }] },
       hints: [T`The bound is $d/|S|$, whatever the number of variables.`],
       solution: (p) => T`$\frac{${p.d}}{${comma(p.S)}} = ${p.d / p.S}$. The number of variables doesn't appear at all, which is what makes the lemma so useful for polynomials too big to write down.`,
-      takeaway: "A nonzero polynomial of degree d vanishes at a random point with probability at most d/|S|.",
+      takeaway: T`A nonzero polynomial of degree $d$ vanishes at a random point with probability at most $d/|S|$.`,
       followups: [
         {
           id: "sz-repeat",
@@ -246,7 +246,7 @@ export default {
           answer: { type: "number", approx: true, value: (p) => 2 * p.pe * Math.log2(10) },
           hints: [(p) => T`Each element of $\F_q$ takes about $\log_2 q \approx ${p.pe} \log_2 10$ bits, and $\log_2 10 \approx 3.32$.`],
           solution: (p) => T`Two field elements of about $\log_2 10^{${p.pe}} \approx ${Math.round(p.pe * Math.log2(10))}$ bits each, so about $${Math.round(2 * p.pe * Math.log2(10))}$ bits, against $10^{${p.ne}}$ bits to send the whole file. Any deterministic protocol for equality needs $n$ bits, so randomness is exponentially cheaper here.`,
-          takeaway: "Randomized equality testing costs O(log n) bits instead of n.",
+          takeaway: T`Randomized equality testing costs $O(\log n)$ bits instead of $n$.`,
         },
       ],
     },
@@ -283,7 +283,7 @@ export default {
           answer: { type: "number", int: true, value: () => 1 },
           hints: [T`Three points determine a polynomial of degree at most $2$.`],
           solution: () => T`Exactly $1$. Interpolating through the three shares gives $P$, and then $s = P(0)$. Going from two shares to three takes the group from knowing nothing to knowing everything.`,
-          takeaway: "The k-th share takes you from no information to full information.",
+          takeaway: "The $k$-th share takes you from no information to full information.",
         },
       ],
     },
@@ -305,14 +305,14 @@ export default {
     },
     {
       id: "rootsofunity",
-      title: "Roots of unity mod p",
+      title: T`Roots of unity mod $p$`,
       level: 2,
       gen: (r) => r.pick([{ p: 13, k: 3 }, { p: 11, k: 3 }, { p: 17, k: 4 }, { p: 23, k: 6 }, { p: 19, k: 6 }]),
       prompt: (p) => T`How many $x \in \F_{${p.p}}$ satisfy $x^{${p.k}} = 1$?`,
       answer: {
         type: "number", int: true,
         value: (p) => { const g = (a, b) => (b ? g(b, a % b) : a); return g(p.k, p.p - 1); },
-        traps: [{ value: (p) => p.k, say: "A polynomial of degree k has at most k roots, but it can have fewer." }],
+        traps: [{ value: (p) => p.k, say: T`A polynomial of degree $k$ has at most $k$ roots, but it can have fewer.` }],
       },
       hints: [
         T`The nonzero elements of $\F_p$ form a cyclic group of order $p - 1$ under multiplication, generated by some $g$.`,

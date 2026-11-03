@@ -1,4 +1,4 @@
-import { controls, stats, div, animate } from "../widgets.js?v=798b15297dfd";
+import { controls, stats, div, animate } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -20,10 +20,10 @@ export default {
 
     The **hierarchy theorems** prove that more of the same resource buys more power, by diagonalizing with a clock or a space budget. They give $\cls{P} \ne \cls{EXP}$ and $\cls{L} \ne \cls{PSPACE}$. But diagonalization can't settle $\cls{P}$ versus $\cls{NP}$. An **oracle** machine can ask questions about a fixed language $A$ in one step, and there are oracles relative to which $\cls{P} = \cls{NP}$ and others relative to which they differ. Any argument that works the same way with every oracle attached is too weak.`,
     facts: [
-      { name: "Savitch", tex: T`$$\cls{NSPACE}(s) \subseteq \cls{SPACE}(s^2) \quad (s \ge \log n), \qquad \cls{NPSPACE} = \cls{PSPACE}$$`, when: "Recursively check for a path of length L by trying every midpoint and checking both halves. The recursion has depth O(s) and each frame stores O(s) bits." },
+      { name: "Savitch", tex: T`$$\cls{NSPACE}(s) \subseteq \cls{SPACE}(s^2) \quad (s \ge \log n), \qquad \cls{NPSPACE} = \cls{PSPACE}$$`, when: T`Recursively check for a path of length $L$ by trying every midpoint and checking both halves. The recursion has depth $O(s)$ and each frame stores $O(s)$ bits.` },
       { name: "Counting configurations", tex: T`$$\#\text{configs} \le |Q| \cdot n \cdot s \cdot |\Gamma|^{s} = 2^{O(s)} \implies \cls{NSPACE}(s) \subseteq \cls{TIME}\big(2^{O(s)}\big)$$`, when: T`For $s \ge \log n$, with $Q$ the set of states and $\Gamma$ the tape alphabet. The factors are the state, the input head, the work head and the work tape. With $s = O(\log n)$ this gives $\cls{NL} \subseteq \cls{P}$.` },
       { name: "Hierarchy theorems", tex: T`$$\cls{SPACE}(o(s)) \subsetneq \cls{SPACE}(s), \qquad \cls{TIME}(t) \subsetneq \cls{TIME}(t\log^2 t)$$`, when: T`For space-constructible $s$ and time-constructible $t$, meaning a machine can compute them within that much space or time. Every function you'd normally write down qualifies. So $\cls{L} \ne \cls{PSPACE}$ and $\cls{P} \ne \cls{EXP}$.` },
-      { name: "Immerman–Szelepcsényi", tex: T`$$\cls{NSPACE}(s) = \cls{coNSPACE}(s) \quad (s \ge \log n), \qquad \cls{NL} = \cls{coNL}$$`, when: "Non-reachability has short certificates that a log-space machine can check, by counting the vertices reachable in i steps for each i." },
+      { name: "Immerman–Szelepcsényi", tex: T`$$\cls{NSPACE}(s) = \cls{coNSPACE}(s) \quad (s \ge \log n), \qquad \cls{NL} = \cls{coNL}$$`, when: "Non-reachability has short certificates that a log-space machine can check, by counting the vertices reachable in $i$ steps for each $i$." },
       { name: "Baker–Gill–Solovay", tex: T`$$\exists A:\ \cls{P}^A = \cls{NP}^A, \qquad \exists B:\ \cls{P}^B \ne \cls{NP}^B$$`, when: "Any proof that relativizes, meaning it still works with an oracle attached, can't resolve P versus NP." },
     ],
     sections: [
@@ -44,7 +44,7 @@ export default {
         title: "Worked example, counting configurations",
         body: T`A machine has $8$ states and uses $16$ cells of a binary tape (ignore the input). A configuration is a state, a head position and the tape contents, so there are at most
         $$8 \cdot 16 \cdot 2^{16} = 2^3 \cdot 2^4 \cdot 2^{16} = 2^{23} \approx 8.4 \text{ million}$$
-        configurations. A deterministic machine that runs longer than that must repeat a configuration, and from then on it repeats forever. So if it hasn't halted after $2^{23}$ steps it never will. Note that $\log_2$ of the count is $23$, linear in the $16$ tape cells, which is the $2^{O(s)}$ in the facts.`,
+        configurations. A deterministic machine that runs longer than that must repeat a configuration, and from then on it repeats forever. So if it hasn't halted after $2^{23}$ steps it never will. The $\log_2$ of the count is $23$, linear in the $16$ tape cells, which is the $2^{O(s)}$ in the facts.`,
       },
       {
         title: "Oracles and relativization",
@@ -285,9 +285,9 @@ export default {
           prompt: () => T`A nondeterministic machine knows that exactly $c$ vertices are reachable from $s$. It guesses $c$ distinct vertices and verifies a path to each. None of them is $t$. Why does this prove $t$ is unreachable?`,
           answer: {
             type: "choice",
-            options: () => [T`Exactly $c$ vertices are reachable, and it found all $c$ of them`, T`It checked every path to $t$`, T`$t$ has no incoming edges`, "It doesn't, a different guess might reach t"],
+            options: () => [T`Exactly $c$ vertices are reachable, and it found all $c$ of them`, T`It checked every path to $t$`, T`$t$ has no incoming edges`, T`It doesn't, a different guess might reach $t$`],
             correct: () => 0,
-            why: [null, "There can be exponentially many paths, and it never looks at paths to t.", "That isn't assumed.", T`The $c$ verified vertices are all the reachable ones, so there is no room for $t$.`],
+            why: [null, "There can be exponentially many paths, and it never looks at paths to $t$.", "That isn't assumed.", T`The $c$ verified vertices are all the reachable ones, so there is no room for $t$.`],
           },
           hints: [T`If $t$ were reachable, how many reachable vertices would there be, counting the ones it found?`],
           solution: () => T`The $c$ vertices it verified are reachable and distinct, and exactly $c$ vertices are reachable, so those are all of them. If $t$ were reachable it would be one more, contradiction. The hard part of the proof is computing $c$ itself in log space, which is done one step count at a time.`,
@@ -305,7 +305,7 @@ export default {
         type: "choice",
         options: () => [T`$O(n + |\varphi|)$, since the two branches reuse the same space`, T`$O(2^n)$, one cell per assignment`, T`$O(n^2)$, as in Savitch`, T`$O(|\varphi|)$, independent of $n$`],
         correct: () => 0,
-        why: [null, "The branches run one after the other, and the first one's space is freed.", "Each level only remembers one bit of its own, plus the current assignment.", "It needs to remember the current partial assignment, which is n bits."],
+        why: [null, "The branches run one after the other, and the first one's space is freed.", "Each level only remembers one bit of its own, plus the current assignment.", "It needs to remember the current partial assignment, which is $n$ bits."],
       },
       hints: [T`At any moment the recursion is at some depth $i$. What does it need to remember?`],
       solution: () => T`The recursion has depth $n$, and each level only remembers which value it's trying and whether the first branch succeeded, so the stack is $O(n)$, plus space to evaluate $\varphi$. The time is $2^n$, but the space is polynomial, so TQBF $\in \cls{PSPACE}$. It is also $\cls{PSPACE}$-complete, by a Savitch-style construction that uses quantifiers to express "there is a midpoint such that for both halves...".`,
@@ -383,7 +383,7 @@ export default {
       id: "padding",
       title: "Padding a collapse upward",
       level: 2,
-      prompt: () => T`Suppose $\cls{NTIME}(n) \subseteq \cls{DTIME}(n^2)$. Padding inputs of length $n$ to length $n^3$ then shows $\cls{NTIME}(n^3) \subseteq \cls{DTIME}(n^k)$. What is $k$?`,
+      prompt: () => T`Suppose $\cls{NTIME}(n) \subseteq \cls{TIME}(n^2)$. Padding inputs of length $n$ to length $n^3$ then shows $\cls{NTIME}(n^3) \subseteq \cls{TIME}(n^k)$. What is $k$?`,
       answer: {
         type: "number", int: true,
         value: () => 6,
@@ -391,9 +391,9 @@ export default {
       },
       hints: [
         T`For $L \in \cls{NTIME}(n^3)$, let $L' = \{x\#1^{|x|^3} : x \in L\}$. On inputs of length $m \approx n^3$, $L'$ is in $\cls{NTIME}(m)$.`,
-        T`So $L' \in \cls{DTIME}(m^2)$, and to decide $x$ you pad it and run that algorithm.`,
+        T`So $L' \in \cls{TIME}(m^2)$, and to decide $x$ you pad it and run that algorithm.`,
       ],
-      solution: () => T`$L'$ is in $\cls{NTIME}(m)$, hence in $\cls{DTIME}(m^2)$, and deciding $x \in L$ by padding takes time $(n^3)^2 = n^6$, so $k = 6$. Padding pushes collapses upward. If two classes coincide at a small resource bound they coincide at larger ones, which is why $\cls P = \cls{NP}$ would give $\cls{EXP} = \cls{NEXP}$. It can't push collapses downward.`,
+      solution: () => T`$L'$ is in $\cls{NTIME}(m)$, hence in $\cls{TIME}(m^2)$, and deciding $x \in L$ by padding takes time $(n^3)^2 = n^6$, so $k = 6$. Padding pushes collapses upward. If two classes coincide at a small resource bound they coincide at larger ones, which is why $\cls P = \cls{NP}$ would give $\cls{EXP} = \cls{NEXP}$. It can't push collapses downward.`,
       takeaway: "Padding transfers inclusions upward, e.g. P = NP implies EXP = NEXP.",
     },
     {

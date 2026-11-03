@@ -1,8 +1,8 @@
-import { harmonic, choose, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { harmonic, choose, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -193,7 +193,7 @@ export default {
         for (let t = 0; t < 4000; t++) s += permStats(randomPerm(Math.min(p.n, 60), r)).fixed;
         return { value: s / 4000, abs: 0.06 };
       },
-      takeaway: "A random permutation has exactly 1 fixed point on average, for every n.",
+      takeaway: T`A random permutation has exactly $1$ fixed point on average, for every $n$.`,
       followups: [
         {
           id: "hats-var",

@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -19,11 +19,11 @@ export default {
 
     The equivalent form is about approximation. There is a constant $\eps > 0$ such that it is $\cls{NP}$-hard to tell a satisfiable $3$CNF from one where every assignment violates at least an $\eps$ fraction of the clauses. That **gap** is the starting point for showing that many optimization problems can't be approximated better than some ratio unless $\cls{P} = \cls{NP}$.`,
     facts: [
-      { name: "The PCP theorem", tex: T`$$\cls{NP} = \cls{PCP}\big(O(\log n),\, O(1)\big)$$`, when: "Logarithmically many random bits pick a constant number of proof positions. Completeness 1, soundness 1/2. Completeness is the acceptance probability of a true claim with the right proof, and soundness is the most that any proof of a false claim can get." },
+      { name: "The PCP theorem", tex: T`$$\cls{NP} = \cls{PCP}\big(O(\log n),\, O(1)\big)$$`, when: T`Logarithmically many random bits pick a constant number of proof positions. The completeness is $1$ and the soundness $\tfrac12$. Completeness is the acceptance probability of a true claim with the right proof, and soundness is the most that any proof of a false claim can get.` },
       { name: "Gap form", tex: T`$$\text{GAP-3SAT}_{1,\,1-\eps}\ \text{is } \cls{NP}\text{-hard}$$`, when: T`Distinguishing satisfiable formulas from those where every assignment fails an $\eps$ fraction of clauses is $\cls{NP}$-hard. The subscripts say that yes-instances are fully satisfiable and no-instances at most a $1 - \eps$ fraction satisfiable. So MAX-3SAT has no PTAS, an algorithm getting within $1 + \eps$ of the optimum for every fixed $\eps$, unless $\cls{P} = \cls{NP}$.` },
-      { name: "Random assignments", tex: T`$$\E\big[\#\text{satisfied clauses}\big] = \tfrac78 m$$`, when: "For m clauses with exactly 3 distinct literals each. Each clause fails only when all three literals are false, with probability 1/8." },
-      { name: "Håstad's optimal bounds", tex: T`$$\text{MAX-3SAT} \text{ beyond } \tfrac78 + \eps, \qquad \text{MAX-3LIN} \text{ beyond } \tfrac12 + \eps \quad \text{are } \cls{NP}\text{-hard}$$`, when: "MAX-3LIN is a system of linear equations mod 2 with three variables in each. A random assignment already achieves 7/8 and 1/2, so these trivial algorithms are the best possible." },
-      { name: "Repetition", tex: T`$$\Pr\big[\text{accept a false claim in } k \text{ independent runs}\big] \le s^k$$`, when: "For a verifier with soundness s. The random bits and queries grow by a factor of k, and k = O(1) keeps both in range." },
+      { name: "Random assignments", tex: T`$$\E\big[\#\text{satisfied clauses}\big] = \tfrac78 m$$`, when: T`For $m$ clauses with exactly $3$ distinct literals each. Each clause fails only when all three literals are false, with probability $\tfrac18$.` },
+      { name: "Håstad's optimal bounds", tex: T`$$\text{MAX-3SAT} \text{ beyond } \tfrac78 + \eps, \qquad \text{MAX-3LIN} \text{ beyond } \tfrac12 + \eps \quad \text{are } \cls{NP}\text{-hard}$$`, when: T`MAX-3LIN is a system of linear equations mod $2$ with three variables in each. A random assignment already achieves $\tfrac78$ and $\tfrac12$, so these trivial algorithms are the best possible.` },
+      { name: "Repetition", tex: T`$$\Pr\big[\text{accept a false claim in } k \text{ independent runs}\big] \le s^k$$`, when: T`For a verifier with soundness $s$. The random bits and queries grow by a factor of $k$, and $k = O(1)$ keeps both in range.` },
     ],
     sections: [
       {
@@ -178,7 +178,7 @@ export default {
       prompt: (p) => T`A verifier accepts a false claim with probability at most $\tfrac1{${p.s}}$, whatever the proof. You run it $k$ times with independent coins and accept only if every run accepts. What is the smallest $k$ that brings the chance of accepting a false claim below $\tfrac1{${p.target.toLocaleString("en-US").replace(/,/g, "{,}")}}$?`,
       answer: {
         type: "number", int: true, value: (p) => p.k,
-        traps: [{ value: (p) => p.target / p.s, say: "The error shrinks by a factor of the base with each run, so k is a logarithm." }],
+        traps: [{ value: (p) => p.target / p.s, say: "The error shrinks by a factor of the base with each run, so $k$ is a logarithm." }],
       },
       hints: [(p) => T`After $k$ runs the chance is at most $${p.s}^{-k}$.`, T`$2^{10} = 1024$.`],
       solution: (p) => T`After $k$ runs a false claim survives with probability at most $${p.s}^{-k}$. You need $${p.s}^k > ${p.target.toLocaleString("en-US").replace(/,/g, "{,}")}$, and the smallest such $k$ is $${p.k}$, since $${p.s}^{${p.k}} = ${(p.s ** p.k).toLocaleString("en-US").replace(/,/g, "{,}")}$ while $${p.s}^{${p.k - 1}} = ${(p.s ** (p.k - 1)).toLocaleString("en-US").replace(/,/g, "{,}")}$ is too small. The number of queries grows by the same factor $${p.k}$, still a constant.`,
@@ -210,7 +210,7 @@ export default {
       },
       hints: [(p) => T`There are $2^{${p.c}\log_2 n} = n^{${p.c}}$ random strings.`],
       solution: (p) => T`There are $2^{${p.c}\log_2 n} = n^{${p.c}} = 10^{${p.c * Math.log10(p.n)}}$ random strings, each reading $3$ positions, so at most $3 \cdot 10^{${p.c * Math.log10(p.n)}}$ positions matter. The rest of the proof is never read and can be dropped, so the proof only needs length $3n^{${p.c}}$, a polynomial.`,
-      takeaway: "O(log n) random bits means only polynomially many proof positions are ever read.",
+      takeaway: T`$O(\log n)$ random bits means only polynomially many proof positions are ever read.`,
     },
 
     {
@@ -270,14 +270,14 @@ export default {
       },
       hints: [T`After $r$ rounds the violated fraction is $\frac{2^r}{m} = 2^{r - 20}$.`],
       solution: () => T`$2^{r - 20} = \tfrac12$ at $r = 19$. In general it takes $O(\log m)$ rounds, and since each multiplies the size by a constant $C$, the final instance has size $C^{O(\log m)}\cdot m = m^{O(1)}$. That is the PCP theorem in combinatorial form. Satisfiable instances stay satisfiable, and unsatisfiable ones end up violating a constant fraction of constraints.`,
-      takeaway: "Constant-factor gap amplification for O(log m) rounds costs only a polynomial blowup.",
+      takeaway: T`Constant-factor gap amplification for $O(\log m)$ rounds costs only a polynomial blowup.`,
     },
     {
       id: "pcpgap",
       title: "From a PCP to a gap for MAX-3SAT",
       level: 2,
       gen: (r) => r.pick([{ s: 0.5, st: T`\tfrac12` }, { s: 0.25, st: T`\tfrac14` }]),
-      prompt: (p) => T`A PCP verifier for an NP language uses $r$ random bits, and for each random string it reads $3$ bits of the proof and accepts or rejects by some fixed rule. A false claim is accepted with probability at most $${p.st}$, whatever the proof. Write each random string's rule as a 3CNF formula on the proof bits, with at most $8$ clauses. If the claim is false, every assignment to the proof bits must violate at least what fraction of all the clauses?`,
+      prompt: (p) => T`A PCP verifier for an $\cls{NP}$ language uses $r$ random bits, and for each random string it reads $3$ bits of the proof and accepts or rejects by some fixed rule. A false claim is accepted with probability at most $${p.st}$, whatever the proof. Write each random string's rule as a $3$CNF formula on the proof bits, with at most $8$ clauses. If the claim is false, every assignment to the proof bits must violate at least what fraction of all the clauses?`,
       answer: {
         type: "number",
         value: (p) => (1 - p.s) / 8,

@@ -1,6 +1,6 @@
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
-import { fmtTex as N } from "../format.js?v=798b15297dfd";
-import { rng } from "../num.js?v=798b15297dfd";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
+import { fmtTex as N } from "../format.js?v=e758dfa0b900";
+import { rng } from "../num.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -225,10 +225,10 @@ export default {
       id: "enet",
       title: "Does the sample depend on the data size?",
       level: 2,
-      prompt: () => T`You have a huge set of points in the plane, and you want a random sample that contains a point from every disk holding at least $1\%$ of the points. How does the required sample size depend on the number of points?`,
+      prompt: () => T`You have a huge set of points in the plane, and you want a random sample that contains a point from every disk holding at least $1\%$ of the points. How does the required sample size depend on the number $n$ of points?`,
       answer: {
         type: "choice",
-        options: () => ["It doesn't. It depends only on the VC dimension and the 1%", "It grows like log n", "It grows like the square root of n", "It's a fixed fraction of n"],
+        options: () => ["It doesn't. It depends only on the VC dimension and the 1%", T`It grows like $\log n$`, T`It grows like $\sqrt n$`, T`It's a fixed fraction of $n$`],
         correct: () => 0,
         why: [null, T`A union bound over all $n$ points would suggest this, but the double-sampling proof removes $n$ entirely.`, "This would be far too many. An epsilon-net of constant size exists.", "Even a fraction as small as 1% of the points is far more than needed for a large data set."],
       },
@@ -258,7 +258,7 @@ export default {
         {
           id: "netcountbig",
           title: "A million times more points",
-          teaser: "How does the bound grow with n?",
+          teaser: T`How does the bound grow with the number of points?`,
           level: 2,
           prompt: () => T`Now there are $10^{12}$ points instead of $10^6$, with everything else the same. How many sample points does the same union bound ask for?`,
           answer: { type: "number", approx: true, value: () => Math.log(sauer(1e12, 3) / 0.01) / 0.01 },

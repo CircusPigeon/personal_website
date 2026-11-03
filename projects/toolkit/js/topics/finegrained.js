@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 // dimension at which N random vectors per side (each coordinate 1 with probability 1/2) expect one orthogonal pair
@@ -11,12 +11,12 @@ export default {
   name: "Fine-grained complexity",
   short: "Fine-grained",
   area: "lower",
-  blurb: "Conditional lower bounds for problems already in P, built on the orthogonal vectors hypothesis. Why edit distance and LCS are quadratic, how reductions keep track of exponents, and what the 2026 algorithms for 3SUM and APSP changed.",
+  blurb: "Conditional lower bounds for problems already in P, built on the orthogonal vectors hypothesis. Why edit distance and longest common subsequence are quadratic, how reductions keep track of exponents, and what the 2026 algorithms for 3SUM and APSP changed.",
   seeAlso: ["npc", "commcx", "growth"],
   learn: {
     intro: T`NP-hardness separates polynomial from exponential, but says nothing about whether a quadratic algorithm can be made linear. **Fine-grained complexity** asks for exact exponents. Since unconditional lower bounds above $n\log n$ are out of reach for natural problems, it works like NP-completeness, from a believed hypothesis and reductions that keep track of the exponent.
 
-    The hypothesis behind most quadratic lower bounds is **orthogonal vectors** (OV). Given $N$ vectors $a_i$ and $N$ vectors $b_j$ in $\{0,1\}^d$, is some pair orthogonal, $\langle a_i, b_j\rangle = 0$? Brute force takes $N^2d$ time, and the OV hypothesis says that once $d = c\log N$ for a large enough constant $c$, no algorithm runs in $N^{2-\eps}$ time. OV reduces to edit distance, longest common subsequence, Fréchet distance, dynamic time warping and many other problems, so their classic quadratic algorithms are optimal up to $n^{o(1)}$ factors unless OV fails.
+    The hypothesis behind most quadratic lower bounds is **orthogonal vectors** (OV). Given $N$ vectors $a_i$ and $N$ vectors $b_j$ in $\{0,1\}^d$, is some pair orthogonal, $\langle a_i, b_j\rangle = 0$? Brute force takes $N^2d$ time, and the OV hypothesis says that once $d = c\log N$ for a large enough constant $c$, no algorithm runs in $N^{2-\eps}$ time. OV reduces to edit distance, longest common subsequence (LCS), Fréchet distance, dynamic time warping (DTW) and many other problems, so their classic quadratic algorithms are optimal up to $n^{o(1)}$ factors unless OV fails.
 
     Hypotheses can fall. For a decade the field also leaned on the exponential time hypothesis (ETH), that $3$-SAT on $n$ variables needs $2^{\delta n}$ time for some $\delta > 0$. Its strong version (SETH) says that for every $\eps > 0$ some $k$ makes $k$-SAT need $2^{(1 - \eps)n}$ time, and it implies OV. The field also used the **3SUM** and **APSP** hypotheses, that $3$SUM needs $n^{2-o(1)}$ time and all-pairs shortest paths needs $n^{3-o(1)}$. In October 2026 all four were reported broken. Alman and Vassilevska Williams gave a $3$SUM algorithm running in about $n^{1.9992}$ time and APSP in about $n^{2.9995}$, with the core algorithm found by Claude, and OpenAI announced a refutation of the exponential time hypothesis, which SETH implies, with a proof checked in Lean. Both are new and still being checked by experts. OV doesn't depend on either result, so the lower bounds that go through OV still stand.`,
     facts: [
@@ -98,7 +98,7 @@ export default {
     ],
     refs: [
       { title: "On Some Fine-Grained Questions in Algorithms and Complexity", by: "Virginia Vassilevska Williams", year: 2018, url: "https://people.csail.mit.edu/virgi/eccentri.pdf", note: T`A survey of the hypotheses and the reductions between them, written before the 2026 algorithms.` },
-      { title: "Edit Distance Cannot Be Computed in Strongly Subquadratic Time (Unless SETH Is False)", by: "Arturs Backurs and Piotr Indyk", year: 2015, note: T`The original gadget reduction for edit distance, at STOC 2015.` },
+      { title: "Edit Distance Cannot Be Computed in Strongly Subquadratic Time (Unless SETH Is False)", by: "Arturs Backurs and Piotr Indyk", year: 2015, note: T`The original gadget reduction for edit distance.` },
     ],
   },
 
@@ -182,7 +182,7 @@ export default {
       answer: { type: "number", int: true, value: (p) => Math.floor(0.75 * p.lg), traps: [{ value: (p) => Math.floor(1.5 * p.lg), say: T`Count distinct pairs. Each side has at most $2^d$ distinct vectors, so there are up to $4^d$ pairs, not $2^d$.` }] },
       hints: [T`In $d$ dimensions there are only $2^d$ distinct $0/1$ vectors, so each side has at most $2^d$ after removing duplicates.`, (p) => T`So at most $4^d$ pairs remain. You need $4^d \le N^{1.5} = 2^{${1.5 * p.lg}}$.`],
       solution: (p) => T`$4^d = 2^{2d} \le 2^{${1.5 * p.lg}}$ means $d \le ${0.75 * p.lg}$, so the largest is $d = ${Math.floor(0.75 * p.lg)}$. With a subset-sum table over all $2^d$ masks you can do even better, $O(N d + 2^dd)$ time, which is near-linear when $d \le \log_2 N$. That's why the hypothesis needs $d = c\log N$ with $c$ large. The best known algorithms then run in $N^{2 - 1/O(\log c)}$, slowly approaching quadratic as $c$ grows.`,
-      takeaway: "OV is easy when d is below about log N, so its hardness lives at d = c log N.",
+      takeaway: T`OV is easy when $d$ is below about $\log N$, so its hardness lives at $d = c\log N$.`,
     },
     {
       id: "diameter",

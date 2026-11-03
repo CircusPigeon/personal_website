@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
-import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
+import { H as HAD, PAULI as P, mat, abs2, hermEig, outer, madd, ket, basisState, gate1, controlled, probBit } from "../qmath.js?v=e758dfa0b900";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -35,18 +35,18 @@ export default {
   name: "Qubits, measurement & no-cloning",
   short: "Qubits & measurement",
   area: "quantum",
-  blurb: "The postulates of quantum mechanics, the Born rule and POVMs, measuring part of an entangled state, no-cloning, deferred measurement, and what they buy, from teleportation and BB84 to quantum money and the CHSH game.",
+  blurb: "The postulates of quantum mechanics, the Born rule and general measurements, measuring part of an entangled state, no-cloning, deferred measurement, and what they buy, from teleportation and BB84 to quantum money and the CHSH game.",
   seeAlso: ["hilbert", "qstates", "qalgorithms"],
   learn: {
     intro: T`Quantum mechanics rests on four postulates. A **state** is a unit vector $\ket\psi$ in a Hilbert space, up to a global phase. A closed system **evolves** by a unitary, $\ket\psi \mapsto U\ket\psi$. Systems **combine** by the tensor product, so $n$ qubits live in $\C^{2^n}$. And a **measurement** with outcomes $i$ is a set of projectors $P_i$ summing to $I$, where a projector is a Hermitian $P$ with $P^2 = P$, like $\ket0\bra0$. Outcome $i$ has probability $\bra\psi P_i\ket\psi$ and leaves the state $P_i\ket\psi$, renormalized. For a basis this is the **Born rule**, $\Pr[i] = |\braket{b_i|\psi}|^2$.
 
     Measurement is the strange postulate. It is random, it changes the state, and it only ever returns classical outcomes. A state that is certain in the standard basis is a fair coin in the Hadamard basis $\ket\pm = \tfrac{1}{\sqrt2}(\ket0 \pm \ket1)$, and measuring it there destroys the original value. With linearity, this gives the **no-cloning theorem**, which says no process copies an unknown state.
 
-    These limitations are the source of quantum cryptography. BB84 key distribution and Wiesner's quantum money are secure because an eavesdropper or counterfeiter can't look without disturbing. Entanglement adds correlations that no classical system can produce, measured by the CHSH game. And two bookkeeping rules make circuits easy to reason about. Measuring part of a state works like conditioning a joint distribution, and by the **deferred measurement principle**, every measurement can be moved to the end of the circuit.`,
+    These limitations are the source of quantum cryptography. Bennett and Brassard's BB84 key distribution and Wiesner's quantum money are secure because an eavesdropper or counterfeiter can't look without disturbing. Entanglement adds correlations that no classical system can produce, measured by the CHSH game of Clauser, Horne, Shimony and Holt. And two bookkeeping rules make circuits easy to reason about. Measuring part of a state works like conditioning a joint distribution, and by the **deferred measurement principle**, every measurement can be moved to the end of the circuit.`,
     facts: [
       { name: "The postulates", tex: T`$$\braket{\psi|\psi} = 1, \qquad \ket\psi \mapsto U\ket\psi, \qquad \mathcal H_{AB} = \mathcal H_A\otimes\mathcal H_B$$`, when: "States are unit vectors up to global phase, closed systems evolve by unitaries, and systems combine by tensor product. Measurement is the fourth postulate." },
       { name: "Projective measurement", tex: T`$$\Pr[i] = \bra\psi P_i\ket\psi, \qquad \ket\psi \mapsto \frac{P_i\ket\psi}{\sqrt{\Pr[i]}}, \qquad \textstyle\sum_iP_i = I$$`, when: T`For a basis, $P_i = \ket{b_i}\bra{b_i}$. Measuring a Hermitian $A = \sum_\lambda\lambda P_\lambda$ returns an eigenvalue, with mean $\bra\psi A\ket\psi$.` },
-      { name: "POVMs", tex: T`$$E_i \succeq 0, \qquad \textstyle\sum_iE_i = I, \qquad \Pr[i] = \bra\psi E_i\ket\psi$$`, when: "The most general measurement, when only the outcome matters. Every POVM is a projective measurement on the system together with an extra qubit or two (Naimark)." },
+      { name: "POVMs", tex: T`$$E_i \succeq 0, \qquad \textstyle\sum_iE_i = I, \qquad \Pr[i] = \bra\psi E_i\ket\psi$$`, when: "A positive operator-valued measure, or POVM, is the most general measurement when only the outcome matters. Every POVM is a projective measurement on the system together with an extra qubit or two (Naimark)." },
       { name: "Measuring part of a state", tex: T`$$\Pr[\text{first} = a] = \sum_b|\alpha_{ab}|^2, \qquad \ket\psi \mapsto \frac{\sum_b\alpha_{ab}\ket{ab}}{\sqrt{\Pr[\text{first} = a]}}$$`, when: "Keep the terms that agree with the outcome and renormalize, exactly like conditioning a joint distribution." },
       { name: "No-cloning", tex: T`$$\text{no } U \text{ has } U\big(\ket\psi\otimes\ket0\big) = \ket\psi\otimes\ket\psi \text{ for every } \ket\psi$$`, when: T`Unitaries preserve inner products, so two clonable states have $\braket{\psi|\phi} = \braket{\psi|\phi}^2$, which forces them to be equal or orthogonal.` },
       { name: "Deferred measurement", tex: T`$$\text{measure, then classically control } U \ =\ \text{quantum-controlled } U, \text{ then measure}$$`, when: "So every measurement can be moved to the end of a circuit. A qubit that is never used again can be treated as if it had been measured." },
@@ -139,7 +139,7 @@ export default {
     uses: [
       T`<b>Quantum key distribution.</b> BB84 sends random qubits in random bases, and an eavesdropper's measurements leave errors that Alice and Bob detect by comparing a sample.`,
       T`<b>Quantum money and copy protection.</b> Wiesner's scheme, and the no-cloning arguments behind unclonable cryptography.`,
-      T`<b>Nonlocal games.</b> CHSH certifies randomness and tests untrusted devices, and the MIP* = RE theorem is about games with entangled players.`,
+      T`<b>Nonlocal games.</b> CHSH certifies randomness and tests untrusted devices, and the theorem $\cls{MIP}^* = \cls{RE}$ says that interactive proofs with entangled provers can verify that a program halts.`,
       T`<b>Teleportation and superdense coding.</b> A Bell pair plus two classical bits moves a qubit, and a Bell pair plus one qubit carries two classical bits.`,
     ],
     refs: [
@@ -357,7 +357,7 @@ export default {
         value: () => 0.75,
         traps: [
           { value: () => 1, say: "Write down all four winning conditions and add them mod 2." },
-          { value: () => 0.5, say: "Always answering 0 already wins whenever x ∧ y = 0." },
+          { value: () => 0.5, say: T`Always answering 0 already wins whenever $x \wedge y = 0$.` },
         ],
       },
       hints: [
@@ -383,7 +383,7 @@ export default {
           teaser: "Beat three quarters.",
           level: 2,
           prompt: () => T`Now Alice and Bob share $\tfrac{1}{\sqrt2}(\ket{00} + \ket{11})$. When Alice measures in the real basis at angle $\alpha$ and Bob at angle $\beta$, their outcomes agree with probability $\cos^2(\alpha - \beta)$. Alice uses $\alpha = 0°$ for $x = 0$ and $45°$ for $x = 1$, and Bob uses $\beta = 22.5°$ for $y = 0$ and $-22.5°$ for $y = 1$. What is their winning probability?`,
-          answer: { type: "number", value: () => Math.cos(deg(22.5)) ** 2, traps: [{ value: () => 0.75, say: "Check each question pair. When x = y = 1 they want to disagree." }] },
+          answer: { type: "number", value: () => Math.cos(deg(22.5)) ** 2, traps: [{ value: () => 0.75, say: "Check each question pair. When $x = y = 1$ they want to disagree." }] },
           hints: [T`For $(x, y) = (0,0), (0,1), (1,0)$ the angles differ by $22.5°$ and they want to agree. For $(1,1)$ they differ by $67.5°$ and they want to disagree.`, T`Disagreeing at $67.5°$ has probability $1 - \cos^2 67.5° = \cos^2 22.5°$.`],
           solution: () => T`Every question pair wins with probability $\cos^2 22.5° = \frac{2 + \sqrt2}{4} \approx ${N(Math.cos(deg(22.5)) ** 2, 3)}$, above the classical $\tfrac34$. Tsirelson proved this is the best any quantum strategy can do. Experiments that close the loopholes, first in 2015, see exactly this violation.`,
           takeaway: T`Entanglement wins CHSH with probability $\cos^2\frac\pi8 \approx 0.854$, and no quantum strategy does better.`,

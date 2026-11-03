@@ -1,4 +1,4 @@
-import { stats, controls, div } from "../widgets.js?v=798b15297dfd";
+import { stats, controls, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -247,7 +247,7 @@ export default {
       level: 2,
       gen: (r) => ({ d: r.pick([4, 6, 10]) }),
       prompt: (p) => T`Roll a fair $${p.d}$-sided die to get a number $N$ between $1$ and $${p.d}$, then flip $N$ fair coins. What is the expected number of heads?`,
-      answer: { type: "number", value: (p) => (p.d + 1) / 4, traps: [{ value: (p) => p.d / 4, say: "Check E[N]. The die is uniform on 1 to d, not 0 to d." }] },
+      answer: { type: "number", value: (p) => (p.d + 1) / 4, traps: [{ value: (p) => p.d / 4, say: T`Check $\E[N]$. The die starts at $1$, not $0$.` }] },
       hints: [T`Condition on $N$. Given $N = n$, the expected number of heads is $n/2$.`, (p) => T`Then average over $N$, using $\E[N] = ${(p.d + 1) / 2}$.`],
       solution: (p) => T`By the tower rule, $\E[H] = \E\big[\E[H \mid N]\big] = \E[N/2] = \tfrac12\cdot${(p.d + 1) / 2} = ${(p.d + 1) / 4}$. Condition on the random count first, then average over it.`,
       check: (p, r) => {
@@ -255,7 +255,7 @@ export default {
         for (let t = 0; t < 40000; t++) { const n = 1 + Math.floor(r() * p.d); for (let i = 0; i < n; i++) s += r() < 0.5 ? 1 : 0; }
         return { value: s / 40000 };
       },
-      takeaway: "E[X] = E[E[X | Y]]. Condition on whatever makes the problem easy.",
+      takeaway: T`$\E[X] = \E\big[\E[X \mid Y]\big]$. Condition on whatever makes the problem easy.`,
       followups: [
         {
           id: "tower-var",
@@ -285,7 +285,7 @@ export default {
       answer: { type: "number", value: () => 12.25 },
       hints: [T`For independent variables, $\E[XY] = \E[X]\,\E[Y]$.`],
       solution: () => T`$\E[XY] = \E[X]\E[Y] = 3.5 \cdot 3.5 = 12.25$. Independence is what allows splitting the expectation of a product.`,
-      takeaway: "Independent variables have E[XY] = E[X] E[Y].",
+      takeaway: T`Independent variables have $\E[XY] = \E[X]\,\E[Y]$.`,
       followups: [
         {
           id: "products-square",
@@ -311,7 +311,7 @@ export default {
         T`$\Pr[A \cap B \mid C] = \frac{1/4}{3/4} = \tfrac13$, and $\Pr[A \mid C] = \Pr[B \mid C] = \frac{1/2}{3/4} = \tfrac23$.`,
       ],
       solution: () => T`$\tfrac13 - \tfrac23\cdot\tfrac23 = -\tfrac19$. Selecting on an outcome makes its independent causes negatively correlated, which is Berkson's paradox. Among successful people, the talented look less lucky, and among hospital patients, two unrelated diseases look anticorrelated.`,
-      takeaway: "Conditioning on A ∪ B makes independent A and B negatively correlated.",
+      takeaway: T`Conditioning on $A \cup B$ makes independent $A$ and $B$ negatively correlated.`,
       check: (p, r) => {
         let n = 0, a = 0, b = 0, ab = 0;
         for (let i = 0; i < 400000; i++) {

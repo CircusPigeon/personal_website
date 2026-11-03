@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=798b15297dfd";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=798b15297dfd";
-import { tex, escapeHtml } from "./tex.js?v=798b15297dfd";
-import { store, progress } from "./store.js?v=798b15297dfd";
-import { watchMath } from "./fitmath.js?v=798b15297dfd";
-import { AREA_ICONS } from "./viz/areaicons.js?v=798b15297dfd";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=e758dfa0b900";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=e758dfa0b900";
+import { tex, escapeHtml } from "./tex.js?v=e758dfa0b900";
+import { store, progress } from "./store.js?v=e758dfa0b900";
+import { watchMath } from "./fitmath.js?v=e758dfa0b900";
+import { AREA_ICONS } from "./viz/areaicons.js?v=e758dfa0b900";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -64,7 +64,8 @@ let placeAreaPanel = null;
 window.addEventListener("resize", () => placeAreaPanel && placeAreaPanel());
 
 function setTitle(s) {
-  const plain = s && s.replace(/\\epsilon/g, "ε").replace(/\$/g, "").replace(/\\[a-zA-Z]+/g, "").replace(/[{}]/g, "");
+  const SYM = { epsilon: "ε", eps: "ε", delta: "δ", lambda: "λ", pi: "π", ell: "ℓ", le: "≤", ge: "≥", cdot: "·", times: "×", infty: "∞" };
+  const plain = s && s.replace(/\$/g, "").replace(/\\sqrt\s*/g, "√").replace(/\\(log|ln|exp|det|max|min|Pr)\b/g, "$1").replace(/\\([a-zA-Z]+)/g, (m, c) => SYM[c] || "").replace(/[{}]/g, "");
   document.title = plain ? `${plain} · Toolkit` : "Toolkit";
 }
 

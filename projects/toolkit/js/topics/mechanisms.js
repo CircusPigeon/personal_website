@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -26,8 +26,8 @@ export default {
     To maximize revenue, a seller can't just use the highest bid, since it doesn't know the values. **Myerson's theorem** says what's optimal. Each value is replaced by a **virtual value** $\phi(v)$ that discounts it for the information the bidder holds back, and the item goes to the highest nonnegative virtual value. For values uniform on $[0, 1]$, that's a second-price auction with a reserve price of $\frac12$.`,
     facts: [
       { name: "Truthfulness", tex: T`$$\begin{gathered} u_i(v_i, b_{-i}) \ge u_i(b_i, b_{-i}) \\ \text{for all } b_i \text{ and } b_{-i} \end{gathered}$$`, when: T`Here $u_i(b_i, b_{-i})$ is bidder $i$'s utility when bidding $b_i$ against the others' bids $b_{-i}$. Bidding the true value is a best response no matter what anyone else does, which is called dominant-strategy incentive compatibility.` },
-      { name: "Myerson's lemma", tex: T`$$p_i(b) = b_i\,x_i(b) - \int_0^{b_i}x_i(z, b_{-i})\,dz$$`, when: T`For a single item or similar settings, where $x_i(b)$ is the chance that bidder $i$ wins. An allocation rule can be made truthful exactly when $x_i$ is nondecreasing in $b_i$, and then this is the only payment rule that does it, with losers paying $0$. For a deterministic rule it's the threshold bid at which $i$ starts winning.` },
-      { name: "Revenue is virtual welfare", tex: T`$$\begin{gathered} \E\Big[\sum_ip_i\Big] = \E\Big[\sum_i\phi(v_i)\,x_i(v)\Big] \\ \phi(v) = v - \frac{1 - F(v)}{f(v)} \end{gathered}$$`, when: T`For values drawn independently from a distribution with CDF $F$ and density $f$. For the uniform distribution on $[0, 1]$, $\phi(v) = 2v - 1$. When $\phi$ is increasing, the optimal auction gives the item to the highest positive virtual value.` },
+      { name: "Myerson's lemma", tex: T`$$p_i(b) = b_i\,x_i(b) - \int_0^{b_i}x_i(z, b_{-i})\,dz$$`, when: T`For a single item or similar settings, where $x_i(b)$ is the chance that bidder $i$ wins and $p_i(b)$ is their payment. An allocation rule can be made truthful exactly when $x_i$ is nondecreasing in $b_i$, and then this is the only payment rule that does it, with losers paying $0$. For a deterministic rule it's the threshold bid at which $i$ starts winning.` },
+      { name: "Revenue is virtual welfare", tex: T`$$\begin{gathered} \E\Big[\sum_ip_i\Big] = \E\Big[\sum_i\phi(v_i)\,x_i(v)\Big] \\ \phi(v) = v - \frac{1 - F(v)}{f(v)} \end{gathered}$$`, when: T`For values drawn independently from a distribution with cumulative distribution function $F$ and density $f$. For the uniform distribution on $[0, 1]$, $\phi(v) = 2v - 1$. When $\phi$ is increasing, the optimal auction gives the item to the highest positive virtual value.` },
       { name: "Revenue equivalence", tex: T`$$\begin{gathered} \text{same allocation, } p(0) = 0 \\ \implies \text{same expected payments} \end{gathered}$$`, when: "For independent private values in a symmetric equilibrium. First-price, second-price and all-pay auctions all earn the same expected revenue, because Myerson's lemma pins each bidder's expected payment down from the allocation." },
       { name: "VCG", tex: T`$$p_i = \max_{\omega}\sum_{j \ne i}v_j(\omega) - \sum_{j \ne i}v_j(\omega^*)$$`, when: T`Choose the outcome $\omega^*$ that maximizes the total value, and charge each player the loss their presence causes the others. Vickrey, Clarke and Groves. Truthful for any number of items and any values, but its revenue can be low.` },
       { name: "Bulow–Klemperer", tex: T`$$\begin{gathered} \text{Rev}(\text{second-price}, n + 1) \\ \ge \text{Rev}(\text{optimal}, n) \end{gathered}$$`, when: "For values drawn independently from the same distribution with increasing virtual values. One more bidder is worth more than knowing the distribution." },

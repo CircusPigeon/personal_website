@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { div } from "../widgets.js?v=798b15297dfd";
+import { harmonic, lfact, logChoose } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -57,14 +57,14 @@ const DUELS = [
 
 // Counts of combinatorial objects, by growth rank.
 const COUNTS = [
-  { what: "balanced binary strings of length n (n/2 ones)", short: "balanced strings", tex: T`\binom{n}{n/2} \approx 2^n\sqrt{2/(\pi n)}`, rank: 0, hint: T`A balanced string is a subset of size exactly $n/2$. The middle binomial coefficient is the largest of $n + 1$ terms that add up to $2^n$.` },
+  { what: T`balanced binary strings of length $n$, with $n/2$ ones`, short: "balanced strings", tex: T`\binom{n}{n/2} \approx 2^n\sqrt{2/(\pi n)}`, rank: 0, hint: T`A balanced string is a subset of size exactly $n/2$. The middle binomial coefficient is the largest of $n + 1$ terms that add up to $2^n$.` },
   { what: "subsets of an n-element set", short: "subsets", tex: T`2^n`, rank: 1, hint: T`Each element is in or out, so there are $2^n$ subsets, which is $n$ bits.` },
   { what: "binary tree shapes with n nodes", short: "binary trees", tex: T`C_n \approx \frac{4^n}{\sqrt\pi\, n^{3/2}}`, rank: 2, hint: T`A tree shape can be written down with about two bits per node, so there are roughly $4^n$ of them.` },
   { what: "set partitions of n elements", short: "set partitions", tex: T`B_n = \Big(\frac{n}{\ln n}\Big)^{n(1+o(1))}`, rank: 3, hint: T`The cycles of a permutation form a set partition, so there are at most $n!$ partitions, but many permutations give the same one.` },
   { what: "permutations of n elements", short: "permutations", tex: T`n! \approx \Big(\frac ne\Big)^n\sqrt{2\pi n}`, rank: 4, hint: T`$\log_2 n! \approx n\log_2 n - 1.44n$.` },
   { what: "labelled trees on n vertices", short: "labelled trees", tex: T`n^{n-2}`, rank: 5, hint: T`Cayley's formula gives $n^{n-2}$ labelled trees.` },
   { what: "functions from [n] to itself", short: "functions", tex: T`n^n`, rank: 6, hint: T`There are $n$ choices for the image of each of the $n$ elements, so $n^n$.` },
-  { what: "graphs on n labelled vertices", short: "graphs", tex: T`2^{\binom n2}`, rank: 7, hint: T`One bit for each pair of vertices gives $2^{\binom n2}$, about $n^2/2$ bits.` },
+  { what: T`graphs on $n$ labelled vertices`, short: "graphs", tex: T`2^{\binom n2}`, rank: 7, hint: T`One bit for each pair of vertices gives $2^{\binom n2}$, about $n^2/2$ bits.` },
 ];
 
 // log2 of each function at n = 2^L, for the race plot
@@ -96,8 +96,8 @@ export default {
     A few estimates do most of the remaining work. **Stirling** says $n! \approx \sqrt{2\pi n}\,(n/e)^n$, so $\log_2 n! = n\log_2 n - 1.44n + O(\log n)$. For **binomials**, $\binom nk \approx (en/k)^k$ for small $k$, $\binom{n}{n/2} \approx 2^n/\sqrt{\pi n/2}$, and $\binom{n}{\alpha n} = 2^{(h(\alpha) + o(1))n}$. Here $h(\alpha) = -\alpha\log_2\alpha - (1 - \alpha)\log_2(1 - \alpha)$ is the binary entropy, so $\binom{n}{n/4}$ is about $2^{0.81n}$. **Harmonic numbers** satisfy $H_n = \ln n + 0.577 + O(1/n)$.`,
     facts: [
       { name: "The hierarchy", tex: T`$$1 \ll \log^* n \ll \log\log n \ll \log n \ll \log^{k} n \ll 2^{\sqrt{\log n}} \ll n^{\eps} \ll n \ll n\log n \ll n^{k} \ll n^{\log n} \ll 2^{n^{\eps}} \ll 2^n \ll n! \ll n^n$$`, when: T`Here $f \ll g$ means $f = o(g)$, and $k$ and $\eps > 0$ are any fixed constants. $\log^* n$ is the number of times you apply $\log_2$ before reaching $1$. It's at most $5$ for $n \le 2^{65536}$.` },
-      { name: "Stirling", tex: T`$$n! = \sqrt{2\pi n}\left(\frac ne\right)^n\big(1 + O(1/n)\big), \qquad \ln n! = n\ln n - n + O(\log n)$$`, when: "It is accurate to within a factor of 1.01 already at n = 10." },
-      { name: "Binomial coefficients", tex: T`$$\left(\frac nk\right)^k \le \binom nk \le \left(\frac{en}{k}\right)^k, \qquad \binom{2m}{m} \sim \frac{4^m}{\sqrt{\pi m}}$$`, when: "The first pair is the standard tool for union bounds over k-subsets." },
+      { name: "Stirling", tex: T`$$n! = \sqrt{2\pi n}\left(\frac ne\right)^n\big(1 + O(1/n)\big), \qquad \ln n! = n\ln n - n + O(\log n)$$`, when: T`It is accurate to within a factor of $1.01$ already at $n = 10$.` },
+      { name: "Binomial coefficients", tex: T`$$\left(\frac nk\right)^k \le \binom nk \le \left(\frac{en}{k}\right)^k, \qquad \binom{2m}{m} \sim \frac{4^m}{\sqrt{\pi m}}$$`, when: T`The first pair is the standard tool for union bounds over $k$-subsets.` },
       { name: "Harmonic numbers", tex: T`$$H_n = \sum_{k=1}^n \frac1k = \ln n + \gamma + \frac{1}{2n} - O(n^{-2}), \qquad \gamma \approx 0.5772$$`, when: T`Also $\sum_{p \le n} 1/p = \ln\ln n + O(1)$ over primes.` },
       { name: "Useful identities", tex: T`$$a^{\log_b c} = c^{\log_b a}, \qquad n^{1/\log_2 n} = 2, \qquad 4^{\log_2 n} = n^2$$`, when: "Most surprising asymptotic equalities are one of these in disguise." },
     ],
@@ -417,7 +417,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([100, 1000, 1e4]) }),
       prompt: (p) => T`You flip a fair coin $${N(p.n)}$ times. Estimate the probability of getting exactly $${N(p.n / 2)}$ heads. Use $\binom{2m}{m} \approx 4^m/\sqrt{\pi m}$.`,
-      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.exp(logChoose(p.n, p.n / 2) - p.n * Math.LN2), traps: [{ value: () => 0.5, say: "Exactly half is a single outcome among many, and its probability shrinks with n." }] },
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => Math.exp(logChoose(p.n, p.n / 2) - p.n * Math.LN2), traps: [{ value: () => 0.5, say: T`Exactly half is a single outcome among many, and its probability shrinks with $n$.` }] },
       hints: [
         T`The probability of exactly $m$ heads in $2m$ flips is $\binom{2m}{m}/4^m$.`,
         (p) => T`With $m = ${N(p.n / 2)}$, that is about $1/\sqrt{\pi m}$.`,
@@ -494,7 +494,7 @@ export default {
 
     {
       id: "logfact",
-      title: "Is (log n)! polynomial?",
+      title: T`Is $(\log n)!$ polynomial?`,
       level: 2,
       prompt: () => T`How does $(\log_2 n)!$ grow?`,
       answer: {
@@ -530,7 +530,7 @@ export default {
       prompt: () => T`How do $n^{\log_2\log_2 n}$ and $(\log_2 n)^{\log_2 n}$ compare as $n \to \infty$?`,
       answer: {
         type: "choice",
-        options: () => ["They are equal for every n", "The first grows faster", "The second grows faster", "They differ by a constant factor but aren't equal"],
+        options: () => [T`They are equal for every $n$`, "The first grows faster", "The second grows faster", "They differ by a constant factor but aren't equal"],
         correct: () => 0,
         why: [null, T`Take $\log_2$ of both.`, T`Take $\log_2$ of both. The exponents look different but aren't.`, "Check the logarithms exactly. There's no constant left over."],
       },
@@ -540,7 +540,7 @@ export default {
     },
     {
       id: "digits",
-      title: "How many digits in n!?",
+      title: T`How many digits in $n!$?`,
       level: 3,
       gen: (r) => ({ n: r.pick([100, 1000]) }),
       prompt: (p) => T`How many decimal digits does $${p.n}!$ have? Use Stirling's formula, carefully.`,

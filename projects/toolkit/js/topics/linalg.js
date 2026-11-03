@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -33,7 +33,7 @@ export default {
       { name: "Trace and determinant", tex: T`$$\tr A = \sum_i\lambda_i, \qquad \det A = \prod_i\lambda_i, \qquad \tr(AB) = \tr(BA)$$`, when: T`The cyclic trace rule gives tricks like $x^\top Ax = \tr(Axx^\top)$. Also $\tr(A^k) = \sum_i\lambda_i^k$.` },
       { name: "Spectral theorem", tex: T`$$A = A^\top \implies A = \sum_i\lambda_iv_iv_i^\top, \quad v_i \text{ orthonormal}, \quad A^k = \sum_i\lambda_i^kv_iv_i^\top$$`, when: "Real eigenvalues, and eigenvectors for different eigenvalues are orthogonal." },
       { name: "Rayleigh quotient", tex: T`$$\lambda_{\max} = \max_{x \ne 0}\frac{x^\top Ax}{x^\top x}, \qquad \lambda_2 = \max_{x \perp v_1}\frac{x^\top Ax}{x^\top x}$$`, when: T`For symmetric $A$. Any test vector gives a lower bound on $\lambda_{\max}$. This is the Courant–Fischer min-max principle.` },
-      { name: "Positive semidefinite", tex: T`$$A \succeq 0 \iff x^\top Ax \ge 0\ \forall x \iff \text{all } \lambda_i \ge 0 \iff A = B^\top B$$`, when: "Covariance matrices, Gram matrices and Laplacians are all PSD." },
+      { name: "Positive semidefinite", tex: T`$$A \succeq 0 \iff x^\top Ax \ge 0\ \forall x \iff \text{all } \lambda_i \ge 0 \iff A = B^\top B$$`, when: "A matrix with these properties is positive semidefinite, or PSD. Covariance matrices, Gram matrices and Laplacians are all PSD." },
     ],
     sections: [
       {
@@ -129,7 +129,7 @@ export default {
     uses: [
       T`<b>Spectral graph theory.</b> Adjacency and Laplacian eigenvalues measure connectivity, expansion and mixing, as in Cheeger's inequality.`,
       T`<b>PageRank and power iteration.</b> The top eigenvector of a huge sparse matrix, found by repeated multiplication.`,
-      T`<b>Statistics and learning.</b> PCA is the top eigenvectors of a covariance matrix, and least squares is a projection onto a column space.`,
+      T`<b>Statistics and learning.</b> Principal component analysis (PCA) keeps the top eigenvectors of a covariance matrix, and least squares is a projection onto a column space.`,
       T`<b>Randomized numerical linear algebra.</b> Trace estimation with random vectors, sketching for low-rank approximation, and random projections.`,
     ],
     refs: [
@@ -159,8 +159,8 @@ export default {
           prompt: () => T`What is $\det A$?`,
           answer: { type: "number", value: (p) => p.a * p.a - p.b * p.b, traps: [{ value: (p) => 2 * p.a, say: "That's the trace, the sum of the eigenvalues." }] },
           hints: [T`The determinant is the product of the eigenvalues.`],
-          solution: (p) => T`$${p.a + p.b}\cdot${p.a - p.b} = ${p.a * p.a - p.b * p.b}$, which matches $${p.a}^2 - ${p.b}^2$ computed directly.${p.a === p.b ? " The determinant is 0, so A is singular, with rank 1." : ""}`,
-          takeaway: "det A = product of eigenvalues, tr A = sum.",
+          solution: (p) => T`$${p.a + p.b}\cdot${p.a - p.b} = ${p.a * p.a - p.b * p.b}$, which matches $${p.a}^2 - ${p.b}^2$ computed directly.${p.a === p.b ? " The determinant is $0$, so $A$ is singular, with rank $1$." : ""}`,
+          takeaway: T`$\det A$ is the product of the eigenvalues, and $\operatorname{tr} A$ is their sum.`,
         },
         {
           id: "eig2-cube",
@@ -181,7 +181,7 @@ export default {
       title: "Trace of a square",
       level: 1,
       gen: (r) => r.pick([{ ev: [1, 2, 3] }, { ev: [2, -1, 4] }, { ev: [0, 3, 4] }]),
-      prompt: (p) => T`A $3 \times 3$ matrix has eigenvalues $${p.ev.join(", ")}$. What is $\tr(A^2)$?`,
+      prompt: (p) => T`A $3 \times 3$ matrix $A$ has eigenvalues $${p.ev.join(", ")}$. What is $\tr(A^2)$?`,
       answer: { type: "number", value: (p) => p.ev.reduce((s, x) => s + x * x, 0), traps: [{ value: (p) => p.ev.reduce((s, x) => s + x, 0) ** 2, say: T`That's $(\tr A)^2$. The eigenvalues of $A^2$ are the squares.` }] },
       hints: [T`$A^2$ has eigenvalues $\lambda_i^2$.`],
       solution: (p) => T`$\tr(A^2) = \sum_i\lambda_i^2 = ${p.ev.map((x) => (x < 0 ? `(${x})^2` : `${x}^2`)).join(" + ")} = ${p.ev.reduce((s, x) => s + x * x, 0)}$. For a graph's adjacency matrix, $\tr(A^2)$ counts closed walks of length $2$, which is twice the number of edges.`,
@@ -206,8 +206,8 @@ export default {
       title: "Rank and null space",
       level: 1,
       gen: (r) => r.pick([{ m: 5, n: 8, k: 3 }, { m: 10, n: 10, k: 7 }, { m: 4, n: 12, k: 4 }]),
-      prompt: (p) => T`A $${p.m} \times ${p.n}$ matrix has rank $${p.k}$. What is the dimension of its null space, the set of $x \in \R^{${p.n}}$ with $Ax = 0$?`,
-      answer: { type: "number", int: true, value: (p) => p.n - p.k, traps: [{ value: (p) => p.m - p.k, say: "The null space lives in the input space, which has dimension n, the number of columns." }] },
+      prompt: (p) => T`A $${p.m} \times ${p.n}$ matrix $A$ has rank $${p.k}$. What is the dimension of its null space, the set of $x \in \R^{${p.n}}$ with $Ax = 0$?`,
+      answer: { type: "number", int: true, value: (p) => p.n - p.k, traps: [{ value: (p) => p.m - p.k, say: T`The null space lives in the input space, which has dimension $n$, the number of columns.` }] },
       hints: [T`Rank–nullity counts dimensions of the input space, $\R^n$.`],
       solution: (p) => T`$${p.n} - ${p.k} = ${p.n - p.k}$. The input space has dimension $${p.n}$, of which $${p.k}$ dimensions survive to the output and the rest are sent to $0$.`,
       takeaway: "rank + nullity = number of columns.",
@@ -218,7 +218,7 @@ export default {
           teaser: "Dense, but rank one.",
           level: 1,
           prompt: () => T`$J$ is the $10 \times 10$ matrix of all ones. How many of its eigenvalues are $0$, counted with multiplicity?`,
-          answer: { type: "number", int: true, value: () => 9, traps: [{ value: () => 0, say: "J is completely dense, but every row is the same." }] },
+          answer: { type: "number", int: true, value: () => 9, traps: [{ value: () => 0, say: T`$J$ is completely dense, but every row is the same.` }] },
           hints: [T`$J = \one\one^\top$ has rank $1$. What is the dimension of its null space?`],
           solution: () => T`$J$ has rank $1$, so its null space, every vector whose entries sum to $0$, has dimension $9$. The remaining eigenvalue is $10$, on $\one$, which matches $\tr J = 10$.`,
           takeaway: "Rank one means one nonzero eigenvalue.",
@@ -274,7 +274,7 @@ export default {
       level: 2,
       gen: (r) => r.pick([{ A: [[3, 1], [1, 5]] }, { A: [[2, -4], [-4, 7]] }, { A: [[10, 3], [3, -2]] }]),
       prompt: (p) => T`$x$ has independent uniform $\pm1$ entries and $A = \begin{pmatrix}${p.A[0][0]} & ${p.A[0][1]}\\ ${p.A[1][0]} & ${p.A[1][1]}\end{pmatrix}$. What is $\E[x^\top Ax]$?`,
-      answer: { type: "number", value: (p) => p.A[0][0] + p.A[1][1], traps: [{ value: (p) => p.A[0][0] + p.A[0][1] + p.A[1][0] + p.A[1][1], say: "That's the sum of all entries, what you'd get with x = (1, 1). The cross terms average out." }] },
+      answer: { type: "number", value: (p) => p.A[0][0] + p.A[1][1], traps: [{ value: (p) => p.A[0][0] + p.A[0][1] + p.A[1][0] + p.A[1][1], say: "That's the sum of all entries, what you'd get with $x = (1, 1)$. The cross terms average out." }] },
       hints: [T`$x^\top Ax = \sum_{i,j}A_{ij}x_ix_j$, and $\E[x_ix_j]$ is $1$ if $i = j$ and $0$ otherwise.`],
       solution: (p) => T`Only the diagonal terms survive, since $\E[x_ix_j] = 0$ for $i \ne j$ and $x_i^2 = 1$. So $\E[x^\top Ax] = \tr A = ${p.A[0][0] + p.A[1][1]}$. Equivalently $\E[x^\top Ax] = \tr\big(A\,\E[xx^\top]\big) = \tr A$. Averaging this over a few random $x$ estimates the trace of a huge matrix you can only multiply by vectors, which is Hutchinson's estimator.`,
       check: (p, r) => {
@@ -296,7 +296,7 @@ export default {
       },
       hints: [T`$(i - j)^2 = i^2 - 2ij + j^2$.`, T`Each term is a rank-one matrix, such as $u\one^\top$ with $u_i = i^2$, or $vv^\top$ with $v_i = i$.`],
       solution: () => T`$A = u\one^\top - 2vv^\top + \one u^\top$ with $u_i = i^2$ and $v_i = i$, a sum of three rank-one matrices, so the rank is at most $3$, and it is exactly $3$ because $u$, $v$ and $\one$ are independent. Squared distances of points on a line always give rank $3$, and points in $\R^k$ give rank at most $k + 2$, which is the starting point of classical multidimensional scaling.`,
-      takeaway: "Entries that are a sum of k products f(i)g(j) give rank at most k.",
+      takeaway: T`Entries that are a sum of $k$ products $f(i)g(j)$ give rank at most $k$.`,
       check: () => {
         const n = 12, A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i - j) ** 2));
         let rank = 0;

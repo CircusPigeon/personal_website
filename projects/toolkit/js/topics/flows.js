@@ -1,5 +1,5 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -126,8 +126,8 @@ export default {
       { name: "Max-flow min-cut", tex: T`$$\max_f\,|f| = \min_{S \ni s,\ t \notin S} c(S, \bar S)$$`, when: "With integer capacities there is an integral maximum flow, and augmenting paths find it." },
       { name: "Residual graph", tex: T`$$\begin{aligned} c_f(u, v) &= c(u, v) - f(u, v) \\ c_f(v, u) &= f(u, v) \end{aligned}$$`, when: T`Here $c_f$ is the residual capacity, how much more can be pushed in each direction. Push flow along any $s$–$t$ path of the residual graph, including backward edges that undo earlier flow. With shortest paths (Edmonds–Karp) there are at most $O(nm)$ augmentations.` },
       { name: "Menger and König", tex: T`$$\begin{aligned} \#\text{disjoint } s\text{–}t \text{ paths} &= \#\text{edges in a min cut} \\ \nu(G) &= \tau(G) \text{ (bipartite } G) \end{aligned}$$`, when: T`Unit capacities turn max-flow min-cut into these. Here $\nu$ is the largest matching and $\tau$ the smallest vertex cover. Hall's condition $|N(X)| \ge |X|$, where $N(X)$ is the set of neighbours of $X$, says there's no small cut.` },
-      { name: "Multicommodity flow versus sparsest cut", tex: T`$$\lambda^* \le \min_S\frac{c(S, \bar S)}{D(S, \bar S)} \le O(\log n)\,\lambda^*$$`, when: T`$D(S, \bar S)$ is the total demand of the pairs the cut separates. The second inequality is Leighton–Rao for uniform demands. For $k$ arbitrary pairs the factor is $O(\log k)$ (Linial, London and Rabinovich, and Aumann and Rabani).` },
-      { name: "Capacity counting", tex: T`$$\lambda\sum_i D_i\,\operatorname{dist}(s_i, t_i) \le \sum_e c_e$$`, when: T`Each unit of flow between a pair uses at least their distance in capacity. This upper bound on $\lambda$ can beat every cut.` },
+      { name: "Multicommodity flow versus sparsest cut", tex: T`$$\lambda^* \le \min_S\frac{c(S, \bar S)}{D(S, \bar S)} \le O(\log n)\,\lambda^*$$`, when: T`Here $\lambda^*$ is the largest $\lambda$ for which a $\lambda$ fraction of every demand can be routed at once, and $D(S, \bar S)$ is the total demand of the pairs the cut separates. The second inequality is Leighton–Rao for uniform demands. For $k$ arbitrary pairs the factor is $O(\log k)$ (Linial, London and Rabinovich, and Aumann and Rabani).` },
+      { name: "Capacity counting", tex: T`$$\lambda\sum_i D_i\,\operatorname{dist}(s_i, t_i) \le \sum_e c_e$$`, when: T`If each pair $(s_i, t_i)$ with demand $D_i$ receives $\lambda D_i$ units of flow, each unit uses at least $\operatorname{dist}(s_i, t_i)$ units of capacity. This upper bound on $\lambda$ can beat every cut.` },
     ],
     sections: [
       {
@@ -149,7 +149,7 @@ export default {
         The same statement is LP duality. The dual of the max-flow LP assigns lengths $\ell_e \ge 0$ so that every $s$–$t$ path has length at least $1$, and it minimizes $\sum_e c_e\ell_e$. Its optimum is attained by a $0/1$ length function, which is the indicator of a cut. For multicommodity flow the dual is the same with one length function shared by all the pairs, and its optimum is a metric that need not be a cut. That's where the gap comes from.`,
       },
       {
-        title: "The log n gap, and where it comes from",
+        title: T`The $\log n$ gap, and where it comes from`,
         body: T`Put one unit of demand between every pair of vertices of a $3$-regular expander with unit capacities. Every set $S$ with $|S| \le \frac n2$ has at least $h|S|$ edges leaving it for a constant $h$, and it separates $|S|(n - |S|) \le n|S|$ units of demand. So every cut has sparsity at least $\frac hn$.
 
         On the flow side, fewer than $3\cdot2^r$ vertices lie within distance $r$ of any vertex, so most pairs are at distance about $\log_2 n$. Routing $\lambda$ units between all $\binom n2$ pairs uses about $\lambda\binom n2\log_2 n$ units of capacity, and there are only $\frac{3n}{2}$ edges. So $\lambda^* = O\big(\frac{1}{n\log n}\big)$, a factor of $\log n$ below every cut. The cuts are large and the paths are long at the same time.
@@ -307,7 +307,7 @@ export default {
           answer: { type: "number", int: true, value: () => 2 },
           hints: [T`The shortest $s$–$t$ paths have two edges, and they avoid the middle edge.`],
           solution: () => T`The paths $s \to a \to t$ and $s \to b \to t$ each push $1000$, and then no residual path is left, so it takes $2$ augmentations. In general, shortest paths make the distance from $s$ to each vertex nondecreasing, which limits the number of augmentations to $O(nm)$ whatever the capacities are.`,
-          takeaway: "Shortest augmenting paths give a bound of O(nm) augmentations that doesn't depend on the capacities.",
+          takeaway: "Shortest augmenting paths give a bound of $O(nm)$ augmentations that doesn't depend on the capacities.",
         },
       ],
     },
@@ -406,7 +406,7 @@ export default {
             T`For a lower bound, the average Hamming distance between two vertices is $\frac d2$, and the cube has $\frac{nd}{2}$ edges. Average a shortest-path routing over all symmetries, so that every edge carries the same load.`,
           ],
           solution: (p) => T`The cut gives $\lambda \le \frac{n/2}{(n/2)^2} = \frac2n$. The total distance over unordered pairs is $\binom n2$ times about $\frac d2$, or exactly $\frac{n^2d}{4}$ when you count each vertex's total of $\frac{nd}{2}$. Dividing by $\frac{nd}{2}$ edges gives a load of $\frac n2$ per edge, so $\lambda = \frac2n$ fits, and $\lambda^* = ${N(2 / 2 ** p.d, 3)}$. Again there's no gap. The logarithmic gap needs constant degree, where distances are about $\log n$ and the cuts are still large.`,
-          takeaway: "The hypercube has no flow-cut gap for uniform demands. Constant-degree expanders are where the log n appears.",
+          takeaway: T`The hypercube has no flow-cut gap for uniform demands. Constant-degree expanders are where the $\log n$ appears.`,
         },
       ],
     },

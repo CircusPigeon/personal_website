@@ -1,8 +1,8 @@
-import { choose } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls } from "../widgets.js?v=798b15297dfd";
+import { choose } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -20,7 +20,7 @@ export default {
   name: "Markov's inequality",
   short: "Markov",
   area: "conc",
-  blurb: "One moment, one line of proof, and surprisingly often all you need. Also the engine inside every other tail bound.",
+  blurb: "One moment, one line of proof, and often all you need. Also the engine inside every other tail bound.",
   seeAlso: ["chebyshev", "chernoff", "linearity"],
   learn: {
     intro: T`If $X \ge 0$, then $X$ can't often be much bigger than its mean, because $\Pr[X \ge a] \le \E[X]/a$. That's the whole statement, and the proof is one line. It is weak, since it only knows the mean, but it needs nothing else. There is no independence, no variance and no bounded range in it.
@@ -30,7 +30,7 @@ export default {
       { name: "Markov's inequality", tex: T`$$\Pr[X \ge a] \le \frac{\E[X]}{a} \qquad (X \ge 0,\ a > 0)$$`, when: T`Equivalently $\Pr[X \ge t\,\E[X]] \le 1/t$.` },
       { name: "Applied to a function", tex: T`$$\Pr[X \ge a] \le \frac{\E[f(X)]}{f(a)} \quad \text{for } f \ge 0 \text{ increasing}$$`, when: T`$f(x) = x^2$ gives Chebyshev, $f(x) = e^{\lambda x}$ gives Chernoff, and $f(x) = x^k$ gives moment bounds.` },
       { name: "Reverse Markov", tex: T`$$X \le B \implies \Pr[X > a] \ge \frac{\E[X] - a}{B - a}$$`, when: T`This is Markov applied to $B - X \ge 0$. It turns "good on average" into "good with constant probability" for bounded quantities.` },
-      { name: "When it is tight", tex: T`$$X = \begin{cases} a & \text{w.p. } \mu/a \\ 0 & \text{otherwise}\end{cases} \implies \Pr[X \ge a] = \mu/a$$`, when: "All the mass sits at 0 and exactly at the threshold. Any mass above a, or strictly between 0 and a, makes the bound loose." },
+      { name: "When it is tight", tex: T`$$X = \begin{cases} a & \text{w.p. } \mu/a \\ 0 & \text{otherwise}\end{cases} \implies \Pr[X \ge a] = \mu/a$$`, when: T`All the mass sits at $0$ and exactly at the threshold. Any mass above $a$, or strictly between $0$ and $a$, makes the bound loose.` },
     ],
     sections: [
       {
@@ -58,8 +58,8 @@ export default {
       },
       {
         title: T`Every tail bound is Markov in disguise`,
-        body: T`Markov only sees a mean, so on its own it's weak. Its power comes from applying it to a transformed variable. If $\phi$ is nonnegative and increasing, then $X \ge a$ exactly when $\phi(X) \ge \phi(a)$, so
-        $$\begin{aligned} \Pr[X \ge a] &= \Pr[\phi(X) \ge \phi(a)] \ &\le \frac{\E[\phi(X)]}{\phi(a)}. \end{aligned}$$
+        body: T`Markov only sees a mean, so on its own it's weak. Its power comes from applying it to a transformed variable. If $\phi$ is nonnegative and increasing, then $X \ge a$ implies $\phi(X) \ge \phi(a)$, so
+        $$\begin{aligned} \Pr[X \ge a] &\le \Pr[\phi(X) \ge \phi(a)] \\ &\le \frac{\E[\phi(X)]}{\phi(a)}. \end{aligned}$$
         Each choice of $\phi$ gives a different inequality.
 
         <ul>
@@ -113,7 +113,7 @@ export default {
     ],
     uses: [
       T`<b>Las Vegas to Monte Carlo.</b> Stop after twice the expected running time and fail with probability at most $\tfrac12$.`,
-      T`<b>Perfect hashing (FKS).</b> $\E[\sum_i b_i^2] < 2n$, so a random hash function gives total space below $4n$ with probability above $\tfrac12$.`,
+      T`<b>Perfect hashing.</b> Hashing $n$ keys into $n$ cells, with $b_i$ keys in cell $i$, gives $\E[\sum_i b_i^2] < 2n$. So by Markov a random hash function gives total space below $4n$ with probability above $\tfrac12$.`,
       T`<b>Karger's min cut, random walks and cover times.</b> Expected-time bounds become probability bounds through Markov plus restarts.`,
       T`<b>Approximation algorithms.</b> An algorithm whose output is near optimal in expectation does well with constant probability, by reverse Markov.`,
     ],
@@ -145,7 +145,7 @@ export default {
           title: "Perfect hashing in linear space",
           teaser: "How FKS gets away with linear space.",
           level: 2,
-          prompt: (p) => T`FKS hashing first hashes the $n = ${N(p.n)}$ keys into $m = n$ buckets, then gives bucket $i$ (with $b_i$ keys) its own collision-free table of size $b_i^2$. With a universal family, what is $\E\big[\sum_i b_i^2\big]$, assuming $\Pr[h(x)=h(y)] = 1/m$ exactly?`,
+          prompt: (p) => T`FKS perfect hashing, due to Fredman, Komlós and Szemerédi, first hashes the $n = ${N(p.n)}$ keys into $m = n$ buckets, then gives bucket $i$ (with $b_i$ keys) its own collision-free table of size $b_i^2$. With a universal family, what is $\E\big[\sum_i b_i^2\big]$, assuming $\Pr[h(x)=h(y)] = 1/m$ exactly?`,
           answer: { type: "number", tol: 0.001, value: (p) => 2 * p.n - 1 },
           hints: [
             T`$\sum_i b_i^2$ counts ordered pairs $(x, y)$ of keys that land in the same bucket, including the pairs with $x = y$.`,
@@ -272,7 +272,7 @@ export default {
           title: "The optimal restart length",
           teaser: "As the budget grows, how fast can the guaranteed failure probability fall?",
           level: 2,
-          prompt: () => T`Treat $k$ as continuous. For a budget $B \gg T$, the best guarantee $\min_k (kT/B)^k$ behaves like $e^{-cB/T}$. What is $c$?`,
+          prompt: () => T`Write $T$ for the expected running time and $B$ for the budget, and treat $k$ as continuous. For $B \gg T$, the best guarantee $\min_k (kT/B)^k$ behaves like $e^{-cB/T}$. What is $c$?`,
           answer: { type: "number", approx: true, tol: 0.005, value: () => 1 / Math.E },
           hints: [
             T`Substitute $x = kT/B$, which is Markov's bound for a single run of length $B/k$. Then $k = xB/T$ and the bound is $x^{xB/T} = e^{(B/T)\,x\ln x}$.`,
@@ -291,7 +291,7 @@ export default {
           prompt: (p) => T`Suppose you learn that the running time is exactly exponential with mean $${p.T}$ seconds. With the same budget of $${p.B}$ seconds, restarting $k$ times instead of running once`,
           answer: {
             type: "choice",
-            options: () => ["lowers the failure probability", "makes no difference", "raises the failure probability", "depends on k"],
+            options: () => ["lowers the failure probability", "makes no difference", "raises the failure probability", T`depends on $k$`],
             correct: () => 1,
             why: [T`Compute it. One run fails with probability $e^{-B/T}$, and $k$ runs fail with probability $(e^{-B/(kT)})^k$.`, null, T`Compute it. $(e^{-B/(kT)})^k = e^{-B/T}$.`, T`Compute $(e^{-B/(kT)})^k$.`],
           },

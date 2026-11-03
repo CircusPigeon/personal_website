@@ -1,4 +1,4 @@
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -147,12 +147,12 @@ export default {
     },
     thumbs: [
       T`For a linear code, the distance is the minimum weight of a nonzero codeword, which is the fewest columns of $H$ that add up to zero. You never need to compare pairs.`,
-      "The syndrome only sees the error. Design H so that the errors you care about have different syndromes.",
+      "The syndrome only sees the error. Design the parity-check matrix $H$ so that the errors you care about have different syndromes.",
       T`Polynomials make great codes. Two low-degree polynomials can't agree in many places, which is exactly a distance guarantee.`,
       "Redundancy can buy locality. The Hadamard code is wasteful, but it lets you read off any parity from two positions.",
     ],
     uses: [
-      T`<b>Storage and transmission.</b> Reed–Solomon codes protect QR codes, RAID arrays and deep-space links, and LDPC and polar codes, also linear, run Wi-Fi and 5G.`,
+      T`<b>Storage and transmission.</b> Reed–Solomon codes protect QR codes, RAID arrays and deep-space links, and low-density parity-check (LDPC) and polar codes, also linear, run Wi-Fi and 5G.`,
       T`<b>PCPs and property testing.</b> Locally testable and decodable codes, like the Hadamard and Reed–Muller codes, are what make proofs checkable by a few random queries.`,
       T`<b>Pseudorandomness.</b> Small-bias spaces are linear codes with all weights near $\tfrac12$, and list-decodable codes give extractors and hardness amplification.`,
       T`<b>Cryptography.</b> Secret sharing is a Reed–Solomon code in disguise, and the McEliece cryptosystem rests on the hardness of decoding a random-looking linear code.`,
@@ -175,7 +175,7 @@ export default {
         w[e] ^= 1;
         return { e, ones: [1, 2, 3, 4, 5, 6, 7].filter((i) => w[i]) };
       },
-      prompt: (p) => T`In the Hamming$(7,4)$ code, a $7$-bit word is a codeword exactly when the XOR of the positions holding a $1$ is $0$. You receive a word with $1$s at positions $${p.ones.join(", ")}$ and $0$s elsewhere. Exactly one bit is wrong. Which position?`,
+      prompt: (p) => T`In the Hamming$(7,4)$ code, a $7$-bit word is a codeword exactly when the XOR of the positions holding a $1$ is $0$. You receive a word with $1$s at ${p.ones.length > 1 ? "positions" : "position"} $${p.ones.join(", ")}$ and $0$s elsewhere. Exactly one bit is wrong. Which position?`,
       answer: { type: "number", int: true, value: (p) => p.e },
       hints: [T`XOR the positions, written in binary. For example $3 \oplus 5 = 011 \oplus 101 = 110 = 6$.`, T`A codeword gives $0$. Flipping position $i$ changes the XOR by exactly $i$.`],
       solution: (p) => T`The XOR is $${p.ones.join(" \\oplus ")} = ${p.e}$, in binary $${p.e.toString(2).padStart(3, "0")}$. A codeword would give $0$, and flipping position $i$ changes the XOR by $i$, so the error is at position $${p.e}$.`,
@@ -196,7 +196,7 @@ export default {
         T`What is the parity of the weight of a sum of three vectors of odd weight? Then look for four columns that do add up to zero.`,
       ],
       solution: () => T`Adding vectors over $\F_2$ adds their weights mod $2$, so a sum of three odd-weight vectors has odd weight and can't be zero. No two columns are equal and none is zero either, so the distance is at least $4$. Four columns do add up to zero, for example $1000 + 0100 + 0010 + 1110 = 0000$. So the distance is $4$. This is the extended Hamming code, which adds an overall parity bit to Hamming$(7,4)$ and turns its distance $3$ into $4$, so it corrects one error and also detects two.`,
-      takeaway: "Restricting the columns of H to odd weight rules out three columns summing to zero, which raises the distance from 3 to 4.",
+      takeaway: T`Restricting the columns of $H$ to odd weight rules out three columns summing to zero, which raises the distance from $3$ to $4$.`,
       check: () => ({ value: minWeight([1, 2, 4, 8, 7, 11, 13, 14]), tol: 1e-9 }),
       followups: [
         {

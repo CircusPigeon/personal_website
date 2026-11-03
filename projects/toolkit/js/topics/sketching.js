@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const bloomFP = (b, k) => Math.pow(1 - Math.exp(-k / b), k);
@@ -20,13 +20,13 @@ export default {
 
     The analysis uses the same small toolkit every time. Compute an expectation by linearity, bound the variance using pairwise independence, then average independent copies to shrink the variance and take a median of averages to shrink the failure probability.
 
-    The savings are dramatic. A Bloom filter answers membership queries with a $1\%$ false-positive rate in under $10$ bits per item, however long the items are. A distinct-elements sketch counts billions of distinct items to within a few percent in a few kilobytes, which is what HyperLogLog does in practice.`,
+    The savings are large. A Bloom filter answers membership queries with a $1\%$ false-positive rate in under $10$ bits per item, however long the items are. A distinct-elements sketch counts billions of distinct items to within a few percent in a few kilobytes, which is what HyperLogLog does in practice.`,
     facts: [
       { name: "Universal hashing", tex: T`$$\Pr_h\big[h(x) = h(y)\big] \le \frac1m \quad (x \ne y), \qquad h_{a,b}(x) = ((ax + b) \bmod p) \bmod m$$`, when: "Pairwise independence is enough for most expectation and variance arguments, and these families are cheap to store and evaluate." },
       { name: "Bloom filter", tex: T`$$\Pr[\text{false positive}] \approx \big(1 - e^{-kn/m}\big)^k, \qquad k^* = \frac mn\ln 2, \qquad \text{FP at } k^* \approx 0.6185^{m/n}$$`, when: T`For $m$ bits, $n$ items and $k$ hash functions. A false-positive rate of $\eps$ takes about $1.44\log_2(1/\eps)$ bits per item.` },
       { name: "Distinct elements", tex: T`$$\E\Big[\min_{i\le d}h(x_i)\Big] = \frac{1}{d+1}, \qquad \hat d = \frac{k - 1}{v_{(k)}} \text{ from the } k\text{-th smallest hash}$$`, when: T`With hashes uniform in $[0, 1]$ and $d$ distinct items. The $k$-th smallest gives multiplicative error about $1/\sqrt k$.` },
       { name: "Count-min sketch", tex: T`$$\text{width } \tfrac2\eps,\ \text{depth } \log_2\tfrac1\delta \implies f_x \le \hat f_x \le f_x + \eps\|f\|_1 \text{ with probability } 1 - \delta$$`, when: T`Here $f_x$ is the true count of $x$, $\hat f_x$ is the estimate and $\|f\|_1$ is the length of the stream. Each row overcounts by more than $\eps\|f\|_1$ with probability at most $\tfrac12$, by Markov. The estimate is the minimum over the rows.` },
-      { name: "Reservoir sampling", tex: T`$$\text{keep item } t \text{ with probability } \frac kt \implies \text{every item ends up in the sample with probability } \frac kn$$`, when: "One pass, k items of memory, and the stream length n doesn't need to be known in advance." },
+      { name: "Reservoir sampling", tex: T`$$\text{keep item } t \text{ with probability } \frac kt \implies \text{every item ends up in the sample with probability } \frac kn$$`, when: T`One pass, $k$ items of memory, and the stream length $n$ doesn't need to be known in advance.` },
     ],
     sections: [
       {
@@ -159,7 +159,7 @@ export default {
       level: 1,
       gen: (r) => r.pick([{ f: "half", q: 1 / 2, k: 7 }, { f: "half", q: 1 / 2, k: 10 }, { f: "a quarter", q: 1 / 4, k: 3 }, { f: "a tenth", q: 1 / 10, k: 2 }]),
       prompt: (p) => T`A Bloom filter uses $k = ${p.k}$ hash functions, and ${p.f} of its bits are set to $1$. Treating the bits as independent, what is the chance that a new item, not in the set, is reported as present?`,
-      answer: { type: "number", value: (p) => p.q ** p.k, traps: [{ value: (p) => p.q, say: "All k probed bits have to be 1, not just one." }] },
+      answer: { type: "number", value: (p) => p.q ** p.k, traps: [{ value: (p) => p.q, say: T`All $k$ probed bits have to be $1$, not just one.` }] },
       hints: [T`The filter says "present" exactly when all $k$ probed bits are $1$.`],
       solution: (p) => T`Each probed bit is $1$ with probability $${fmt(p.q, 3)}$, and all $${p.k}$ must be, so the chance is $${fmt(p.q, 3)}^{${p.k}} = \tfrac1{${Math.round(1 / p.q ** p.k)}}$. The filter never misses an item it holds, so all of its error is this one-sided kind.`,
       takeaway: T`The false-positive rate is $(\text{fraction of bits set})^k$.`,
@@ -173,7 +173,7 @@ export default {
           answer: { type: "number", approx: true, value: () => 1 - Math.exp(-0.7) },
           hints: [T`$kn/m = 7/10$, and $e^{-0.7} \approx 0.5$.`],
           solution: () => T`$1 - e^{-0.7} \approx 1 - 0.497 = 0.503$, so about half. That's no accident, since $7 \approx 10\ln 2$ is the best number of hash functions for $10$ bits per item. The false-positive rate is then about $2^{-7} \approx 0.8\%$.`,
-          takeaway: "The best k makes the filter half full.",
+          takeaway: T`The best $k$ makes the filter half full.`,
         },
         {
           id: "bloom-k",
@@ -185,7 +185,7 @@ export default {
           answer: { type: "number", approx: true, value: (p) => p.b * Math.LN2 },
           hints: [T`Write $q = e^{-k/b}$, the fraction of zero bits. Then the log of the false-positive rate is $-b\ln q\cdot\ln(1 - q)$, which is symmetric under swapping $q$ and $1 - q$.`],
           solution: (p) => T`With $q = e^{-k/b}$, the log of the rate is $k\ln(1 - q) = -b\ln q\,\ln(1 - q)$. It is symmetric under $q \leftrightarrow 1 - q$, so the minimum is at $q = \tfrac12$, half the bits set. Then $k = b\ln 2 \approx ${fmt(p.b * Math.LN2, 3)}$, and the rate is $2^{-k} \approx 0.6185^{${p.b}}$.`,
-          takeaway: "The best Bloom filter has half its bits set, with k = (m/n) ln 2.",
+          takeaway: T`The best Bloom filter has half its bits set, with $k = \frac mn\ln 2$.`,
         },
         {
           id: "bloom-size",
@@ -233,11 +233,11 @@ export default {
           series: [{ label: "one-minimum estimator", color: "var(--s1)", type: "bars", step: 0.25, data: bins.map((c, i) => [i / 4 - 4 + 0.125, c / M]) }],
         });
       },
-      takeaway: "The smallest of d uniform hashes is about 1/d.",
+      takeaway: T`The smallest of $d$ uniform hashes is about $1/d$.`,
       followups: [
         {
           id: "distinct-k",
-          title: "Keep the k smallest",
+          title: T`Keep the $k$ smallest`,
           teaser: "Keep a few more hashes to sharpen it.",
           level: 2,
           gen: (r, p) => ({ ...p, k: r.pick([100, 400]), vk: r.pick([0.02, 0.05]) }),
@@ -264,19 +264,19 @@ export default {
         for (let t0 = 0; t0 < 40000; t0++) { let keep = 1; for (let t = 2; t <= p.n; t++) if (r() < 1 / t) keep = t; if (keep === p.i) c++; }
         return { value: c / 40000, tol: 0.2 }; // ~4 standard deviations at n = 100
       },
-      takeaway: "Replacing with probability 1/t gives a uniform sample in one pass.",
+      takeaway: "Replacing with probability $1/t$ gives a uniform sample in one pass.",
       followups: [
         {
           id: "reservoir-k",
           title: "A bigger reservoir",
-          teaser: "Keep k items instead of one.",
+          teaser: T`Keep $k$ items instead of one.`,
           level: 1,
           gen: (r, p) => ({ ...p, k: r.pick([5, 10]) }),
           prompt: (p) => T`Now keep $k = ${p.k}$ items. The first $${p.k}$ fill the reservoir, and item $t > ${p.k}$ enters with probability $${p.k}/t$, replacing a uniformly random current member. After $n = ${p.n}$ items, what is the probability that a given item is in the reservoir?`,
           answer: { type: "number", value: (p) => p.k / p.n },
           hints: [T`An item already in the reservoir survives step $s$ with probability $1 - \frac ks\cdot\frac1k$.`],
           solution: (p) => T`An item in the reservoir survives step $s$ with probability $1 - \frac{k}{s}\cdot\frac1k = \frac{s-1}{s}$, and the same telescoping product shows each item is present at the end with probability $\frac{${p.k}}{${p.n}}$. In fact the reservoir is a uniformly random set of $${p.k}$ items.`,
-          takeaway: "A reservoir of size k keeps each item with probability k/n.",
+          takeaway: T`A reservoir of size $k$ keeps each item with probability $k/n$.`,
         },
       ],
     },

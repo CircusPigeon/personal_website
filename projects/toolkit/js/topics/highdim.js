@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, div } from "../widgets.js?v=798b15297dfd";
+import { lgamma, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -21,7 +21,7 @@ export default {
   name: "High-dimensional geometry",
   short: "High dimensions",
   area: "geom",
-  blurb: "Volume lives near the surface, random vectors are nearly orthogonal, and n points fit in O(log n) dimensions.",
+  blurb: T`Volume lives near the surface, random vectors are nearly orthogonal, and $n$ points fit in $O(\log n)$ dimensions.`,
   seeAlso: ["compgeom", "chernoff", "distributions", "spectral"],
   learn: {
     intro: T`Pictures drawn in two or three dimensions mislead badly in dimension $d = 1000$. Almost all of a ball's volume is in a thin shell at its surface, and also in a thin slab around any equator. Two random directions are almost exactly perpendicular. A Gaussian vector has length $\sqrt d$ give or take a constant, so a cloud of Gaussian points looks like a thin spherical shell in which every pair is at nearly the same distance.
@@ -349,7 +349,7 @@ export default {
       },
       hints: [T`Use $V_d = \frac{2\pi}{d}V_{d-2}$.`, T`The factor $\frac{2\pi}{d}$ is above $1$ while $d \le 6$, so the even and odd sequences grow up to $V_6$ and $V_5$. Compare those two.`],
       solution: () => T`$V_4 = \pi^2/2 \approx 4.93$, $V_5 = 8\pi^2/15 \approx 5.26$ and $V_6 = \pi^3/6 \approx 5.17$, so the peak is at $d = 5$. After that $V_d$ falls to $0$ faster than exponentially, because the unit cube's corners, at distance $\sqrt d/2$, run far outside the ball. The peak itself is an accident of the unit radius. For radius $r$ it moves to about $2\pi r^2$.`,
-      takeaway: "Unit-ball volume peaks at d = 5 and then vanishes superexponentially.",
+      takeaway: T`Unit-ball volume peaks at $d = 5$ and then vanishes superexponentially.`,
     },
     {
       id: "cubedist",

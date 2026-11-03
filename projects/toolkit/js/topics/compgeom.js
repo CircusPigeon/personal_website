@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -59,7 +59,7 @@ export default {
 
     **Transformations** turn one problem into another. Duality swaps points and lines, so a question about lines through points becomes a question about points on lines. The lifting map sends the plane onto a paraboloid, where circles become planes, so a Delaunay triangulation is just a convex hull one dimension up.
 
-    **Random insertion order** gives simple and fast algorithms. Add the input one piece at a time in random order and update the answer. **Backwards analysis** bounds the cost by a neat trick, by asking what the last piece inserted could have changed. Since only a few pieces define the current answer, it rarely changed anything.`,
+    **Random insertion order** gives simple and fast algorithms. Add the input one piece at a time in random order and update the answer. **Backwards analysis** bounds the cost by asking what the last piece inserted could have changed. Since only a few pieces define the current answer, it rarely changed anything.`,
     facts: [
       { name: "Euler's formula", tex: T`$$V - E + F = 2, \qquad E \le 3V - 6, \qquad F \le 2V - 4$$`, when: "For a connected planar graph. The inequalities use that each face has at least 3 edges and each edge borders at most 2 faces." },
       { name: "Triangulations", tex: T`$$\text{triangles} = 2n - h - 2, \qquad \text{edges} = 3n - h - 3$$`, when: T`For $n$ points in general position, meaning no three on a line and no four on a circle, with $h$ of them on the convex hull. Every triangulation of the same points has the same counts.` },
@@ -284,7 +284,7 @@ export default {
           answer: { type: "number", approx: true, value: () => (8 / 3) * Math.log(1000), traps: [{ value: () => 10, say: "That's the factor for a disk. In a polygon the growth is logarithmic, so the increase is additive." }] },
           hints: [T`The increase is $\frac83\big(\ln10^9 - \ln10^6\big) = \frac83\ln1000$, and $\ln1000 \approx 6.9$.`],
           solution: () => T`$\frac83\cdot6.9 \approx 18.4$ extra vertices, from about $37$ to about $55$. The hull hugs the corners of a polygon, where few points are near the boundary, and a smooth boundary lets many more points stick out. So the shape of the region changes the growth from a power of $n$ to a logarithm.`,
-          takeaway: "The hull of random points has about log n vertices in a polygon, but a power of n in a disk.",
+          takeaway: T`The hull of $n$ random points has about $\log n$ vertices in a polygon, but a power of $n$ in a disk.`,
         },
       ],
     },
@@ -320,7 +320,7 @@ export default {
 
     {
       id: "hullsort",
-      title: "Why convex hulls need n log n",
+      title: T`Why convex hulls need $n\log n$`,
       level: 2,
       prompt: () => T`To show that convex hulls take $\Omega(n\log n)$ time in the worst case, you reduce sorting to it. Each number $x$ becomes a point, so that the order along the hull gives the sorted order. Which map works?`,
       answer: {
@@ -355,7 +355,7 @@ export default {
       title: "Random order and the closest pair",
       level: 2,
       gen: (r) => ({ n: r.pick([1000, 100000]) }),
-      prompt: (p) => T`To find the closest pair of $${N(p.n)}$ points, insert them in random order and keep a grid with cells of side equal to the current smallest distance. A new point is checked in $O(1)$ time. If it makes a new closest pair, the whole grid is rebuilt, costing $i$ operations at step $i$. What's the expected total rebuilding cost, about?`,
+      prompt: (p) => T`To find the closest pair of $${N(p.n)}$ points, insert them in random order and keep a grid with cells of side equal to the current smallest distance. A new point is checked in $O(1)$ time. If it makes a new closest pair, the whole grid is rebuilt, costing $i$ operations at step $i$. About what is the expected total rebuilding cost?`,
       answer: { type: "number", approx: true, value: (p) => 2 * p.n, traps: [{ value: (p) => p.n * p.n, say: "That's if every step rebuilt. Random order makes rebuilds rare." }, { value: (p) => 2 * p.n * Math.log(p.n), say: T`That would be right if each step cost $\log n$, but the factor $i$ in the cost cancels with the $\frac2i$ chance.` }] },
       hints: [
         T`Look backwards at step $i$. Among the first $i$ points there's one closest pair. Which point, if inserted last, would have caused a rebuild?`,
@@ -423,7 +423,7 @@ export default {
         T`So the chance is at most $\frac3i$. Sum from $i = 4$ to $1000$, using $H_{1000} \approx 7.49$ and $H_3 \approx 1.83$.`,
       ],
       solution: () => T`The $i$-th point changed the circle only if removing it would change the circle, which needs it to be one of the at most $3$ that determine it. By symmetry the chance is at most $\frac3i$. The expected number of changes is at most $3(H_{1000} - H_3) \approx 3(7.49 - 1.83) \approx 17$. A thousand points, and the answer changes about $17$ times. Each change costs $O(i)$ to fix, so the total is linear, which is Welzl's algorithm.`,
-      takeaway: "Backwards analysis says updates happen with probability at most d/i, so only about d ln n of them happen in total.",
+      takeaway: T`Backwards analysis says updates happen with probability at most $d/i$, so only about $d\ln n$ of them happen in total.`,
     },
   ],
 };

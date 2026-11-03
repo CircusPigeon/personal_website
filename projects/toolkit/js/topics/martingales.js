@@ -1,8 +1,8 @@
-import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { patternWait, betaPdf, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -221,7 +221,7 @@ export default {
         for (let t = 0; t < 4000; t++) { let s = p.k; while (s > 0 && s < p.N) s += r() < 0.5 ? 1 : -1; if (s === p.N) w++; }
         return { value: w / 4000, tol: 0.08 };
       },
-      takeaway: "In a fair game, the probability of reaching N before 0 from k is k/N.",
+      takeaway: T`In a fair game, the probability of reaching $N$ before $0$ from $k$ is $k/N$.`,
       followups: [
         {
           id: "ruin-time",

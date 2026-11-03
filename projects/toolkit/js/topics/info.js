@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -264,7 +264,7 @@ export default {
           title: "The entropy estimate",
           teaser: "Compare with the binary-entropy estimate.",
           level: 2,
-          prompt: () => T`The estimate $\log_2\binom{n}{k} \approx n\,h(k/n)$ with $h(0.01) \approx 0.0808$ gives what for $n = 1000$ and $k = 10$?`,
+          prompt: () => T`The estimate $\log_2\binom{n}{k} \approx n\,h(k/n)$, where $h$ is the binary entropy and $h(0.01) \approx 0.0808$, gives what for $n = 1000$ and $k = 10$?`,
           answer: { type: "number", approx: true, tol: 0.005, value: () => 1000 * h2(0.01) },
           hints: [T`It's $n\cdot h(k/n) = 1000\cdot h(0.01)$.`],
           solution: () => T`$1000\cdot h(0.01) \approx ${N(1000 * h2(0.01), 4)}$ bits, about $3$ more than the truth. The entropy estimate is an upper bound, off by $\tfrac12\log_2(2\pi n\alpha(1-\alpha)) \approx \tfrac12\log_2 62 \approx 3$ bits. It is fine for exponents but not for exact bit counts.`,
@@ -277,7 +277,7 @@ export default {
       id: "channel",
       title: "A noisy channel",
       level: 2,
-      prompt: () => T`A binary symmetric channel flips each transmitted bit independently with probability $0.11$. Its capacity is $1 - h(0.11)$ bits per use, and $h(0.11) \approx 0.5$. About how many channel uses does it take to reliably send $1000$ bits of information?`,
+      prompt: () => T`A binary symmetric channel flips each transmitted bit independently with probability $0.11$. Its capacity is $1 - h(0.11)$ bits per use, where $h$ is the binary entropy, and $h(0.11) \approx 0.5$. About how many channel uses does it take to reliably send $1000$ bits of information?`,
       answer: { type: "number", approx: true, tol: 0.02, value: () => 1000 / (1 - h2(0.11)) },
       hints: [
         T`Capacity is the number of information bits that each use of the channel can carry.`,
@@ -326,7 +326,7 @@ export default {
       },
       hints: [T`The combined channel flips the bit when exactly one of the two channels flips it.`, T`That's a binary symmetric channel with $p = 2\cdot0.1\cdot0.9 = 0.18$, and $h(0.18) \approx 0.68$.`],
       solution: () => T`The combined channel is a BSC with crossover $0.18$, so its capacity is $1 - h(0.18) \approx ${N(1 - h2(0.18), 3)}$ bits per use, well below the $1 - h(0.1) \approx 0.53$ of either channel alone. That's the data processing inequality at work, since post-processing can't add information. Relays that decode and re-encode, rather than forward the noisy bit, avoid this loss.`,
-      takeaway: "Cascading channels composes their noise, here flip probability 2p(1 − p).",
+      takeaway: T`Cascading channels composes their noise, here flip probability $2p(1 - p)$.`,
     },
     {
       id: "fano",

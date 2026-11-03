@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -54,7 +54,7 @@ export default {
     The main use is for Markov chains. A **Markov chain** moves from state $x$ to state $y$ with probability $P(x, y)$, depending only on where it is now. Write $P^t(x, \cdot)$ for its distribution after $t$ steps from $x$, and $\pi$ for its **stationary distribution**, the one with $\pi P = \pi$. The **mixing time** $t_{\text{mix}}$ is the first $t$ at which $P^t(x, \cdot)$ is within total variation $\frac14$ of $\pi$ from every start $x$. For example, the **lazy walk on the hypercube** $\{0,1\}^n$ replaces a uniformly random coordinate with a fresh random bit, and its stationary distribution is uniform. To bound a mixing time, run two copies of the chain from different starts, arrange for them to meet quickly, and let them move together afterwards.`,
     facts: [
       { name: "Coupling inequality", tex: T`$$\begin{gathered} \TV(P, Q) \le \Pr[X \ne Y] \text{ always} \\ \TV(P, Q) = \min_{(X,Y)}\Pr[X \ne Y] \end{gathered}$$`, when: T`The maximal coupling makes $X = Y$ with probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, so the minimum is attained.` },
-      { name: "Couplings of Markov chains", tex: T`$$\max_x\TV\big(P^t(x, \cdot), \pi\big) \le \max_{x, y}\Pr_{x,y}[\tau > t]$$`, when: T`Here $\tau$ is the first time the two copies meet, started at $x$ and $y$, for a coupling in which they stay together after meeting. So $t_{\text{mix}}$ is at most any $t$ with $\Pr[\tau > t] \le \frac14$ for every pair of starts.` },
+      { name: "Couplings of Markov chains", tex: T`$$\max_x\TV\big(P^t(x, \cdot), \pi\big) \le \max_{x, y}\Pr_{x,y}[\tau > t]$$`, when: T`Here $\tau$ is the first time the two copies meet, started at $x$ and $y$, for a coupling in which they stay together after meeting. The mixing time $t_{\text{mix}}$ is the first $t$ at which the left side is at most $\frac14$, so it is at most any $t$ with $\Pr[\tau > t] \le \frac14$ for every pair of starts.` },
       { name: "Boosting the accuracy", tex: T`$$t_{\text{mix}}(\eps) \le \Big\lceil\log_2\frac1\eps\Big\rceil\,t_{\text{mix}}$$`, when: T`Here $t_{\text{mix}}(\eps)$ is the time to get within $\eps$. Every further $t_{\text{mix}}$ steps at least halves the distance, so accuracy is cheap.` },
       { name: "Two classic bounds", tex: T`$$\begin{gathered} \text{hypercube: } n\ln(4n) \\ \text{shuffling } n \text{ cards: } n\ln(4n) \end{gathered}$$`, when: T`Both couplings finish when every coordinate or card has been chosen once, so both are coupon collectors with $\Pr[\tau > t] \le ne^{-t/n}$. The hypercube's true mixing time is about half its bound.` },
       { name: "Path coupling", tex: T`$$\begin{gathered} \E\big[\rho(X_1, Y_1)\big] \le (1 - \alpha)\,\rho(x, y) \\ \text{for neighbours } x, y \text{ gives} \\ t_{\text{mix}}(\eps) \le \frac{\ln D + \ln(1/\eps)}{\alpha} \end{gathered}$$`, when: T`Bubley and Dyer. Here $\rho$ is a distance that counts steps between neighbouring states, $D$ is the largest distance, and $X_1$, $Y_1$ are the copies after one step. Coupling neighbouring states is enough.` },
@@ -190,7 +190,7 @@ export default {
     uses: [
       T`<b>Sampling and counting.</b> Rapid mixing of Markov chains is how one samples colourings, matchings and contingency tables, and by Jerrum, Valiant and Vazirani how one approximately counts them.`,
       T`<b>The Poisson approximation.</b> Coupling each coin with a Poisson variable gives Le Cam's bound $\sum_ip_i^2$ on the distance between a sum of coins and a Poisson.`,
-      T`<b>Optimal transport.</b> Earth-mover distance compares images, distributions of data and generative models, and its dual is the basis of Wasserstein GANs.`,
+      T`<b>Optimal transport.</b> Earth-mover distance compares images, distributions of data and generative models, and its dual is the basis of Wasserstein generative adversarial networks.`,
       T`<b>Card shuffling.</b> The same questions for riffle shuffles have exact answers. A deck of $n$ cards needs about $\frac32\log_2n$ riffle shuffles, and $7$ get a $52$-card deck most of the way to random (Bayer and Diaconis).`,
     ],
     refs: [
@@ -207,7 +207,7 @@ export default {
       level: 1,
       gen: (r) => r.pick([[0.3, 0.5], [0.1, 0.4], [0.25, 0.75]].map(([a, b]) => ({ a, b }))),
       prompt: (p) => T`$X \sim \Ber(${p.a})$ and $Y \sim \Ber(${p.b})$ can be jointly distributed however you like. What is the smallest possible $\Pr[X \ne Y]$?`,
-      answer: { type: "number", tol: 0.002, value: (p) => p.b - p.a, traps: [{ value: (p) => p.a * (1 - p.b) + p.b * (1 - p.a), say: "That's for independent X and Y. You may correlate them." }] },
+      answer: { type: "number", tol: 0.002, value: (p) => p.b - p.a, traps: [{ value: (p) => p.a * (1 - p.b) + p.b * (1 - p.a), say: "That's for independent $X$ and $Y$. You may correlate them." }] },
       hints: [
         (p) => T`Try a shared source of randomness. Draw $U$ uniform on $[0,1]$ and set $X = \one[U < ${p.a}]$ and $Y = \one[U < ${p.b}]$.`,
         (p) => T`With that coupling, $X \ne Y$ exactly when $${p.a} \le U < ${p.b}$. No coupling can do better than $|\Pr[X = 1] - \Pr[Y = 1]|$.`,
@@ -280,7 +280,7 @@ export default {
           title: "A test that sees the start",
           teaser: "How long does the starting point stay visible?",
           level: 2,
-          prompt: (p) => T`The same walk on $\{0,1\}^{${p.n}}$ starts at all zeros. Count its $1$s. Under the uniform distribution the count is $\frac n2$ give or take $\frac{\sqrt n}{2}$. Using $(1 - \frac1n)^t \approx e^{-t/n}$, at what time $t$ has the walk's expected shortfall of $1$s below $\frac n2$ shrunk to $\frac{\sqrt n}{2}$?`,
+          prompt: (p) => T`The same walk on $\{0,1\}^{${p.n}}$ starts at all zeros. Count its $1$s, and write $n = ${p.n}$. Under the uniform distribution the count is $\frac n2$ give or take $\frac{\sqrt n}{2}$. Using $(1 - \frac1n)^t \approx e^{-t/n}$, at what time $t$ has the walk's expected shortfall of $1$s below $\frac n2$ shrunk to $\frac{\sqrt n}{2}$?`,
           answer: {
             type: "number", approx: true, value: (p) => (p.n / 2) * Math.log(p.n),
             traps: [{ value: (p) => p.n * Math.log(p.n), say: T`That makes the shortfall $\frac12$, far below the uniform count's own spread of $\frac{\sqrt n}{2}$.` }],
@@ -371,7 +371,7 @@ export default {
           teaser: "Turn the contraction into a number of steps.",
           level: 2,
           gen: (r) => ({ q: r.pick([5, 6]) }),
-          prompt: (p) => T`Run the same chain on the cycle $C_{100}$ with $q = ${p.q}$ colours. Two colourings differ in at most $100$ vertices. Using path coupling and $\Pr[X_t \ne Y_t] \le 100e^{-\alpha t}$, about how many steps make the distance from stationary at most $\frac14$?`,
+          prompt: (p) => T`Run the same chain on the cycle $C_{100}$ with $q = ${p.q}$ colours. Two colourings differ in at most $100$ vertices. If each step shrinks the expected distance by a factor $1 - \alpha$, then $\Pr[X_t \ne Y_t] \le 100e^{-\alpha t}$. About how many steps make the distance from stationary at most $\frac14$?`,
           answer: { type: "number", approx: true, value: (p) => (Math.log(400) * p.q * 100) / (p.q - 4) },
           hints: [
             T`On a cycle $\Delta = 2$, so one step shrinks the expected distance by a factor $1 - \alpha$ with $\alpha = \frac{q - 2\Delta}{qn}$.`,

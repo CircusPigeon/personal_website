@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -234,7 +234,7 @@ export default {
           teaser: "Could clever processing of the strings reveal more?",
           level: 1,
           prompt: () => T`You apply a (possibly randomized, possibly exponential-time) function $f$ to a sample before testing it. Compared with $\TV(X, Y)$, $\TV(f(X), f(Y))$ is`,
-          answer: { type: "choice", options: () => ["always at most TV(X, Y)", "always at least TV(X, Y)", "can be either", "always equal"], correct: () => 0, why: [null, T`Take $f$ constant, and then $\TV(f(X), f(Y)) = 0$.`, T`Any test of $f(X)$ is a test of $X$ (first apply $f$).`, T`Take $f$ constant.`] },
+          answer: { type: "choice", options: () => [T`always at most $\TV(X, Y)$`, T`always at least $\TV(X, Y)$`, "can be either", "always equal"], correct: () => 0, why: [null, T`Take $f$ constant, and then $\TV(f(X), f(Y)) = 0$.`, T`Any test of $f(X)$ is a test of $X$ (first apply $f$).`, T`Take $f$ constant.`] },
           hints: [T`Any test you run on $f$'s output is also a test on the original sample. Just apply $f$ first.`],
           solution: () => T`Any test $g$ on $f$'s output gives the test $g \circ f$ on the original samples, so the best advantage after processing is at most the best before. This is the data processing inequality for TV, and KL, Hellinger and mutual information satisfy it too. It's why statistical security is "information-theoretic". No amount of computation extracts an advantage that isn't there.`,
           takeaway: "No function of the sample increases TV.",
@@ -281,7 +281,7 @@ export default {
             T`Pinsker's bound for $n$ samples is $\sqrt{n\cdot\KL/2}$.`,
             T`Set it equal to $1$ and solve for $n$.`,
           ],
-          solution: (p) => T`$\sqrt{n\cdot ${p.kl}/2} = 1$ at $n = ${N(2 / p.kl)}$. Beyond that Pinsker is vacuous, though the distributions keep getting further apart, and TV approaches $1$ exponentially fast. For that regime, use Hellinger ($\TV \ge 1 - BC^n$) or the Chernoff and Stein exponents, which say the error of the best test decays like $e^{-n\cdot\KL}$.`,
+          solution: (p) => T`$\sqrt{n\cdot ${p.kl}/2} = 1$ at $n = ${N(2 / p.kl)}$. Beyond that Pinsker is vacuous, though the distributions keep getting further apart, and TV approaches $1$ exponentially fast. For that regime, use the squared Hellinger distance $H^2$ of one sample, since $\TV \ge 1 - (1 - H^2)^n$, or the Chernoff and Stein exponents, which say the error of the best test decays like $e^{-n\cdot\KL}$.`,
           takeaway: "Pinsker is for small TV. For TV near 1, use Hellinger or exponents.",
         },
       ],
@@ -314,13 +314,13 @@ export default {
           title: "Hellinger, exactly",
           teaser: T`Make the $1/\eps^2$ precise with the Hellinger affinity.`,
           level: 2,
-          prompt: (p) => T`The Bhattacharyya coefficient of the two coins is $BC = \sqrt{\tfrac12(\tfrac12 + \eps)} + \sqrt{\tfrac12(\tfrac12 - \eps)} \approx 1 - \eps^2/2$, and for $n$ independent flips it is $BC^n$. For $\eps = ${p.eps}$, about how many flips until $BC^n = \tfrac12$?`,
+          prompt: (p) => T`The Bhattacharyya coefficient of the two coins is $\mathrm{BC} = \sqrt{\tfrac12(\tfrac12 + \eps)} + \sqrt{\tfrac12(\tfrac12 - \eps)} \approx 1 - \eps^2/2$, and for $n$ independent flips it is $\mathrm{BC}^n$. For $\eps = ${p.eps}$, about how many flips until $\mathrm{BC}^n = \tfrac12$?`,
           answer: { type: "number", approx: true, tol: 0.02, value: (p) => Math.log(2) / -Math.log(bcBern(0.5, 0.5 + p.eps)) },
           hints: [
-            T`$BC^n \approx (1 - \eps^2/2)^n \approx e^{-n\eps^2/2}$.`,
+            T`$\mathrm{BC}^n \approx (1 - \eps^2/2)^n \approx e^{-n\eps^2/2}$.`,
             T`Set $e^{-n\eps^2/2} = \tfrac12$ and take logs.`,
           ],
-          solution: (p) => T`$n \approx \frac{2\ln 2}{\eps^2} = ${N((2 * Math.LN2) / (p.eps * p.eps))}$. Since $1 - BC^n \le \TV \le \sqrt{1 - BC^{2n}}$, at that point $\TV$ is between $0.5$ and $0.87$, a constant. Hellinger's product rule turns the one-sample quantity $\eps^2/2$ into the $n$-sample answer with no further work.`,
+          solution: (p) => T`$n \approx \frac{2\ln 2}{\eps^2} = ${N((2 * Math.LN2) / (p.eps * p.eps))}$. Since $1 - \mathrm{BC}^n \le \TV \le \sqrt{1 - BC^{2n}}$, at that point $\TV$ is between $0.5$ and $0.87$, a constant. Hellinger's product rule turns the one-sample quantity $\eps^2/2$ into the $n$-sample answer with no further work.`,
           visual: (el, p) => curves(el, {
             x: { min: 1, max: 40 / (p.eps * p.eps), log: true, label: "flips n" },
             y: { min: 0, max: 1.02, label: "TV between n flips of the two coins" },
@@ -341,7 +341,7 @@ export default {
       level: 2,
       // 4δ²n stays small, so the hint's (1 + x)^n - 1 ≈ nx is accurate
       gen: (r) => r.pick([[100, 0.01], [25, 0.02], [400, 0.005], [36, 0.025]].map(([n, d]) => ({ n, d }))),
-      prompt: (p) => T`Each of $n = ${p.n}$ independent bits is $1$ with probability $\tfrac12 + ${p.d}$. In $\pm1$ notation each bit has bias $\E[(-1)^{x_i}] = -2\delta$, so the parity of a set $S$ has bias $(-2\delta)^{|S|}$. Use the Fourier bound $\TV(\mu, U) \le \tfrac12\big(\sum_{S\ne\emptyset}\hat\mu(S)^2\big)^{1/2}$ to bound the distance from uniform.`,
+      prompt: (p) => T`Each of $n = ${p.n}$ independent bits is $1$ with probability $\tfrac12 + \delta$, where $\delta = ${p.d}$. In $\pm1$ notation each bit has bias $\E[(-1)^{x_i}] = -2\delta$, so the parity of a set $S$ has bias $(-2\delta)^{|S|}$. Use the Fourier bound $\TV(\mu, U) \le \tfrac12\big(\sum_{S\ne\emptyset}\hat\mu(S)^2\big)^{1/2}$ to bound the distance from uniform.`,
       answer: { type: "number", approx: true, tol: 0.02, value: (p) => 0.5 * Math.sqrt(Math.pow(1 + 4 * p.d * p.d, p.n) - 1) },
       hints: [
         T`Each squared bias is $(4\delta^2)^{|S|}$, and $\sum_{S}\prod_{i\in S}a = (1 + a)^n$. So $\sum_{S\ne\emptyset}(4\delta^2)^{|S|} = (1 + 4\delta^2)^n - 1$.`,
@@ -361,7 +361,7 @@ export default {
           title: "Small-bias spaces",
           teaser: "How small must every parity's bias be for full closeness to uniform?",
           level: 1,
-          prompt: () => T`A distribution on $\{0,1\}^{20}$ has every nonempty parity's bias at most $\eps$ in absolute value. The XOR lemma gives $\TV(\mu, U) \le \tfrac12\,2^{n/2}\eps$. What $\eps$ makes this at most $0.01$?`,
+          prompt: () => T`A distribution on $\{0,1\}^n$ with $n = 20$ has every nonempty parity's bias at most $\eps$ in absolute value. The XOR lemma gives $\TV(\mu, U) \le \tfrac12\,2^{n/2}\eps$. What $\eps$ makes this at most $0.01$?`,
           answer: { type: "number", tol: 0.01, value: () => 0.02 / 1024 },
           hints: [
             T`$2^{20/2} = 1024$.`,
@@ -386,8 +386,8 @@ export default {
         T`On distinct inputs, a random permutation gives a uniformly random sequence of distinct outputs, and a random function gives independent uniform outputs.`,
         T`So the permutation's output distribution is the function's conditioned on the event $A$ that all outputs are distinct. What is $\TV(P, P \mid A)$ for an event $A$?`,
       ],
-      solution: () => T`Conditioning on $A$ raises each probability on $A$ by the factor $\frac1{P(A)}$ and removes all mass off $A$, so $\TV(P, P\mid A) = P(\bar A) = 1 - P(A)$. Here $P(A) = \prod_{i<1000}\big(1 - \frac iN\big) \approx e^{-\binom{1000}{2}/N} = e^{-0.476} \approx 0.621$, so the advantage is about $0.379$. The optimal test answers "function" exactly when some output repeats. Cryptographers usually quote the PRP/PRF switching lemma as the bound $\binom q2/N \approx 0.476$, which is the union bound on the same collision event.`,
-      takeaway: "Conditioning P on an event A moves it by exactly 1 − P(A) in total variation.",
+      solution: () => T`Conditioning on $A$ raises each probability on $A$ by the factor $\frac1{P(A)}$ and removes all mass off $A$, so $\TV(P, P\mid A) = P(\bar A) = 1 - P(A)$. Here $P(A) = \prod_{i<1000}\big(1 - \frac iN\big) \approx e^{-\binom{1000}{2}/N} = e^{-0.476} \approx 0.621$, so the advantage is about $0.379$. The optimal test answers "function" exactly when some output repeats. Cryptographers usually quote the switching lemma between random permutations and random functions as the bound $\binom q2/N \approx 0.476$, which is the union bound on the same collision event.`,
+      takeaway: T`Conditioning $P$ on an event $A$ moves it by exactly $1 - P(A)$ in total variation.`,
       check: (p, r) => { const N = 2 ** 20, seen = new Int32Array(N), m = 20000; let c = 0; for (let t = 1; t <= m; t++) for (let i = 0; i < 1000; i++) { const x = Math.floor(r() * N); if (seen[x] === t) { c++; break; } seen[x] = t; } return { value: c / m, tol: 0.04 }; },
     },
   ],

@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const probeMiss = (a) => 0.5 * (1 + 1 / (1 - a) ** 2);
@@ -58,7 +58,7 @@ export default {
     facts: [
       { name: "Universal hashing", tex: T`$$\begin{aligned} \Pr_h[h(x) = h(y)] &\le \frac1m \quad (x \ne y) \\ h(x) &= \big((ax + b) \bmod p\big) \bmod m \end{aligned}$$`, when: T`With a prime $p$ larger than the universe, and $a \ne 0$ and $b$ random. Two numbers below $p$ describe the function.` },
       { name: "Chaining", tex: T`$$\begin{aligned} \E[\text{chain at a new key}] &\le \frac nm \\ \E[\text{chain at a stored key}] &\le 1 + \frac{n - 1}{m} \end{aligned}$$`, when: T`It needs only universality. With a fully random function, the longest chain at $n = m$ is about $\frac{\log n}{\log\log n}$.` },
-      { name: "Perfect hashing (FKS)", tex: T`$$\begin{gathered} \E\Big[\sum_in_i^2\Big] = n + \frac{n(n - 1)}{m} \\ m = n^2 \implies \Pr[\text{no collision}] \ge \tfrac12 \end{gathered}$$`, when: T`Here $n_i$ is the number of keys in cell $i$, and the identity holds with equality for a pairwise independent family. Hash into $n$ cells, then give cell $i$ its own table of size $n_i^2$. The total space is linear, with no collisions at all.` },
+      { name: "Perfect hashing (FKS)", tex: T`$$\begin{gathered} \E\Big[\sum_in_i^2\Big] = n + \frac{n(n - 1)}{m} \\ m = n^2 \implies \Pr[\text{no collision}] \ge \tfrac12 \end{gathered}$$`, when: T`FKS is the two-level scheme of Fredman, Komlós and Szemerédi. Here $n_i$ is the number of keys in cell $i$, and the identity holds with equality for a pairwise independent family. Hash into $n$ cells, then give cell $i$ its own table of size $n_i^2$. The total space is linear, with no collisions at all.` },
       { name: "Linear probing", tex: T`$$\begin{aligned} \text{hit} &\to \frac12\Big(1 + \frac1{1 - \alpha}\Big) \\ \text{miss} &\to \frac12\Big(1 + \frac1{(1 - \alpha)^2}\Big) \end{aligned}$$`, when: T`Knuth's formulas for probes at load $\alpha$, with a fully random function. $5$-wise independence, where any $5$ keys get independent hash values, is enough for constant expected time (Pagh, Pagh and Ružić), and $4$-wise isn't (Pătraşcu and Thorup).` },
       { name: "Cuckoo hashing", tex: T`$$\begin{gathered} \text{two tables of size } r,\ n < r \\ \implies O(1) \text{ worst-case lookups} \end{gathered}$$`, when: "Each key has two possible cells, one per table, and a lookup checks both. An insertion evicts keys along a path, with constant expected time." },
     ],
@@ -76,7 +76,7 @@ export default {
         That gives lookups in two probes, with $100 + \sum_in_i^2$ cells in total, under $500$. A single table free of collisions would need $n^2 = 10000$ cells, so splitting into two levels is what makes this linear.`,
       },
       {
-        title: "Why ax + b is pairwise independent",
+        title: T`Why $ax + b$ is pairwise independent`,
         body: T`Work modulo a prime $p$, with $a$ and $b$ uniform and independent, and take two different keys $x \ne y$. The map $(a, b) \mapsto (ax + b, ay + b)$ is a bijection on pairs, because given the two outputs you can solve for $a = \frac{h(x) - h(y)}{x - y}$ and then for $b$. So the pair of outputs is uniform over all $p^2$ pairs, and that's pairwise independence.
 
         Restricting to $a \ne 0$ makes the two outputs distinct, and reducing modulo $m$ then gives collision probability at most $\frac1m$. The family has only $p^2$ functions, so it takes about $2\log_2p$ random bits to choose one. A fully random function on the same universe would take about $p\log_2m$ bits.`,
@@ -184,7 +184,7 @@ export default {
       id: "seedsize",
       title: "How many random bits does a hash function need?",
       level: 1,
-      prompt: () => T`Keys have $32$ bits, and you use $h(x) = (ax + b)$ over the field with $2^{32}$ elements, keeping the top $16$ bits of the result. Here $a$ and $b$ are random. How many random bits does this function take to describe?`,
+      prompt: () => T`Keys have $32$ bits, and you use $h(x) = ax + b$, computed in the field with $2^{32}$ elements, keeping the top $16$ bits of the result. Here $a$ and $b$ are random. How many random bits does this function take to describe?`,
       answer: { type: "number", int: true, value: () => 64, traps: [{ value: () => 2 ** 36, say: T`That's a fully random function, with $16$ bits for each of $2^{32}$ keys. Avoiding this is the whole point of a universal family.` }] },
       hints: [T`The function is determined by $a$ and $b$. How many bits does each take?`],
       solution: () => T`$a$ and $b$ take $32$ bits each, so $64$ bits in total. A fully random function from $32$ bits to $16$ bits would take $16\cdot2^{32} = 2^{36}$ bits, about $8.6$ gigabytes. For anything that only looks at pairs of keys, the two are equally good.`,
@@ -216,7 +216,7 @@ export default {
           answer: { type: "number", approx: true, value: (p) => 3 * p.n },
           hints: [T`The expected total is $m + n + \frac{n(n - 1)}{m}$. Use AM–GM on the terms that depend on $m$.`],
           solution: (p) => T`$m + \frac{n(n - 1)}{m}$ is smallest at $m = \sqrt{n(n - 1)} \approx n$, where it's about $2n$. The total is about $3n = ${N(3 * p.n)}$. So the natural choice, $m = n$, is also the best one, with the two levels using $n$ and $2n$ cells.`,
-          takeaway: "Taking the first level to have n cells is optimal, for a total of about 3n cells.",
+          takeaway: T`Taking the first level to have $n$ cells is optimal, for a total of about $3n$ cells.`,
         },
       ],
     },
@@ -264,7 +264,7 @@ export default {
       id: "cuckoothreshold",
       title: "Why cuckoo hashing stops at one half",
       level: 2,
-      prompt: () => T`Cuckoo hashing uses two tables of $r$ cells each, so there are $2r$ cells. Each of $n$ keys is an edge between its two cells, one in each table. The random graph theorem says a giant component appears once the average degree passes $1$. At what load, $\frac{n}{2r}$, does that happen?`,
+      prompt: () => T`Cuckoo hashing uses two tables of $r$ cells each, so there are $2r$ cells. Each of $n$ keys is an edge between its two cells, one in each table. Erdős and Rényi's theorem on random graphs says a giant component appears once the average degree passes $1$. At what load, $\frac{n}{2r}$, does that happen?`,
       answer: { type: "number", value: () => 0.5, traps: [{ value: () => 1, say: T`That's when the number of keys equals the number of cells. The graph breaks down long before that, once the average degree reaches $1$.` }] },
       hints: [T`A graph with $2r$ vertices and $n$ edges has average degree $\frac{2n}{2r} = \frac nr$.`],
       solution: () => T`The average degree is $\frac nr$, which reaches $1$ at $n = r$, so the load is $\frac{r}{2r} = \tfrac12$. Below this, components are small and contain at most one cycle, so all keys fit. Above it, the giant component has more edges than vertices, so insertions fail. Giving each key three choices, or letting each cell hold two keys, pushes the threshold to around $90\%$.`,

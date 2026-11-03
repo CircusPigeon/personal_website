@@ -1,8 +1,8 @@
-import { walsh, popcount, logChoose } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { walsh, popcount, logChoose } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -45,7 +45,7 @@ export default {
       { name: "Parseval and Plancherel", tex: T`$$\sum_S \hat f(S)^2 = \E\big[f(x)^2\big] = 1, \qquad \E\big[f(x)g(x)\big] = \sum_S\hat f(S)\hat g(S)$$`, when: T`For $f, g : \{-1,1\}^n \to \{-1,1\}$. Also $\Pr[f \ne g] = \frac{1 - \E[fg]}{2}$.` },
       { name: "Influence", tex: T`$$\Inf_i[f] = \Pr_x\big[f(x) \ne f(x^{\oplus i})\big] = \sum_{S \ni i}\hat f(S)^2, \qquad \mathbf I[f] = \sum_i\Inf_i[f] = \sum_S|S|\,\hat f(S)^2$$`, when: T`Here $x^{\oplus i}$ is $x$ with bit $i$ flipped. The total influence is the average sensitivity, the number of cube edges where $f$ changes divided by $2^{n-1}$.` },
       { name: "Noise sensitivity", tex: T`$$\NS_\delta[f] = \Pr\big[f(x) \ne f(y)\big] = \frac12 - \frac12\sum_S(1-2\delta)^{|S|}\hat f(S)^2$$`, when: T`Here $y$ flips each bit of $x$ independently with probability $\delta$. Weight on high levels makes $f$ noise-sensitive.` },
-      { name: "Linearity testing (BLR)", tex: T`$$\Pr\big[f(x)f(y) = f(xy)\big] = \frac12 + \frac12\sum_S\hat f(S)^3 \le \frac12 + \frac12\max_S\hat f(S)$$`, when: T`Here $xy$ is the coordinatewise product. Passing with probability $1 - \eps$ forces some $\hat f(S) \ge 1 - 2\eps$, which means $f$ agrees with a parity on all but an $\eps$ fraction of inputs.` },
+      { name: "Linearity testing (BLR)", tex: T`$$\Pr\big[f(x)f(y) = f(xy)\big] = \frac12 + \frac12\sum_S\hat f(S)^3 \le \frac12 + \frac12\max_S\hat f(S)$$`, when: T`This is the test of Blum, Luby and Rubinfeld. Here $xy$ is the coordinatewise product. Passing with probability $1 - \eps$ forces some $\hat f(S) \ge 1 - 2\eps$, which means $f$ agrees with a parity on all but an $\eps$ fraction of inputs.` },
       { name: "Majority", tex: T`$$\Inf_i[\Maj_n] = \binom{n-1}{\frac{n-1}2}2^{1-n} \approx \sqrt{\tfrac{2}{\pi n}}, \qquad \NS_\delta[\Maj_n] \to \frac{\arccos(1 - 2\delta)}{\pi}$$`, when: T`$\Maj_n$ is the majority of $n$ bits, for odd $n$. The second formula is Sheppard's. "Majority is stablest" among functions with small influences.` },
     ],
     sections: [
@@ -153,7 +153,7 @@ export default {
     thumbs: [
       T`To find $\hat f(S)$, compute the agreement of $f$ with the parity $\chi_S$, since $\hat f(S) = 2\Pr[f = \chi_S] - 1$.`,
       T`Low-degree weight means noise stability and high-degree weight means sensitivity. Parity is the extreme of sensitivity, and dictators of stability.`,
-      T`Total influence is at least the variance (Poincaré). KKL says some variable has influence $\Omega(\frac{\log n}{n})$ for balanced $f$, and Tribes shows it's tight.`,
+      T`Total influence is at least the variance (Poincaré). The Kahn–Kalai–Linial (KKL) theorem says some variable has influence $\Omega(\frac{\log n}{n})$ for balanced $f$, and Tribes shows it's tight.`,
       T`Fourier coefficients of a product of independent parts multiply, so the spectrum of $f(x)g(y)$ lives on sets $S \cup T$.`,
     ],
     uses: [
@@ -247,7 +247,7 @@ export default {
             T`Parseval says the squares of all the coefficients add up to $1$.`,
             T`Subtract $\hat f(\{1\})^2$ from $1$.`,
           ],
-          solution: (p) => T`By Parseval the total is $1$, so the rest is $1 - ${N(2 * p.a - 1, 3)}^2 = ${N(1 - (2 * p.a - 1) ** 2, 3)}$. Even agreeing with $x_1$ on $${p.a * 100}\%$ of inputs leaves ${p.a < 0.9 ? "most" : "a fair share"} of the Fourier weight elsewhere. That's why "close to a dictator" theorems (FKN, Friedgut) need strong hypotheses.`,
+          solution: (p) => T`By Parseval the total is $1$, so the rest is $1 - ${N(2 * p.a - 1, 3)}^2 = ${N(1 - (2 * p.a - 1) ** 2, 3)}$. Even agreeing with $x_1$ on $${p.a * 100}\%$ of inputs leaves ${p.a < 0.9 ? "most" : "a fair share"} of the Fourier weight elsewhere. That's why "close to a dictator" theorems, like those of Friedgut, Kalai and Naor and Friedgut's junta theorem, need strong hypotheses.`,
           takeaway: "By Parseval, Fourier weight is a budget of 1.",
         },
       ],

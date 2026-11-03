@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -25,7 +25,7 @@ export default {
   name: "Maximum likelihood",
   short: "MLE",
   area: "stat",
-  blurb: "Pick the parameter that makes the data most probable. When that works beautifully, and the classic cases where it's biased.",
+  blurb: "Pick the parameter that makes the data most probable. Why that usually works, and the classic cases where it's biased.",
   seeAlso: ["bayes", "chernoff", "info"],
   learn: {
     intro: T`Given data $x_1, \dots, x_n$ from a model $p_\theta$, the **likelihood** $L(\theta) = \prod_i p_\theta(x_i)$ is the probability of the data as a function of the parameter. For example, if a coin with heads probability $\theta$ gives $7$ heads in $10$ flips, then $L(\theta) = \theta^7(1 - \theta)^3$. The **maximum likelihood estimator** is $\hat\theta = \argmax_\theta L(\theta)$, usually found by maximizing the log-likelihood $\ell(\theta) = \sum_i \log p_\theta(x_i)$. For the coin, $\ell(\theta) = 7\ln\theta + 3\ln(1 - \theta)$ is largest at $\hat\theta = 0.7$, the fraction of heads.
@@ -162,7 +162,7 @@ export default {
       T`An MLE that sits on the edge of the parameter space, such as a maximum or a zero count, is a warning sign. Expect bias of order $1/n$.`,
     ],
     uses: [
-      T`<b>Learning distributions.</b> The empirical distribution is the MLE over all distributions on a finite set, and its error in TV after $n$ samples is $\Theta(\sqrt{k/n})$.`,
+      T`<b>Learning distributions.</b> The empirical distribution is the MLE over all distributions on a finite set, and its error in total variation after $n$ samples is $\Theta(\sqrt{k/n})$.`,
       T`<b>Cross-entropy training</b> of classifiers and language models is maximum likelihood.`,
       T`<b>Estimating sizes.</b> Capture–recapture and collision counting estimate a hidden set's size from overlaps.`,
       T`<b>Lower bounds.</b> Fisher information and Cramér–Rao give sample-complexity lower bounds for parameter estimation.`,
@@ -238,12 +238,12 @@ export default {
 
         To derive it, write $\ell(\mu, \sigma^2) = -\frac n2\log(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum(x_i - \mu)^2$. Setting $\partial_\mu\ell = 0$ gives $\hat\mu = \bar x$, and then $\partial_{\sigma^2}\ell = 0$ gives $\hat\sigma^2 = \frac1n\sum(x_i - \bar x)^2$.`;
       },
-      takeaway: "The normal MLE of the variance divides by n.",
+      takeaway: T`The normal MLE of the variance divides by $n$.`,
       followups: [
         {
           id: "variance-bias",
-          title: "Why n − 1?",
-          teaser: "How biased is dividing by n?",
+          title: T`Why $n - 1$?`,
+          teaser: T`How biased is dividing by $n$?`,
           level: 2,
           prompt: (p) => T`For $n = ${p.xs.length}$ samples, $\E[\hat\sigma^2] = c\,\sigma^2$. What is $c$?`,
           answer: { type: "number", tol: 0.001, value: (p) => (p.xs.length - 1) / p.xs.length },

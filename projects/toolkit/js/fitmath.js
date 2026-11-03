@@ -1,5 +1,8 @@
 // Keeps each inline formula on one line when it fits the column it sits in, so prose never
 // breaks in the middle of an equation. A formula wider than its column breaks at relations.
+// A display formula wider than its column is set again so that it can break the same way.
+
+import { wrappedDisplay } from "./tex.js?v=e758dfa0b900";
 
 const BLOCK = new Set(["block", "list-item", "flex", "grid", "flow-root", "table-caption"]);
 
@@ -16,21 +19,68 @@ function room(el) {
 // KaTeX may break after any top-level relation or operator. For a formula too wide to keep
 // whole, glue the pieces between relations together where they fit, so it breaks at = or <=
 // the way TeX prefers, and only falls back to breaking at + or - inside a piece that can't fit.
-function pieces(el, limit) {
+const lastOf = (b) => [...b.children].reverse().find((c) => !c.classList.contains("mspace") && !c.classList.contains("tp"));
+
+function pieces(el, limit, bases = [...el.querySelectorAll(":scope > .katex-html > .base")]) {
   const groups = [];
   let cur = [], w = 0;
   const close = () => { if (cur.length > 1 && w <= limit) groups.push(cur); cur = []; w = 0; };
-  for (const b of el.querySelectorAll(":scope > .katex-html > .base")) {
+  for (const b of bases) {
     cur.push(b);
     w += b.getBoundingClientRect().width;
-    const last = [...b.children].reverse().find((c) => !c.classList.contains("mspace") && !c.classList.contains("tp"));
-    if (last?.classList.contains("mrel")) close();
+    if (lastOf(b)?.classList.contains("mrel")) close();
   }
   close();
   return groups;
 }
 
+// A wrapped display formula keeps each of its statements, the parts between \allowbreak or
+// rows, on one line where it fits, and breaks a statement that doesn't fit at its relations.
+function statements(el, limit) {
+  const groups = [];
+  let cur = [], w = 0;
+  const close = () => {
+    if (cur.length > 1 && w <= limit) groups.push(cur);
+    else if (cur.length > 1) groups.push(...pieces(el, limit, cur));
+    cur = []; w = 0;
+  };
+  for (const b of el.querySelectorAll(":scope > .katex-html > .base")) {
+    cur.push(b);
+    w += b.getBoundingClientRect().width;
+    if (b.querySelector(":scope > .allowbreak") || b.nextElementSibling?.classList.contains("newline")) close();
+  }
+  close();
+  return groups;
+}
+
+function glueInto(groups) {
+  for (const g of groups) {
+    const span = document.createElement("span");
+    span.className = "nwc";
+    g[0].before(span);
+    span.append(...g);
+  }
+}
+
+// The one-line version of each rewrapped display formula, so a wider window can bring it back
+const shown = new WeakMap();
+
+function fitDisplays() {
+  const els = [...document.querySelectorAll(".katex-display[data-tex]:not([data-fit])")].filter((el) => el.getClientRects().length);
+  if (!els.length) return;
+  const wide = els.filter((el) => el.scrollWidth > el.clientWidth + 1);
+  els.forEach((el) => { el.dataset.fit = ""; });
+  wide.forEach((el) => {
+    shown.set(el, el.innerHTML);
+    el.innerHTML = wrappedDisplay(el.dataset.tex);
+    el.classList.add("wrap");
+  });
+  const glue = wide.map((el) => statements(el.firstElementChild, el.clientWidth));
+  wide.forEach((el, i) => glueInto(glue[i]));
+}
+
 function fit() {
+  fitDisplays();
   const els = [...document.querySelectorAll(".katex:not([data-fit])")]
     .filter((el) => !el.closest(".katex-display") && el.getClientRects().length);
   if (!els.length) return;
@@ -42,12 +92,7 @@ function fit() {
   els.forEach((el, i) => {
     if (glue[i]) {
       el.classList.remove("nw");
-      for (const g of glue[i]) {
-        const span = document.createElement("span");
-        span.className = "nwc";
-        g[0].before(span);
-        span.append(...g);
-      }
+      glueInto(glue[i]);
     }
     el.dataset.fit = "";
   });
@@ -55,6 +100,14 @@ function fit() {
 
 // measure everything again, after the column width or the fonts change
 const refit = () => {
+  document.querySelectorAll(".katex-display[data-fit]").forEach((el) => {
+    if (shown.has(el)) {
+      el.innerHTML = shown.get(el);
+      shown.delete(el);
+      el.classList.remove("wrap");
+    }
+    delete el.dataset.fit;
+  });
   document.querySelectorAll(".katex[data-fit]").forEach((el) => {
     el.classList.remove("nw");
     el.querySelectorAll(".nwc").forEach((span) => span.replaceWith(...span.childNodes));

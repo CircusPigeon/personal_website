@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
@@ -43,7 +43,7 @@ export default {
     facts: [
       { name: "Hedge", tex: T`$$w_i^{(t+1)} = w_i^{(t)}e^{-\eta\ell_i^{(t)}}, \qquad p^{(t)} = \frac{w^{(t)}}{\sum_jw_j^{(t)}}$$`, when: T`Losses $\ell_i^{(t)} \in [0, 1]$ are revealed after you commit to the mix $p^{(t)}$. With $\eta = \ln 2$, a loss of $1$ halves the weight.` },
       { name: "Regret bound", tex: T`$$\sum_t\langle p^{(t)}, \ell^{(t)}\rangle - \min_i\sum_t\ell_i^{(t)} \le \frac{\ln N}{\eta} + \frac{\eta T}{8} = \sqrt{\tfrac T2\ln N} \ \text{ at } \eta = \sqrt{\tfrac{8\ln N}{T}}$$`, when: T`Here $\langle p, \ell\rangle = \sum_i p_i\ell_i$ is your expected loss in a round. This is optimal up to the constant. Any algorithm has regret $\Omega(\sqrt{T\ln N})$ against some sequence of losses.` },
-      { name: "Halving and weighted majority", tex: T`$$\text{a perfect expert exists} \implies \le \log_2 N \text{ mistakes}, \qquad \text{WM}:\ M \le 2.41\,(m + \log_2 N)$$`, when: T`For deterministic algorithms predicting yes or no outcomes. Here $m$ is the number of mistakes of the best expert, and weighted majority halves the weight of each expert that errs.` },
+      { name: "Halving and weighted majority", tex: T`$$\text{a perfect expert exists} \implies \le \log_2 N \text{ mistakes}, \qquad \text{WM}:\ M \le 2.41\,(m + \log_2 N)$$`, when: T`For deterministic algorithms predicting yes or no outcomes. Here $M$ is your number of mistakes, $m$ is the number of mistakes of the best expert, and weighted majority halves the weight of each expert that errs.` },
       { name: "Games", tex: T`$$\text{both players run Hedge} \implies \text{average strategies form an } \eps\text{-equilibrium after } O\Big(\frac{\ln N}{\eps^2}\Big) \text{ rounds}$$`, when: T`An $\eps$-equilibrium is a pair of mixed strategies where neither player can gain more than $\eps$ by switching. This gives a proof of von Neumann's minimax theorem from the existence of no-regret algorithms.` },
     ],
     sections: [
@@ -181,7 +181,7 @@ export default {
           teaser: "Triple the punishment.",
           level: 1,
           prompt: () => T`Now take $\eta = \ln 3$, so each unit of loss divides the weight by $3$. With total losses $(0, 1, 2)$, what probability goes on expert 1?`,
-          answer: { type: "number", value: () => 9 / 13, traps: [{ value: () => 4 / 7, say: "That's η = ln 2. With η = ln 3 the weights are 1, 1/3 and 1/9." }] },
+          answer: { type: "number", value: () => 9 / 13, traps: [{ value: () => 4 / 7, say: T`That's $\eta = \ln 2$. With $\eta = \ln 3$ the weights are $1$, $\tfrac13$ and $\tfrac19$.` }] },
           hints: [T`The weights are $1, \tfrac13, \tfrac19$.`],
           solution: () => T`The weights are $1, \tfrac13, \tfrac19$, which add up to $\tfrac{13}9$, so expert 1 gets $\tfrac9{13} \approx 0.692$, up from $\tfrac47 \approx 0.571$ with $\eta = \ln 2$. A larger $\eta$ commits to the leader faster, which helps when the leader really is best and hurts when its lead is luck.`,
           takeaway: "A larger learning rate concentrates the weights faster.",
@@ -251,15 +251,15 @@ export default {
           teaser: "Square the number of experts.",
           level: 1,
           prompt: (p) => T`If you had $N^2 = ${comma(p.N * p.N)}$ experts instead, by what factor would the regret bound grow?`,
-          answer: { type: "number", value: () => Math.SQRT2, traps: [{ value: () => 2, say: "ln N doubles, but it sits under a square root." }] },
+          answer: { type: "number", value: () => Math.SQRT2, traps: [{ value: () => 2, say: T`$\ln N$ doubles, but it sits under a square root.` }] },
           hints: [T`$\ln(N^2) = 2\ln N$, and the bound has $\sqrt{\ln N}$ in it.`],
           solution: () => T`$\ln N^2 = 2\ln N$, and the bound grows like $\sqrt{\ln N}$, so it goes up by $\sqrt2 \approx 1.41$. Going from a thousand experts to a million costs less than half again as much regret.`,
           takeaway: T`Squaring the number of experts multiplies the regret by only $\sqrt2$.`,
         },
         {
           id: "doubling",
-          title: "Not knowing T",
-          teaser: "What if you don't know T in advance?",
+          title: T`Not knowing $T$`,
+          teaser: T`What if you don't know $T$ in advance?`,
           level: 2,
           prompt: () => T`If $T$ is unknown, restart Hedge at times $1, 2, 4, 8, \dots$, tuning $\eta$ for each epoch's length. Epoch $j$ has length $2^j$ and regret at most $c\sqrt{2^j}$. By what constant factor can the total exceed $c\sqrt T$, in the worst case over $T$?`,
           answer: { type: "number", approx: true, value: () => Math.SQRT2 / (Math.SQRT2 - 1) },
@@ -279,12 +279,12 @@ export default {
       answer: { type: "number", approx: true, value: (p) => 2.41 * (p.m + p.e) },
       hints: [(p) => T`$\log_2 ${2 ** p.e} = ${p.e}$.`],
       solution: (p) => T`$2.41\,(${p.m} + ${p.e}) = 2.41 \cdot ${p.m + p.e} \approx ${fmt(2.41 * (p.m + p.e), 3)}$. The constant is $1/\log_2\frac43$, because each mistake shrinks the total weight to at most $\frac34$ of what it was, while the best expert keeps weight $2^{-m}$. The factor $2.41$ in front of $m$ is the price of being deterministic.`,
-      takeaway: "Weighted majority makes O(m + log N) mistakes, with a constant factor on m.",
+      takeaway: T`Weighted majority makes $O(m + \log N)$ mistakes, with a constant factor on $m$.`,
       followups: [
         {
           id: "wm-lower",
           title: "Why deterministic can't match the best",
-          teaser: "Can a deterministic algorithm get within m + o(m)?",
+          teaser: T`Can a deterministic algorithm get within $m + o(m)$?`,
           level: 2,
           prompt: () => T`There are two experts, one always predicting $0$ and the other always $1$. An adversary sees your deterministic prediction and makes it wrong every day. After $T$ days, at least what is the ratio of your mistakes to the better expert's?`,
           answer: { type: "number", value: () => 2 },

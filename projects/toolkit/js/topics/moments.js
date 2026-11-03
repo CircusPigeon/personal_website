@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -24,7 +24,7 @@ export default {
 
     Geometrically, centred random variables are vectors, covariance is their inner product, standard deviation is length, and correlation is the cosine of the angle between them. That picture explains most of the rules, from $|\Corr| \le 1$, which is Cauchy–Schwarz, to the fact that variances add for uncorrelated variables, which is Pythagoras.`,
     facts: [
-      { name: "Variance", tex: T`$$\Var[X] = \E[X^2] - \E[X]^2, \qquad \Var[aX + b] = a^2\,\Var[X]$$`, when: "Adding a constant doesn't change the spread, and scaling by a multiplies the standard deviation by |a|." },
+      { name: "Variance", tex: T`$$\Var[X] = \E[X^2] - \E[X]^2, \qquad \Var[aX + b] = a^2\,\Var[X]$$`, when: "Adding a constant doesn't change the spread, and scaling by $a$ multiplies the standard deviation by $|a|$." },
       { name: "Popoviciu's inequality", tex: T`$$\Var[X] \le \frac{(b - a)^2}{4} \quad \text{for } X \in [a, b]$$`, when: T`Equality when $X$ is an endpoint with probability $\tfrac12$ each. It sets the constant in Hoeffding's inequality.` },
       { name: "Indicators", tex: T`$$\E[\one_A] = p, \qquad \Var[\one_A] = p(1 - p) \le \tfrac14$$`, when: T`Here $p = \Pr[A]$, and the variance follows from $\one_A^2 = \one_A$, so $\E[\one_A^2] = p$. A fair coin flip recorded as $0$ or $1$ has variance $\tfrac14$ and standard deviation $\tfrac12$, and $n$ independent flips have standard deviation $\tfrac12\sqrt n$.` },
       { name: "Covariance", tex: T`$$\Cov[X, Y] = \E[XY] - \E[X]\E[Y], \qquad \Cov[aX + bY, Z] = a\Cov[X, Z] + b\Cov[Y, Z]$$`, when: T`It is bilinear and symmetric, and $\Cov[X, X] = \Var[X]$. Independent variables have covariance $0$.` },
@@ -125,7 +125,7 @@ export default {
     ],
     uses: [
       T`<b>Concentration.</b> Chebyshev's inequality and the second moment method need only the variance, and Chernoff bounds come from the moment generating function.`,
-      T`<b>Statistics and machine learning.</b> Covariance matrices drive PCA, linear regression is built from covariances, and correlation measures how well a linear model can do.`,
+      T`<b>Statistics and machine learning.</b> Covariance matrices drive principal component analysis, linear regression is built from covariances, and correlation measures how well a linear model can do.`,
       T`<b>Finance.</b> Portfolio risk is $w^\top\Sigma w$, so diversification works exactly to the extent that assets are uncorrelated.`,
       T`<b>Randomized algorithms.</b> Pairwise independent hashing makes all covariances $0$, which is enough for variance-based estimates in streaming.`,
     ],
@@ -178,10 +178,10 @@ export default {
       level: 1,
       gen: (r) => ({ c: r.pick([-2, 3, 6]) }),
       prompt: (p) => T`$\Var[X] = 4$, $\Var[Y] = 9$ and $\Cov[X, Y] = ${p.c}$. What is $\Var[X + Y]$?`,
-      answer: { type: "number", value: (p) => 13 + 2 * p.c, traps: [{ value: () => 13, say: "That would be right if X and Y were uncorrelated. Add twice the covariance." }] },
+      answer: { type: "number", value: (p) => 13 + 2 * p.c, traps: [{ value: () => 13, say: T`That would be right if $X$ and $Y$ were uncorrelated. Add twice the covariance.` }] },
       hints: [T`$\Var[X + Y] = \Var[X] + \Var[Y] + 2\Cov[X, Y]$.`],
-      solution: (p) => T`$4 + 9 + 2\cdot(${p.c}) = ${13 + 2 * p.c}$. ${p.c > 0 ? "Positive covariance means X and Y tend to move together, so their sum swings more." : "Negative covariance means they tend to move in opposite directions, so the sum is steadier."}`,
-      takeaway: "Var[X + Y] = Var[X] + Var[Y] + 2 Cov[X, Y].",
+      solution: (p) => T`$4 + 9 + 2\cdot(${p.c}) = ${13 + 2 * p.c}$. ${p.c > 0 ? "Positive covariance means $X$ and $Y$ tend to move together, so their sum swings more." : "Negative covariance means they tend to move in opposite directions, so the sum is steadier."}`,
+      takeaway: T`$\Var[X + Y] = \Var[X] + \Var[Y] + 2\Cov[X, Y]$.`,
       followups: [
         {
           id: "sumdiff-diff",
@@ -216,7 +216,7 @@ export default {
       answer: { type: "number", abs: 1e-9, value: () => 0 },
       hints: [T`$\Cov[X, Y] = \E[XY] - \E[X]\E[Y]$, and $XY = X^3$.`],
       solution: () => T`$\E[X] = 0$ and $\E[XY] = \E[X^3] = \tfrac{-1 + 0 + 1}{3} = 0$, so the covariance is $0$.`,
-      takeaway: "Symmetry can make the covariance vanish even when Y is a function of X.",
+      takeaway: T`Symmetry can make the covariance vanish even when $Y$ is a function of $X$.`,
       followups: [
         {
           id: "uncorr-indep",
@@ -226,9 +226,9 @@ export default {
           prompt: () => T`Are $X$ and $Y = X^2$ independent?`,
           answer: {
             type: "choice",
-            options: () => ["No, knowing X tells you Y exactly", "Yes, their covariance is 0", "Yes, because E[XY] = E[X]E[Y]", "Only if X is Gaussian"],
+            options: () => [T`No, knowing $X$ tells you $Y$ exactly`, "Yes, their covariance is 0", T`Yes, because $\E[XY] = \E[X]\E[Y]$`, T`Only if $X$ is Gaussian`],
             correct: () => 0,
-            why: [null, "Zero covariance only rules out a linear relationship.", "That's the definition of uncorrelated, which is weaker than independent.", "The question is about this X, and its distribution is given."],
+            why: [null, "Zero covariance only rules out a linear relationship.", "That's the definition of uncorrelated, which is weaker than independent.", T`The question is about this $X$, and its distribution is given.`],
           },
           hints: [T`Compare $\Pr[Y = 0]$ with $\Pr[Y = 0 \mid X = 0]$.`],
           solution: () => T`No. $\Pr[Y = 0] = \tfrac13$, but $\Pr[Y = 0 \mid X = 0] = 1$. Uncorrelated means no linear trend, and here $Y$ rises on both sides of $0$, so the two halves cancel.`,
@@ -286,8 +286,8 @@ export default {
       title: "Moments from a generating function",
       level: 2,
       gen: (r) => ({ k: r.pick([2, 3, 4]) }),
-      prompt: (p) => T`$X$ has moment generating function $M(t) = \E[e^{tX}] = \frac{1}{1 - t}$ for $t < 1$. What is $\E[X^{${p.k}}]$?`,
-      answer: { type: "number", int: true, value: (p) => FACT[p.k], traps: [{ value: () => 1, say: "That's E[X]. Read off a higher coefficient." }] },
+      prompt: (p) => T`$X$ has moment generating function (MGF) $M(t) = \E[e^{tX}] = \frac{1}{1 - t}$ for $t < 1$. What is $\E[X^{${p.k}}]$?`,
+      answer: { type: "number", int: true, value: (p) => FACT[p.k], traps: [{ value: () => 1, say: T`That's $\E[X]$. Read off a higher coefficient.` }] },
       hints: [T`Expand $\frac1{1-t} = 1 + t + t^2 + \cdots$ and compare with $\sum_k \frac{t^k}{k!}\E[X^k]$.`],
       solution: (p) => T`The coefficient of $t^{${p.k}}$ is $1$, and it equals $\E[X^{${p.k}}]/${p.k}!$, so $\E[X^{${p.k}}] = ${p.k}! = ${FACT[p.k]}$. This is the exponential distribution with mean $1$, whose $k$-th moment is $k!$.`,
       takeaway: T`The $k$-th moment is $k!$ times the coefficient of $t^k$ in the MGF.`,

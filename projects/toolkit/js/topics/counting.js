@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -55,7 +55,7 @@ export default {
     $$\operatorname{perm}A = \sum_\sigma\prod_iA_{i\sigma(i)},$$
     where the sum is over all permutations $\sigma$ of $\{1, \dots, n\}$. Each permutation with all its entries equal to $1$ is a perfect matching. The formula looks just like the **determinant**, $\det A = \sum_\sigma\operatorname{sgn}(\sigma)\prod_iA_{i\sigma(i)}$, where $\operatorname{sgn}(\sigma)$ is $+1$ or $-1$ according to whether $\sigma$ is a product of an even or odd number of swaps. Gaussian elimination computes the determinant in $O(n^3)$ time, and the signs are what make that possible. For the all-ones $2 \times 2$ matrix the permanent is $2$, for the two perfect matchings of a square, while the determinant is $1 - 1 = 0$.
 
-    Exact counting is enormously powerful. **Toda's theorem** says that one call to a $\#\cls{P}$ function solves any problem in the polynomial hierarchy. Approximate counting is a different story. For many problems, counting to within a factor $1 + \epsilon$ is as easy as sampling an almost uniformly random solution, and random walks give such samplers.`,
+    Exact counting is far harder than deciding. **Toda's theorem** says that one call to a $\#\cls{P}$ function solves any problem in the polynomial hierarchy. Approximate counting is a different story. For many problems, counting to within a factor $1 + \epsilon$ is as easy as sampling an almost uniformly random solution, and random walks give such samplers.`,
     facts: [
       { name: T`$\#\cls{P}$`, tex: T`$$\begin{gathered} f \in \#\cls{P} \iff \\ f(x) = \#\{y : V(x, y) = 1\} \end{gathered}$$`, when: T`For a polynomial-time verifier $V$ that only accepts certificates $y$ of length at most $p(|x|)$, for a polynomial $p$. A function is $\#\cls{P}$-complete if every function in $\#\cls{P}$ can be computed in polynomial time with calls to it.` },
       { name: "Permanent and determinant", tex: T`$$\begin{gathered} \operatorname{perm}A = \sum_\sigma\prod_iA_{i\sigma(i)} \\ \det A = \sum_\sigma\operatorname{sgn}(\sigma)\prod_iA_{i\sigma(i)} \end{gathered}$$`, when: T`For a $0/1$ matrix the permanent counts perfect matchings. The determinant takes $O(n^3)$ time, while the permanent is $\#\cls{P}$-complete even for $0/1$ matrices. They agree mod $2$, since $-1 \equiv 1$.` },
@@ -69,7 +69,7 @@ export default {
         title: "Worked example, where the signs cancel",
         body: T`Take the all-ones $3 \times 3$ matrix, the biadjacency matrix of the complete bipartite graph $K_{3,3}$. All $3! = 6$ permutations have every entry equal to $1$, so the permanent is $6$, one for each perfect matching.
 
-        For the determinant, the identity and the two $3$-cycles are even permutations and the three swaps are odd, so it's $3 - 3 = 0$. The rows are equal, so of course the determinant vanishes, but the permanent still counts every matching. Both are even, as they must be, since the two agree mod $2$.
+        For the determinant, the identity and the two $3$-cycles are even permutations and the three swaps are odd, so it's $3 - 3 = 0$. The rows are equal, so the determinant has to vanish, but the permanent still counts every matching. Both are even, as they must be, since the two agree mod $2$.
 
         That cancellation is the whole difference. Gaussian elimination works because subtracting a multiple of one row from another keeps the determinant the same, and nothing like that holds for the permanent.`,
       },

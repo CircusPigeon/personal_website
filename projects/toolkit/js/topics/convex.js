@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmt } from "../format.js?v=798b15297dfd";
-import { curves } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { curves } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -45,7 +45,7 @@ export default {
 
         <b>The tangent is a global lower bound.</b> For differentiable convex $f$ we have $f(y) \ge f(x) + \nabla f(x)^\top(y - x)$. So the derivative at one point tells you something about every other point, and $\nabla f(x) = 0$ proves that $x$ is a global minimum.
 
-        <b>Constraints have prices.</b> To minimize $f$ subject to $g(x) \le 0$, form the Lagrangian $f(x) + \lambda g(x)$ with $\lambda \ge 0$. At an optimum, the pull of $\nabla f$ is balanced by $\lambda\nabla g$, and $\lambda > 0$ only if the constraint is tight. These are the KKT conditions, which for convex problems are sufficient as well as necessary. The multiplier says how fast the optimum improves if you relax the constraint.
+        <b>Constraints have prices.</b> To minimize $f$ subject to $g(x) \le 0$, form the Lagrangian $f(x) + \lambda g(x)$ with $\lambda \ge 0$. At an optimum, the pull of $\nabla f$ is balanced by $\lambda\nabla g$, and $\lambda > 0$ only if the constraint is tight. These are the Karush–Kuhn–Tucker (KKT) conditions, which for convex problems are sufficient as well as necessary. The multiplier says how fast the optimum improves if you relax the constraint.
 
         Non-convex problems have none of this, and most of them are NP-hard. So recognizing or creating convexity, as in an SDP relaxation, is usually the main step.`,
       },
@@ -67,7 +67,7 @@ export default {
         title: "From cuts to vectors and back",
         body: T`MAX-CUT asks for $x_i \in \{\pm1\}$ maximizing $\sum_{ij\in E}\frac{1 - x_ix_j}{2}$. Replace each $x_i$ by a unit vector $v_i \in \R^n$ and each product $x_ix_j$ by $\langle v_i, v_j\rangle$. This is a relaxation, since $v_i = x_ie_1$ recovers any cut, and it is an SDP in the matrix $X_{ij} = \langle v_i, v_j\rangle$.
 
-        To round, pick a uniformly random hyperplane through the origin and put each $v_i$ on its side. Two vectors at angle $\theta$ are separated with probability exactly $\theta/\pi$, while they contributed $\frac{1 - \cos\theta}{2}$ to the SDP. The worst ratio over all $\theta$ is $\alpha_{GW} \approx 0.878$, and under the Unique Games Conjecture no polynomial-time algorithm does better.`,
+        To round, pick a uniformly random hyperplane through the origin and put each $v_i$ on its side. Two vectors at angle $\theta$ are separated with probability exactly $\theta/\pi$, while they contributed $\frac{1 - \cos\theta}{2}$ to the SDP. The worst ratio over all $\theta$ is $\alpha_{\mathrm{GW}} \approx 0.878$, and under the Unique Games Conjecture no polynomial-time algorithm does better.`,
       },
       {
         title: "Slips to watch for",
@@ -141,9 +141,9 @@ export default {
       T`Random-hyperplane rounding respects angles. The chance that two vectors are separated is their angle divided by $\pi$.`,
     ],
     uses: [
-      T`<b>Approximation algorithms.</b> Goemans–Williamson gets $0.878$ for MAX-CUT, similar SDPs handle MAX-2SAT, and Karger, Motwani and Sudan color $3$-colorable graphs with $\tilde O(n^{1/4})$ colors.`,
+      T`<b>Approximation algorithms.</b> Goemans–Williamson gets $0.878$ for MAX-CUT, similar SDPs handle MAX-2SAT, and Karger, Motwani and Sudan colour $3$-colourable graphs with $\tilde O(n^{1/4})$ colours.`,
       T`<b>The Lovász theta function.</b> An SDP value that sits between the clique number and the chromatic number, and is computable in polynomial time.`,
-      T`<b>Learning and statistics.</b> Logistic regression and SVMs minimize convex losses, and gradient methods converge at $O(1/\eps)$ or $O(\log(1/\eps))$ rates.`,
+      T`<b>Learning and statistics.</b> Logistic regression and support vector machines minimize convex losses, and gradient methods converge at $O(1/\eps)$ or $O(\log(1/\eps))$ rates.`,
       T`<b>Hardness.</b> The Unique Games Conjecture predicts that simple SDPs are the best possible algorithms for many constraint satisfaction problems.`,
     ],
     refs: [
@@ -182,7 +182,7 @@ export default {
           prompt: () => T`Over all angles $\theta \in (0, \pi]$, what is the minimum of $\dfrac{\theta/\pi}{(1 - \cos\theta)/2}$, approximately?`,
           answer: { type: "choice", options: () => ["0.5", "0.75", "0.878", "0.95"], correct: () => 2, why: [T`Much better than a random cut's $\tfrac12$. Look at the curves near $\theta \approx 134°$.`, T`A little better than that.`, null, T`The ratio dips lower, around $\theta \approx 134°$.`] },
           hints: [T`At $\theta = \pi$ the ratio is $1$, and as $\theta \to 0$ it blows up. The minimum is somewhere in between.`],
-          solution: () => T`The minimum is $\alpha_{GW} \approx ${fmt(GW, 4)}$, at $\theta \approx 133.6°$. So every edge is cut with probability at least $0.878$ times its SDP contribution, and by linearity the expected cut is at least $0.878\cdot\text{SDP} \ge 0.878\cdot\text{MAXCUT}$. Khot, Kindler, Mossel and O'Donnell showed that, under the Unique Games Conjecture, beating $\alpha_{GW}$ is $\cls{NP}$-hard.`,
+          solution: () => T`The minimum is $\alpha_{\mathrm{GW}} \approx ${fmt(GW, 4)}$, at $\theta \approx 133.6°$. So every edge is cut with probability at least $0.878$ times its SDP contribution, and by linearity the expected cut is at least $0.878\cdot\text{SDP} \ge 0.878\cdot\text{MAXCUT}$. Khot, Kindler, Mossel and O'Donnell showed that, under the Unique Games Conjecture, beating $\alpha_{\mathrm{GW}}$ is $\cls{NP}$-hard.`,
           visual: (el) => curves(el, {
             x: { min: 5, max: 180, label: "angle θ (degrees)" },
             y: { min: 0.8, max: 2.2, label: "ratio (θ/π) / ((1 − cos θ)/2)" },
@@ -199,7 +199,7 @@ export default {
           prompt: () => T`For the triangle $K_3$, the best SDP solution places the three vectors $120°$ apart. What is the ratio $\text{MAXCUT}/\text{SDP}$?`,
           answer: { type: "number", value: () => 8 / 9 },
           hints: [T`Each edge contributes $\frac{1 - \cos 120°}{2} = \tfrac34$ to the SDP. The maximum cut of a triangle is $2$.`],
-          solution: () => T`The SDP value is $3\cdot\tfrac34 = \tfrac94$ and MAXCUT is $2$, so the ratio is $\tfrac89 \approx 0.889$. The SDP overestimates, and the triangle shows its integrality gap is at most $0.889$. The $5$-cycle gives about $0.884$, and worse instances get arbitrarily close to $\alpha_{GW}$ (Feige and Schechtman), so the Goemans–Williamson analysis is tight.`,
+          solution: () => T`The SDP value is $3\cdot\tfrac34 = \tfrac94$ and MAXCUT is $2$, so the ratio is $\tfrac89 \approx 0.889$. The SDP overestimates, and the triangle shows its integrality gap is at most $0.889$. The $5$-cycle gives about $0.884$, and worse instances get arbitrarily close to $\alpha_{\mathrm{GW}}$ (Feige and Schechtman), so the Goemans–Williamson analysis is tight.`,
           takeaway: T`SDP relaxations have integrality gaps too, and this one's is exactly $\alpha_{\mathrm{GW}}$.`,
         },
       ],
@@ -222,7 +222,7 @@ export default {
           teaser: "Test a specific matrix.",
           level: 2,
           prompt: () => T`Is the $4\times 4$ matrix with $1$ on the diagonal and $-\tfrac12$ everywhere else positive semidefinite?`,
-          answer: { type: "choice", options: () => ["No", "Yes", "Only if the vectors live in 4 dimensions", "You can't tell without computing all the eigenvalues"], correct: () => 0, why: [null, T`Test it on $z = \one$, which gives $z^\top Xz = 4 + 12\cdot(-\tfrac12) = -2$.`, "Every PSD n × n matrix is the Gram matrix of vectors in n dimensions, so the dimension isn't the obstacle.", T`One good test vector is enough to show a matrix is not PSD.`] },
+          answer: { type: "choice", options: () => ["No", "Yes", "Only if the vectors live in 4 dimensions", "You can't tell without computing all the eigenvalues"], correct: () => 0, why: [null, T`Test it on $z = \one$, which gives $z^\top Xz = 4 + 12\cdot(-\tfrac12) = -2$.`, T`Every PSD $n \times n$ matrix is the Gram matrix of vectors in $n$ dimensions, so the dimension isn't the obstacle.`, T`One good test vector is enough to show a matrix is not PSD.`] },
           hints: [T`Try $z^\top X z$ for $z = \one$.`],
           solution: () => T`$\one^\top X\one = 4 - 6 = -2 < 0$, so no. Four unit vectors can't be pairwise $120°$ apart. The limit is $-\tfrac13$, the regular tetrahedron with angles of about $109.5°$. SDP relaxations encode constraints like this automatically, and LP relaxations miss them.`,
           takeaway: T`One test vector $z$ with $z^\top Xz < 0$ shows $X$ is not PSD.`,

@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=798b15297dfd";
-import { stats } from "../widgets.js?v=798b15297dfd";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=e758dfa0b900";
+import { stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -107,7 +107,7 @@ export default {
       T`Within a few standard deviations of the mean, trust the normal approximation over the bounds. In the far tail, the KL exponent is the truth up to a $\Theta(1/\sqrt n)$ factor.`,
     ],
     uses: [
-      T`<b>Amplification.</b> The majority of $O(\log(1/\delta))$ runs of a BPP algorithm errs with probability at most $\delta$.`,
+      T`<b>Amplification.</b> The majority of $O(\log(1/\delta))$ runs of a bounded-error (BPP) algorithm errs with probability at most $\delta$.`,
       T`<b>Load balancing.</b> With $n$ jobs on $n/\log n$ machines, the busiest machine has $O(\log n)$ jobs with high probability.`,
       T`<b>Randomized rounding.</b> Raghavan and Thompson route with congestion $O(\log n/\log\log n)$ times the LP optimum.`,
       T`<b>Learning theory.</b> A finite hypothesis class $H$ needs $O\big((\log|H| + \log\frac1\delta)/\eps^2\big)$ samples, by Hoeffding for each hypothesis and a union bound.`,
@@ -177,8 +177,8 @@ export default {
         },
         {
           id: "kl-number",
-          title: "How far off, as n grows?",
-          teaser: "Both bounds overestimate. How does the gap scale with n?",
+          title: T`How far off, as $n$ grows?`,
+          teaser: T`Both bounds overestimate. How does the gap scale with $n$?`,
           level: 2,
           prompt: (p) => T`Keep $q = ${p.q}$ fixed and let $n$ grow. How do the ratios $\frac{\text{bound}}{\text{exact } \Pr[X \ge qn]}$ behave for Hoeffding's bound and for the KL bound?`,
           answer: {
@@ -567,7 +567,7 @@ export default {
           title: "What Hoeffding doesn't know",
           teaser: "A bound that knows more about the dice.",
           level: 2,
-          prompt: (p) => T`Bernstein's inequality bounds the same tail by $\exp\!\left(-\frac{t^2}{2(\sigma^2 + Mt/3)}\right)$, where $|X_i - \E[X_i]| \le M$ and $\sigma^2 = \sum_i\Var[X_i]$. For the $100$ dice and threshold $${p.s}$, what does it use that Hoeffding doesn't, and what does that buy?`,
+          prompt: (p) => T`Bernstein's inequality says the sum exceeds its mean by $t$ with probability at most $\exp\!\left(-\frac{t^2}{2(\sigma^2 + Mt/3)}\right)$, where $|X_i - \E[X_i]| \le M$ and $\sigma^2 = \sum_i\Var[X_i]$. For the $100$ dice and threshold $${p.s}$, what does it use that Hoeffding doesn't, and what does that buy?`,
           answer: {
             type: "choice",
             options: (p) => {
@@ -621,7 +621,7 @@ export default {
           ],
           solution: (p) => {
             const z = (p.s - 0.5 - 350) / Math.sqrt((100 * 35) / 12);
-            return T`The exact value (convolving 100 dice) is $${N(tailOf(diceSum(100), p.s), 3)}$, and the normal approximation with continuity correction gives $${N(normalTail(z), 3)}$ at $z = ${N(z, 3)}$. A few standard deviations out from a sum of 100 well-behaved variables, the CLT is accurate to a few percent, while the bounds are off by factors of about $${Math.round(Math.exp((-2 * (p.s - 350) ** 2) / 2500) / tailOf(diceSum(100), p.s))}$ (Hoeffding) and $${Math.round(Math.exp(-((p.s - 350) ** 2) / (2 * (100 * 35 / 12 + (2.5 * (p.s - 350)) / 3))) / tailOf(diceSum(100), p.s))}$ (Bernstein).`;
+            return T`The exact value (convolving 100 dice) is $${N(tailOf(diceSum(100), p.s), 3)}$, and the normal approximation with continuity correction gives $${N(normalTail(z), 3)}$ at $z = ${N(z, 3)}$. A few standard deviations out from a sum of 100 well-behaved variables, the central limit theorem is accurate to a few percent, while the bounds are off by factors of about $${Math.round(Math.exp((-2 * (p.s - 350) ** 2) / 2500) / tailOf(diceSum(100), p.s))}$ (Hoeffding) and $${Math.round(Math.exp(-((p.s - 350) ** 2) / (2 * (100 * 35 / 12 + (2.5 * (p.s - 350)) / 3))) / tailOf(diceSum(100), p.s))}$ (Bernstein).`;
           },
           takeaway: "For a sanity check of a moderate deviation, the normal approximation beats every bound.",
         },
@@ -677,7 +677,7 @@ export default {
       id: "hoeffdingwaste",
       title: "Where Hoeffding gives up",
       level: 2,
-      prompt: () => T`A coin with heads probability $0.01$ is flipped $100$ times. Hoeffding's inequality says $\Pr[\bar X - p \ge t] \le e^{-2nt^2}$. What bound does it give on the probability of at least $5$ heads?`,
+      prompt: () => T`A coin with heads probability $0.01$ is flipped $100$ times. For the fraction of heads $\bar X$, Hoeffding's inequality says $\Pr[\bar X - p \ge t] \le e^{-2nt^2}$. What bound does it give on the probability of at least $5$ heads?`,
       answer: {
         type: "number", approx: true,
         value: () => Math.exp(-2 * 100 * 0.04 ** 2),

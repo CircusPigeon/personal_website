@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -346,7 +346,7 @@ export default {
         T`For the matching upper bound, put equal weight on the largest independent sets. By symmetry each vertex is in the same number of them.`,
       ],
       solution: (p) => T`The lower bound is $\sum_Ix_I \ge \frac{${p.n}}{(n - 1)/2} = \frac{${2 * p.n}}{${p.n - 1}}$. There are $${p.n}$ independent sets of size $${(p.n - 1) / 2}$, each vertex lies in $${(p.n - 1) / 2}$ of them, and weight $\frac{2}{${p.n - 1}}$ on each covers every vertex exactly, so the optimum is $\frac{${2 * p.n}}{${p.n - 1}} \approx ${((2 * p.n) / (p.n - 1)).toFixed(3)}$. The dual LP is the fractional clique number, and for vertex-transitive graphs like cycles the answer is always $n/\alpha$.`,
-      takeaway: "Odd cycles have fractional chromatic number 2n/(n − 1), strictly between 2 and 3.",
+      takeaway: T`An odd cycle $C_n$ has fractional chromatic number $\frac{2n}{n - 1}$, strictly between $2$ and $3$.`,
     },
     {
       id: "birkhoff",

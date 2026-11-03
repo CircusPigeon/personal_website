@@ -1,8 +1,8 @@
-import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
+import { betaPdf, betaCdf, klBern, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -46,7 +46,7 @@ export default {
       { name: "Odds form", tex: T`$$\underbrace{\frac{\Pr[H \mid E]}{\Pr[\neg H \mid E]}}_{\text{posterior odds}} = \underbrace{\frac{\Pr[H]}{\Pr[\neg H]}}_{\text{prior odds}} \times \underbrace{\frac{\Pr[E \mid H]}{\Pr[E \mid \neg H]}}_{\text{likelihood ratio}}$$`, when: T`Here $\neg H$ means that $H$ is false. For independent evidence, multiply the likelihood ratios. In logs, evidence adds.` },
       { name: "Beta–Binomial", tex: T`$$p \sim \Betad(a, b),\ k \text{ heads in } n \implies p \mid \text{data} \sim \Betad(a + k,\ b + n - k), \qquad \E[p \mid \text{data}] = \frac{a + k}{a + b + n}$$`, when: T`The prior acts like $a$ extra heads and $b$ extra tails. The uniform prior $\Betad(1,1)$ gives Laplace's rule $\frac{k+1}{n+2}$.` },
       { name: "Normal–Normal", tex: T`$$\mu \sim N(m_0, \tau^2),\ x \mid \mu \sim N(\mu, \sigma^2) \implies \E[\mu \mid x] = \frac{m_0/\tau^2 + x/\sigma^2}{1/\tau^2 + 1/\sigma^2}, \quad \frac{1}{\Var[\mu \mid x]} = \frac1{\tau^2} + \frac1{\sigma^2}$$`, when: "Precisions (inverse variances) add, and the posterior mean is the precision-weighted average." },
-      { name: "Point estimates", tex: T`$$\text{MAP} = \argmax_\theta \Pr[\theta \mid x], \qquad \text{posterior mean} = \E[\theta \mid x]$$`, when: "MAP with a flat prior is the MLE. The posterior mean minimizes expected squared error, and MAP with a Gaussian prior is ridge regression." },
+      { name: "Point estimates", tex: T`$$\text{MAP} = \argmax_\theta \Pr[\theta \mid x], \qquad \text{posterior mean} = \E[\theta \mid x]$$`, when: "MAP is the maximum a posteriori estimate, the mode of the posterior. With a flat prior it is the MLE, the maximum likelihood estimate. The posterior mean minimizes expected squared error, and MAP with a Gaussian prior is ridge regression." },
     ],
     sections: [
       {
@@ -267,7 +267,7 @@ export default {
       level: 2,
       gen: (r) => ({ n: r.pick([3, 5, 10, 20]) }),
       prompt: (p) => T`A coin of unknown bias $p$, with a uniform prior on $p$, comes up heads in all of its first $${p.n}$ flips. What is the probability that the next flip is heads?`,
-      answer: { type: "number", tol: 0.002, value: (p) => (p.n + 1) / (p.n + 2), traps: [{ value: () => 1, say: T`That's the MLE plug-in $\hat p = 1$. The Bayesian answer averages over your uncertainty about $p$.` }, { value: () => 0.5, say: "The flips are informative about p." }] },
+      answer: { type: "number", tol: 0.002, value: (p) => (p.n + 1) / (p.n + 2), traps: [{ value: () => 1, say: T`That's the MLE plug-in $\hat p = 1$. The Bayesian answer averages over your uncertainty about $p$.` }, { value: () => 0.5, say: T`The flips are informative about $p$.` }] },
       hints: [
         T`The uniform prior is $\Betad(1,1)$. After $k$ heads in $n$ flips the posterior is $\Betad(1+k, 1+n-k)$.`,
         T`The probability that the next flip is heads is the posterior mean of $p$, and $\Betad(\alpha, \beta)$ has mean $\frac{\alpha}{\alpha+\beta}$.`,
@@ -296,7 +296,7 @@ export default {
             T`The predictive probability is its mean, $\frac{\alpha}{\alpha + \beta}$.`,
           ],
           solution: (p) => T`The posterior is $\Betad(${5 + p.n}, 5)$ with mean $\frac{${5 + p.n}}{${10 + p.n}} = ${N((5 + p.n) / (10 + p.n), 4)}$. The prior is worth $10$ observations, so it still has a lot of say after $${p.n}$ flips. After $1000$ heads it would barely matter.`,
-          takeaway: "A Beta(a, b) prior is worth a + b observations.",
+          takeaway: T`A $\Betad(a, b)$ prior is worth $a + b$ observations.`,
         },
         {
           id: "laplace-two",
@@ -304,7 +304,7 @@ export default {
           teaser: "Is the chance of two more heads just the square?",
           level: 2,
           prompt: (p) => T`Back to the uniform prior and $${p.n}$ heads in a row. What is the probability that the next <b>two</b> flips are both heads?`,
-          answer: { type: "number", tol: 0.002, value: (p) => (p.n + 1) / (p.n + 3), traps: [{ value: (p) => ((p.n + 1) / (p.n + 2)) ** 2, say: "Squaring treats the two flips as independent. Given the data they are not, because the first head is evidence about p." }] },
+          answer: { type: "number", tol: 0.002, value: (p) => (p.n + 1) / (p.n + 3), traps: [{ value: (p) => ((p.n + 1) / (p.n + 2)) ** 2, say: "Squaring treats the two flips as independent. Given the data they are not, because the first head is evidence about $p$." }] },
           hints: [
             T`It isn't the square of the last answer. If the next flip is heads, that is more evidence that $p$ is large.`,
             T`So apply the rule twice. After the next head you have seen $n+1$ heads in $n+1$ flips.`,

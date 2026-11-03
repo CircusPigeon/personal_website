@@ -1,8 +1,8 @@
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats } from "../widgets.js?v=798b15297dfd";
-import { binomLogPmf } from "../num.js?v=798b15297dfd";
-import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats } from "../widgets.js?v=e758dfa0b900";
+import { binomLogPmf } from "../num.js?v=e758dfa0b900";
+import { mat, madd, mscale, eye, outer, ket, traceNorm, hermEig, entropy, ptraceB, ptransposeB } from "../qmath.js?v=e758dfa0b900";
 
 const T = String.raw;
 const deg = (d) => (d * Math.PI) / 180;
@@ -55,7 +55,7 @@ export default {
       { name: "Density operators", tex: T`$$\rho = \sum_ip_i\ket{\psi_i}\bra{\psi_i}, \qquad \rho \succeq 0, \qquad \tr\rho = 1$$`, when: T`Pure exactly when $\tr\rho^2 = 1$. The maximally mixed state $I/d$ has purity $\tr\rho^2 = 1/d$, and a qubit's purity is $\tfrac12(1 + |\vec r|^2)$ for Bloch vector $\vec r$.` },
       { name: "The trace rule", tex: T`$$\Pr[b] = \bra b\rho\ket b, \qquad \E[M] = \tr(\rho M), \qquad \tr\big(U\rho U^\dagger M\big) = \tr\big(\rho\,U^\dagger MU\big)$$`, when: T`By the cyclic property of trace, rotating the state by $U$ is the same as rotating the measurement by $U^\dagger$.` },
       { name: "Partial trace", tex: T`$$\rho_A = \tr_B\rho_{AB}, \qquad (\rho_A)_{aa'} = \sum_b(\rho_{AB})_{ab,\,a'b}$$`, when: T`The state of $A$ alone, which predicts every measurement on $A$. Nothing done to $B$ changes it, which is why entanglement can't carry messages.` },
-      { name: "Schmidt decomposition", tex: T`$$\ket{\psi_{AB}} = \sum_i\sqrt{\lambda_i}\,\ket{a_i}\ket{b_i}$$`, when: T`Every pure state of two systems has this form, from the SVD of its matrix of amplitudes. Both $\rho_A$ and $\rho_B$ have eigenvalues $\lambda_i$, and the state is entangled exactly when two or more are nonzero.` },
+      { name: "Schmidt decomposition", tex: T`$$\ket{\psi_{AB}} = \sum_i\sqrt{\lambda_i}\,\ket{a_i}\ket{b_i}$$`, when: T`Every pure state of two systems has this form, from the singular value decomposition of its matrix of amplitudes. Both $\rho_A$ and $\rho_B$ have eigenvalues $\lambda_i$, and the state is entangled exactly when two or more are nonzero.` },
       { name: "Von Neumann entropy", tex: T`$$S(\rho) = -\tr\rho\log_2\rho = H(\lambda_1, \dots, \lambda_d)$$`, when: T`The Shannon entropy of the eigenvalues, $0$ for pure states and $\log_2 d$ for $I/d$. For a pure state of $AB$, $S(\rho_A) = S(\rho_B)$ is the entanglement entropy, and $S(A|B) = S(AB) - S(B)$ can be negative.` },
       { name: "Trace distance and Helstrom", tex: T`$$\max_{\text{measurements}}\Pr[\text{guess right}] = \tfrac12 + \tfrac14\big\|\rho - \sigma\big\|_1$$`, when: T`For equal priors. For pure states $\tfrac12\|\rho - \sigma\|_1 = \sqrt{1 - |\braket{\psi|\phi}|^2}$, and the best measurement projects onto the positive eigenspace of $\rho - \sigma$.` },
     ],
@@ -246,7 +246,7 @@ export default {
           answer: { type: "number", value: (p) => -h2(p.c2), traps: [{ value: (p) => h2(p.c2), say: T`$S(AB)$ is $0$ here, since the pair is pure.` }, { value: () => 0, say: "Classically conditional entropy can't go below zero. Quantumly it can." }] },
           hints: [T`$S(AB) = 0$ because the two-qubit state is pure, and $S(B) = S(A)$.`],
           solution: (p) => T`$S(A|B) = 0 - ${N(h2(p.c2), 3)} = -${N(h2(p.c2), 3)}$. Classically $H(A|B) \ge 0$ always, because knowing more never leaves you more uncertain about the whole. A negative value is a signature of entanglement, and Horodecki, Oppenheim and Winter showed it counts how much quantum communication the entanglement saves.`,
-          takeaway: "S(A|B) < 0 is possible, and it signals entanglement.",
+          takeaway: T`$S(A|B) < 0$ is possible, and it signals entanglement.`,
         },
       ],
     },

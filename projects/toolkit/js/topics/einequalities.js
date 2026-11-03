@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=798b15297dfd";
-import { pow10, fromLog10 } from "../viz/tails.js?v=798b15297dfd";
-import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
-import { controls, div } from "../widgets.js?v=798b15297dfd";
+import { choose, rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { pow10, fromLog10 } from "../viz/tails.js?v=e758dfa0b900";
+import { fmtTex as N, fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { curves, pairedBars } from "../viz/pics.js?v=e758dfa0b900";
+import { controls, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -21,7 +21,7 @@ function bestSecretary(n) {
 
 export default {
   id: "einequalities",
-  name: "Inequalities with e (and friends)",
+  name: T`Inequalities with $e$ (and friends)`,
   short: "e & inequalities",
   area: "asym",
   blurb: T`$1 + x \le e^x$ and its relatives, plus AM–GM, Cauchy–Schwarz and Jensen. The inequalities that close most proofs.`,
@@ -31,10 +31,10 @@ export default {
     $$1 + x \le e^x \quad\text{for all real } x.$$
     So $(1-p)^k \le e^{-pk}$, which means $k = \frac1p\ln\frac1\delta$ independent tries at success probability $p$ fail with probability at most $\delta$. In the other direction, $1 - x \ge e^{-x - x^2}$ for $0 \le x \le \tfrac12$ shows this is tight when $p$ is small.
 
-    A second family closes the rest of the gaps, and it comes from convexity. A function is **convex** if its graph lies below every chord, like $x^2$ or $e^x$. **Jensen** says $\E[f(X)] \ge f(\E[X])$ for convex $f$. With $f(x) = x^2$ it says $\E[X^2] \ge \E[X]^2$, which is the statement that a variance is never negative. **AM–GM** and **Cauchy–Schwarz** are special cases too. Together they turn statements about averages into statements about extremes, and they power the classic bounds of extremal graph theory.`,
+    A second family closes the rest of the gaps, and it comes from convexity. A function is **convex** if its graph lies below every chord, like $x^2$ or $e^x$. **Jensen** says $\E[f(X)] \ge f(\E[X])$ for convex $f$. With $f(x) = x^2$ it says $\E[X^2] \ge \E[X]^2$, which is the statement that a variance is never negative. **AM–GM**, the inequality between arithmetic and geometric means, and **Cauchy–Schwarz** are special cases too. Together they turn statements about averages into statements about extremes, and they power the classic bounds of extremal graph theory.`,
     facts: [
       { name: "The exponential inequality", tex: T`$$1 + x \le e^x, \qquad 1 - x \ge e^{-x - x^2}\ \ (0 \le x \le \tfrac12), \qquad \ln(1+x) \le x$$`, when: "The tangent line lies below a convex function." },
-      { name: "The 1/e sandwich", tex: T`$$\Big(1 - \frac1n\Big)^n \le \frac1e \le \Big(1 - \frac1n\Big)^{n-1}, \qquad \Big(1 + \frac xn\Big)^n \uparrow e^x$$`, when: T`"Something with probability $1/n$, tried $n$ times, never happens" has probability about $1/e$.` },
+      { name: T`The $1/e$ sandwich`, tex: T`$$\Big(1 - \frac1n\Big)^n \le \frac1e \le \Big(1 - \frac1n\Big)^{n-1}, \qquad \Big(1 + \frac xn\Big)^n \uparrow e^x$$`, when: T`"Something with probability $1/n$, tried $n$ times, never happens" has probability about $1/e$.` },
       { name: "Factorials and binomials", tex: T`$$\Big(\frac ne\Big)^n \le n! \le e\sqrt n\Big(\frac ne\Big)^n, \qquad \Big(\frac nk\Big)^k \le \binom nk \le \Big(\frac{en}k\Big)^k$$` },
       { name: "Convexity", tex: T`$$\E[f(X)] \ge f(\E[X]) \text{ for convex } f, \qquad \frac{x_1 + \dots + x_n}{n} \ge \sqrt[n]{x_1\cdots x_n}, \qquad \Big(\sum a_ib_i\Big)^2 \le \sum a_i^2\sum b_i^2$$`, when: "These are Jensen, AM–GM and Cauchy–Schwarz." },
     ],
@@ -156,7 +156,7 @@ export default {
           teaser: "How many samples does the exact calculation need?",
           level: 1,
           prompt: () => T`Compared with the exact requirement $(1 - p)^k \le \delta$, the bound $1 - p \le e^{-p}$ made you take`,
-          answer: { type: "choice", options: () => ["less than 1% more samples than necessary", "about 10% more", "about twice as many", "about 1/p times as many"], correct: () => 0, why: [null, T`Compute the ratio $\frac{-\ln(1-p)}{p}$ for $p = 0.01$.`, T`The bound is very tight for small $p$.`, T`The bound is very tight for small $p$.`] },
+          answer: { type: "choice", options: () => ["less than 1% more samples than necessary", "about 10% more", "about twice as many", T`about $1/p$ times as many`], correct: () => 0, why: [null, T`Compute the ratio $\frac{-\ln(1-p)}{p}$ for $p = 0.01$.`, T`The bound is very tight for small $p$.`, T`The bound is very tight for small $p$.`] },
           hints: [
             T`The exact requirement is $k \ge \frac{\ln(1/\delta)}{-\ln(1-p)}$, against $\frac{\ln(1/\delta)}{p}$ from the bound.`,
             T`So the ratio is $\frac{-\ln(1-p)}{p}$, and $-\ln(1 - p) = p + p^2/2 + \cdots$.`,
@@ -193,7 +193,7 @@ export default {
             T`Removing any two edges splits a cycle into two arcs, and no single edge does.`,
           ],
           solution: (p) => T`Any $2$ of the $${p.n}$ edges disconnect the cycle into two arcs, and no single edge does, so there are $\binom{${p.n}}{2} = ${N(choose(p.n, 2))}$ minimum cuts. The bound from the algorithm's analysis is exactly tight. A probabilistic argument proved a purely combinatorial fact, because the events "the run outputs cut $C$" are disjoint, so their probabilities sum to at most $1$.`,
-          takeaway: "Disjoint events with probability at least q each number at most 1/q.",
+          takeaway: T`Disjoint events with probability at least $q$ each number at most $1/q$.`,
         },
       ],
     },
@@ -229,7 +229,7 @@ export default {
             fns: [{ label: "success probability", color: "var(--s1)", f: (r) => secretary(100, r) }],
             marks: [{ type: "vline", x: bestSecretary(100).r, label: `best r = ${bestSecretary(100).r}`, color: "var(--s2)" }, { type: "hline", y: 1 / Math.E, label: "1/e", color: "var(--ink-3)", width: 1 }],
           }),
-          takeaway: "The 1/e rule is essentially exact even for small n.",
+          takeaway: T`The $1/e$ rule is essentially exact even for small $n$.`,
         },
       ],
     },

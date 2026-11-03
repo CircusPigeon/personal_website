@@ -25,7 +25,8 @@ export function fmt(x, sig = 3) {
   const a = Math.abs(x);
   if (a >= 1e6 || a < 1e-3) {
     const { mant, e } = split(x, sig);
-    return `${mant}×10${String(e).split("").map((c) => SUP[c]).join("")}`;
+    const pow = `10${String(e).split("").map((c) => SUP[c]).join("")}`;
+    return mant === "1" ? pow : mant === "-1" ? `−${pow}` : `${mant}×${pow}`;
   }
   if (Number.isInteger(x)) return x.toLocaleString("en-US");
   if (a >= 1000) return Math.round(x).toLocaleString("en-US");
@@ -39,7 +40,7 @@ export function fmtTex(x, sig = 4) {
   const a = Math.abs(x);
   if (a >= 1e6 || a < 1e-3) {
     const { mant, e } = split(x, sig);
-    return `${mant} \\times 10^{${e}}`;
+    return mant === "1" ? `10^{${e}}` : mant === "-1" ? `-10^{${e}}` : `${mant} \\times 10^{${e}}`;
   }
   if (Number.isInteger(x)) return x.toLocaleString("en-US").replace(/,/g, "{,}");
   if (a >= 1000) return (+x.toPrecision(sig + 1)).toLocaleString("en-US", { maximumFractionDigits: 2 }).replace(/,/g, "{,}");

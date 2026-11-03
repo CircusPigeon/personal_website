@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -223,7 +223,7 @@ export default {
       prompt: () => T`A graph has $30$ edges, all of weight $1$. A cut is locally maximal if moving any single vertex to the other side doesn't increase the number of edges across the cut. At least how many edges must such a cut contain?`,
       answer: { type: "number", int: true, value: () => 15, traps: [{ value: () => 1, say: "Local optimality is a strong condition. Look at each vertex's edges." }] },
       hints: [
-        "At a local optimum, moving vertex v doesn't help. What does that say about v's edges that cross the cut, compared with those that don't?",
+        "At a local optimum, moving a vertex $v$ doesn't help. What does that say about the edges at $v$ that cross the cut, compared with those that don't?",
         "So at least half of each vertex's edges cross the cut. Add this up over all vertices.",
       ],
       solution: () => T`Moving $v$ would turn its uncut edges into cut ones and vice versa, so at a local optimum at least half of $v$'s edges are cut. Adding over all vertices counts each edge twice, so at least half of all edges are cut, which is $15$. So any local max-cut is a $\frac12$-approximation, even though finding a local optimum can take exponentially long with weights.`,

@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=798b15297dfd";
-import { controls, div } from "../widgets.js?v=798b15297dfd";
+import { rng as makeRng } from "../num.js?v=e758dfa0b900";
+import { controls, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -42,9 +42,9 @@ export default {
 
     A useful way to think about the classes is in terms of certificates. A language is recognizable when every yes-instance has a finite certificate that a search can find, such as a halting computation. It is co-recognizable when every no-instance has one. It is decidable when both kinds exist.`,
     facts: [
-      { name: "Decidable means both sides", tex: T`$$L \text{ decidable} \iff L \in \cls{RE} \text{ and } \bar L \in \cls{RE}$$`, when: "Run a recognizer for L and one for its complement in alternation. One of them must accept, and that answers the question." },
+      { name: "Decidable means both sides", tex: T`$$L \text{ decidable} \iff L \in \cls{RE} \text{ and } \bar L \in \cls{RE}$$`, when: "Run a recognizer for $L$ and one for its complement in alternation. One of them must accept, and that answers the question." },
       { name: "The halting problem", tex: T`$$\mathrm{HALT} = \{\langle M, x\rangle : M \text{ halts on } x\} \in \cls{RE} \setminus \cls{coRE}$$`, when: "It is recognizable by simulation and undecidable by diagonalization, so its complement is not recognizable." },
-      { name: "Rice's theorem", tex: T`$$P \text{ a nontrivial property of recognizable languages} \implies \{\langle M\rangle : L(M) \in P\} \text{ is undecidable}$$`, when: "Nontrivial means some recognizable languages have the property and some don't. It covers properties of the language L(M) only, not of the machine's code or running time." },
+      { name: "Rice's theorem", tex: T`$$P \text{ a nontrivial property of recognizable languages} \implies \{\langle M\rangle : L(M) \in P\} \text{ is undecidable}$$`, when: "Nontrivial means some recognizable languages have the property and some don't. It covers properties of the language $L(M)$ only, not of the machine's code or running time." },
       { name: "Mapping reductions", tex: T`$$A \le_m B \text{ via a computable } f \text{ with } x \in A \iff f(x) \in B$$`, when: T`If $B$ is decidable or recognizable, so is $A$. Also $A \le_m B$ implies $\bar A \le_m \bar B$.` },
       { name: "Counting", tex: T`$$\#\{\text{Turing machines}\} = \aleph_0 \;<\; 2^{\aleph_0} = \#\{\text{languages over } \{0,1\}\}$$`, when: T`Here $\aleph_0$ is the size of the natural numbers and $2^{\aleph_0}$ the size of the reals. So almost every language is undecidable, and almost every language is not even recognizable.` },
     ],
@@ -127,7 +127,7 @@ export default {
   problems: [
     {
       id: "diagonal",
-      title: "Run D on itself",
+      title: T`Run $D$ on itself`,
       level: 1,
       prompt: () => T`Suppose a machine $H$ decides, for any machine $M$, whether $M$ halts on input $\langle M\rangle$. Build $D$ which, on input $\langle M\rangle$, loops forever if $H$ says "halts" and halts if $H$ says "loops". What happens when $D$ runs on $\langle D\rangle$?`,
       answer: {
@@ -295,14 +295,14 @@ export default {
         type: "choice",
         options: () => [T`$\{\langle M\rangle : L(M) \text{ is a regular language}\}$`, T`$\{\langle M\rangle : M \text{ has at most } 10 \text{ states}\}$`, T`$\{\langle M\rangle : M \text{ runs for at least } 5$ $\text{steps on the empty input}\}$`, T`$\{\langle M\rangle : M \text{ halts on the empty input}\}$`],
         correct: () => 0,
-        why: [null, "That's about the code of M, not its language, and it is decidable by reading the code.", "That's about M's running time on one input, and it is decidable by simulating 5 steps.", T`Two machines with the same language can differ here, since one can reject $\varepsilon$ by halting and the other by looping. So it isn't a property of $L(M)$. It is undecidable, but by a direct reduction from $\mathrm{HALT}$, not by Rice's theorem.`],
+        why: [null, "That's about the code of $M$, not its language, and it is decidable by reading the code.", "That's about M's running time on one input, and it is decidable by simulating 5 steps.", T`Two machines with the same language can differ here, since one can reject $\varepsilon$ by halting and the other by looping. So it isn't a property of $L(M)$. It is undecidable, but by a direct reduction from $\mathrm{HALT}$, not by Rice's theorem.`],
       },
       hints: [
         T`Rice's theorem only covers properties that every two machines with the same language share. That is, properties of $L(M)$.`,
         T`It also needs the property to be nontrivial, so that some recognizable languages have it and some don't.`,
       ],
       solution: () => T`Only the first is a property of the language $L(M)$. Some recognizable languages are regular and some aren't, so it is nontrivial, and Rice's theorem says it's undecidable. The second and third are decidable questions about the machine itself. The fourth is about the machine's behaviour on one input, not its language, so Rice's theorem doesn't apply, even though that language is undecidable by a direct reduction.`,
-      takeaway: "Rice's theorem covers nontrivial properties of L(M), and nothing about how M computes it.",
+      takeaway: T`Rice's theorem covers nontrivial properties of $L(M)$, and nothing about how $M$ computes it.`,
       followups: [
         {
           id: "rice-trivial",
@@ -352,7 +352,7 @@ export default {
         traps: [{ value: () => 0.9, say: "Programs are bit strings too. Count them." }],
       },
       hints: [T`There are at most $2^0 + 2^1 + \dots + 2^{89} = 2^{90} - 1$ programs shorter than $90$ bits.`, T`Each program prints at most one string.`],
-      solution: () => T`At most $\frac{2^{90} - 1}{2^{100}} < 2^{-10} \approx 0.001$. So almost every string is incompressible, with Kolmogorov complexity close to its length, yet no algorithm can certify that a particular long string is incompressible, because Kolmogorov complexity is uncomputable. Incompressible strings make slick lower-bound proofs, for example that a one-tape Turing machine needs $\Omega(n^2)$ steps to recognize palindromes.`,
+      solution: () => T`At most $\frac{2^{90} - 1}{2^{100}} < 2^{-10} \approx 0.001$. So almost every string is incompressible, with Kolmogorov complexity close to its length, yet no algorithm can certify that a particular long string is incompressible, because Kolmogorov complexity is uncomputable. Incompressible strings give short lower-bound proofs, for example that a one-tape Turing machine needs $\Omega(n^2)$ steps to recognize palindromes.`,
       takeaway: T`Fewer than a $2^{-k}$ fraction of strings compress by $k$ bits.`,
     },
     {

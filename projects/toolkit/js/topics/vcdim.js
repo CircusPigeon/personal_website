@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N } from "../format.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -61,7 +61,7 @@ export default {
 
     Take a family $\mathcal F$ of sets, such as all disks in the plane, and a finite set $S$ of points. Each set $F$ in the family **cuts out** the subset $S \cap F$. The family **shatters** $S$ if it cuts out every subset of $S$. For example, intervals on a line shatter any two points $a < b$. The interval $[a, b]$ cuts out both, a short interval around one point cuts out just that point, and an interval far away cuts out neither. Intervals can't shatter three points $a < b < c$, because an interval containing $a$ and $c$ also contains $b$.
 
-    The **VC dimension** of the family, written $\mathrm{VC}(\mathcal F)$, is the size of the largest set it shatters. So intervals have VC dimension $2$. It's one number that measures how complicated the sets are, and it controls how many subsets they can cut out. **Sauer–Shelah** says that a family of VC dimension $d$ cuts out at most $\sum_{i \le d}\binom ni$ subsets of any $n$ points. That's about $n^d$, far fewer than all $2^n$, and it lets a union bound run over infinitely many sets. The $\epsilon$-nets topic builds random sampling on it.
+    The **VC dimension** (after Vapnik and Chervonenkis) of the family, written $\mathrm{VC}(\mathcal F)$, is the size of the largest set it shatters. So intervals have VC dimension $2$. It's one number that measures how complicated the sets are, and it controls how many subsets they can cut out. **Sauer–Shelah** says that a family of VC dimension $d$ cuts out at most $\sum_{i \le d}\binom ni$ subsets of any $n$ points. That's about $n^d$, far fewer than all $2^n$, and it lets a union bound run over infinitely many sets. The $\epsilon$-nets topic builds random sampling on it.
 
     **Incidences** count how often points lie on lines. For a set $P$ of points and a set $L$ of lines, $I(P, L)$ is the number of pairs $(p, \ell)$ with the point $p$ on the line $\ell$. For example, take a $3 \times 3$ grid of points with its $3$ rows, $3$ columns and $2$ diagonals as the lines. Each line holds $3$ points, so $I(P, L) = 8 \cdot 3 = 24$. Two points determine a line, which already limits the count, but the plane gives more.
 
@@ -88,7 +88,7 @@ export default {
       },
       {
         title: "Why Sauer–Shelah holds",
-        body: T`A neat form of the proof is Pajor's lemma, which says that a family of subsets of $S$ shatters at least as many sets as it has members. For example, the family $\{\emptyset, \{1\}, \{2\}\}$ on $S = \{1, 2\}$ has $3$ members and shatters $3$ sets, namely $\emptyset$, $\{1\}$ and $\{2\}$. It doesn't shatter $\{1, 2\}$, since no member contains both points. Since all shattered sets have size at most $d$, there are at most $\sum_{i\le d}\binom ni$ of them, and that's the bound.
+        body: T`One proof goes through Pajor's lemma, which says that a family of subsets of $S$ shatters at least as many sets as it has members. For example, the family $\{\emptyset, \{1\}, \{2\}\}$ on $S = \{1, 2\}$ has $3$ members and shatters $3$ sets, namely $\emptyset$, $\{1\}$ and $\{2\}$. It doesn't shatter $\{1, 2\}$, since no member contains both points. Since all shattered sets have size at most $d$, there are at most $\sum_{i\le d}\binom ni$ of them, and that's the bound.
 
         The lemma is by induction on $n$. Pick a point $x$. Split the family into the sets containing $x$, called $\mathcal F_1$, and those without it, called $\mathcal F_0$, and view each as a family on the other $n - 1$ points. By induction, each shatters at least as many sets as it has members. A set shattered by only one of them is still shattered by the whole family. A set $T$ shattered by both gives two sets shattered by the whole family, $T$ and $T \cup \{x\}$. So the counts add, and the family shatters at least $|\mathcal F_0| + |\mathcal F_1|$ sets.`,
       },
@@ -261,7 +261,7 @@ export default {
       level: 2,
       gen: (r) => r.pick([{ d: 2, n: 10 }, { d: 3, n: 10 }, { d: 2, n: 100 }]),
       prompt: (p) => T`A family of sets has VC dimension $${p.d}$. What is the largest number of different subsets of $${p.n}$ points that it can cut out, according to Sauer–Shelah?`,
-      answer: { type: "number", int: true, value: (p) => sauer(p.n, p.d), traps: [{ value: (p) => 2 ** p.n, say: "That's all subsets, which would mean the set is shattered." }, { value: (p) => choose(p.n, p.d), say: "You also need the smaller subset sizes. The sum runs over every size up to d." }] },
+      answer: { type: "number", int: true, value: (p) => sauer(p.n, p.d), traps: [{ value: (p) => 2 ** p.n, say: "That's all subsets, which would mean the set is shattered." }, { value: (p) => choose(p.n, p.d), say: "You also need the smaller subset sizes. The sum runs over every size up to $d$." }] },
       hints: [T`The bound is $\sum_{i\le d}\binom ni$.`],
       solution: (p) => T`$\sum_{i\le${p.d}}\binom{${p.n}}{i} = ${N(sauer(p.n, p.d))}$, compared with $2^{${p.n}}$ subsets in all. Having finite VC dimension doesn't just remove a few subsets, it changes the count from exponential to polynomial. That's what makes a union bound over an infinite family possible.`,
       takeaway: "Finite VC dimension drops the number of cut-out subsets from exponential to polynomial.",
@@ -366,8 +366,8 @@ export default {
         type: "number",
         value: () => 5 / 4,
         traps: [
-          { value: () => 1, say: "That's the trivial bound, since each of the two sets already has at least n elements." },
-          { value: () => 4 / 3, say: "That's the exponent in the incidence bound for n points and n lines. Here the numbers of points and lines are different." },
+          { value: () => 1, say: "That's the trivial bound, since each of the two sets already has at least $n$ elements." },
+          { value: () => 4 / 3, say: "That's the exponent in the incidence bound for $n$ points and $n$ lines. Here the numbers of points and lines are different." },
           { value: () => 2, say: "That's the conjecture of Erdős and Szemerédi, up to a small loss in the exponent. It's still open." },
         ],
       },

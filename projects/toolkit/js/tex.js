@@ -66,8 +66,70 @@ function render(src, display) {
       output: "html",
     });
   }
+  // fitmath.js reads the source back to rewrap a display formula that is wider than a phone
+  if (display && k) html = html.replace('<span class="katex-display">', `<span class="katex-display" data-tex="${escapeHtml(src)}">`);
   if (k) cache.set(key, html);
   return html;
+}
+
+// Top-level spaces become places a line may break, and each word of a top-level \text{...}
+// gets its own box, so a long display formula can wrap like a sentence. A formula that is one
+// aligned or gathered block becomes its rows, each starting a new line and free to wrap.
+const BLOCK_ENV = /^\s*\\begin\{(aligned|gathered)\}([\s\S]*)\\end\{\1\}\s*$/;
+
+function rows(body) {
+  const out = [];
+  let cur = "", depth = 0;
+  for (let i = 0; i < body.length; ) {
+    const m = /^\\([A-Za-z]+|.)/.exec(body.slice(i));
+    if (m) {
+      if (m[1] === "begin" || m[1] === "left") depth++;
+      if (m[1] === "end" || m[1] === "right") depth--;
+      i += m[0].length;
+      if (depth === 0 && m[1] === "\\") { out.push(cur); cur = ""; continue; }
+      cur += m[0];
+      continue;
+    }
+    const ch = body[i++];
+    if (ch === "{") depth++;
+    if (ch === "}") depth--;
+    if (!(depth === 0 && ch === "&")) cur += ch;
+  }
+  return [...out, cur].filter((r) => r.trim());
+}
+
+function breakable(src) {
+  const env = BLOCK_ENV.exec(src);
+  if (env) return rows(env[2]).map(breakable).join(" \\newline ");
+  let out = "", depth = 0;
+  for (let i = 0; i < src.length; ) {
+    const ch = src[i];
+    if (ch === "{") { depth++; out += ch; i++; continue; }
+    if (ch === "}") { depth--; out += ch; i++; continue; }
+    if (ch !== "\\") { out += ch; i++; continue; }
+    const m = /^\\([A-Za-z]+|.)/.exec(src.slice(i));
+    const cmd = m[1];
+    i += m[0].length;
+    if (cmd === "begin" || cmd === "left") depth++;
+    if (cmd === "end" || cmd === "right") depth--;
+    if (depth === 0 && (cmd === "quad" || cmd === "qquad")) { out += "\\quad\\allowbreak "; continue; }
+    if (depth === 0 && cmd === "text" && src[i] === "{") {
+      let j = i + 1, d = 1;
+      while (j < src.length && d) { if (src[j] === "{") d++; else if (src[j] === "}") d--; j++; }
+      const words = src.slice(i + 1, j - 1).match(/\s*\S+\s*|\s+/g) || [""];
+      out += words.map((w) => `\\text{${w}}`).join("\\allowbreak ");
+      i = j;
+      continue;
+    }
+    out += m[0];
+  }
+  return out;
+}
+
+// A display formula set as inline math in display style, which breaks at relations,
+// binary operators and the points above.
+export function wrappedDisplay(src) {
+  return render("\\displaystyle " + breakable(src), false);
 }
 
 // **bold** and *italic* in the text between formulas

@@ -1,7 +1,7 @@
-import { walsh, popcount } from "../num.js?v=798b15297dfd";
-import { fmt } from "../format.js?v=798b15297dfd";
-import { chart } from "../plot.js?v=798b15297dfd";
-import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { walsh, popcount } from "../num.js?v=e758dfa0b900";
+import { fmt } from "../format.js?v=e758dfa0b900";
+import { chart } from "../plot.js?v=e758dfa0b900";
+import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
 
 const T = String.raw;
 
@@ -34,7 +34,7 @@ export default {
   name: "Noise, hypercontractivity & learning",
   short: "Noise & learning",
   area: "four",
-  blurb: "The noise operator, the spectral sample, why low-degree functions are learnable, and the Bonami lemma behind KKL and Friedgut's junta theorem.",
+  blurb: "The noise operator, the spectral sample, why low-degree functions are learnable, and the Bonami lemma behind the Kahn–Kalai–Linial theorem and Friedgut's junta theorem.",
   seeAlso: ["fourier", "smallbias", "chernoff"],
   learn: {
     intro: T`This topic picks up where Boolean Fourier analysis leaves off. For $f : \{-1,1\}^n \to \R$ and $-1 \le \rho \le 1$, let $y$ be a **$\rho$-correlated** copy of $x$, keeping each bit $x_i$ with probability $\tfrac{1+\rho}{2}$ and flipping it otherwise. The **noise operator** averages $f$ over that noise, and it acts on the Fourier expansion level by level,
@@ -46,10 +46,10 @@ export default {
     **Hypercontractivity** says noise does more than shrink $f$, it makes $f$ smoother in a strong sense. Its most usable form, the Bonami lemma, says low-degree polynomials of random bits can't be too spiky. That one inequality drives the KKL theorem, Friedgut's junta theorem and much of hardness of approximation.`,
     facts: [
       { name: "Noise stability", tex: T`$$\Stab_\rho[f] = \sum_S\rho^{|S|}\hat f(S)^2, \qquad \Pr\big[f(x) \ne f(y)\big] = \frac{1 - \Stab_\rho[f]}{2}$$`, when: T`For Boolean $f$ and $\rho$-correlated $x, y$. Flipping each bit with probability $\delta$ is $\rho = 1 - 2\delta$.` },
-      { name: "Tail of the spectral sample", tex: T`$$\sum_{|S| \ge k}\hat f(S)^2 \le \frac{\mathbf I[f]}{k}$$`, when: "Markov's inequality on |S| under the spectral sample. Small total influence means concentration on low degrees." },
+      { name: "Tail of the spectral sample", tex: T`$$\sum_{|S| \ge k}\hat f(S)^2 \le \frac{\mathbf I[f]}{k}$$`, when: "Markov's inequality on $|S|$ under the spectral sample. Small total influence means concentration on low degrees." },
       { name: "Decision trees", tex: T`$$\text{depth } d \implies \deg f \le d, \quad \hat f(S) \in 2^{1-d}\,\Z$$`, when: T`So a depth-$d$ tree has at most $4^{d-1}$ nonzero coefficients, since each nonzero one has $\hat f(S)^2 \ge 4^{1-d}$.` },
-      { name: "Bonami lemma", tex: T`$$\deg f \le d \implies \E\big[f^4\big] \le 9^d\,\E\big[f^2\big]^2$$`, when: T`Here $\|f\|_p = \E\big[|f|^p\big]^{1/p}$. It's a consequence of the hypercontractive inequality $\|T_\rho f\|_4 \le \|f\|_2$ for $\rho \le 1/\sqrt3$. Low-degree functions behave like Gaussians.` },
-      { name: "KKL and Friedgut", tex: T`$$\max_i\Inf_i[f] \ge c\,\Var[f]\,\frac{\log n}{n}, \qquad f \approx_\eps \text{a } 2^{O(\mathbf I[f]/\eps)}\text{-junta}$$`, when: T`KKL says some variable has influence at least a constant times $\frac{\log n}{n}$. A $k$-junta is a function of only $k$ of its variables, and $\approx_\eps$ means agreeing on all but an $\eps$ fraction of inputs. Friedgut says small total influence means $f$ nearly depends on few variables.` },
+      { name: "Bonami lemma", tex: T`$$\deg f \le d \implies \E\big[f^4\big] \le 9^d\,\E\big[f^2\big]^2$$`, when: T`Here $\|f\|_p = \E\big[|f|^p\big]^{1/p}$. It's a consequence of the hypercontractive inequality $\|T_\rho f\|_4 \le \|f\|_2$ for $\rho \le 1/\sqrt3$, where $T_\rho$ is the noise operator. Low-degree functions behave like Gaussians.` },
+      { name: "KKL and Friedgut", tex: T`$$\max_i\Inf_i[f] \ge c\,\Var[f]\,\frac{\log n}{n}, \qquad f \approx_\eps \text{a } 2^{O(\mathbf I[f]/\eps)}\text{-junta}$$`, when: T`The Kahn–Kalai–Linial (KKL) theorem says some variable has influence at least a constant times $\frac{\log n}{n}$. A $k$-junta is a function of only $k$ of its variables, and $\approx_\eps$ means agreeing on all but an $\eps$ fraction of inputs. Friedgut says small total influence means $f$ nearly depends on few variables.` },
     ],
     sections: [
       {
@@ -136,14 +136,14 @@ export default {
   problems: [
     {
       id: "tail",
-      title: "Weight above level k",
+      title: T`Weight above level $k$`,
       level: 1,
       gen: (r) => ({ I: r.pick([2, 3, 4]), k: r.pick([10, 20, 40]) }),
       prompt: (p) => T`A Boolean function has total influence $\mathbf I[f] = ${p.I}$. At most what fraction of its Fourier weight can sit on sets of size $|S| \ge ${p.k}$?`,
       answer: { type: "number", value: (p) => p.I / p.k, traps: [{ value: (p) => p.k / p.I, say: "Check the direction. More influence allows more high-level weight." }] },
       hints: [T`$\mathbf I[f] = \sum_S |S|\,\hat f(S)^2$ is the expected size of the spectral sample.`, T`Apply Markov's inequality to $|\boldsymbol S|$.`],
       solution: (p) => T`Under the spectral sample, $\E\big[|\boldsymbol S|\big] = \mathbf I[f] = ${p.I}$, so Markov gives $\Pr\big[|\boldsymbol S| \ge ${p.k}\big] \le ${p.I}/${p.k} = ${fmt(p.I / p.k, 3)}$. That probability is exactly the weight on sets of size at least $${p.k}$.`,
-      takeaway: "Weight at level k or more is at most I[f]/k.",
+      takeaway: T`Weight at level $k$ or more is at most $\mathbf I[f]/k$.`,
       followups: [
         {
           id: "tail-count",
@@ -163,7 +163,7 @@ export default {
           teaser: "A big function with modest influence.",
           level: 2,
           prompt: () => T`Majority on $n$ bits has total influence about $0.8\sqrt n$. For $n = 10{,}000$, what does the bound give for the weight on sets of size at least $800$?`,
-          answer: { type: "number", value: () => 0.1, traps: [{ value: () => 0.01, say: "Total influence is 0.8 × 100 = 80, not 8." }] },
+          answer: { type: "number", value: () => 0.1, traps: [{ value: () => 0.01, say: T`Total influence is $0.8 \times 100 = 80$, not $8$.` }] },
           hints: [T`$\sqrt{10{,}000} = 100$, so $\mathbf I \approx 80$.`],
           solution: () => T`$\mathbf I \approx 0.8 \cdot 100 = 80$, so the weight on $|S| \ge 800$ is at most $80/800 = 0.1$. Out of $10{,}000$ levels, $90\%$ of the weight sits on the bottom $800$. The true weight is much smaller. For majority the weight above level $k$ is about $(2/\pi)^{3/2}/\sqrt k$, around $0.02$ here.`,
           takeaway: "Even majority of 10,000 voters is concentrated on low levels.",
@@ -190,7 +190,7 @@ export default {
           prompt: () => T`With query access to $f$, Goldreich–Levin finds every $S$ with $|\hat f(S)| \ge \tau$ in time $\poly(n, 1/\tau)$. How does that let you learn a depth-$d$ decision tree exactly?`,
           answer: {
             type: "choice",
-            options: () => [T`Find all coefficients of size at least $2^{1-d}$, estimate each one, and round to the nearest multiple of $2^{1-d}$`, "Query f on every input", T`Estimate the coefficients of degree at most $d$ from random examples, without queries`, "Learn the tree's structure first, then its leaves"],
+            options: () => [T`Find all coefficients of size at least $2^{1-d}$, estimate each one, and round to the nearest multiple of $2^{1-d}$`, T`Query $f$ on every input`, T`Estimate the coefficients of degree at most $d$ from random examples, without queries`, "Learn the tree's structure first, then its leaves"],
             correct: () => 0,
             why: [null, T`That takes $2^n$ queries.`, T`That doesn't use the queries, and with about $n^d$ coefficients it isn't polynomial in $n$ when $d = \log n$.`, "Many trees compute the same function, and the Fourier route never needs the structure."],
           },
@@ -299,7 +299,7 @@ export default {
       },
       hints: [T`The theorem gives a junta size that depends only on $\mathbf I[f]$ and $\eps$.`],
       solution: () => T`Friedgut's theorem says $f$ is $\eps$-close to a $2^{O(\mathbf I[f]/\eps)}$-junta, a function of that many variables, and with $\mathbf I[f] \le 3$ that is $2^{O(1/\eps)}$, independent of $n$. The proof finds the variables with influence above a threshold and uses hypercontractivity to show the rest together barely matter. Tribes shows the exponential is needed.`,
-      takeaway: "Bounded total influence means f is close to a function of a constant number of variables.",
+      takeaway: "Bounded total influence means $f$ is close to a function of a constant number of variables.",
     },
     {
       id: "tribes",
