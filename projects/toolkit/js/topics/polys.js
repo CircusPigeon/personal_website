@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=312ace1f50c3";
-import { controls, stats, div } from "../widgets.js?v=312ace1f50c3";
+import { rng as makeRng } from "../num.js?v=0c0f257925e4";
+import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
 
 const T = String.raw;
 const mod = (a, p) => ((a % p) + p) % p;
@@ -34,7 +34,8 @@ export default {
 
     This gives some of the most useful randomized algorithms in TCS. Compare two huge files by sending one number. Test whether a graph has a perfect matching with one determinant. Share a secret among $n$ people so that any $k$ of them can recover it and any $k - 1$ learn nothing.`,
     facts: [
-      { name: "Arithmetic mod p", tex: T`$$a^{p-1} \equiv 1 \pmod p \ \ (a \not\equiv 0), \qquad a^{-1} \equiv a^{p-2}$$`, when: T`Fermat's little theorem. Fields of size $q$ exist exactly when $q$ is a prime power, and $\F_4$ is not the integers mod $4$.` },
+      { name: "Inverses mod a prime", tex: T`$$\begin{gathered} a^{p-1} \equiv 1 \pmod p \ \text{ for } a \not\equiv 0 \\ \implies a^{-1} \equiv a^{p-2} \pmod p \end{gathered}$$`, when: T`The first line is Fermat's little theorem, and dividing it by $a$ gives the second. So an inverse is a power, which repeated squaring computes quickly. For example, mod $7$ the inverse of $3$ is $3^5 = 243 \equiv 5$, and indeed $3 \cdot 5 = 15 \equiv 1$.` },
+      { name: "Fields of other sizes", tex: T`$$\text{a field with } q \text{ elements exists} \iff q = p^k \text{ for a prime } p$$`, when: T`For $k \ge 2$ this field $\F_q$ is not the integers mod $q$, because those have zero divisors. Mod $4$, $2 \cdot 2 \equiv 0$, so $2$ has no inverse. Instead $\F_4$ is the polynomials over $\F_2$ taken modulo $x^2 + x + 1$. Its elements are $0$, $1$, $x$ and $x + 1$, and $x(x + 1) = 1$.` },
       { name: "Roots", tex: T`$$P \ne 0,\ \deg P \le d \implies |\{x : P(x) = 0\}| \le d$$`, when: T`Only over a field. Mod $6$, the degree-$2$ polynomial $x^2 + x$ has four roots.` },
       { name: "Interpolation", tex: T`$$P(x) = \sum_{i=0}^{d} y_i\prod_{j \ne i}\frac{x - x_j}{x_i - x_j}$$`, when: T`The unique polynomial of degree at most $d$ through $d + 1$ points with distinct $x_i$.` },
       { name: "Schwartz–Zippel", tex: T`$$\Pr_{r \in S^n}\big[P(r) = 0\big] \le \frac{d}{|S|}$$`, when: T`For a nonzero polynomial of total degree $d$ in $n$ variables. Independent repetitions multiply the error.` },

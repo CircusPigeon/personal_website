@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=312ace1f50c3";
-import { chart } from "../plot.js?v=312ace1f50c3";
-import { controls, stats } from "../widgets.js?v=312ace1f50c3";
+import { fmtTex as N, fmt } from "../format.js?v=0c0f257925e4";
+import { chart } from "../plot.js?v=0c0f257925e4";
+import { controls, stats } from "../widgets.js?v=0c0f257925e4";
 
 const T = String.raw;
 // dimension at which N random vectors per side (each coordinate 1 with probability 1/2) expect one orthogonal pair

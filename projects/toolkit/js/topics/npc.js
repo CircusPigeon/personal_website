@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=312ace1f50c3";
-import { controls, stats, div } from "../widgets.js?v=312ace1f50c3";
-import { drawGraph } from "../viz/graphs.js?v=312ace1f50c3";
+import { rng as makeRng } from "../num.js?v=0c0f257925e4";
+import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
+import { drawGraph } from "../viz/graphs.js?v=0c0f257925e4";
 
 const T = String.raw;
 
@@ -434,7 +434,7 @@ export default {
             type: "choice",
             options: () => [T`Does $N$ have a prime factor less than $k$?`, T`Is $N$ prime?`, T`Is a formula satisfiable?`, T`Is a graph $3$-colorable?`],
             correct: () => 0,
-            why: [null, T`Primality is in $\cls{NP} \cap \cls{coNP}$, but it is also in $\cls{P}$ by the AKS algorithm.`, T`SAT is $\cls{NP}$-complete, and a no certificate would give $\cls{NP} = \cls{coNP}$.`, T`$3$-coloring is $\cls{NP}$-complete.`],
+            why: [null, T`Primality is in $\cls{NP} \cap \cls{coNP}$, but it is also in $\cls{P}$ by the algorithm of Agrawal, Kayal and Saxena.`, T`SAT is $\cls{NP}$-complete, and a no certificate would give $\cls{NP} = \cls{coNP}$.`, T`$3$-coloring is $\cls{NP}$-complete.`],
           },
           hints: [T`For a yes answer, give the factor. For a no answer, what lists every prime factor of $N$ at once?`],
           solution: () => T`The factoring question. For yes, the certificate is a prime factor below $k$. For no, it is the full prime factorization of $N$, with each prime certified prime (primality is in $\cls{P}$), and every factor at least $k$. Because it is in $\cls{NP} \cap \cls{coNP}$, factoring is unlikely to be $\cls{NP}$-complete, but no polynomial-time algorithm is known.`,

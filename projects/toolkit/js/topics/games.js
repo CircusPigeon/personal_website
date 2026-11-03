@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=312ace1f50c3";
-import { chart } from "../plot.js?v=312ace1f50c3";
-import { controls, stats } from "../widgets.js?v=312ace1f50c3";
+import { fmtTex as N, fmt } from "../format.js?v=0c0f257925e4";
+import { chart } from "../plot.js?v=0c0f257925e4";
+import { controls, stats } from "../widgets.js?v=0c0f257925e4";
 
 const T = String.raw;
 
@@ -12,7 +12,7 @@ export default {
   id: "games",
   name: "Games & Nash equilibria",
   short: "Game theory",
-  area: "alg",
+  area: "game",
   blurb: "Mixed strategies and Nash equilibria, the indifference principle, zero-sum games and minimax, correlated equilibria, the price of anarchy in routing, Braess's paradox, and why finding an equilibrium is PPAD-hard.",
   seeAlso: ["mwu", "lp", "stopping"],
   learn: {

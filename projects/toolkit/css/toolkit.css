@@ -34,23 +34,26 @@
   --neg: #e34948;
   --pos: #2a78d6;
 
-  /* one hue per area */
-  --a-prob: #d64c25;
-  --a-conc: #213887;
-  --a-dist: #1ba06c;
-  --a-stat: #b71192;
-  --a-asym: #1696c7;
-  --a-graph: #661af5;
-  --a-four: #a58b1b;
-  --a-info: #aa0b34;
-  --a-algebra: #66861c;
-  --a-alg: #2c86f7;
-  --a-ds: #7d460b;
-  --a-geom: #008474;
-  --a-opt: #fa26c0;
-  --a-cplx: #485d84;
-  --a-lower: #631330;
-  --a-quantum: #2630d2;
+  /* one hue per area, stepping around the colour wheel in page order, with
+     lightness alternating so that neighbouring rows stay easy to tell apart */
+  --a-asym: #a0003a;
+  --a-opt: #e14c33;
+  --a-prob: #853e00;
+  --a-dist: #b67700;
+  --a-conc: #685300;
+  --a-stat: #898d00;
+  --a-info: #396300;
+  --a-four: #00a151;
+  --a-algebra: #006550;
+  --a-graph: #009a97;
+  --a-geom: #00606e;
+  --a-ds: #0092c5;
+  --a-alg: #00569d;
+  --a-game: #6178f7;
+  --a-cplx: #5d32b3;
+  --a-beyond: #ac5cd7;
+  --a-lower: #8c1382;
+  --a-quantum: #d64992;
 
   --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -80,10 +83,11 @@
     --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
     --chart-grid: #262a33; --chart-axis: #3a3f4b; --chart-text: #8d909a;
     --neg: #e66767; --pos: #3987e5;
-    --a-prob: #f79c44; --a-conc: #7783df; --a-dist: #46d67b; --a-stat: #da09bf;
-    --a-asym: #2cd1dc; --a-graph: #ae63f9; --a-four: #f4c827; --a-info: #ef5a3e;
-    --a-algebra: #a4ee5e; --a-alg: #38affd; --a-ds: #b37d1c; --a-geom: #2d9187;
-    --a-opt: #fd92b0; --a-cplx: #a8c8f8; --a-lower: #f6287c; --a-quantum: #6c56dc;
+    --a-asym: #e65d76; --a-opt: #ffac9b; --a-prob: #e06d00; --a-dist: #ffb346;
+    --a-conc: #b08e00; --a-stat: #c8ce2c; --a-info: #69a621; --a-four: #5ee38b;
+    --a-algebra: #00ab89; --a-graph: #00e0db; --a-geom: #00a4bb; --a-ds: #74d1ff;
+    --a-alg: #3295f6; --a-game: #afc1ff; --a-cplx: #967af0; --a-beyond: #dfacff;
+    --a-lower: #cc65c0; --a-quantum: #ffa4cc;
     color-scheme: dark;
   }
 }

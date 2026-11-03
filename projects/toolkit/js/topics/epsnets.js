@@ -1,5 +1,6 @@
-import { controls, stats, div } from "../widgets.js?v=312ace1f50c3";
-import { rng } from "../num.js?v=312ace1f50c3";
+import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
+import { fmtTex as N } from "../format.js?v=0c0f257925e4";
+import { rng } from "../num.js?v=0c0f257925e4";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -310,6 +311,50 @@ export default {
           check: (p, r) => { let tot = 0; const m = 20000; for (let t = 0; t < m; t++) { const seen = new Uint8Array(100); let c = 0, k = 0; while (c < 100) { const x = Math.floor(r() * 100); k++; if (!seen[x]) { seen[x] = 1; c++; } } tot += k; } return { value: tot / m, tol: 0.02 }; },
         },
       ],
+    },
+
+    {
+      id: "chebstep",
+      title: "The Chebyshev step",
+      level: 1,
+      gen: (r) => r.pick([{ eps: 2, s: 1000 }, { eps: 1, s: 2000 }, { eps: 5, s: 200 }]),
+      prompt: (p) => T`In the double-sampling proof, a heavy range has a share of at least $\epsilon = ${p.eps}\%$, so a second sample of $s = ${p.s}$ points puts on average $\mu \ge \epsilon s$ points in it. Chebyshev bounds the chance that it gets fewer than $\frac\mu2$ by $\frac4\mu$. What is that bound here?`,
+      answer: { type: "number", value: (p) => 4 / ((p.eps / 100) * p.s), traps: [{ value: () => 0.5, say: T`That's the most the proof can tolerate. Here $\mu$ is larger, so the bound is smaller.` }] },
+      hints: [(p) => T`$\mu = \epsilon s = ${(p.eps / 100) * p.s}$.`],
+      solution: (p) => T`$\mu = ${(p.eps / 100) * p.s}$, so the bound is $\frac4{${(p.eps / 100) * p.s}} = ${4 / ((p.eps / 100) * p.s)}$. The proof needs it to be at most $\frac12$, which holds once $\epsilon s \ge 8$. Then a heavy range that misses the first sample is caught by the second at least half the time, and that's where the factor $2$ in the final bound comes from.`,
+      takeaway: T`The double-sampling proof only needs $\epsilon s \ge 8$, so that Chebyshev gives a second sample a fair chance.`,
+    },
+
+    {
+      id: "approxintervals",
+      title: "Estimating every interval at once",
+      level: 2,
+      prompt: () => T`A million points lie on a line, and you want a random sample in which every interval's share of the sample is within $1\%$ of its share of the points, with failure probability at most $1\%$. There are about $\frac{n^2}{2} = 5\times10^{11}$ different intervals. Using Hoeffding's bound $2e^{-2s\epsilon^2}$ for one interval and a union bound over all of them, how many sample points $s$ are enough?`,
+      answer: {
+        type: "number", approx: true, value: () => Math.log((2 * 5e11) / 0.01) / (2 * 1e-4),
+        traps: [{ value: () => Math.log(2 / 0.01) / (2 * 1e-4), say: "That's enough for one interval. Every interval has to be right at once." }],
+      },
+      hints: [
+        T`One interval's share is off by more than $\epsilon$ with probability at most $2e^{-2s\epsilon^2}$, with $\epsilon = 0.01$.`,
+        T`Solve $5\times10^{11}\cdot2e^{-2s(0.01)^2} = 0.01$, which is $s = \frac{\ln10^{14}}{2\cdot10^{-4}}$.`,
+      ],
+      solution: () => T`$s = \frac{\ln10^{14}}{2\cdot10^{-4}} \approx \frac{32.2}{0.0002} \approx ${N(Math.log(1e14) / 2e-4, 3)}$. A $1\%$-net for intervals needs only about $2000$ random points, as the worked example on intervals showed. The approximation costs $\frac1{\epsilon^2}$ where the net costs $\frac1\epsilon$, which is about $80$ times more here. Double sampling would also remove the dependence on $n$ hidden in the $\ln(5\times10^{11})$.`,
+      takeaway: T`Estimating every range to within $\epsilon$ costs about $\frac1{\epsilon^2}$ samples, against $\frac1\epsilon$ for just hitting them.`,
+    },
+
+    {
+      id: "hittingset",
+      title: "From nets to small hitting sets",
+      level: 3,
+      prompt: () => T`There are $10^4$ points in the plane, and some $k = 10$ of them hit every disk in a given family, though you don't know which. Start with weight $1$ on every point and repeat the following. Take an $\epsilon$-net for the weighted points with $\epsilon = \frac1{2k} = \frac1{20}$, a set that hits every disk carrying at least $\frac1{20}$ of the total weight. If it hits every disk, stop. Otherwise pick a disk it misses and double the weight of every point in that disk. At most how many doubling rounds can there be?`,
+      answer: { type: "number", approx: true, value: () => (10 * Math.log(1000)) / (Math.log(2) - 0.5) },
+      hints: [
+        T`A missed disk carries less than $\frac1{20}$ of the total weight $W$, so doubling it multiplies $W$ by at most $1 + \frac1{20}$. After $t$ rounds, $W \le 10^4e^{t/20}$.`,
+        T`Every missed disk contains one of the $10$ good points, so each round doubles at least one of them. If they were doubled $c_1, \dots, c_{10}$ times, with $\sum_ic_i \ge t$, then AM–GM gives them total weight at least $10\cdot2^{t/10}$.`,
+        T`Their weight can't exceed $W$. Solve $10\cdot2^{t/10} \le 10^4e^{t/20}$ for $t$.`,
+      ],
+      solution: () => T`Taking logs, $\ln10 + \frac{t}{10}\ln2 \le \ln10^4 + \frac{t}{20}$, so $\frac{t}{10}\big(\ln2 - \frac12\big) \le \ln1000$ and $t \le \frac{10\ln1000}{0.193} \approx ${N((10 * Math.log(1000)) / (Math.log(2) - 0.5), 3)}$. So after at most a few hundred rounds the net hits every disk. Disks have $\epsilon$-nets of size $O(\frac1\epsilon) = O(k)$, so this finds a hitting set within a constant factor of the best one, in polynomial time. This is the method of Brönnimann and Goodrich, and it turns any bound on net sizes into an approximation algorithm for hitting sets and set cover.`,
+      takeaway: T`Reweighting the points that a net keeps missing finds a hitting set of size about the net size for $\epsilon = \frac1{2k}$, within $O\big(k\log\frac nk\big)$ rounds.`,
     },
   ],
 };

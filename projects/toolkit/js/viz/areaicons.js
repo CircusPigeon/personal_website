@@ -16,6 +16,8 @@ export const AREA_ICONS = {
   ds: `<rect x="4" y="5" width="9" height="6" rx="1.5"/><rect x="4" y="13" width="9" height="6" rx="1.5"/><rect x="4" y="21" width="9" height="6" rx="1.5"/><path d="M13 8h6M13 24h6M23 24h3"/>${dot(21, 8)}${dot(21, 24)}${dot(27.5, 24)}`,
   geom: `<circle cx="16" cy="16" r="12"/><path d="M16 4l10.4 18H5.6z"/>`,
   opt: `<path d="M6 22l4-14 14-2 3 13-12 8z"/><path d="M15 27l9-21" opacity="0.4"/>${dot(24, 6, 2.8)}`,
+  game: `<rect x="5" y="5" width="22" height="22" rx="3"/><path d="M16 5v22M5 16h22"/>${dot(10.5, 10.5)}${dot(21.5, 21.5)}`,
+  beyond: `<path d="M16 4l12.5 23h-25z"/><path d="M10.6 17h10.8M7.4 22.5h17.2" opacity="0.6"/>`,
   cplx: `<ellipse cx="16" cy="16" rx="13" ry="11"/><ellipse cx="12.5" cy="18" rx="7" ry="6"/>`,
   lower: `<path d="M5 5h6v6h6v6h6v5"/><path d="M3 27h26" stroke-width="3"/>`,
   quantum: `<circle cx="16" cy="16" r="12"/><ellipse cx="16" cy="16" rx="12" ry="4"/><path d="M16 16l7-9"/>${dot(23, 7)}`,

@@ -1,4 +1,4 @@
-import { controls, stats, div } from "../widgets.js?v=312ace1f50c3";
+import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -54,7 +54,7 @@ export default {
     facts: [
       { name: "What distance buys", tex: T`$$\text{detect } d - 1 \text{ errors}, \qquad \text{correct } \Big\lfloor\frac{d - 1}{2}\Big\rfloor \text{ errors}, \qquad \text{fill in } d - 1 \text{ erasures}$$`, when: "An erasure is a symbol known to be missing. Knowing where the damage is makes it twice as easy to repair." },
       { name: "Linear codes", tex: T`$$C = \{\, xG : x \in \F_q^k \,\}, \qquad d = \min_{c \in C,\ c \ne 0}\operatorname{wt}(c)$$`, when: T`Here $G$ is a $k \times n$ generator matrix and $\operatorname{wt}(c)$ is the weight of $c$, its number of nonzero positions. For a linear code the distance is the smallest weight of a nonzero codeword, since $c - c'$ is a codeword. A parity-check matrix $H$ has $Hc^\top = 0$ exactly on codewords, and the distance is the fewest columns of $H$ that are linearly dependent.` },
-      { name: "Singleton bound", tex: T`$$d \le n - k + 1$$`, when: T`Delete any $d - 1$ positions and the codewords stay distinct, so there can't be more than $q^{n-d+1}$ of them. Codes meeting it are called MDS.` },
+      { name: "Singleton bound", tex: T`$$d \le n - k + 1$$`, when: T`Delete any $d - 1$ positions and the codewords stay distinct, so there can't be more than $q^{n-d+1}$ of them. Codes meeting it are called maximum distance separable, or MDS, and Reed–Solomon codes are the main example.` },
       { name: "Hamming bound", tex: T`$$q^k\sum_{i=0}^{t}\binom ni(q - 1)^i \le q^n, \qquad t = \Big\lfloor\frac{d-1}2\Big\rfloor$$`, when: "Balls of radius t around the codewords can't overlap. Codes that fill the space exactly, like the binary Hamming codes, are called perfect." },
       { name: "Reed–Solomon and Gilbert–Varshamov", tex: T`$$\text{RS}: [n, k, n - k + 1]_q \text{ for } q \ge n, \qquad \text{random binary codes}: R \ge 1 - H(\delta)$$`, when: T`A code written $[n, k, d]_q$ has length $n$, dimension $k$ and distance $d$ over an alphabet of size $q$. Reed–Solomon codes meet Singleton but need an alphabet at least as big as $n$. Over bits, random linear codes with relative distance $\delta = d/n$ achieve rate $1 - H(\delta)$, where $H$ is the binary entropy.` },
     ],
