@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=e758dfa0b900";
-import { fmtTex as N } from "../format.js?v=e758dfa0b900";
-import { controls, stats, div } from "../widgets.js?v=e758dfa0b900";
+import { rng as makeRng } from "../num.js?v=4d2ba9affb8a";
+import { fmtTex as N } from "../format.js?v=4d2ba9affb8a";
+import { controls, stats, div } from "../widgets.js?v=4d2ba9affb8a";
 
 const T = String.raw;
 

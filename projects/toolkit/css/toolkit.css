@@ -685,6 +685,8 @@ details.sec > .sec-body { padding: 0 18px 16px; line-height: 1.65; }
   .ctl input[type="range"] { width: 120px; }
   .fu-wrap { padding-left: 10px; }
   .playground { padding: 16px 14px; }
+  /* a compact box beside the heading, not a bar across the page. Text stays 16px so iOS doesn't zoom on focus. */
+  .topic-search { flex: 0 1 170px; padding: 5px 11px; border-radius: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

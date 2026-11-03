@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=e758dfa0b900";
-import { fmt } from "../format.js?v=e758dfa0b900";
-import { chart } from "../plot.js?v=e758dfa0b900";
-import { curves } from "../viz/pics.js?v=e758dfa0b900";
-import { controls, stats } from "../widgets.js?v=e758dfa0b900";
+import { rng as makeRng } from "../num.js?v=4d2ba9affb8a";
+import { fmt } from "../format.js?v=4d2ba9affb8a";
+import { chart } from "../plot.js?v=4d2ba9affb8a";
+import { curves } from "../viz/pics.js?v=4d2ba9affb8a";
+import { controls, stats } from "../widgets.js?v=4d2ba9affb8a";
 
 const T = String.raw;
 const bloomFP = (b, k) => Math.pow(1 - Math.exp(-k / b), k);
