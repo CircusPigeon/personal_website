@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=0c0f257925e4";
-import { fmtTex as N, fmt } from "../format.js?v=0c0f257925e4";
-import { chart } from "../plot.js?v=0c0f257925e4";
-import { curves, pairedBars } from "../viz/pics.js?v=0c0f257925e4";
-import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=0c0f257925e4";
+import { symEigen } from "../num.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
+import { chart } from "../plot.js?v=798b15297dfd";
+import { curves, pairedBars } from "../viz/pics.js?v=798b15297dfd";
+import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=798b15297dfd";
 
 const T = String.raw;
 

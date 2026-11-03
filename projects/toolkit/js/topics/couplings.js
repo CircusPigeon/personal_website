@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=0c0f257925e4";
-import { fmtTex as N, fmt } from "../format.js?v=0c0f257925e4";
-import { chart } from "../plot.js?v=0c0f257925e4";
-import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
+import { rng as makeRng } from "../num.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
+import { chart } from "../plot.js?v=798b15297dfd";
+import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -53,18 +53,18 @@ export default {
 
     The main use is for Markov chains. A **Markov chain** moves from state $x$ to state $y$ with probability $P(x, y)$, depending only on where it is now. Write $P^t(x, \cdot)$ for its distribution after $t$ steps from $x$, and $\pi$ for its **stationary distribution**, the one with $\pi P = \pi$. The **mixing time** $t_{\text{mix}}$ is the first $t$ at which $P^t(x, \cdot)$ is within total variation $\frac14$ of $\pi$ from every start $x$. For example, the **lazy walk on the hypercube** $\{0,1\}^n$ replaces a uniformly random coordinate with a fresh random bit, and its stationary distribution is uniform. To bound a mixing time, run two copies of the chain from different starts, arrange for them to meet quickly, and let them move together afterwards.`,
     facts: [
-      { name: "Coupling inequality", tex: T`$$\TV(P, Q) \le \Pr[X \ne Y] \ \text{ for every coupling}, \qquad \TV(P, Q) = \min_{(X,Y)}\Pr[X \ne Y]$$`, when: T`The maximal coupling makes $X = Y$ with probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, so the minimum is attained.` },
+      { name: "Coupling inequality", tex: T`$$\begin{gathered} \TV(P, Q) \le \Pr[X \ne Y] \text{ always} \\ \TV(P, Q) = \min_{(X,Y)}\Pr[X \ne Y] \end{gathered}$$`, when: T`The maximal coupling makes $X = Y$ with probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, so the minimum is attained.` },
       { name: "Couplings of Markov chains", tex: T`$$\max_x\TV\big(P^t(x, \cdot), \pi\big) \le \max_{x, y}\Pr_{x,y}[\tau > t]$$`, when: T`Here $\tau$ is the first time the two copies meet, started at $x$ and $y$, for a coupling in which they stay together after meeting. So $t_{\text{mix}}$ is at most any $t$ with $\Pr[\tau > t] \le \frac14$ for every pair of starts.` },
       { name: "Boosting the accuracy", tex: T`$$t_{\text{mix}}(\eps) \le \Big\lceil\log_2\frac1\eps\Big\rceil\,t_{\text{mix}}$$`, when: T`Here $t_{\text{mix}}(\eps)$ is the time to get within $\eps$. Every further $t_{\text{mix}}$ steps at least halves the distance, so accuracy is cheap.` },
-      { name: "Two classic bounds", tex: T`$$\text{hypercube: } n\ln(4n), \qquad \text{random-to-top shuffle of } n \text{ cards: } n\ln(4n)$$`, when: T`Both couplings finish when every coordinate or card has been chosen once, so both are coupon collectors with $\Pr[\tau > t] \le ne^{-t/n}$. The hypercube's true mixing time is about half its bound.` },
-      { name: "Path coupling", tex: T`$$\E\big[\rho(X_1, Y_1)\big] \le (1 - \alpha)\,\rho(x, y) \text{ for neighbours} \implies t_{\text{mix}}(\eps) \le \frac{\ln D + \ln(1/\eps)}{\alpha}$$`, when: T`Bubley and Dyer. Here $\rho$ is a distance that counts steps between neighbouring states, $D$ is the largest distance, and $X_1$, $Y_1$ are the copies after one step. Coupling neighbouring states is enough.` },
-      { name: "Earth-mover distance", tex: T`$$W_d(P, Q) = \min_{(X,Y)}\E[d(X, Y)], \qquad W_d = \TV \text{ when } d(x, y) = \one[x \ne y]$$`, when: T`Transport plans are couplings. If distinct points are between $\delta$ and $D$ apart, then $\delta\,\TV \le W_d \le D\,\TV$.` },
+      { name: "Two classic bounds", tex: T`$$\begin{gathered} \text{hypercube: } n\ln(4n) \\ \text{shuffling } n \text{ cards: } n\ln(4n) \end{gathered}$$`, when: T`Both couplings finish when every coordinate or card has been chosen once, so both are coupon collectors with $\Pr[\tau > t] \le ne^{-t/n}$. The hypercube's true mixing time is about half its bound.` },
+      { name: "Path coupling", tex: T`$$\begin{gathered} \E\big[\rho(X_1, Y_1)\big] \le (1 - \alpha)\,\rho(x, y) \\ \text{for neighbours } x, y \text{ gives} \\ t_{\text{mix}}(\eps) \le \frac{\ln D + \ln(1/\eps)}{\alpha} \end{gathered}$$`, when: T`Bubley and Dyer. Here $\rho$ is a distance that counts steps between neighbouring states, $D$ is the largest distance, and $X_1$, $Y_1$ are the copies after one step. Coupling neighbouring states is enough.` },
+      { name: "Earth-mover distance", tex: T`$$\begin{gathered} W_d(P, Q) = \min_{(X,Y)}\E[d(X, Y)] \\ W_d = \TV \text{ if } d(x, y) = \one[x \ne y] \end{gathered}$$`, when: T`Transport plans are couplings. If distinct points are between $\delta$ and $D$ apart, then $\delta\,\TV \le W_d \le D\,\TV$.` },
     ],
     sections: [
       {
         title: "The coupling inequality, and why it's tight",
         body: T`Take any coupling of $X \sim P$ and $Y \sim Q$, and any event $A$. Outcomes with $X = Y$ count the same way for both, so
-        $$P(A) - Q(A) = \Pr[X \in A,\, X \ne Y] - \Pr[Y \in A,\, X \ne Y] \le \Pr[X \ne Y].$$
+        $$\begin{aligned} P(A) - Q(A) &= \Pr[X \in A,\, X \ne Y] \\ &\quad - \Pr[Y \in A,\, X \ne Y] \\ &\le \Pr[X \ne Y]. \end{aligned}$$
         The same holds with $P$ and $Q$ swapped, and taking the best $A$ gives $\TV(P, Q) \le \Pr[X \ne Y]$.
 
         The **maximal coupling** shows this can be an equality. With probability $\sum_x\min(P(x), Q(x)) = 1 - \TV(P, Q)$, draw one value from the overlap $\min(P, Q)$, normalized, and give it to both $X$ and $Y$. Otherwise draw $X$ from what's left of $P$ and $Y$ from what's left of $Q$. Those leftovers sit on different points, so $\Pr[X \ne Y] = \TV(P, Q)$ exactly.`,

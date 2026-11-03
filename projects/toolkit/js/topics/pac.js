@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=0c0f257925e4";
-import { fmtTex as N, fmt } from "../format.js?v=0c0f257925e4";
-import { chart } from "../plot.js?v=0c0f257925e4";
-import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
+import { rng as makeRng } from "../num.js?v=798b15297dfd";
+import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
+import { chart } from "../plot.js?v=798b15297dfd";
+import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -31,12 +31,12 @@ export default {
 
     The basic answers are short. A learner that outputs any hypothesis from a finite class $\mathcal H$ that is consistent with all the examples needs only $\frac1\epsilon\big(\ln|\mathcal H| + \ln\frac1\delta\big)$ of them. For infinite classes the VC dimension takes the place of $\ln|\mathcal H|$. And when no rule in the class is perfect, the **agnostic** setting, the cost rises from $\frac1\epsilon$ to $\frac1{\epsilon^2}$.`,
     facts: [
-      { name: "The PAC guarantee", tex: T`$$\Pr_{\text{examples}}\big[\operatorname{err}(h) \le \epsilon\big] \ge 1 - \delta, \qquad \operatorname{err}(h) = \Pr_{x \sim D}\big[h(x) \ne c(x)\big]$$`, when: T`For every distribution $D$ and every target in the class. Efficient PAC learning also asks for running time polynomial in $\frac1\epsilon$, $\frac1\delta$ and the size of an input.` },
+      { name: "The PAC guarantee", tex: T`$$\begin{gathered} \Pr_{\text{examples}}\big[\operatorname{err}(h) \le \epsilon\big] \ge 1 - \delta \\ \operatorname{err}(h) = \Pr_{x \sim D}\big[h(x) \ne c(x)\big] \end{gathered}$$`, when: T`For every distribution $D$ and every target in the class. Efficient PAC learning also asks for running time polynomial in $\frac1\epsilon$, $\frac1\delta$ and the size of an input.` },
       { name: "Finite classes", tex: T`$$m \ge \frac1\epsilon\Big(\ln|\mathcal H| + \ln\frac1\delta\Big)$$`, when: T`For a learner that outputs any hypothesis in $\mathcal H$ consistent with the examples, when the target is in $\mathcal H$. A hypothesis with error above $\epsilon$ survives $m$ examples with probability at most $(1 - \epsilon)^m \le e^{-\epsilon m}$, and a union bound covers all of them.` },
-      { name: "Occam's razor", tex: T`$$b\text{-bit hypotheses} \implies m \ge \frac1\epsilon\Big(b\ln2 + \ln\frac1\delta\Big)$$`, when: T`There are at most $2^b$ hypotheses that take $b$ bits to write down, so a learner that finds a short explanation of the examples generalizes. Blumer, Ehrenfeucht, Haussler and Warmuth.` },
-      { name: "VC dimension", tex: T`$$m = O\Big(\frac{d\log(1/\epsilon) + \log(1/\delta)}{\epsilon}\Big), \qquad m = \Omega\Big(\frac{d + \log(1/\delta)}{\epsilon}\Big)$$`, when: T`For a class of VC dimension $d$, the largest number of points it labels in every possible way. The upper bound is the $\epsilon$-net theorem, and Hanneke removed its logarithm in 2016. A class is PAC-learnable exactly when $d$ is finite.` },
-      { name: "Agnostic learning", tex: T`$$m = \frac{2}{\epsilon^2}\ln\frac{2|\mathcal H|}{\delta} \implies \operatorname{err}(h) \le \min_{h' \in \mathcal H}\operatorname{err}(h') + \epsilon$$`, when: T`For $h$ the hypothesis with the fewest mistakes on the examples. Then every hypothesis's error rate on the examples is within $\frac\epsilon2$ of its true error, by Hoeffding and a union bound.` },
-      { name: "Boosting", tex: T`$$\text{weak error} \le \tfrac12 - \gamma \implies \text{training error after } T \text{ rounds} \le e^{-2\gamma^2T}$$`, when: "AdaBoost, by Freund and Schapire. A learner only slightly better than guessing becomes as accurate as you like, by reweighting the examples it gets wrong." },
+      { name: "Occam's razor", tex: T`$$\begin{gathered} \text{for } b\text{-bit hypotheses,} \\ m \ge \frac1\epsilon\Big(b\ln2 + \ln\frac1\delta\Big) \end{gathered}$$`, when: T`There are at most $2^b$ hypotheses that take $b$ bits to write down, so a learner that finds a short explanation of the examples generalizes. Blumer, Ehrenfeucht, Haussler and Warmuth.` },
+      { name: "VC dimension", tex: T`$$\begin{gathered} m = O\Big(\frac{d\log\frac1\epsilon + \log\frac1\delta}{\epsilon}\Big) \\ m = \Omega\Big(\frac{d + \log\frac1\delta}{\epsilon}\Big) \end{gathered}$$`, when: T`For a class of VC dimension $d$, the largest number of points it labels in every possible way. The upper bound is the $\epsilon$-net theorem, and Hanneke removed its logarithm in 2016. A class is PAC-learnable exactly when $d$ is finite.` },
+      { name: "Agnostic learning", tex: T`$$\begin{gathered} m = \frac{2}{\epsilon^2}\ln\frac{2|\mathcal H|}{\delta} \text{ gives} \\ \operatorname{err}(h) \le \min_{h' \in \mathcal H}\operatorname{err}(h') + \epsilon \end{gathered}$$`, when: T`For $h$ the hypothesis with the fewest mistakes on the examples. Then every hypothesis's error rate on the examples is within $\frac\epsilon2$ of its true error, by Hoeffding and a union bound.` },
+      { name: "Boosting", tex: T`$$\begin{gathered} \text{weak error} \le \tfrac12 - \gamma \text{ gives} \\ \text{training error} \le e^{-2\gamma^2T} \\ \text{after } T \text{ rounds} \end{gathered}$$`, when: "AdaBoost, by Freund and Schapire. A learner only slightly better than guessing becomes as accurate as you like, by reweighting the examples it gets wrong." },
     ],
     sections: [
       {

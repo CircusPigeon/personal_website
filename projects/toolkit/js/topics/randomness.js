@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=0c0f257925e4";
-import { chart } from "../plot.js?v=0c0f257925e4";
-import { controls, stats } from "../widgets.js?v=0c0f257925e4";
+import { fmtTex as N, fmt } from "../format.js?v=798b15297dfd";
+import { chart } from "../plot.js?v=798b15297dfd";
+import { controls, stats } from "../widgets.js?v=798b15297dfd";
 
 const T = String.raw;
 
@@ -36,12 +36,12 @@ export default {
 
     The **polynomial hierarchy** extends $\cls{NP}$ with alternating quantifiers. A language is in $\Sigma_2^{\cls P}$ if $x \in L \iff \exists y\,\forall z\; R(x, y, z)$, with $y$ and $z$ of polynomial length and $R$ checkable in polynomial time. $\Pi_2^{\cls P}$ swaps the two quantifiers, and each further level adds one more alternation. For example, asking whether a circuit has an equivalent circuit with at most $s$ gates is in $\Sigma_2^{\cls P}$. It asks for a small circuit such that every input gives the same output. The union of all the levels, $\cls{PH}$, is believed to be infinite, and randomness sits low in it, since $\cls{BPP} \subseteq \Sigma_2^{\cls P} \cap \Pi_2^{\cls P}$.`,
     facts: [
-      { name: "The randomized classes", tex: T`$$\cls{P} \subseteq \cls{ZPP} = \cls{RP} \cap \cls{coRP}, \qquad \cls{RP} \subseteq \cls{NP} \cap \cls{BPP}$$`, when: T`$\cls{RP}$ is in $\cls{NP}$ because an accepting random string is a certificate. A $\cls{ZPP}$ algorithm runs the one-sided algorithms for $L$ and its complement until one of them gives a certain answer, about two rounds on average.` },
-      { name: "Amplification", tex: T`$$\cls{RP}: \ \text{error} \le 2^{-k}, \qquad \cls{BPP}: \ \Pr[\text{majority errs}] \le e^{-k/18}$$`, when: T`After $k$ independent runs. For $\cls{RP}$, accept if any run accepts. For $\cls{BPP}$ with error $\frac13$, the majority is wrong only if half the runs are, which Hoeffding bounds by $e^{-2k(1/6)^2}$.` },
-      { name: "The polynomial hierarchy", tex: T`$$\Sigma_k^{\cls P}: \ x \in L \iff \exists y_1\,\forall y_2\,\exists y_3\cdots\, R(x, y_1, \dots, y_k)$$`, when: T`With $k$ alternating quantifiers over strings of polynomial length. $\Sigma_1^{\cls P} = \cls{NP}$, $\Pi_1^{\cls P} = \cls{coNP}$, and $\Sigma_2^{\cls P} = \cls{NP}^{\cls{NP}}$, nondeterministic time with an oracle for SAT.` },
-      { name: "Collapses", tex: T`$$\Sigma_k^{\cls P} = \Pi_k^{\cls P} \implies \cls{PH} = \Sigma_k^{\cls P}, \qquad \cls{P} = \cls{NP} \implies \cls{PH} = \cls{P}$$`, when: T`If two levels meet, an extra quantifier can always be absorbed by the level below. So $\cls{NP} = \cls{coNP}$ would collapse the hierarchy to its first level.` },
+      { name: "The randomized classes", tex: T`$$\begin{gathered} \cls{P} \subseteq \cls{ZPP} = \cls{RP} \cap \cls{coRP} \\ \cls{RP} \subseteq \cls{NP} \cap \cls{BPP} \end{gathered}$$`, when: T`$\cls{RP}$ is in $\cls{NP}$ because an accepting random string is a certificate. A $\cls{ZPP}$ algorithm runs the one-sided algorithms for $L$ and its complement until one of them gives a certain answer, about two rounds on average.` },
+      { name: "Amplification", tex: T`$$\begin{gathered} \cls{RP}: \ \text{error} \le 2^{-k} \\ \cls{BPP}: \ \Pr[\text{majority errs}] \le e^{-k/18} \end{gathered}$$`, when: T`After $k$ independent runs. For $\cls{RP}$, accept if any run accepts. For $\cls{BPP}$ with error $\frac13$, the majority is wrong only if half the runs are, which Hoeffding bounds by $e^{-2k(1/6)^2}$.` },
+      { name: "The polynomial hierarchy", tex: T`$$\begin{gathered} \Sigma_k^{\cls P}: \ x \in L \iff \\ \exists y_1\,\forall y_2\,\exists y_3\cdots\, R(x, y_1, \dots, y_k) \end{gathered}$$`, when: T`With $k$ alternating quantifiers over strings of polynomial length. $\Sigma_1^{\cls P} = \cls{NP}$, $\Pi_1^{\cls P} = \cls{coNP}$, and $\Sigma_2^{\cls P} = \cls{NP}^{\cls{NP}}$, nondeterministic time with an oracle for SAT.` },
+      { name: "Collapses", tex: T`$$\begin{gathered} \Sigma_k^{\cls P} = \Pi_k^{\cls P} \implies \cls{PH} = \Sigma_k^{\cls P} \\ \cls{P} = \cls{NP} \implies \cls{PH} = \cls{P} \end{gathered}$$`, when: T`If two levels meet, an extra quantifier can always be absorbed by the level below. So $\cls{NP} = \cls{coNP}$ would collapse the hierarchy to its first level.` },
       { name: "Sipser–Gács–Lautemann", tex: T`$$\cls{BPP} \subseteq \Sigma_2^{\cls P} \cap \Pi_2^{\cls P}$$`, when: T`A few shifts of the set of accepting random strings cover every string exactly when $x \in L$, and that statement has the form $\exists\,\forall$.` },
-      { name: "Advice", tex: T`$$\cls{BPP} \subseteq \cls{P/poly}, \qquad \cls{NP} \subseteq \cls{P/poly} \implies \cls{PH} = \Sigma_2^{\cls P}$$`, when: T`$\cls{P/poly}$ is the languages decided by polynomial-size circuits, one for each input length. The first is Adleman's theorem and the second Karp and Lipton's, so small circuits for SAT are unlikely.` },
+      { name: "Advice", tex: T`$$\begin{gathered} \cls{BPP} \subseteq \cls{P/poly} \\ \cls{NP} \subseteq \cls{P/poly} \implies \cls{PH} = \Sigma_2^{\cls P} \end{gathered}$$`, when: T`$\cls{P/poly}$ is the languages decided by polynomial-size circuits, one for each input length. The first is Adleman's theorem and the second Karp and Lipton's, so small circuits for SAT are unlikely.` },
     ],
     sections: [
       {

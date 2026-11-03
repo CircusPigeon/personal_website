@@ -1,6 +1,6 @@
-import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
-import { fmtTex as N } from "../format.js?v=0c0f257925e4";
-import { rng } from "../num.js?v=0c0f257925e4";
+import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
+import { fmtTex as N } from "../format.js?v=798b15297dfd";
+import { rng } from "../num.js?v=798b15297dfd";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -64,11 +64,11 @@ export default {
 
     Whether small nets exist depends on how complicated the ranges are, and the measure for that is the **VC dimension**. It's the size of the largest set of points that the ranges **shatter**, meaning they cut out every one of its subsets. Intervals have VC dimension $2$. They cut out every subset of two points, but no interval contains the outer two of three points without the middle one. The main theorem says that when the VC dimension is $d$, a random sample of $O\big(\frac d\epsilon\log\frac1\epsilon\big)$ points is an $\epsilon$-net with good probability, and $O\big(\frac d{\epsilon^2}\big)$ points give an $\epsilon$-approximation. Neither bound depends on $n$.`,
     facts: [
-      { name: T`$\epsilon$-net`, tex: T`$$N \cap R \ne \emptyset \quad \text{for every } R \in \mathcal R \text{ with } |R| \ge \epsilon n$$`, when: "A net only has to hit each heavy range once. It says nothing about how many of its points a range gets." },
+      { name: T`$\epsilon$-net`, tex: T`$$\begin{gathered} N \cap R \ne \emptyset \text{ for every} \\ R \in \mathcal R \text{ with } |R| \ge \epsilon n \end{gathered}$$`, when: "A net only has to hit each heavy range once. It says nothing about how many of its points a range gets." },
       { name: T`$\epsilon$-net theorem`, tex: T`$$s = O\Big(\frac d\epsilon\log\frac1\epsilon + \frac1\epsilon\log\frac1\delta\Big)$$`, when: T`Haussler and Welzl. That many independent random points form an $\epsilon$-net with probability at least $1 - \delta$, for VC dimension $d$ and any number of points.` },
-      { name: T`$\epsilon$-approximation`, tex: T`$$\Big|\frac{|R \cap A|}{|A|} - \frac{|R|}{n}\Big| \le \epsilon \quad \text{for every } R \in \mathcal R$$`, when: T`An $\epsilon$-approximation is also a $2\epsilon$-net, because a range with a share of at least $2\epsilon$ keeps a share of at least $\epsilon$ in $A$.` },
+      { name: T`$\epsilon$-approximation`, tex: T`$$\begin{gathered} \Big|\frac{|R \cap A|}{|A|} - \frac{|R|}{n}\Big| \le \epsilon \\ \text{for every } R \in \mathcal R \end{gathered}$$`, when: T`An $\epsilon$-approximation is also a $2\epsilon$-net, because a range with a share of at least $2\epsilon$ keeps a share of at least $\epsilon$ in $A$.` },
       { name: "Sample size for approximations", tex: T`$$s = O\Big(\frac{d + \log(1/\delta)}{\epsilon^2}\Big)$$`, when: T`It's the Chernoff bound for estimating one proportion, paid once and shared by all ranges. Vapnik and Chervonenkis proved it with an extra $\log\frac1\epsilon$, which later work removed.` },
-      { name: "Smaller nets", tex: T`$$\begin{gathered} \text{halfplanes and disks have nets of size } O\Big(\frac1\epsilon\Big) \\ \text{some families with } d = 2 \text{ need } \Omega\Big(\frac1\epsilon\log\frac1\epsilon\Big) \end{gathered}$$`, when: "Matoušek, Seidel and Welzl for the upper bound, and Komlós, Pach and Woeginger for the lower one. So the logarithm sometimes comes from the ranges, not only from random sampling." },
+      { name: "Smaller nets", tex: T`$$\begin{gathered} \text{halfplanes, disks: } O\Big(\frac1\epsilon\Big) \\ \text{some } d = 2 \text{ families: } \Omega\Big(\frac1\epsilon\log\frac1\epsilon\Big) \end{gathered}$$`, when: "Matoušek, Seidel and Welzl for the upper bound, and Komlós, Pach and Woeginger for the lower one. So the logarithm sometimes comes from the ranges, not only from random sampling." },
     ],
     sections: [
       {

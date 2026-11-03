@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=0c0f257925e4";
-import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
+import { rng as makeRng } from "../num.js?v=798b15297dfd";
+import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -30,12 +30,12 @@ export default {
 
     What makes these hard is size. The graphs and functions are exponentially large and given by small circuits that compute a vertex's neighbours or a function's value. Following a path from the known start can take exponentially many steps, even though the end is guaranteed.`,
     facts: [
-      { name: T`$\cls{TFNP}$`, tex: T`$$\forall x\ \exists y:\ R(x, y), \qquad R \text{ checkable in polynomial time}, \quad |y| \le \poly(|x|)$$`, when: T`If a problem in $\cls{TFNP}$ were NP-hard, then $\cls{NP} = \cls{coNP}$, because a solution to the instance built from an unsatisfiable formula would certify that it's unsatisfiable.` },
-      { name: "END-OF-LINE", tex: T`$$\text{given circuits for successor and predecessor on } \{0,1\}^n \text{ and a source } 0^n, \text{ find another source or a sink}$$`, when: T`The $\cls{PPAD}$-complete problem. Two-player Nash, Brouwer and two-dimensional Sperner are $\cls{PPAD}$-complete (Chen, Deng and Teng, and Daskalakis, Goldberg and Papadimitriou).` },
-      { name: "Local search", tex: T`$$\cls{PLS}: \text{ find } x \text{ with } f(x) \le f(x') \text{ for every neighbour } x' \text{ of } x$$`, when: T`Local max-cut under single-vertex moves is $\cls{PLS}$-complete (Schäffer and Yannakakis), and so are pure equilibria of congestion games (Fabrikant, Papadimitriou and Talwar).` },
-      { name: "Pigeons and parity", tex: T`$$\cls{PPP}: \ C : \{0,1\}^n \to \{0,1\}^n, \text{ find } C(x) = 0^n \text{ or } C(x) = C(y) \text{ with } x \ne y$$`, when: T`For $\cls{PPA}$, given a vertex of odd degree, find another. Necklace splitting is $\cls{PPA}$-complete (Filos-Ratsikas and Goldberg). $\cls{PPAD}$ lies inside both $\cls{PPA}$ and $\cls{PPP}$.` },
+      { name: T`$\cls{TFNP}$`, tex: T`$$\begin{gathered} \forall x\ \exists y:\ R(x, y) \\ R \text{ checkable in } \poly(|x|) \text{ time} \\ |y| \le \poly(|x|) \end{gathered}$$`, when: T`If a problem in $\cls{TFNP}$ were NP-hard, then $\cls{NP} = \cls{coNP}$, because a solution to the instance built from an unsatisfiable formula would certify that it's unsatisfiable.` },
+      { name: "END-OF-LINE", tex: T`$$\begin{gathered} \text{given circuits for successor} \\ \text{and predecessor on } \{0,1\}^n \\ \text{and a source } 0^n\text{, find} \\ \text{another source or a sink} \end{gathered}$$`, when: T`The $\cls{PPAD}$-complete problem. Two-player Nash, Brouwer and two-dimensional Sperner are $\cls{PPAD}$-complete (Chen, Deng and Teng, and Daskalakis, Goldberg and Papadimitriou).` },
+      { name: "Local search", tex: T`$$\begin{gathered} \cls{PLS}: \text{ find } x \text{ with } f(x) \le f(x') \\ \text{for every neighbour } x' \text{ of } x \end{gathered}$$`, when: T`Local max-cut under single-vertex moves is $\cls{PLS}$-complete (Schäffer and Yannakakis), and so are pure equilibria of congestion games (Fabrikant, Papadimitriou and Talwar).` },
+      { name: "Pigeons and parity", tex: T`$$\begin{gathered} \cls{PPP}: \ C : \{0,1\}^n \to \{0,1\}^n \\ \text{find } C(x) = 0^n \\ \text{or } C(x) = C(y) \text{ with } x \ne y \end{gathered}$$`, when: T`For $\cls{PPA}$, given a vertex of odd degree, find another. Necklace splitting is $\cls{PPA}$-complete (Filos-Ratsikas and Goldberg). $\cls{PPAD}$ lies inside both $\cls{PPA}$ and $\cls{PPP}$.` },
       { name: "Continuous local search", tex: T`$$\cls{CLS} = \cls{PPAD} \cap \cls{PLS}$$`, when: "Fearnley, Goldberg, Hollender and Savani, 2021. Finding a point where projected gradient descent can't make progress, for a smooth function on a box, is complete for it." },
-      { name: "Sperner's lemma", tex: T`$$\text{a Sperner colouring of a triangulated triangle has an odd number of rainbow triangles}$$`, when: T`The combinatorial core of Brouwer's fixed point theorem. Walking from door to door through the triangulation is an END-OF-LINE path, which puts Sperner in $\cls{PPAD}$.` },
+      { name: "Sperner's lemma", tex: T`$$\begin{gathered} \text{every Sperner colouring has} \\ \text{an odd number of} \\ \text{rainbow triangles} \end{gathered}$$`, when: T`The combinatorial core of Brouwer's fixed point theorem. Walking from door to door through the triangulation is an END-OF-LINE path, which puts Sperner in $\cls{PPAD}$.` },
     ],
     sections: [
       {

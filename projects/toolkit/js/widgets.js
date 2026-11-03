@@ -1,6 +1,6 @@
 // Controls for playgrounds: sliders, selects, segmented buttons, buttons, and stat readouts.
 
-import { fmt } from "./format.js?v=0c0f257925e4";
+import { fmt } from "./format.js?v=798b15297dfd";
 
 const h = (html) => {
   const t = document.createElement("template");

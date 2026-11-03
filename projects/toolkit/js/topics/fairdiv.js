@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=0c0f257925e4";
-import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
+import { rng as makeRng } from "../num.js?v=798b15297dfd";
+import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -38,11 +38,11 @@ export default {
 
     **Stable matching** is a different kind of fairness. There are $n$ students and $n$ schools, and each ranks the other side. A matching is **stable** if no student and school would both rather be with each other than with their assigned partners, since such a pair would break away. The **deferred acceptance** algorithm of Gale and Shapley always finds a stable matching.`,
     facts: [
-      { name: "Proportional and envy-free", tex: T`$$v_i(A_i) \ge \frac1n \qquad\text{and}\qquad v_i(A_i) \ge v_i(A_j) \ \text{ for all } i, j$$`, when: T`Here $A_i$ is player $i$'s piece. The first is proportional and the second envy-free, and envy-free implies proportional when all the cake is handed out.` },
+      { name: "Proportional and envy-free", tex: T`$$\begin{gathered} v_i(A_i) \ge \frac1n \\ v_i(A_i) \ge v_i(A_j) \text{ for all } i, j \end{gathered}$$`, when: T`Here $A_i$ is player $i$'s piece. The first is proportional and the second envy-free, and envy-free implies proportional when all the cake is handed out.` },
       { name: "Proportional division", tex: T`$$\Theta(n\log n) \text{ queries}$$`, when: "The Even–Paz protocol halves the players and the cake recursively, and Edmonds and Pruhs proved that no protocol in the Robertson–Webb model does better." },
-      { name: "Envy-free division", tex: T`$$\text{always exists}, \qquad 3 \text{ players: } 5 \text{ cuts}, \qquad n \text{ players: bounded but astronomical}$$`, when: "Existence follows from Sperner's lemma (Su). Selfridge and Conway found the 3-player protocol, and Aziz and Mackenzie gave the first bounded protocol for every n in 2016. With connected pieces and 3 or more players, no finite protocol exists (Stromquist)." },
-      { name: "Indivisible goods", tex: T`$$\text{EF1: } v_i(A_i) \ge v_i(A_j \setminus \{g\}) \text{ for some } g \in A_j$$`, when: "Envy-freeness can be impossible, since one item can't be shared. Envy-freeness up to one good is always possible, and taking turns to pick favourite items achieves it for additive values." },
-      { name: "Deferred acceptance", tex: T`$$\text{at most } n^2 \text{ proposals}, \qquad \text{stable}, \qquad \text{best stable partner for every proposer}$$`, when: "Gale and Shapley. Each proposer gets the best partner they have in any stable matching, and each receiver the worst. Proposers can't gain by lying, but receivers sometimes can." },
+      { name: "Envy-free division", tex: T`$$\begin{gathered} \text{always exists} \\ 3 \text{ players: } 5 \text{ cuts} \\ n \text{ players: bounded, but huge} \end{gathered}$$`, when: "Existence follows from Sperner's lemma (Su). Selfridge and Conway found the 3-player protocol, and Aziz and Mackenzie gave the first bounded protocol for every n in 2016. With connected pieces and 3 or more players, no finite protocol exists (Stromquist)." },
+      { name: "Indivisible goods", tex: T`$$\begin{gathered} \text{EF1: } v_i(A_i) \ge v_i(A_j \setminus \{g\}) \\ \text{for some } g \in A_j \end{gathered}$$`, when: "Envy-freeness can be impossible, since one item can't be shared. Envy-freeness up to one good is always possible, and taking turns to pick favourite items achieves it for additive values." },
+      { name: "Deferred acceptance", tex: T`$$\begin{gathered} \text{at most } n^2 \text{ proposals} \\ \text{a stable matching} \\ \text{each proposer gets its} \\ \text{best stable partner} \end{gathered}$$`, when: "Gale and Shapley. Each proposer gets the best partner they have in any stable matching, and each receiver the worst. Proposers can't gain by lying, but receivers sometimes can." },
     ],
     sections: [
       {

@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=0c0f257925e4";
-import { fmtTex as N } from "../format.js?v=0c0f257925e4";
-import { controls, stats, div } from "../widgets.js?v=0c0f257925e4";
+import { rng as makeRng } from "../num.js?v=798b15297dfd";
+import { fmtTex as N } from "../format.js?v=798b15297dfd";
+import { controls, stats, div } from "../widgets.js?v=798b15297dfd";
 
 const T = String.raw;
 
@@ -57,12 +57,12 @@ export default {
 
     Exact counting is enormously powerful. **Toda's theorem** says that one call to a $\#\cls{P}$ function solves any problem in the polynomial hierarchy. Approximate counting is a different story. For many problems, counting to within a factor $1 + \epsilon$ is as easy as sampling an almost uniformly random solution, and random walks give such samplers.`,
     facts: [
-      { name: T`$\#\cls{P}$`, tex: T`$$f \in \#\cls{P} \iff f(x) = \#\big\{y : |y| \le p(|x|),\ V(x, y) = 1\big\}$$`, when: T`For a polynomial-time verifier $V$ and a polynomial $p$. A function is $\#\cls{P}$-complete if every function in $\#\cls{P}$ can be computed in polynomial time with calls to it.` },
-      { name: "Permanent and determinant", tex: T`$$\operatorname{perm}A = \sum_\sigma\prod_iA_{i\sigma(i)}, \qquad \det A = \sum_\sigma\operatorname{sgn}(\sigma)\prod_iA_{i\sigma(i)}$$`, when: T`For a $0/1$ matrix the permanent counts perfect matchings. The determinant takes $O(n^3)$ time, while the permanent is $\#\cls{P}$-complete even for $0/1$ matrices. They agree mod $2$, since $-1 \equiv 1$.` },
-      { name: "Ryser's formula", tex: T`$$\operatorname{perm}A = (-1)^n\sum_{S \subseteq [n]}(-1)^{|S|}\prod_{i=1}^n\sum_{j \in S}A_{ij}$$`, when: T`Inclusion–exclusion over the set $S$ of columns allowed, with $[n] = \{1, \dots, n\}$. It takes about $2^nn$ steps instead of the $n!$ terms of the definition, and nothing much faster is known.` },
-      { name: "Easy to decide, hard to count", tex: T`$$\text{perfect matching, 2SAT, DNF: decision in } \cls{P}, \text{ counting } \#\cls{P}\text{-complete}$$`, when: T`Valiant. A DNF is an OR of ANDs of literals, so deciding whether one is satisfiable is easy. So $\#\cls{P}$-hardness doesn't need the decision problem to be NP-hard.` },
+      { name: T`$\#\cls{P}$`, tex: T`$$\begin{gathered} f \in \#\cls{P} \iff \\ f(x) = \#\{y : V(x, y) = 1\} \end{gathered}$$`, when: T`For a polynomial-time verifier $V$ that only accepts certificates $y$ of length at most $p(|x|)$, for a polynomial $p$. A function is $\#\cls{P}$-complete if every function in $\#\cls{P}$ can be computed in polynomial time with calls to it.` },
+      { name: "Permanent and determinant", tex: T`$$\begin{gathered} \operatorname{perm}A = \sum_\sigma\prod_iA_{i\sigma(i)} \\ \det A = \sum_\sigma\operatorname{sgn}(\sigma)\prod_iA_{i\sigma(i)} \end{gathered}$$`, when: T`For a $0/1$ matrix the permanent counts perfect matchings. The determinant takes $O(n^3)$ time, while the permanent is $\#\cls{P}$-complete even for $0/1$ matrices. They agree mod $2$, since $-1 \equiv 1$.` },
+      { name: "Ryser's formula", tex: T`$$\begin{aligned} \operatorname{perm}A = (-1)^n&\sum_{S \subseteq [n]}(-1)^{|S|} \\ &\cdot\prod_{i=1}^n\sum_{j \in S}A_{ij} \end{aligned}$$`, when: T`Inclusion–exclusion over the set $S$ of columns allowed, with $[n] = \{1, \dots, n\}$. It takes about $2^nn$ steps instead of the $n!$ terms of the definition, and nothing much faster is known.` },
+      { name: "Easy to decide, hard to count", tex: T`$$\begin{gathered} \text{matchings, 2SAT, DNF} \\ \text{deciding is in } \cls{P} \\ \text{counting is } \#\cls{P}\text{-complete} \end{gathered}$$`, when: T`Valiant. A DNF is an OR of ANDs of literals, so deciding whether one is satisfiable is easy. So $\#\cls{P}$-hardness doesn't need the decision problem to be NP-hard.` },
       { name: "Toda's theorem", tex: T`$$\cls{PH} \subseteq \cls{P}^{\#\cls{P}}$$`, when: T`Every problem in the polynomial hierarchy can be solved in polynomial time with a single call to a $\#\cls{P}$ function.` },
-      { name: "Approximate counting", tex: T`$$\text{FPRAS: within } 1 \pm \epsilon \text{ with probability } \tfrac34, \text{ in time } \poly(n, \tfrac1\epsilon)$$`, when: "A fully polynomial randomized approximation scheme. For self-reducible problems it's equivalent to almost uniform sampling (Jerrum, Valiant and Vazirani). The permanent of a nonnegative matrix has one (Jerrum, Sinclair and Vigoda), and so does counting DNF solutions (Karp and Luby)." },
+      { name: "Approximate counting", tex: T`$$\begin{gathered} \text{FPRAS: within } 1 \pm \epsilon \\ \text{with probability } \tfrac34 \\ \text{in time } \poly(n, \tfrac1\epsilon) \end{gathered}$$`, when: "A fully polynomial randomized approximation scheme. For self-reducible problems it's equivalent to almost uniform sampling (Jerrum, Valiant and Vazirani). The permanent of a nonnegative matrix has one (Jerrum, Sinclair and Vigoda), and so does counting DNF solutions (Karp and Luby)." },
     ],
     sections: [
       {
@@ -90,7 +90,7 @@ export default {
       {
         title: "Approximate counting by sampling",
         body: T`Exact counting is hard, but approximate counting is often easy, and the tool is sampling. Write the count as a product of ratios. For matchings in a graph, remove the edges one at a time,
-        $$|M(G)| = \frac{|M(G_0)|}{|M(G_1)|}\cdot\frac{|M(G_1)|}{|M(G_2)|}\cdots\frac{|M(G_{m-1})|}{|M(G_m)|},$$
+        $$\begin{aligned} |M(G)| &= \frac{|M(G_0)|}{|M(G_1)|}\cdot\frac{|M(G_1)|}{|M(G_2)|} \\ &\quad\cdots\frac{|M(G_{m-1})|}{|M(G_m)|}, \end{aligned}$$
         where $G_0 = G$, each $G_i$ has one fewer edge, and $G_m$ has none, so $|M(G_m)| = 1$. Each ratio is between $1$ and $2$, because the matchings that use the removed edge map one-to-one into those that don't. So each ratio can be estimated well from a modest number of random matchings, and multiplying $m$ estimates that are each within $1 \pm \frac\epsilon{2m}$ gives the count within $1 \pm \epsilon$.
 
         The random matchings come from a Markov chain, and the hard part is proving it mixes quickly, which is what the couplings topic is about. Naive sampling fails instead when the solutions are rare. If only a $10^{-30}$ fraction of assignments satisfy a formula, random assignments essentially never find one.`,

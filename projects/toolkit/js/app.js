@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=0c0f257925e4";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=0c0f257925e4";
-import { tex, escapeHtml } from "./tex.js?v=0c0f257925e4";
-import { store, progress } from "./store.js?v=0c0f257925e4";
-import { watchMath } from "./fitmath.js?v=0c0f257925e4";
-import { AREA_ICONS } from "./viz/areaicons.js?v=0c0f257925e4";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=798b15297dfd";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=798b15297dfd";
+import { tex, escapeHtml } from "./tex.js?v=798b15297dfd";
+import { store, progress } from "./store.js?v=798b15297dfd";
+import { watchMath } from "./fitmath.js?v=798b15297dfd";
+import { AREA_ICONS } from "./viz/areaicons.js?v=798b15297dfd";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
