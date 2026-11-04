@@ -1,9 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=f8acbc396660";
-import { fmtTex as N, fmt } from "../format.js?v=f8acbc396660";
-import { chart } from "../plot.js?v=f8acbc396660";
-import { curves, pairedBars } from "../viz/pics.js?v=f8acbc396660";
-import { controls, stats } from "../widgets.js?v=f8acbc396660";
-import { pow10, fromLog10 } from "../viz/tails.js?v=f8acbc396660";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=eb7b8f9bfc66";
+import { fmtTex as N, fmt } from "../format.js?v=eb7b8f9bfc66";
+import { chart } from "../plot.js?v=eb7b8f9bfc66";
+import { curves, pairedBars } from "../viz/pics.js?v=eb7b8f9bfc66";
+import { controls, stats } from "../widgets.js?v=eb7b8f9bfc66";
+import { pow10, fromLog10 } from "../viz/tails.js?v=eb7b8f9bfc66";
 
 const T = String.raw;
 

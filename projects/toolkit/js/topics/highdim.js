@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=f8acbc396660";
-import { fmtTex as N, fmt } from "../format.js?v=f8acbc396660";
-import { chart } from "../plot.js?v=f8acbc396660";
-import { curves, pairedBars } from "../viz/pics.js?v=f8acbc396660";
-import { controls, div } from "../widgets.js?v=f8acbc396660";
+import { lgamma, rng as makeRng } from "../num.js?v=eb7b8f9bfc66";
+import { fmtTex as N, fmt } from "../format.js?v=eb7b8f9bfc66";
+import { chart } from "../plot.js?v=eb7b8f9bfc66";
+import { curves, pairedBars } from "../viz/pics.js?v=eb7b8f9bfc66";
+import { controls, div } from "../widgets.js?v=eb7b8f9bfc66";
 
 const T = String.raw;
 

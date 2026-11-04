@@ -3,7 +3,7 @@
 const dot = (x, y, r = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
 
 export const AREA_ICONS = {
-  prob: `<rect x="3" y="14" width="13" height="13" rx="3"/>${dot(6.3, 17.3, 1.7)}${dot(9.5, 20.5, 1.7)}${dot(12.7, 23.7, 1.7)}<path d="M19.5 27h10M21 27v-7M25 27V9M29 27v-12"/>`,
+  prob: `<rect x="5" y="5" width="22" height="22" rx="5"/>${dot(11, 11)}${dot(16, 16)}${dot(21, 21)}`,
   conc: `<path d="M3 26C10 26 11 6 16 6s6 20 13 20"/><path d="M22.5 26v-6M25.5 26v-2.5"/>`,
   stat: `<path d="M3 26h26" opacity="0.4"/><path d="M3 26C8 26 9 8 12.5 8S17 26 22 26"/><path d="M10 26C15 26 16 11 19.5 11S24 26 29 26" opacity="0.55"/>`,
   asym: `<path d="M4 5v22h24"/><path d="M4 27c11 0 18-7 22-20"/><path d="M4 27l22-8"/>`,

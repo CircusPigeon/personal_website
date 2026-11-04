@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=f8acbc396660";
-import { fmt, fmtTex } from "../format.js?v=f8acbc396660";
-import { chart } from "../plot.js?v=f8acbc396660";
-import { controls, stats, div } from "../widgets.js?v=f8acbc396660";
+import { rng as makeRng, normalPdf } from "../num.js?v=eb7b8f9bfc66";
+import { fmt, fmtTex } from "../format.js?v=eb7b8f9bfc66";
+import { chart } from "../plot.js?v=eb7b8f9bfc66";
+import { controls, stats, div } from "../widgets.js?v=eb7b8f9bfc66";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");

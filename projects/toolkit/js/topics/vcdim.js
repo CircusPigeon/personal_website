@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=f8acbc396660";
-import { controls, stats, div } from "../widgets.js?v=f8acbc396660";
+import { fmtTex as N } from "../format.js?v=eb7b8f9bfc66";
+import { controls, stats, div } from "../widgets.js?v=eb7b8f9bfc66";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
