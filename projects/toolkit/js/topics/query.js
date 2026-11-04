@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=4d2ba9affb8a";
-import { controls, stats, div } from "../widgets.js?v=4d2ba9affb8a";
+import { fmtTex as N } from "../format.js?v=86184b1e253d";
+import { controls, stats, div } from "../widgets.js?v=86184b1e253d";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };

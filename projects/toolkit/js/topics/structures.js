@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=4d2ba9affb8a";
-import { fmtTex as N, fmt } from "../format.js?v=4d2ba9affb8a";
-import { controls, stats, div } from "../widgets.js?v=4d2ba9affb8a";
+import { rng as makeRng } from "../num.js?v=86184b1e253d";
+import { fmtTex as N, fmt } from "../format.js?v=86184b1e253d";
+import { controls, stats, div } from "../widgets.js?v=86184b1e253d";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -24,11 +24,11 @@ function treap(pri) {
 
 export default {
   id: "structures",
-  name: "Core data structures",
-  short: "Core structures",
+  name: "Amortized & randomized structures",
+  short: "Amortized & randomized",
   area: "ds",
   blurb: "Potential functions, treaps, union-find, van Emde Boas trees and move-to-front, the ideas behind structures that beat their worst case.",
-  seeAlso: ["hashing", "sums", "sketching"],
+  seeAlso: ["searchtrees", "heaps", "hashing", "sums"],
   learn: {
     intro: T`A data structure spends work now to save work later, and its analysis usually comes down to one of three ideas.
 
@@ -147,7 +147,7 @@ export default {
       T`<b>External memory.</b> B-trees take $\log_Bn$ page reads for blocks of size $B$, the same search-tree idea tuned to disks.`,
     ],
     refs: [
-      { title: "Introduction to Algorithms", by: "Thomas Cormen, Charles Leiserson, Ronald Rivest and Clifford Stein", year: 2022, note: T`The chapters on amortized analysis, disjoint sets and van Emde Boas trees prove these bounds in full.` },
+      { title: "Introduction to Algorithms, third edition", by: "Thomas Cormen, Charles Leiserson, Ronald Rivest and Clifford Stein", year: 2009, note: T`The chapters on amortized analysis, disjoint sets and van Emde Boas trees prove these bounds in full. The fourth edition dropped the van Emde Boas chapter.` },
       { title: "Advanced Data Structures, MIT 6.851", by: "Erik Demaine", year: 2012, url: "https://courses.csail.mit.edu/6.851/", note: T`Lecture videos and notes on predecessor structures, splay trees, dynamic optimality and cell-probe lower bounds.` },
       { title: "Data Structures and Network Algorithms", by: "Robert Tarjan", year: 1983, note: T`A short classic by the author of the union-find and splay tree analyses.` },
     ],
