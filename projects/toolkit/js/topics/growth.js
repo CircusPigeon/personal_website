@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=86184b1e253d";
-import { fmtTex as N, fmt } from "../format.js?v=86184b1e253d";
-import { chart } from "../plot.js?v=86184b1e253d";
-import { curves, pairedBars } from "../viz/pics.js?v=86184b1e253d";
-import { div } from "../widgets.js?v=86184b1e253d";
+import { harmonic, lfact, logChoose } from "../num.js?v=f8acbc396660";
+import { fmtTex as N, fmt } from "../format.js?v=f8acbc396660";
+import { chart } from "../plot.js?v=f8acbc396660";
+import { curves, pairedBars } from "../viz/pics.js?v=f8acbc396660";
+import { div } from "../widgets.js?v=f8acbc396660";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;

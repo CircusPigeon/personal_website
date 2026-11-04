@@ -1,8 +1,8 @@
-import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=86184b1e253d";
-import { fmtTex as N, fmt } from "../format.js?v=86184b1e253d";
-import { chart } from "../plot.js?v=86184b1e253d";
-import { curves, pairedBars } from "../viz/pics.js?v=86184b1e253d";
-import { controls, stats } from "../widgets.js?v=86184b1e253d";
+import { binomPmf, poissonPmf, choose, factorial, rng as makeRng } from "../num.js?v=f8acbc396660";
+import { fmtTex as N, fmt } from "../format.js?v=f8acbc396660";
+import { chart } from "../plot.js?v=f8acbc396660";
+import { curves, pairedBars } from "../viz/pics.js?v=f8acbc396660";
+import { controls, stats } from "../widgets.js?v=f8acbc396660";
 
 const T = String.raw;
 
@@ -19,7 +19,7 @@ export default {
   id: "poisson",
   name: "Binomial → Poisson",
   short: "Poisson limit",
-  area: "dist",
+  area: "prob",
   blurb: "Many rare, nearly independent events give a Poisson count. Typos, fixed points, hash collisions, triangles in sparse graphs.",
   seeAlso: ["bins", "distributions", "linearity"],
   learn: {

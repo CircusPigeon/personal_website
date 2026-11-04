@@ -3,14 +3,12 @@
 const dot = (x, y, r = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
 
 export const AREA_ICONS = {
-  prob: `<rect x="5" y="5" width="22" height="22" rx="5"/>${dot(11, 11)}${dot(16, 16)}${dot(21, 21)}`,
+  prob: `<rect x="3" y="14" width="13" height="13" rx="3"/>${dot(6.3, 17.3, 1.7)}${dot(9.5, 20.5, 1.7)}${dot(12.7, 23.7, 1.7)}<path d="M19.5 27h10M21 27v-7M25 27V9M29 27v-12"/>`,
   conc: `<path d="M3 26C10 26 11 6 16 6s6 20 13 20"/><path d="M22.5 26v-6M25.5 26v-2.5"/>`,
-  dist: `<path d="M4 27h24M7.5 27v-6M13 27V13M19 27V7M24.5 27V17"/>`,
-  stat: `<circle cx="16" cy="16" r="11.5"/><circle cx="16" cy="16" r="5.5"/>${dot(16, 16)}`,
+  stat: `<path d="M3 26h26" opacity="0.4"/><path d="M3 26C8 26 9 8 12.5 8S17 26 22 26"/><path d="M10 26C15 26 16 11 19.5 11S24 26 29 26" opacity="0.55"/>`,
   asym: `<path d="M4 5v22h24"/><path d="M4 27c11 0 18-7 22-20"/><path d="M4 27l22-8"/>`,
   graph: `<path d="M8 9l15-2M8 9l4 15M23 7l2 15M12 24l13-2M8 9l17 13"/>${dot(8, 9, 2.8)}${dot(23, 7, 2.8)}${dot(12, 24, 2.8)}${dot(25, 22, 2.8)}`,
   four: `<path d="M3 16c4-12 8-12 13 0s9 12 13 0"/><path d="M3 16h26" opacity="0.4"/>`,
-  info: `<path d="M16 6L9 16M16 6l7 10M9 16l-4 10M9 16l4 10"/>${dot(16, 6, 2.8)}${dot(9, 16, 2.8)}${dot(23, 16, 2.8)}${dot(5, 26, 2.8)}${dot(13, 26, 2.8)}`,
   algebra: `<path d="M4 25C10 3 20 31 28 7"/>${dot(7.5, 17)}${dot(16, 16)}${dot(24.5, 15)}`,
   alg: `<path d="M4 16h9l12-9M13 16l12 9"/><path d="M20 6h6v6M20 26h6v-6"/>`,
   ds: `<rect x="4" y="5" width="9" height="6" rx="1.5"/><rect x="4" y="13" width="9" height="6" rx="1.5"/><rect x="4" y="21" width="9" height="6" rx="1.5"/><path d="M13 8h6M13 24h6M23 24h3"/>${dot(21, 8)}${dot(21, 24)}${dot(27.5, 24)}`,

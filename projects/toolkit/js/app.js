@@ -1,11 +1,11 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=86184b1e253d";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=86184b1e253d";
-import { tex, escapeHtml } from "./tex.js?v=86184b1e253d";
-import { store, progress } from "./store.js?v=86184b1e253d";
-import { watchMath } from "./fitmath.js?v=86184b1e253d";
-import { AREA_ICONS } from "./viz/areaicons.js?v=86184b1e253d";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=f8acbc396660";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=f8acbc396660";
+import { tex, escapeHtml } from "./tex.js?v=f8acbc396660";
+import { store, progress } from "./store.js?v=f8acbc396660";
+import { watchMath } from "./fitmath.js?v=f8acbc396660";
+import { AREA_ICONS } from "./viz/areaicons.js?v=f8acbc396660";
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -57,7 +57,9 @@ function route() {
     if (parts[2] === "p" && parts[3]) return renderSingle(t, parts[3], q.get("s"));
     return renderTopic(t, "learn");
   }
-  renderHome(parts[0] === "area" ? parts[1] : null);
+  // areas merged on 2026-11-03
+  const MERGED = { dist: "prob", info: "stat" };
+  renderHome(parts[0] === "area" ? MERGED[parts[1]] || parts[1] : null);
 }
 
 let placeAreaPanel = null;

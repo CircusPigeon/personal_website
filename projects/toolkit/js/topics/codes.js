@@ -1,5 +1,5 @@
-import { chart } from "../plot.js?v=86184b1e253d";
-import { controls, stats } from "../widgets.js?v=86184b1e253d";
+import { chart } from "../plot.js?v=f8acbc396660";
+import { controls, stats } from "../widgets.js?v=f8acbc396660";
 
 const T = String.raw;
 

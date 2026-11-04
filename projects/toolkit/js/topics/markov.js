@@ -1,8 +1,8 @@
-import { choose } from "../num.js?v=86184b1e253d";
-import { fmtTex as N, fmt } from "../format.js?v=86184b1e253d";
-import { chart } from "../plot.js?v=86184b1e253d";
-import { curves, pairedBars } from "../viz/pics.js?v=86184b1e253d";
-import { controls } from "../widgets.js?v=86184b1e253d";
+import { choose } from "../num.js?v=f8acbc396660";
+import { fmtTex as N, fmt } from "../format.js?v=f8acbc396660";
+import { chart } from "../plot.js?v=f8acbc396660";
+import { curves, pairedBars } from "../viz/pics.js?v=f8acbc396660";
+import { controls } from "../widgets.js?v=f8acbc396660";
 
 const T = String.raw;
 

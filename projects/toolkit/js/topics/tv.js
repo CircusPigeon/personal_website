@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=86184b1e253d";
-import { fmtTex as N, fmt } from "../format.js?v=86184b1e253d";
-import { chart } from "../plot.js?v=86184b1e253d";
-import { curves, pairedBars } from "../viz/pics.js?v=86184b1e253d";
-import { controls, stats } from "../widgets.js?v=86184b1e253d";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=f8acbc396660";
+import { fmtTex as N, fmt } from "../format.js?v=f8acbc396660";
+import { chart } from "../plot.js?v=f8acbc396660";
+import { curves, pairedBars } from "../viz/pics.js?v=f8acbc396660";
+import { controls, stats } from "../widgets.js?v=f8acbc396660";
 
 const T = String.raw;
 
@@ -29,7 +29,7 @@ export default {
   id: "tv",
   name: "Total variation & distinguishers",
   short: "TV distance",
-  area: "info",
+  area: "stat",
   blurb: "How well can any test tell two distributions apart? Total variation, the best test, Hellinger and KL, and how many samples it takes.",
   seeAlso: ["couplings", "info", "smallbias", "chernoff"],
   learn: {

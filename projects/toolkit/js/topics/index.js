@@ -1,83 +1,81 @@
 // Every topic, grouped into areas. A topic module exports
 // { id, name, short, area, blurb, seeAlso, learn: { intro, facts, sections, playground, thumbs, uses }, problems }.
 
-import linearity from "./linearity.js?v=86184b1e253d";
-import independence from "./independence.js?v=86184b1e253d";
-import moments from "./moments.js?v=86184b1e253d";
-import averages from "./averages.js?v=86184b1e253d";
-import markov from "./markov.js?v=86184b1e253d";
-import chebyshev from "./chebyshev.js?v=86184b1e253d";
-import chernoff from "./chernoff.js?v=86184b1e253d";
-import bins from "./bins.js?v=86184b1e253d";
-import martingales from "./martingales.js?v=86184b1e253d";
-import distributions from "./distributions.js?v=86184b1e253d";
-import poisson from "./poisson.js?v=86184b1e253d";
-import highdim from "./highdim.js?v=86184b1e253d";
-import mle from "./mle.js?v=86184b1e253d";
-import bayes from "./bayes.js?v=86184b1e253d";
-import growth from "./growth.js?v=86184b1e253d";
-import sums from "./sums.js?v=86184b1e253d";
-import einequalities from "./einequalities.js?v=86184b1e253d";
-import ineq from "./ineq.js?v=86184b1e253d";
-import walks from "./walks.js?v=86184b1e253d";
-import couplings from "./couplings.js?v=86184b1e253d";
-import spectral from "./spectral.js?v=86184b1e253d";
-import flows from "./flows.js?v=86184b1e253d";
-import expanders from "./expanders.js?v=86184b1e253d";
-import fourier from "./fourier.js?v=86184b1e253d";
-import dft from "./dft.js?v=86184b1e253d";
-import hyper from "./hyper.js?v=86184b1e253d";
-import smallbias from "./smallbias.js?v=86184b1e253d";
-import info from "./info.js?v=86184b1e253d";
-import tv from "./tv.js?v=86184b1e253d";
-import polys from "./polys.js?v=86184b1e253d";
-import codes from "./codes.js?v=86184b1e253d";
-import linearcodes from "./linearcodes.js?v=86184b1e253d";
-import linalg from "./linalg.js?v=86184b1e253d";
-import mwu from "./mwu.js?v=86184b1e253d";
-import sketching from "./sketching.js?v=86184b1e253d";
-import norms from "./norms.js?v=86184b1e253d";
-import lp from "./lp.js?v=86184b1e253d";
-import convex from "./convex.js?v=86184b1e253d";
-import computability from "./computability.js?v=86184b1e253d";
-import npc from "./npc.js?v=86184b1e253d";
-import spacetime from "./spacetime.js?v=86184b1e253d";
-import pcp from "./pcp.js?v=86184b1e253d";
-import hilbert from "./hilbert.js?v=86184b1e253d";
-import qubits from "./qubits.js?v=86184b1e253d";
-import qstates from "./qstates.js?v=86184b1e253d";
-import channels from "./channels.js?v=86184b1e253d";
-import qalgorithms from "./qalgorithms.js?v=86184b1e253d";
-import query from "./query.js?v=86184b1e253d";
-import commcx from "./commcx.js?v=86184b1e253d";
-import finegrained from "./finegrained.js?v=86184b1e253d";
-import games from "./games.js?v=86184b1e253d";
-import stopping from "./stopping.js?v=86184b1e253d";
-import bandits from "./bandits.js?v=86184b1e253d";
-import heaps from "./heaps.js?v=86184b1e253d";
-import searchtrees from "./searchtrees.js?v=86184b1e253d";
-import rangequeries from "./rangequeries.js?v=86184b1e253d";
-import strings from "./strings.js?v=86184b1e253d";
-import structures from "./structures.js?v=86184b1e253d";
-import hashing from "./hashing.js?v=86184b1e253d";
-import compgeom from "./compgeom.js?v=86184b1e253d";
-import vcdim from "./vcdim.js?v=86184b1e253d";
-import epsnets from "./epsnets.js?v=86184b1e253d";
-import pac from "./pac.js?v=86184b1e253d";
-import mechanisms from "./mechanisms.js?v=86184b1e253d";
-import fairdiv from "./fairdiv.js?v=86184b1e253d";
-import randomness from "./randomness.js?v=86184b1e253d";
-import counting from "./counting.js?v=86184b1e253d";
-import tfnp from "./tfnp.js?v=86184b1e253d";
+import linearity from "./linearity.js?v=f8acbc396660";
+import independence from "./independence.js?v=f8acbc396660";
+import moments from "./moments.js?v=f8acbc396660";
+import averages from "./averages.js?v=f8acbc396660";
+import markov from "./markov.js?v=f8acbc396660";
+import chebyshev from "./chebyshev.js?v=f8acbc396660";
+import chernoff from "./chernoff.js?v=f8acbc396660";
+import bins from "./bins.js?v=f8acbc396660";
+import martingales from "./martingales.js?v=f8acbc396660";
+import distributions from "./distributions.js?v=f8acbc396660";
+import poisson from "./poisson.js?v=f8acbc396660";
+import highdim from "./highdim.js?v=f8acbc396660";
+import mle from "./mle.js?v=f8acbc396660";
+import bayes from "./bayes.js?v=f8acbc396660";
+import growth from "./growth.js?v=f8acbc396660";
+import sums from "./sums.js?v=f8acbc396660";
+import einequalities from "./einequalities.js?v=f8acbc396660";
+import ineq from "./ineq.js?v=f8acbc396660";
+import walks from "./walks.js?v=f8acbc396660";
+import couplings from "./couplings.js?v=f8acbc396660";
+import spectral from "./spectral.js?v=f8acbc396660";
+import flows from "./flows.js?v=f8acbc396660";
+import expanders from "./expanders.js?v=f8acbc396660";
+import fourier from "./fourier.js?v=f8acbc396660";
+import dft from "./dft.js?v=f8acbc396660";
+import hyper from "./hyper.js?v=f8acbc396660";
+import smallbias from "./smallbias.js?v=f8acbc396660";
+import info from "./info.js?v=f8acbc396660";
+import tv from "./tv.js?v=f8acbc396660";
+import polys from "./polys.js?v=f8acbc396660";
+import codes from "./codes.js?v=f8acbc396660";
+import linearcodes from "./linearcodes.js?v=f8acbc396660";
+import linalg from "./linalg.js?v=f8acbc396660";
+import mwu from "./mwu.js?v=f8acbc396660";
+import sketching from "./sketching.js?v=f8acbc396660";
+import norms from "./norms.js?v=f8acbc396660";
+import lp from "./lp.js?v=f8acbc396660";
+import convex from "./convex.js?v=f8acbc396660";
+import computability from "./computability.js?v=f8acbc396660";
+import npc from "./npc.js?v=f8acbc396660";
+import spacetime from "./spacetime.js?v=f8acbc396660";
+import pcp from "./pcp.js?v=f8acbc396660";
+import hilbert from "./hilbert.js?v=f8acbc396660";
+import qubits from "./qubits.js?v=f8acbc396660";
+import qstates from "./qstates.js?v=f8acbc396660";
+import channels from "./channels.js?v=f8acbc396660";
+import qalgorithms from "./qalgorithms.js?v=f8acbc396660";
+import query from "./query.js?v=f8acbc396660";
+import commcx from "./commcx.js?v=f8acbc396660";
+import finegrained from "./finegrained.js?v=f8acbc396660";
+import games from "./games.js?v=f8acbc396660";
+import stopping from "./stopping.js?v=f8acbc396660";
+import bandits from "./bandits.js?v=f8acbc396660";
+import heaps from "./heaps.js?v=f8acbc396660";
+import searchtrees from "./searchtrees.js?v=f8acbc396660";
+import rangequeries from "./rangequeries.js?v=f8acbc396660";
+import strings from "./strings.js?v=f8acbc396660";
+import structures from "./structures.js?v=f8acbc396660";
+import hashing from "./hashing.js?v=f8acbc396660";
+import compgeom from "./compgeom.js?v=f8acbc396660";
+import vcdim from "./vcdim.js?v=f8acbc396660";
+import epsnets from "./epsnets.js?v=f8acbc396660";
+import pac from "./pac.js?v=f8acbc396660";
+import mechanisms from "./mechanisms.js?v=f8acbc396660";
+import fairdiv from "./fairdiv.js?v=f8acbc396660";
+import randomness from "./randomness.js?v=f8acbc396660";
+import counting from "./counting.js?v=f8acbc396660";
+import tfnp from "./tfnp.js?v=f8acbc396660";
 
 export const AREAS = [
   { id: "asym", name: "Asymptotics & sums" },
   { id: "opt", name: "Linear algebra & optimization" },
-  { id: "prob", name: "Probability basics" },
-  { id: "dist", name: "Distributions & limits" },
+  { id: "prob", name: "Probability" },
   { id: "conc", name: "Concentration" },
-  { id: "stat", name: "Estimation & inference" },
-  { id: "info", name: "Information & distances" },
+  { id: "stat", name: "Statistics & information" },
   { id: "four", name: "Fourier analysis" },
   { id: "algebra", name: "Algebra & codes" },
   { id: "graph", name: "Graphs & spectra" },
@@ -94,11 +92,9 @@ export const AREAS = [
 export const TOPICS = [
   growth, sums, einequalities, ineq,
   linalg, norms, lp, convex,
-  linearity, independence, moments, averages, bins,
-  distributions, poisson,
+  linearity, independence, moments, distributions, averages, poisson, bins,
   markov, chebyshev, chernoff, martingales,
-  mle, bayes,
-  info, tv,
+  mle, bayes, info, tv,
   fourier, dft, hyper, smallbias,
   polys, codes, linearcodes,
   walks, couplings, spectral, flows, expanders,
