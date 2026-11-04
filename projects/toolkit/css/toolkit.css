@@ -37,21 +37,22 @@
   /* one hue per area, stepping around the colour wheel in page order, with
      lightness alternating so that neighbouring rows stay easy to tell apart */
   --a-asym: #a0003a;
-  --a-opt: #e14d2a;
-  --a-prob: #814200;
-  --a-conc: #af7b00;
-  --a-stat: #605600;
-  --a-four: #729500;
-  --a-algebra: #006822;
-  --a-graph: #009d7a;
-  --a-geom: #006360;
-  --a-ds: #0096af;
-  --a-alg: #005c85;
-  --a-game: #3881f6;
-  --a-cplx: #4c3ab9;
-  --a-beyond: #a161e0;
-  --a-lower: #87188a;
-  --a-quantum: #d44997;
+  --a-opt: #e14c2f;
+  --a-prob: #834000;
+  --a-conc: #b37900;
+  --a-stat: #645500;
+  --a-four: #7f9100;
+  --a-algebra: #216600;
+  --a-graph: #009f69;
+  --a-geom: #006458;
+  --a-ds: #0098a2;
+  --a-alg: #005f78;
+  --a-models: #008ddd;
+  --a-game: #2446bc;
+  --a-cplx: #836df0;
+  --a-beyond: #7326a3;
+  --a-lower: #c252bc;
+  --a-quantum: #990062;
 
   --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -81,10 +82,11 @@
     --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
     --chart-grid: #262a33; --chart-axis: #3a3f4b; --chart-text: #8d909a;
     --neg: #e66767; --pos: #3987e5;
-    --a-asym: #e65d76; --a-opt: #ffac97; --a-prob: #d97400; --a-conc: #feb501;
-    --a-stat: #a49400; --a-four: #acd64c; --a-algebra: #35ad4f; --a-graph: #00e5b3;
-    --a-geom: #00a8a4; --a-ds: #00dbfd; --a-alg: #009dde; --a-game: #a2c6ff;
-    --a-cplx: #8481f6; --a-beyond: #d4b2ff; --a-lower: #c768c8; --a-quantum: #ffa3d0;
+    --a-asym: #e65d76; --a-opt: #ffac99; --a-prob: #dc7100; --a-conc: #ffb330;
+    --a-stat: #aa9100; --a-four: #bbd23c; --a-algebra: #54aa39; --a-graph: #3ae59e;
+    --a-geom: #00a997; --a-ds: #00deeb; --a-alg: #00a1ca; --a-models: #8ecbff;
+    --a-game: #618bf9; --a-cplx: #c0bbff; --a-beyond: #b071e0; --a-lower: #ff9af8;
+    --a-quantum: #dc5f9f;
     color-scheme: dark;
   }
 }
