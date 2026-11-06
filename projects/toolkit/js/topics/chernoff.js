@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=b7d6d1450694";
-import { fmtTex as N, fmt } from "../format.js?v=b7d6d1450694";
-import { chart } from "../plot.js?v=b7d6d1450694";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=b7d6d1450694";
-import { stats } from "../widgets.js?v=b7d6d1450694";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=4bde1b1e29d3";
+import { fmtTex as N, fmt } from "../format.js?v=4bde1b1e29d3";
+import { chart } from "../plot.js?v=4bde1b1e29d3";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=4bde1b1e29d3";
+import { stats } from "../widgets.js?v=4bde1b1e29d3";
 
 const T = String.raw;
 

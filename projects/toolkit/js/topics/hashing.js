@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=b7d6d1450694";
-import { fmtTex as N, fmt } from "../format.js?v=b7d6d1450694";
-import { chart } from "../plot.js?v=b7d6d1450694";
-import { controls, stats } from "../widgets.js?v=b7d6d1450694";
+import { rng as makeRng } from "../num.js?v=4bde1b1e29d3";
+import { fmtTex as N, fmt } from "../format.js?v=4bde1b1e29d3";
+import { chart } from "../plot.js?v=4bde1b1e29d3";
+import { controls, stats } from "../widgets.js?v=4bde1b1e29d3";
 
 const T = String.raw;
 const probeMiss = (a) => 0.5 * (1 + 1 / (1 - a) ** 2);

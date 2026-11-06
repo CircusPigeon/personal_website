@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=b7d6d1450694";
-import { controls, stats, div } from "../widgets.js?v=b7d6d1450694";
-import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=b7d6d1450694";
+import { fmtTex as N, fmt } from "../format.js?v=4bde1b1e29d3";
+import { controls, stats, div } from "../widgets.js?v=4bde1b1e29d3";
+import { PAULI as P, mat, mmul, dagger, madd, mscale, eye, zeros, kron, outer, ket, trace, hermEig, traceNorm, ptransposeB } from "../qmath.js?v=4bde1b1e29d3";
 
 const T = String.raw;
 const s2 = Math.SQRT1_2;

@@ -2,7 +2,7 @@
 // breaks in the middle of an equation. A formula wider than its column breaks at relations.
 // A display formula wider than its column is set again so that it can break the same way.
 
-import { wrappedDisplay } from "./tex.js?v=b7d6d1450694";
+import { wrappedDisplay } from "./tex.js?v=4bde1b1e29d3";
 
 const BLOCK = new Set(["block", "list-item", "flex", "grid", "flow-root", "table-caption"]);
 

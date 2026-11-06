@@ -1,4 +1,4 @@
-import { controls, stats, div } from "../widgets.js?v=b7d6d1450694";
+import { controls, stats, div } from "../widgets.js?v=4bde1b1e29d3";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -52,7 +52,7 @@ export default {
 
     Algebra supplies the best constructions. **Hamming codes** choose $H$ so that every single error has its own syndrome. **Reed–Solomon codes** send the values of a polynomial, and since two different low-degree polynomials can't agree in many places, they reach the largest distance the Singleton bound allows. The **Hadamard code** lists every parity of the message. It's hugely redundant, but any one message bit can be recovered by reading just two positions, which is the seed of PCPs and property testing.`,
     facts: [
-      { name: "Generator and parity-check matrices", tex: T`$$\begin{gathered} C = \{\,xG : x \in \F_q^k\,\} \\ = \{\,c : Hc^\top = 0\,\} \\ GH^\top = 0 \end{gathered}$$`, when: T`$G$ is $k \times n$ with a basis of $C$ as its rows, and $H$ is $(n - k) \times n$. Every linear code has both, and neither is unique.` },
+      { name: "Generator and parity-check matrices", tex: T`$$\begin{aligned} C &= \{\,xG : x \in \F_q^k\,\} \\ C &= \{\,c \in \F_q^n : Hc^\top = 0\,\} \end{aligned}$$`, when: T`Messages $x$ and codewords $c$ are row vectors, as usual in coding theory. The generator matrix $G$ is $k \times n$ with a basis of $C$ as its rows, so $xG$ is a codeword of length $n$. The parity-check matrix $H$ is $(n - k) \times n$, and $c$ is a codeword exactly when $Hc^\top = 0$. Every linear code has both matrices, neither is unique, and they satisfy $GH^\top = 0$.` },
       { name: "Distance of a linear code", tex: T`$$\begin{gathered} d = \min_{c \in C,\ c \ne 0}\operatorname{wt}(c) \\ = \text{fewest dependent columns of } H \end{gathered}$$`, when: T`Here $\operatorname{wt}(c)$ is the weight of $c$, its number of nonzero positions. The distance between $c$ and $c'$ is $\operatorname{wt}(c - c')$, and $c - c'$ is itself a codeword.` },
       { name: "Syndrome decoding", tex: T`$$H(c + e)^\top = He^\top$$`, when: T`The syndrome of a received word depends only on the error $e$. A table from each syndrome to the most likely error decodes any linear code, though the table has $q^{n-k}$ entries.` },
       { name: "Hamming codes", tex: T`$$\big[2^m - 1,\ 2^m - 1 - m,\ 3\big]_2$$`, when: T`The parity-check matrix has every nonzero vector of length $m$ as a column, so every single error has its own syndrome. The balls of radius $1$ around the codewords fill the whole space, which makes Hamming codes perfect.` },
@@ -73,6 +73,8 @@ export default {
       {
         title: "Generator and parity-check matrices",
         body: T`For the even-weight code of length $3$, the generator matrix $G = \begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \end{pmatrix}$ sends the message $x_1x_2$ to $x_1\,x_2\,(x_1 \oplus x_2)$, and the parity-check matrix is the single row $H = \begin{pmatrix} 1 & 1 & 1 \end{pmatrix}$, which checks that the bits add up to $0$.
+
+        <b>Why rows?</b> Coding theory writes words as row vectors, read left to right like the strings they are. Then the rows of $G$ are codewords themselves, and $xG$ is the combination of those rows with coefficients $x_1, \dots, x_k$. With column vectors the same code would be $\{G^\top x\}$, and only the transposes move.
 
         <b>Distance is the smallest weight.</b> The **weight** $\operatorname{wt}(c)$ of a word is its number of nonzero positions. Codewords $c$ and $c'$ are at distance $\operatorname{wt}(c - c')$, and $c - c'$ is a codeword too, so the distance is the smallest weight of a nonzero codeword. The even-weight code has distance $2$.
 

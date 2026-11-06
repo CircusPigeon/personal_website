@@ -1,11 +1,15 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=b7d6d1450694";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=b7d6d1450694";
-import { tex, escapeHtml } from "./tex.js?v=b7d6d1450694";
-import { store, progress } from "./store.js?v=b7d6d1450694";
-import { watchMath } from "./fitmath.js?v=b7d6d1450694";
-import { AREA_ICONS } from "./viz/areaicons.js?v=b7d6d1450694";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=4bde1b1e29d3";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=4bde1b1e29d3";
+import { tex, escapeHtml } from "./tex.js?v=4bde1b1e29d3";
+import { store, progress } from "./store.js?v=4bde1b1e29d3";
+import { watchMath } from "./fitmath.js?v=4bde1b1e29d3";
+import { AREA_ICONS } from "./viz/areaicons.js?v=4bde1b1e29d3";
+import { LAYOUTS, isPrototype, colourFor, switcher, renderLayout, colourRows } from "./homeproto.js?v=4bde1b1e29d3";
+
+// Home page prototypes, only with ?home=<layout> in the address
+const PROTO = (() => { const q = new URLSearchParams(location.search), k = q.get("home"); return LAYOUTS.some(([x]) => x === k) ? { layout: k, colour: colourFor(k, q.get("colour")), open: q.get("open"), bare: q.has("bare") } : null; })();
 
 const screen = document.getElementById("screen");
 const keyOf = (t, pr) => `${t.id}/${pr.id}`;
@@ -127,9 +131,36 @@ function renderHome(focus = null) {
         </button>`).join("")}
       <section class="area-panel" id="area-panel" hidden></section>
     </div>
-    <div id="search-results" hidden></div>`;
+    <div id="search-results" hidden></div>
+    ${PROTO && !PROTO.bare ? switcher(PROTO.layout, PROTO.colour) : ""}`;
 
-  const grid = screen.querySelector("#area-grid"), panel = screen.querySelector("#area-panel");
+  const grid = screen.querySelector("#area-grid");
+  const practiceArea = (a) => {
+    setupPreset = { title: a.name, sel: a.topics.map((t) => t.id), levels: [1, 2] };
+    location.hash = "#/practice";
+  };
+  const layout = PROTO ? PROTO.layout : "squares", colour = PROTO ? PROTO.colour : "soft";
+  if (isPrototype(layout)) {
+    placeAreaPanel = renderLayout(layout, colour, grid, {
+      areas, tex, topicCard, solved: solvedCount,
+      icon: (id) => `<svg viewBox="0 0 32 32" aria-hidden="true">${AREA_ICONS[id] || ""}</svg>`,
+      progressOf: (a) => [a.topics.reduce((n, t) => n + solvedCount(t), 0), a.topics.reduce((n, t) => n + t.problems.length, 0)],
+      start: focus || PROTO?.open || store.get("home.area", null),
+      focus,
+      switched: !!PROTO && !PROTO.bare,
+      remember: (id) => store.set("home.area", id),
+      practice: practiceArea,
+    });
+  } else {
+    if (PROTO) colourRows(PROTO.colour, grid, areas);
+    rowsHome(grid, areas, focus, practiceArea);
+  }
+  searchBox(grid);
+}
+
+// The current layout, a list of full-width rows that open a panel of topic cards.
+function rowsHome(grid, areas, focus, practiceArea) {
+  const panel = grid.querySelector("#area-panel");
   const tiles = [...grid.querySelectorAll(".area-tile")];
   let current = null;
 
@@ -159,10 +190,7 @@ function renderHome(focus = null) {
         <button type="button" class="btn ghost small" id="area-practice">Practice</button>
       </div>
       <div class="topic-grid">${a.topics.map(topicCard).join("")}</div>`;
-    panel.querySelector("#area-practice").addEventListener("click", () => {
-      setupPreset = { title: a.name, sel: a.topics.map((t) => t.id), levels: [1, 2] };
-      location.hash = "#/practice";
-    });
+    panel.querySelector("#area-practice").addEventListener("click", () => practiceArea(a));
     place();
     if (reveal && panel.getBoundingClientRect().bottom > innerHeight) {
       const tile = tiles.find((b) => b.dataset.area === id);
@@ -177,7 +205,9 @@ function renderHome(focus = null) {
     const tile = tiles.find((b) => b.dataset.area === focus);
     window.scrollTo(0, tile.getBoundingClientRect().top + scrollY - 12);
   }
+}
 
+function searchBox(grid) {
   const results = screen.querySelector("#search-results");
   const index = TOPICS.map((t) => [t, searchText(t)]);
   screen.querySelector("#topic-search").addEventListener("input", (e) => {

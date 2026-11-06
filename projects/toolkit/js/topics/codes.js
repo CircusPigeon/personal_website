@@ -1,5 +1,5 @@
-import { chart } from "../plot.js?v=b7d6d1450694";
-import { controls, stats } from "../widgets.js?v=b7d6d1450694";
+import { chart } from "../plot.js?v=4bde1b1e29d3";
+import { controls, stats } from "../widgets.js?v=4bde1b1e29d3";
 
 const T = String.raw;
 
@@ -27,8 +27,8 @@ export default {
     facts: [
       { name: "What distance buys", tex: T`$$\begin{gathered} \text{detect } d - 1 \text{ errors} \\ \text{correct } \Big\lfloor\frac{d - 1}{2}\Big\rfloor \text{ errors} \\ \text{fill in } d - 1 \text{ erasures} \end{gathered}$$`, when: "An erasure is a symbol known to be missing. Knowing where the damage is makes it twice as easy to repair." },
       { name: "Singleton bound", tex: T`$$d \le n - k + 1$$`, when: T`Delete any $d - 1$ positions and the codewords stay distinct, so there can't be more than $q^{n-d+1}$ of them, for an alphabet of $q$ symbols. Codes meeting it are called maximum distance separable, or MDS, and Reed–Solomon codes are the main example.` },
-      { name: "Hamming bound", tex: T`$$\begin{gathered} q^k\sum_{i=0}^{t}\binom ni(q - 1)^i \le q^n \\ t = \Big\lfloor\frac{d-1}2\Big\rfloor \end{gathered}$$`, when: T`The balls of radius $t$ around the codewords can't overlap, and each holds $\sum_{i \le t}\binom ni(q - 1)^i$ words. Codes that fill the space exactly, like the binary Hamming codes, are called perfect.` },
-      { name: "Gilbert–Varshamov bound", tex: T`$$\begin{gathered} \text{some code has} \\ q^k \ge \frac{q^n}{\sum_{i=0}^{d-1}\binom ni(q - 1)^i} \text{ codewords} \end{gathered}$$`, when: T`Keep adding any word at distance at least $d$ from all the chosen ones. When none is left, the balls of radius $d - 1$ around the codewords cover everything. Random linear codes do as well, and for binary codes this gives rate $1 - H(\delta)$, where $H$ is the binary entropy.` },
+      { name: "Hamming bound", tex: T`$$|C| \cdot V_q(n, t) \le q^n, \qquad t = \Big\lfloor\frac{d - 1}2\Big\rfloor$$`, when: T`Here $|C|$ is the number of codewords, which is $q^k$ for a code with $k$ message symbols. $V_q(n, r) = \sum_{i=0}^{r}\binom ni(q - 1)^i$ is the number of words within distance $r$ of a given word, the size of a Hamming ball of radius $r$. The balls of radius $t$ around the codewords can't overlap, and together they fit inside the $q^n$ words. Codes that fill the space exactly, like the binary Hamming codes, are called perfect.` },
+      { name: "Gilbert–Varshamov bound", tex: T`$$|C| \ge \frac{q^n}{V_q(n, d - 1)} \quad \text{for some code } C \text{ of distance } d$$`, when: T`So some code of length $n$ and distance $d$ has at least this many codewords. To build one, keep adding any word at distance at least $d$ from all the chosen ones. When none is left, the balls of radius $d - 1$ around the codewords cover all $q^n$ words. Random linear codes do as well, and for binary codes this gives rate $1 - H(\delta)$, where $H$ is the binary entropy.` },
       { name: "Plotkin bound", tex: T`$$\begin{gathered} \delta > \tfrac12 \implies O(1) \text{ codewords} \\ \delta < \tfrac12 \implies R \le 1 - 2\delta + o(1) \end{gathered}$$`, when: T`For binary codes. Codewords that pairwise differ in more than half the positions can't be numerous, so the interesting range is $\delta < \frac12$.` },
       { name: "The binary tradeoff", tex: T`$$1 - H(\delta) \le R^*(\delta) \le 1 - H\big(\tfrac\delta2\big)$$`, when: T`$R^*(\delta)$ is the best rate for relative distance $\delta$ as $n \to \infty$. The lower bound is Gilbert–Varshamov and the upper bound is Hamming's. The linear programming bounds of McEliece, Rodemich, Rumsey and Welch are better, and the best known, but a gap remains and closing it is open.` },
     ],
