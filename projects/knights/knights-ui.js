@@ -72,6 +72,65 @@
       osc.connect(gain); gain.connect(c.destination);
       osc.start(t0); osc.stop(t0 + dur + 0.02);
     }
+
+    // The finish has more to it than the other sounds: a rising rush of
+    // noise, pings thrown left and right, and a chord that rings on. They
+    // ring in a small room, a convolver fed a decaying burst of noise made
+    // once, and a compressor keeps the pile-up from clipping. The level is
+    // set so the whole thing sits where the old four-note finish did.
+    var bus = null;
+    function finishBus(c) {
+      if (bus) return bus;
+      var comp = c.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.ratio.value = 4;
+      comp.connect(c.destination);
+      var dry = c.createGain(); dry.gain.value = 0.7; dry.connect(comp);
+      var room = c.createConvolver();
+      var len = Math.floor(c.sampleRate * 2.2), buf = c.createBuffer(2, len, c.sampleRate);
+      for (var ch = 0; ch < 2; ch++) {
+        var d = buf.getChannelData(ch);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      }
+      room.buffer = buf;
+      var wet = c.createGain(); wet.gain.value = 0.25;
+      room.connect(wet); wet.connect(comp);
+      bus = { dry: dry, room: room };
+      return bus;
+    }
+    // panned, then into the room by "wet" and straight out by the rest
+    function send(c, node, pan, wet) {
+      var b = finishBus(c), n = node;
+      if (pan && c.createStereoPanner) {
+        var p = c.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p;
+      }
+      n.connect(b.dry);
+      var w = c.createGain(); w.gain.value = wet; n.connect(w); w.connect(b.room);
+    }
+    function ping(c, t0, freq, dur, peak, attack, pan, wet) {
+      var osc = c.createOscillator(), gain = c.createGain();
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain); send(c, gain, pan, wet);
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
+    }
+    // noise through a band that sweeps from one frequency to another
+    function rush(c, t0, dur, peak, attack, from, to, wet) {
+      var len = Math.ceil(c.sampleRate * (dur + 0.05));
+      var buf = c.createBuffer(1, len, c.sampleRate), x = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) x[i] = Math.random() * 2 - 1;
+      var src = c.createBufferSource(), band = c.createBiquadFilter(), gain = c.createGain();
+      src.buffer = buf;
+      band.type = 'bandpass'; band.Q.value = 0.9;
+      band.frequency.setValueAtTime(from, t0);
+      band.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(band); band.connect(gain); send(c, gain, 0, wet);
+      src.start(t0); src.stop(t0 + dur + 0.05);
+    }
     return {
       enabled: function (v) { on = v; },
       place: function () { note(196, 0.13, 'triangle', 0.16); note(587, 0.09, 'sine', 0.05); },
@@ -80,8 +139,15 @@
       wrong: function () { note(150, 0.16, 'sawtooth', 0.05); note(142, 0.18, 'sawtooth', 0.05, 0.07); },
       hintTone: function () { note(784, 0.10, 'sine', 0.07); note(1046, 0.14, 'sine', 0.07, 0.09); },
       win:   function () {
-        [523, 659, 784, 1046].forEach(function (f, i) {
-          note(f, i === 3 ? 0.42 : 0.16, 'triangle', 0.10, i * 0.10);
+        var c = audio();
+        if (!c) return;
+        var t = c.currentTime + 0.03;
+        rush(c, t, 0.42, 0.08, 0.26, 450, 7500, 0.5);
+        [1568, 2093, 1760, 2637, 2349, 3136, 2093, 2637].forEach(function (f, i) {
+          ping(c, t + 0.3 + i * 0.055, f, 0.5, 0.045, 0.002, i % 2 ? 0.6 : -0.6, 0.8);
+        });
+        [1047, 1319, 1568].forEach(function (f) {
+          ping(c, t + 0.56, f, 1.4, 0.035, 0.05, 0, 0.7);
         });
       }
     };
@@ -1095,11 +1161,13 @@
       var go = el('button', 'kn-primary', row); go.textContent = 'Post';
       var note = el('p', 'kn-namenote', form);
 
-      function finish(msg, rows) {
+      // rank: where the time landed, 0 when the worker did not say, or null
+      // when nothing new went in and there is nothing to announce.
+      function finish(rank, rows) {
         form.remove();
-        if (where.done) { where.done(msg, rows); return; }
+        if (where.done) { where.done(rank, rows); return; }
         submitted = true;
-        if (msg) el('p', 'kn-namenote', winCard).textContent = msg;
+        if (rank !== null) postedLine(winCard, rank);
         if (rows) rankRows(winCard, rows, readStore().name);
         winButtons();
         keepShareLast();
@@ -1147,7 +1215,7 @@
               }
               if (taken && taken.ms === postMs) {
                 markPosted(forMode, forDay);
-                finish('', board);
+                finish(null, board);
                 return;
               }
               go.disabled = false;
@@ -1160,8 +1228,7 @@
             }
             if (d && d.error) { go.disabled = false; note.textContent = d.error; return; }
             markPosted(forMode, forDay);
-            finish(d && d.rank ? 'Posted \u00b7 ' + ordinal(d.rank) + ' today.' : 'Posted.',
-                   (d && d.rows) || []);
+            finish(d && d.rank ? d.rank : 0, (d && d.rows) || []);
           })
           .catch(function () {
             go.disabled = false;
@@ -1187,6 +1254,20 @@
       if (!input || window.innerWidth <= 560) return;
       input.focus();
       input.select();
+    }
+
+    // Its own line with room around it. It was a caption in the note style,
+    // pressed against the top of the list, and read as part of the list.
+    function postedLine(host, rank) {
+      var line = el('div', 'kn-posted', host);
+      line.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+      el('span', null, line).textContent = 'Posted';
+      if (rank) {
+        el('span', 'kn-postedsep', line).textContent = '\u00b7';
+        el('span', 'kn-postedrank', line).textContent = ordinal(rank);
+        el('span', null, line).textContent = 'today';
+      }
     }
 
     function ordinal(k) {
@@ -1299,9 +1380,9 @@
         forDay: key,
         label: 'Post your ' + fmtTime(rec.ms) + ' as',
         answer: function () { return dailySolution(key, forMode); },
-        done: function (msg, posted) {
+        done: function (rank, posted) {
           body.innerHTML = '';
-          if (msg) el('p', 'kn-namenote', body).textContent = msg;
+          if (rank !== null) postedLine(body, rank);
           rankRows(body, posted || [], readStore().name);
           setStatus('');
         }
