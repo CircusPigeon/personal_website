@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=0a30da4a7181";
-import { fmt } from "../format.js?v=0a30da4a7181";
-import { curves } from "../viz/pics.js?v=0a30da4a7181";
-import { controls, stats, div } from "../widgets.js?v=0a30da4a7181";
+import { rng as makeRng } from "../num.js?v=e86075434947";
+import { fmt } from "../format.js?v=e86075434947";
+import { curves } from "../viz/pics.js?v=e86075434947";
+import { controls, stats, div } from "../widgets.js?v=e86075434947";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
