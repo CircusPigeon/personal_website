@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=e86075434947";
-import { controls, stats, div } from "../widgets.js?v=e86075434947";
+import { fmt } from "../format.js?v=6975219f7ee5";
+import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";

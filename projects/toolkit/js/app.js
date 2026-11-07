@@ -1,12 +1,12 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=e86075434947";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=e86075434947";
-import { tex, escapeHtml } from "./tex.js?v=e86075434947";
-import { store, progress } from "./store.js?v=e86075434947";
-import { watchMath } from "./fitmath.js?v=e86075434947";
-import { AREA_ICONS } from "./viz/areaicons.js?v=e86075434947";
-import { LAYOUTS, isPrototype, colourFor, switcher, renderLayout, colourRows } from "./homeproto.js?v=e86075434947";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=6975219f7ee5";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=6975219f7ee5";
+import { tex, escapeHtml } from "./tex.js?v=6975219f7ee5";
+import { store, progress } from "./store.js?v=6975219f7ee5";
+import { watchMath } from "./fitmath.js?v=6975219f7ee5";
+import { AREA_ICONS } from "./viz/areaicons.js?v=6975219f7ee5";
+import { LAYOUTS, isPrototype, colourFor, switcher, renderLayout, colourRows } from "./homeproto.js?v=6975219f7ee5";
 
 // Home page prototypes, only with ?home=<layout> in the address
 const PROTO = (() => { const q = new URLSearchParams(location.search), k = q.get("home"); return LAYOUTS.some(([x]) => x === k) ? { layout: k, colour: colourFor(k, q.get("colour")), open: q.get("open"), bare: q.has("bare") } : null; })();
@@ -108,7 +108,7 @@ function renderHome(focus = null) {
       <p class="eyebrow">Problems for CS theory students</p>
       <h1>Review and practice the core tools of theory.</h1>
       <p>Each topic recaps the key facts with a worked example and a plot, then gives problems that make you use them.
-      Topics span probability, optimization, algorithms, hardness, models of computation from parallel to quantum, and more.
+      Topics span probability, optimization, algorithms, hardness, quantum computing and other modes of computation, and more.
       It assumes you've already seen the material in a course or a book.</p>
       <div class="hero-actions">
         <a class="btn primary big" href="#/practice">Mixed practice ${ICONS.arrow}</a>

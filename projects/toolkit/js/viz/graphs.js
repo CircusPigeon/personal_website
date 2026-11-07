@@ -1,6 +1,6 @@
 // Small graphs with layouts, their Laplacians, and an SVG drawing that can be recoloured.
 
-import { symEigen } from "../num.js?v=e86075434947";
+import { symEigen } from "../num.js?v=6975219f7ee5";
 
 const NS = "http://www.w3.org/2000/svg";
 
