@@ -1,12 +1,12 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=4bde1b1e29d3";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=4bde1b1e29d3";
-import { tex, escapeHtml } from "./tex.js?v=4bde1b1e29d3";
-import { store, progress } from "./store.js?v=4bde1b1e29d3";
-import { watchMath } from "./fitmath.js?v=4bde1b1e29d3";
-import { AREA_ICONS } from "./viz/areaicons.js?v=4bde1b1e29d3";
-import { LAYOUTS, isPrototype, colourFor, switcher, renderLayout, colourRows } from "./homeproto.js?v=4bde1b1e29d3";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=0a30da4a7181";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=0a30da4a7181";
+import { tex, escapeHtml } from "./tex.js?v=0a30da4a7181";
+import { store, progress } from "./store.js?v=0a30da4a7181";
+import { watchMath } from "./fitmath.js?v=0a30da4a7181";
+import { AREA_ICONS } from "./viz/areaicons.js?v=0a30da4a7181";
+import { LAYOUTS, isPrototype, colourFor, switcher, renderLayout, colourRows } from "./homeproto.js?v=0a30da4a7181";
 
 // Home page prototypes, only with ?home=<layout> in the address
 const PROTO = (() => { const q = new URLSearchParams(location.search), k = q.get("home"); return LAYOUTS.some(([x]) => x === k) ? { layout: k, colour: colourFor(k, q.get("colour")), open: q.get("open"), bare: q.has("bare") } : null; })();
@@ -108,8 +108,7 @@ function renderHome(focus = null) {
       <p class="eyebrow">Problems for CS theory students</p>
       <h1>Review and practice the core tools of theory.</h1>
       <p>Each topic recaps the key facts with a worked example and a plot, then gives problems that make you use them.
-      Topics run from probability, statistics and Fourier analysis through optimization, codes, graphs, geometry and data structures
-      to learning, online, parallel and distributed algorithms, game theory, complexity and quantum computing.
+      Topics span probability, optimization, algorithms, hardness, quantum and parallel computing, and more.
       It assumes you've already seen the material in a course or a book.</p>
       <div class="hero-actions">
         <a class="btn primary big" href="#/practice">Mixed practice ${ICONS.arrow}</a>
