@@ -193,13 +193,18 @@
          below it and share a line, one against each edge. */
       @media (max-width: 620px) {
         #lm-level { font-size: 1.05rem; }
-        /* Corner-anchored on desktop, but on a phone the row nearly spans the
-           width, so it sat 51px from one edge and 20px from the other. Centre
-           it instead. The container goes full width to do that, so it must
-           stop swallowing drags -- only the buttons take pointer events. */
-        #lm-buttons { left: 0; right: 0; justify-content: center; gap: 10px;
+        /* On a phone the row is Menu, Reset, Hint against the left edge, in
+           line with the level label under it. The level arrows are dropped:
+           next to the angle pair they read as rotate buttons, and Menu reaches
+           every level. The container spans the width, so it must stop
+           swallowing drags -- only the buttons take pointer events. */
+        #lm-buttons { left: 16px; right: 16px; justify-content: flex-start; gap: 10px;
                       pointer-events: none; }
         #lm-buttons > .lm-btn { pointer-events: auto; }
+        #lm-btn-prev, #lm-btn-next { display: none; }
+        #lm-btn-menu { order: 1; }
+        #lm-btn-reset { order: 2; }
+        #lm-btn-hint { order: 3; }
         /* The readouts began at 92px while the row ends at 94, so they
            overlapped it. Clear it properly. */
         #lm-hud { top: 106px; left: 16px; max-width: 46%; }
