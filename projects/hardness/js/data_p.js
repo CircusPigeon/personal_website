@@ -111,11 +111,11 @@
       id: "bmm", name: "Boolean MM (comb.)", full: "Combinatorial Boolean matrix multiplication", cat: "mm", hypothesis: true,
       instance: r`Two $n\times n$ Boolean matrices $A,B$.`,
       question: r`Compute $C[i][j]=\bigvee_k A[i][k]\wedge B[k][j]$.`,
-      best: r`Algebraically $O(n^\omega)$ with $\omega\le 9/4$ (OpenAI, October 2026, preprint; before that $\omega<2.3714$, Alman, Duan, Vassilevska Williams, Xu, Xu & Zhou 2025). Combinatorially $n^3/2^{\Omega((\log n)^{1/7})}$ (Abboud, Fischer, Kelley, Lovett & Meka 2024).`,
+      best: r`Algebraically $O(n^\omega)$ with $\omega\le 9/4$ (OpenAI, October 2026, preprint, over the complex numbers; before that $\omega<2.3714$, Alman, Duan, Vassilevska Williams, Xu, Xu & Zhou 2025). Combinatorially $n^3/2^{\Omega((\log n)^{1/7})}$ (Abboud, Fischer, Kelley, Lovett & Meka 2024).`,
       hyp: r`No combinatorial algorithm runs in $O(n^{3-\varepsilon})$. "Combinatorial" has no formal definition; roughly, it rules out Strassen-style algebraic cancellation, which is fast in theory but impractical.`,
       notes: [
         r`The 2026 algorithms for 3SUM and APSP rely on fast rectangular matrix multiplication, so they are not combinatorial; the paper leaves open whether combinatorial algorithms can match them.`,
-        r`A smaller $\omega$ refutes nothing on this map: the algebraic hypotheses are stated in terms of $\omega$ itself, whatever its value, and the others are about combinatorial algorithms. Amanov, van den Berg & Zuiddam give an exposition of the $9/4$ bound that works over every field, and show that the current method cannot go below it.`,
+        r`A smaller $\omega$ refutes nothing on this map: the algebraic hypotheses are stated in terms of $\omega$ itself, whatever its value, and the others are about combinatorial algorithms. OpenAI's proof is over the complex numbers; the exposition by Amanov, van den Berg & Zuiddam extends it to every field and shows that the current method cannot go below $9/4$. For Boolean and integer matrices, characteristic 0 is all that matters.`,
       ],
       refs: ["vww2018", "openai2026mm", "avdbz2026", "adv2025", "afklm2024", "vw_icm2018", "av2026"],
     },
