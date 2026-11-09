@@ -58,7 +58,7 @@
             <ul id="search-results" role="listbox" hidden></ul>
         </div>
         <div class="row">
-            <button id="btn-2026" class="toggle" aria-pressed="false" title="What the 2026 refutations of 3SUM, APSP and SETH changed" hidden>2026</button>
+            <button id="btn-2026" class="toggle" aria-pressed="false" title="What the 2026 refutations of 3SUM, APSP, SETH and k-Clique changed" hidden>2026</button>
             <button id="btn-implied" class="toggle" aria-pressed="false" title="Dashed lines for reductions implied by a longer path">Implied</button>
             <button id="btn-labels" class="toggle on" aria-pressed="true">Labels</button>
             <button id="btn-about" class="toggle">About</button>
@@ -120,7 +120,7 @@
                     <p>Polynomial-time reductions say nothing inside P, because such a reduction can simply solve the problem. The arrows on this map are fine-grained reductions, which run faster than the problems they connect and keep track of exponents: if B could beat its known running time by a polynomial factor, so could A.</p>
                     <p>There is no single source. Each big node is a hypothesis about one problem's exact running time, mainly SETH (through Orthogonal Vectors), 3SUM and APSP, and each cluster is the family of problems whose hardness rests on one of them. The three main hypotheses were never shown to be related, and NSETH suggested that SETH cannot be reduced to the other two. Thin arrows pointing back up close equivalences, such as the APSP class. A few small nodes, like LIS, have no hardness at all and show how a special case can drop to near-linear time.</p>
                     <p>The orange family is about approximation. Distributed PCPs (PCP-Vectors) and an IP = PSPACE-style protocol (tropical similarity) turn SETH and OV into hardness for approximate inner products, LCS pairs and closest pairs. Gap Block Disjointness is the one hypothesis here that concerns only deterministic algorithms.</p>
-                    <p>The <b>2026</b> button shows what two preprints from October 2026 did to the map, with a tab for each and one for both. Alman and Vassilevska Williams, with an algorithm found by Claude (Anthropic), refuted the 3SUM and APSP hypotheses; OpenAI refuted ETH and SETH. Reductions carry algorithms backwards along the arrows, so everything that reduces to 3SUM or APSP got faster, while the problems that had only been reduced from a refuted hypothesis lost their lower bounds. Most of the SETH family survives, because its bounds also follow from CNF-SAT with clauses of any width or from the OV hypothesis, and those are untouched.</p>
+                    <p>The <b>2026</b> button shows what three preprints from October and November 2026 did to the map, with a tab for each and one for all of them. Alman and Vassilevska Williams, with an algorithm found by Claude (Anthropic), refuted the 3SUM and APSP hypotheses; OpenAI refuted ETH and SETH; and Vassilevska Williams and Zamir, working with ChatGPT, refuted the k-Clique hypothesis. Reductions carry algorithms backwards along the arrows, so everything that reduces to 3SUM or APSP got faster, while the problems that had only been reduced from a refuted hypothesis lost their lower bounds. Most of the SETH family survives, because its bounds also follow from CNF-SAT with clauses of any width or from the OV hypothesis, and those are untouched. The combinatorial hypotheses about matrix products and cliques survive too: the new algorithms rely on algebraic cancellation, which "combinatorial" rules out.</p>
                     <h4>Checking</h4>
                     <p id="about-checks-p"></p>
                     <p>Backurs and Indyk's edit distance gadgets and Abboud, Backurs and Vassilevska Williams' LCS gadgets are run with the smallest constants their proofs allow; the published ones (such as l<sub>0</sub>&nbsp;=&nbsp;1000d) make strings too long to solve exactly. One printed construction fails: in Cygan et al.'s reduction from superadditivity testing to unbounded knapsack, the threshold D is too small, because a light item can be used twice. A larger D fixes it, and the checker confirms both the failure and the fix.</p>
@@ -136,7 +136,7 @@
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <script src="/projects/hardness/js/data.js?v=39e6ad9f"></script>
     <script src="/projects/hardness/js/data_pspace.js?v=94fd84ad"></script>
-    <script src="/projects/hardness/js/data_p.js?v=b49fdcfe"></script>
+    <script src="/projects/hardness/js/data_p.js?v=50fb3633"></script>
     <script src="/projects/hardness/js/checks.js?v=1bb6cc3b"></script>
     <script type="importmap">
       { "imports": {
@@ -144,6 +144,6 @@
           "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
       } }
     </script>
-    <script type="module" src="/projects/hardness/js/app.js?v=dda26d6f"></script>
+    <script type="module" src="/projects/hardness/js/app.js?v=3ae692ec"></script>
 </body>
 </html>

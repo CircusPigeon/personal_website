@@ -146,7 +146,7 @@ function prepareGraph(key, data) {
   // One view per 2026 paper, plus one for all of them together.
   VIEWS = new Map();
   for (const p of papers) VIEWS.set(p.key, statuses(p.key, [p]));
-  if (papers.length > 1) VIEWS.set('both', statuses('both', papers));
+  if (papers.length > 1) VIEWS.set('all', statuses('all', papers));
   VIEW = VIEWS.get(nowKey()) || null;
   STATUS = VIEW ? VIEW.st : new Map();
   layout();
@@ -157,7 +157,9 @@ function prepareGraph(key, data) {
 // refuted hypothesis, if it is one); a problem whose hardness came only from
 // refuted hypotheses loses its lower bound; a problem that also hangs below a
 // hypothesis that still stands keeps one ("kept"). A hypothesis with arrows into
-// it (OV, CNF-SAT) counts on its own, so it can outlive the ones above it.
+// it (OV, CNF-SAT) counts on its own, so it can outlive the ones above it. A root
+// hypothesis rests on nothing: the arrows into it close equivalences (Valiant's
+// parser into BMM, say), so the walk up from a problem stops there.
 function statuses(key, list) {
   const st = new Map(), why = new Map();
   const solved = new Set(list.flatMap(p => p.solved));
@@ -171,7 +173,11 @@ function statuses(key, list) {
     if (solved.has(n.id)) { st.set(n.id, 'solved'); continue; }
     if (fast.has(n.id)) { st.set(n.id, n.hypothesis ? 'refuted' : 'faster'); continue; }
     const anc = new Set([n.id]), stack = [n.id];
-    while (stack.length) for (const e of inE.get(stack.pop())) if (e.transfer !== false && !anc.has(e.from)) { anc.add(e.from); stack.push(e.from); }
+    while (stack.length) {
+      const v = stack.pop();
+      if (isRoot(v)) continue;
+      for (const e of inE.get(v)) if (e.transfer !== false && !anc.has(e.from)) { anc.add(e.from); stack.push(e.from); }
+    }
     const hyps = [...anc].filter(id => isRoot(id) || byId.get(id).hypothesis);
     const gone = hyps.filter(id => fast.has(id)), left = hyps.filter(id => !fast.has(id));
     if (!gone.length) continue;
@@ -181,7 +187,7 @@ function statuses(key, list) {
   return { key, papers: list, solved, fast, st, why };
 }
 // The view that stands for what is known now: every paper at once.
-const nowKey = () => papers.length > 1 ? 'both' : papers.length ? papers[0].key : null;
+const nowKey = () => papers.length > 1 ? 'all' : papers.length ? papers[0].key : null;
 function refutedNow(id) {
   const s = VIEWS.get(nowKey())?.st.get(id);
   return s === 'refuted' || (s === 'solved' && byId.get(id).hypothesis);
@@ -744,7 +750,7 @@ let hoverTarget = null;
 let showImplied = false;
 
 let overlay = false;                          // the 2026 view on the P map
-let paperView = 'both';                       // which of its tabs: one paper, or all of them
+let paperView = 'all';                        // which of its tabs: one paper, or all of them
 const STATUS_COLORS = { solved: '#ffe066', refuted: '#ff6b6b', faster: '#7fd49a', lost: '#7c86a8' };
 const STATUS_TEXT = {
   solved: 'Solved directly by a 2026 paper', refuted: 'Hypothesis refuted', faster: 'Faster algorithm follows',
@@ -1088,7 +1094,7 @@ function statusCard(id, st) {
   }
   return `<div class="status-card" style="border-color:${STATUS_COLORS[st] || 'var(--line)'}"><b>2026:</b> ${body} <button class="nlink" data-paper="1">${VIEW.papers.length > 1 ? 'About the papers' : 'About the paper'}</button></div>`;
 }
-const viewName = key => key === 'both' ? 'Both' : papers.find(p => p.key === key).label;
+const viewName = key => key === 'all' ? 'All' : papers.find(p => p.key === key).label;
 function paperPanel() {
   const multi = VIEW.papers.length > 1;
   const st = id => VIEW.st.get(id);
@@ -1308,7 +1314,7 @@ document.getElementById('legend-toggle').addEventListener('click', () => {
 const legendCats = document.getElementById('legend-cats');
 function renderLegend() {
   if (overlay) {
-    legendCats.innerHTML = `<li class="static view">2026: ${VIEW.key === 'both' ? 'both papers' : esc(viewName(VIEW.key))}</li>` + ['solved', 'refuted', 'faster', 'lost', 'kept', 'none'].map(st => {
+    legendCats.innerHTML = `<li class="static view">2026: ${VIEW.key === 'all' ? 'all papers' : esc(viewName(VIEW.key))}</li>` + ['solved', 'refuted', 'faster', 'lost', 'kept', 'none'].map(st => {
       const count = st === 'none' ? nodes.filter(n => !STATUS.has(n.id)).length : nodes.filter(n => STATUS.get(n.id) === st).length;
       if (!count) return '';
       const color = STATUS_COLORS[st] || (st === 'kept' ? 'var(--muted)' : 'var(--faint)');
@@ -1473,7 +1479,11 @@ function fromHash() {
   if (m && CTX[m[1]]) { key = m[1]; id = m[2] || ''; }
   if (key !== tab) switchTab(key, false);
   if (!id) { if (sel) select(null); return; }
-  if (/^2026(\/|$)/.test(id) && papers.length) { setOverlay(true, id.split('/')[1] || nowKey()); return; }
+  if (/^2026(\/|$)/.test(id) && papers.length) {    // old names: both = all, anthropic = av
+    const k = { both: nowKey(), anthropic: 'av' }[id.split('/')[1]] || id.split('/')[1] || nowKey();
+    setOverlay(true, k);
+    return;
+  }
   if (byId.has(id)) select({ type: 'node', id }, true);
   else if (edgeById.has(id)) select({ type: 'edge', id }, true);
   else if (impliedById.has(id)) select({ type: 'implied', id }, true);

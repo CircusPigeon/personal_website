@@ -11,7 +11,8 @@
 // in a decision-tree model), so the 2026 view does not follow it.
 // `papers` lists what each 2026 paper solves directly (Alman & Vassilevska
 // Williams, arXiv 2610.06783; OpenAI's "The Exponential Time Hypothesis is
-// False"); the app colors everything else by following the arrows from them.
+// False"; Vassilevska Williams & Zamir, arXiv 2611.09764); the app colors
+// everything else by following the arrows from them.
 // A node with `hypothesis: true` counts as a hypothesis in its own right even
 // when it has arrows into it (OV, CNF-SAT), so it can outlive the ones above it.
 (function () {
@@ -110,23 +111,37 @@
       id: "bmm", name: "Boolean MM (comb.)", full: "Combinatorial Boolean matrix multiplication", cat: "mm", hypothesis: true,
       instance: r`Two $n\times n$ Boolean matrices $A,B$.`,
       question: r`Compute $C[i][j]=\bigvee_k A[i][k]\wedge B[k][j]$.`,
-      best: r`Algebraically $O(n^\omega)$ with $\omega<2.3714$ (Alman, Duan, Vassilevska Williams, Xu, Xu & Zhou 2025). Combinatorially $n^3/2^{\Omega((\log n)^{1/7})}$ (Abboud, Fischer, Kelley, Lovett & Meka 2024).`,
+      best: r`Algebraically $O(n^\omega)$ with $\omega\le 9/4$ (OpenAI, October 2026, preprint; before that $\omega<2.3714$, Alman, Duan, Vassilevska Williams, Xu, Xu & Zhou 2025). Combinatorially $n^3/2^{\Omega((\log n)^{1/7})}$ (Abboud, Fischer, Kelley, Lovett & Meka 2024).`,
       hyp: r`No combinatorial algorithm runs in $O(n^{3-\varepsilon})$. "Combinatorial" has no formal definition; roughly, it rules out Strassen-style algebraic cancellation, which is fast in theory but impractical.`,
       notes: [
         r`The 2026 algorithms for 3SUM and APSP rely on fast rectangular matrix multiplication, so they are not combinatorial; the paper leaves open whether combinatorial algorithms can match them.`,
+        r`A smaller $\omega$ refutes nothing on this map: the algebraic hypotheses are stated in terms of $\omega$ itself, whatever its value, and the others are about combinatorial algorithms. Amanov, van den Berg & Zuiddam give an exposition of the $9/4$ bound that works over every field, and show that the current method cannot go below it.`,
       ],
-      refs: ["vww2018", "adv2025", "afklm2024", "vw_icm2018", "av2026"],
+      refs: ["vww2018", "openai2026mm", "avdbz2026", "adv2025", "afklm2024", "vw_icm2018", "av2026"],
     },
     {
       id: "kclique", name: "k-Clique", full: "k-Clique detection", cat: "mm", hypothesis: true,
       instance: r`A graph on $n$ vertices and a constant $k$ (divisible by 3).`,
       question: r`Does the graph contain $k$ mutually adjacent vertices?`,
-      best: r`$O(n^{\omega k/3})$ by grouping the vertices into triples and finding a triangle in a graph on $n^{k/3}$ vertices (Nešetřil & Poljak 1985).`,
-      hyp: r`No $O(n^{\omega k/3-\varepsilon})$ algorithm, even randomized.`,
+      best: r`$O(n^{\omega k/3})$ by grouping the vertices into triples and finding a triangle in a graph on $n^{k/3}$ vertices (Nešetřil & Poljak 1985). In 2026: $O(n^{(\omega-\delta)k/3})$ for every $k\ge K_0$, with constants $K_0$ and $\delta>0$ that do not depend on $\omega$, even for counting weighted $k$-cliques (Vassilevska Williams & Zamir, preprint).`,
+      hyp: r`No $O(n^{\omega k/3-\varepsilon})$ algorithm, even randomized (Woeginger 2004; Abboud, Backurs & Vassilevska Williams 2015). Refuted in 2026 for all large $k$.`,
       notes: [
-        r`The weighted versions (minimum-weight and exact-weight $k$-clique) were refuted in 2026; unweighted $k$-Clique is unaffected.`,
+        r`The weighted versions (minimum-weight and exact-weight $k$-clique) were refuted first, by the 2026 algorithm for Exact Triangle.`,
+        r`The unweighted hypothesis held for four decades after Nešetřil and Poljak, despite Woeginger's 2004 challenge to beat them for any fixed $k$. Because the 2026 saving is measured against the true $\omega$, no future progress on matrix multiplication can undo the refutation, not even $\omega=2$.`,
+        r`The combinatorial version is a separate hypothesis and still stands.`,
       ],
-      refs: ["np1985", "abv2015c", "vw_icm2018", "av2026"],
+      refs: ["np1985", "woeginger2004", "abv2015c", "vw_icm2018", "av2026", "vwz2026"],
+    },
+    {
+      id: "kcliquecomb", name: "k-Clique (comb.)", full: "Combinatorial k-Clique detection", cat: "mm", hypothesis: true, near: "kclique",
+      instance: r`A graph on $n$ vertices and a constant $k$.`,
+      question: r`Does the graph contain $k$ mutually adjacent vertices?`,
+      best: r`$n^k$ up to subpolynomial factors, by the same grouping into triples with a combinatorial triangle algorithm.`,
+      hyp: r`No combinatorial algorithm beats $n^k$ by a polynomial factor, for large constant $k$ (Abboud, Backurs & Vassilevska Williams 2015). As for Boolean matrix multiplication, "combinatorial" has no formal definition; it rules out algebraic cancellation.`,
+      notes: [
+        r`The 2026 algorithm of Vassilevska Williams and Zamir is algebraic: it computes weighted sums over a field and depends on cancellation in a low-rank decomposition, so it does not touch this version.`,
+      ],
+      refs: ["abv2015c", "vwz2026"],
     },
     {
       id: "omv", name: "OMv", full: "Online Boolean matrix-vector multiplication", cat: "mm", hypothesis: true,
@@ -720,16 +735,22 @@
       instance: r`A fixed context-free grammar and a string of length $n$.`,
       question: r`Does the grammar generate the string?`,
       best: r`$O(n^3)$ (CYK); $O(n^\omega)$ (Valiant 1975).`,
-      lower: r`Combinatorially as hard as Boolean matrix multiplication (Lee 2002); $n^{\omega-o(1)}$ for any algorithm under the $k$-Clique hypothesis (Abboud, Backurs & Vassilevska Williams 2015).`,
-      refs: ["valiant1975", "lee2002", "abv2015c"],
+      lower: r`Combinatorially as hard as Boolean matrix multiplication (Lee 2002), and $n^{3-o(1)}$ for combinatorial algorithms even for one fixed grammar under the combinatorial $k$-Clique hypothesis (Abboud, Backurs & Vassilevska Williams 2015). For any algorithm, $n^{\omega-o(1)}$ under the $k$-Clique hypothesis (same paper).`,
+      notes: [
+        r`The $k$-Clique hypothesis was refuted in 2026, so Valiant's parser is no longer known to be optimal among all algorithms. No faster parser follows, since the reduction runs from $k$-Clique to parsing.`,
+      ],
+      refs: ["valiant1975", "lee2002", "abv2015c", "vwz2026"],
     },
     {
       id: "rna", name: "RNA Folding", full: "RNA folding (maximum base pairing)", cat: "mm",
       instance: r`A string over $\{A,C,G,U\}$ of length $n$.`,
       question: r`What is the largest set of non-crossing complementary pairs?`,
       best: r`$O(n^3)$ by dynamic programming; truly subcubic, $O(n^{2.8603})$ (Bringmann, Grandoni, Saha & Vassilevska Williams 2016).`,
-      lower: r`$n^{\omega-o(1)}$ under the $k$-Clique hypothesis (Abboud, Backurs & Vassilevska Williams 2015; Chang 2016 for four symbols).`,
-      refs: ["bgsvw2016", "abv2015c", "chang2016"],
+      lower: r`$n^{\omega-o(1)}$ under the $k$-Clique hypothesis, and $n^{3-o(1)}$ for combinatorial algorithms under its combinatorial version (Abboud, Backurs & Vassilevska Williams 2015; Chang 2016 for four symbols).`,
+      notes: [
+        r`After the 2026 refutation of the $k$-Clique hypothesis only the combinatorial bound is left. The best algorithm is not combinatorial, so nothing rules out going below $n^{2.8603}$ by other algebraic means.`,
+      ],
+      refs: ["bgsvw2016", "abv2015c", "chang2016", "vwz2026"],
     },
     {
       id: "dynreach", name: "Dynamic Reachability", full: "Fully dynamic s-t reachability", cat: "mm",
@@ -1722,6 +1743,14 @@
       idea: r`Encode the graph losslessly as a string of length $O(n^{k/3+1})$ that belongs to a fixed, constant-size context-free language iff the graph has a $k$-clique.`,
       steps: [r`So a recognizer for that one grammar running in $T(n)$ gives $k$-Clique in $O(T(n^{k/3+1}))$, and the reduction is combinatorial (Theorem 1). Lee's earlier BMM-based bound needed grammars of size $\Theta(n^6)$.`],
       time: r`CFG recognition in $O(n^{\omega-\varepsilon})$ (or combinatorially $O(n^{3-\varepsilon})$) $\Rightarrow$ $k$-Clique faster than $n^{\omega k/3}$ (resp. $n^{k}$).`,
+      note: r`The string is longer than a tight reduction would make it, $n^{k/3+1}$ rather than $n^{k/3}$, so an $n^{\omega-\varepsilon}$ parser beats $n^{\omega k/3}$ only once $k>3(\omega-\varepsilon)/\varepsilon$. The bound therefore needed the hypothesis for every large $k$, which is exactly the case refuted in 2026 (Vassilevska Williams & Zamir discuss this example).`,
+    },
+    {
+      from: "kcliquecomb", to: "cfg", technique: "gadgets",
+      title: "The same grammar, read combinatorially",
+      refs: ["abv2015c"],
+      steps: [r`The encoding of the graph as a string of length $O(n^{k/3+1})$ is itself combinatorial (Theorem 1), so a combinatorial recognizer for the fixed grammar would give a combinatorial $k$-Clique algorithm.`],
+      time: r`Combinatorial CFG recognition in $O(n^{3-\varepsilon})$ $\Rightarrow$ combinatorial $k$-Clique in $O(n^{k-\varepsilon'})$ for large $k$.`,
     },
     {
       from: "bmm", to: "cfg", technique: "gadgets",
@@ -1745,6 +1774,14 @@
       idea: r`Abboud, Backurs & Vassilevska Williams give a combinatorial reduction from $k$-Clique to RNA folding alongside the one to parsing (Theorem 2).`,
       steps: [r`Abboud, Backurs & Vassilevska Williams need 36 symbols; Chang brings it down to the four RNA bases using gadgets of Bringmann and Künnemann, and also reduces RNA folding to Dyck edit distance.`],
       time: r`RNA folding in $T(n)$ $\Rightarrow$ $k$-Clique in $O(T(n^{k/3+O(1)}))$.`,
+      note: r`As for parsing, the extra $O(1)$ in the exponent means the $n^{\omega-o(1)}$ bound needed the hypothesis for every large $k$, the case refuted in 2026.`,
+    },
+    {
+      from: "kcliquecomb", to: "rna", technique: "gadgets",
+      title: "The same strings, read combinatorially",
+      refs: ["abv2015c", "chang2016"],
+      steps: [r`The reduction is combinatorial (Theorem 2), so it also turns a combinatorial RNA folding algorithm into a combinatorial $k$-Clique algorithm.`],
+      time: r`Combinatorial RNA folding in $O(n^{3-\varepsilon})$ $\Rightarrow$ combinatorial $k$-Clique in $O(n^{k-\varepsilon'})$ for large $k$.`,
     },
     {
       from: "omv", to: "dynreach", primary: true, technique: "gadgets",
@@ -1850,7 +1887,7 @@
   // one of these gets faster too; the app works that out from the edges.
   const papers = [
     {
-      key: "anthropic", label: "Anthropic", short: "3SUM and APSP",
+      key: "av", label: "Alman & VW", short: "3SUM and APSP",
       solved: ["exacttri", "ted"],
       title: "Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs",
       authors: "Josh Alman and Virginia Vassilevska Williams",
@@ -1882,10 +1919,27 @@
       meta: r`Beyond this map, the paper gives subexponential algorithms for counting independent sets, graph colorings and perfect matchings, and proves that $\mathsf{E}^{\mathsf{NP}}$ has no linear-size circuits. It is a preprint and has not yet been checked independently.`,
       standing: r`With NSETH refuted, nothing rules out a fine-grained reduction from SAT to 3SUM or APSP any more; since those two are now faster as well, such a reduction from OV would refute the OV hypothesis.`,
     },
+    {
+      key: "vwz", label: "VW & Zamir", short: "k-Clique",
+      solved: ["kclique"],
+      title: "The k-Clique hypothesis is dead, for good",
+      authors: "Virginia Vassilevska Williams and Or Zamir",
+      date: "November 6, 2026",
+      url: "https://arxiv.org/abs/2611.09764",
+      ref: "vwz2026",
+      blurb: r`Vassilevska Williams and Zamir, working with ChatGPT, solve $k$-Clique in $O(n^{(\omega-\delta)k/3})$ time for all large $k$, with $\delta$ independent of $\omega$, which refutes the $k$-Clique hypothesis even if $\omega=2$. Nothing gets faster, but parsing and RNA folding keep only their combinatorial bounds.`,
+      intro: [
+        r`The paper counts weighted $k$-cliques (each clique weighs the product of its edge weights) in $O(n^{(\omega-\delta)k/3})$ time for every $k\ge K_0$, where $K_0$ and $\delta>0$ are constants independent of $\omega$. Because the saving is measured against the true $\omega$, it refutes the $k$-Clique hypothesis whatever $\omega$ turns out to be, even $\omega=2$. The constants are not optimized and are tiny.`,
+        r`The core case is nine vertices. As in Nešetřil and Poljak's algorithm, split them into three triples and take the trace of a product of three $n^3\times n^3$ matrices. The two edges of a wedge $x$–$z$–$y$ can be put in different matrices; replacing the identity that ties those matrices together by a swap folds the two edges into one, leaving a pattern with fewer edges. An algebraic decomposition of the identity into a low-rank part plus partial swaps turns the count into low-rank terms, which fast matrix multiplication handles faster, plus counts of sparser patterns, handled by induction on the number of edges. Doing this for two disjoint wedges at once gives a saving even when $\omega=2$.`,
+        r`On this map only the $k$-Clique hypothesis falls, and nothing gets faster: no problem here reduces to $k$-Clique. CFG parsing and RNA folding lose the $n^{\omega-o(1)}$ bound for all algorithms. Their reductions produce strings of length $n^{k/3+1}$ rather than $n^{k/3}$, so they needed the hypothesis for every large $k$, which is exactly what fails. Their combinatorial bounds stand, because the reductions are combinatorial and the new algorithm is not.`,
+      ],
+      meta: r`The authors used ChatGPT throughout. They describe the algebraic decomposition as almost entirely the AI's contribution, traced back to OpenAI's ETH paper, and the algorithmic framework around it as mainly their own. The paper also improves exact algorithms for Max-2-CSP, Max-Cut and counting induced subgraphs. OpenAI had posted a proof that $\omega\le 9/4$ a month earlier, and three papers from the same week refute the hyperclique hypothesis, which is not on this map. All of these are preprints.`,
+      standing: r`The combinatorial versions are untouched because the algorithm depends on algebraic cancellation.`,
+    },
   ];
-  // Both papers at once.
+  // All the papers at once.
   const together = {
-    text: r`Triangle Collection was built to be hard if any one of SETH, 3SUM and APSP held. All three fell, in two papers twelve days apart, so its lower bound is gone. Most of SETH's family survives on CNF-SAT and the OV hypothesis, and neither paper touches combinatorial BMM, unweighted $k$-Clique or OMv.`,
+    text: r`Triangle Collection was built to be hard if any one of SETH, 3SUM and APSP held. All three fell, in two papers twelve days apart, so its lower bound is gone. Most of SETH's family survives on CNF-SAT and the OV hypothesis. In the matrix-product family the $k$-Clique hypothesis fell as well; what is left there is about combinatorial algorithms, plus OMv.`,
     standing: r`With NSETH refuted, nothing rules out a fine-grained reduction from SAT to 3SUM or APSP any more; since those two are now faster too, such a reduction from OV would refute the OV hypothesis.`,
   };
 
@@ -1895,6 +1949,10 @@
     openai2026: { text: r`OpenAI. The Exponential Time Hypothesis is false. OpenAI math preprint, October 17, 2026, revised October 25.`, url: "https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf" },
     cdl2016: { text: r`M. Cygan, H. Dell, D. Lokshtanov, D. Marx, J. Nederlof, Y. Okamoto, R. Paturi, S. Saurabh, M. Wahlström. On problems as hard as CNF-SAT. CCC 2012; ACM Trans. Algorithms 12(3) (2016).`, url: "https://arxiv.org/abs/1112.2275" },
     williams2013: { text: r`R. Williams. Improving exhaustive search implies superpolynomial lower bounds. SIAM J. Comput. 42(3) (2013).` },
+    vwz2026: { text: r`V. Vassilevska Williams, O. Zamir. The k-Clique hypothesis is dead, for good. arXiv:2611.09764, November 2026 (preprint).`, url: "https://arxiv.org/abs/2611.09764" },
+    openai2026mm: { text: r`OpenAI. An upper bound of 9/4 for the matrix multiplication exponent. OpenAI math preprint, October 2, 2026.`, url: "https://github.com/openai/math/blob/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026/paper.pdf" },
+    avdbz2026: { text: r`A. Amanov, M. van den Berg, J. Zuiddam. Multiplying matrices via polynomials: exposition and barriers. arXiv:2610.30054, 2026 (preprint).`, url: "https://arxiv.org/abs/2610.30054" },
+    woeginger2004: { text: r`G. J. Woeginger. Space and time complexity of exact algorithms: some open problems. IWPEC 2004.` },
     ip2001: { text: r`R. Impagliazzo, R. Paturi. On the complexity of k-SAT. J. Comput. Syst. Sci. 62(2) (2001).` },
     ipz2001: { text: r`R. Impagliazzo, R. Paturi, F. Zane. Which problems have strongly exponential complexity? J. Comput. Syst. Sci. 63(4) (2001).` },
     ppsz2005: { text: r`R. Paturi, P. Pudlák, M. E. Saks, F. Zane. An improved exponential-time algorithm for k-SAT. J. ACM 52(3) (2005).` },
