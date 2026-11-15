@@ -1,5 +1,5 @@
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -178,24 +178,38 @@ export default {
     },
 
     {
-      id: "gv",
+      id: "gv-greedy",
       title: "How good can binary codes be?",
       level: 2,
-      prompt: () => T`Random linear binary codes with relative distance $\delta = d/n$ achieve rate $1 - H(\delta)$, where $H$ is the binary entropy, and $H(0.11) \approx \tfrac12$. To send $1{,}000$ message bits with relative distance $0.11$, about how long are the codewords?`,
-      answer: { type: "number", approx: true, value: () => 2000, traps: [{ value: () => 1000 / 0.89, say: "That's what the Singleton bound would allow, and binary codes can't reach it." }] },
-      hints: [T`The rate is $k/n = 1 - H(0.11) \approx \tfrac12$.`],
-      solution: () => T`Rate $\tfrac12$ means $n = 2k = 2{,}000$. So at the cost of doubling the length, the codewords pairwise differ in at least $11\%$ of their positions, which lets the decoder fix any $5\%$ of the bits. Whether binary codes can beat $1 - H(\delta)$ is a famous open problem.`,
-      takeaway: T`Random binary codes achieve rate $1 - H(\delta)$, the Gilbert–Varshamov bound.`,
+      prompt: () => T`You build a binary code of length $20$ greedily. Keep adding any word that is at distance at least $3$ from every codeword chosen so far, until no word qualifies. However unluckily you choose, at least how many codewords do you end up with?`,
+      answer: {
+        type: "number", int: true, value: () => Math.ceil(2 ** 20 / 211),
+        traps: [{ value: () => Math.ceil(2 ** 20 / 21), say: T`That's the Hamming bound, an upper limit for codes of distance $3$. The greedy guarantee uses balls of radius $2$.` }],
+      },
+      hints: [
+        T`When the greedy code is stuck, every word is within distance $2$ of some codeword.`,
+        T`So the balls of radius $2$ around the codewords cover all $2^{20}$ words. Each ball has $1 + 20 + \binom{20}{2}$ words.`,
+      ],
+      solution: () => T`A stuck greedy code leaves no word at distance $3$ or more from all codewords, so the balls of radius $2$ around the codewords cover the whole space. Each has $1 + 20 + 190 = 211$ words, so $|C| \ge 2^{20}/211 \approx 4969.6$, and $|C| \ge 4970$. This is the Gilbert–Varshamov argument. The Hamming bound caps codes of distance $3$ at $2^{20}/21 \approx 49{,}932$, and the shortened Hamming code of length $20$ has $2^{15} = 32{,}768$ codewords, so greedy is a factor of $10$ off here. Asymptotically it gives rate $1 - H(\delta)$, and whether binary codes can beat that is a famous open problem.`,
+      takeaway: T`A greedy code only gets stuck when radius-$(d-1)$ balls cover everything, so it has at least $2^n/V(n, d-1)$ codewords.`,
       followups: [
         {
           id: "gv-singleton",
           title: "What Singleton would allow",
           teaser: "A bound that binary codes can't meet.",
           level: 2,
-          prompt: () => T`The Singleton bound $d \le n - k + 1$ says the rate is at most about $1 - \delta$. What rate would it allow for $\delta = 0.11$?`,
-          answer: { type: "number", value: () => 0.89 },
-          hints: [T`$k/n \le 1 - d/n + 1/n \approx 1 - \delta$.`],
-          solution: () => T`About $0.89$, far above the $0.5$ that random binary codes get. Reed–Solomon codes do reach $1 - \delta$, but only with alphabets as large as $n$. Over bits, the best known upper bounds, by linear programming, stay well below Singleton.`,
+          prompt: () => T`Which binary codes meet the Singleton bound $d = n - k + 1$ with equality?`,
+          answer: {
+            type: "choice",
+            options: () => ["Only trivial ones, such as the repetition code and the single parity check code", "Hamming codes", "Random linear codes, with high probability", T`Reed–Solomon codes over $\F_2$`],
+            correct: () => 0,
+            why: [null, T`The $[7, 4]$ Hamming code has $d = 3$, while Singleton would allow $d = 4$.`, T`Random binary codes reach only rate $1 - H(\delta)$, well below Singleton's $1 - \delta$.`, T`Reed–Solomon needs $n$ distinct evaluation points, so over $\F_2$ its length is at most $2$.`],
+          },
+          hints: [
+            T`Try $d = 3$. Then Singleton equality means $k = n - 2$, so $2^{n-2}$ codewords.`,
+            T`The Hamming bound for distance $3$ says $2^k(n + 1) \le 2^n$. For which $n$ is $2^{n-2}(n+1) \le 2^n$?`,
+          ],
+          solution: () => T`For $d = 3$, equality needs $2^{n-2}$ codewords with disjoint balls of size $n + 1$, so $n + 1 \le 4$ and $n \le 3$, which leaves only the repetition code $\{000, 111\}$. In general the only binary codes meeting Singleton are the trivial ones, the whole space, the single parity check code and the repetition code. Reed–Solomon codes do meet it, but only over alphabets at least as large as $n$. Over bits, the best known upper bounds, from linear programming, stay well below $1 - \delta$.`,
           takeaway: "Large alphabets make Singleton reachable. Binary codes pay for small symbols.",
         },
       ],

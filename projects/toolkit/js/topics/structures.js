@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -169,16 +169,15 @@ export default {
       takeaway: T`Union by size keeps the depth at most $\log_2n$, because an element gets deeper only when its tree doubles.`,
       followups: [
         {
-          id: "logstar",
-          title: "An iterated logarithm",
-          teaser: "How slowly can a function grow?",
+          id: "compress",
+          title: "One find with path compression",
+          teaser: "How much does a single find flatten?",
           level: 1,
-          prompt: () => T`Hopcroft and Ullman's bound for union-find with path compression is $O(\log^*n)$, where $\log^*n$ counts how many times you apply $\log_2$ to get down to at most $1$. What is $\log^*\big(2^{65536}\big)$?`,
-          answer: { type: "number", int: true, value: () => 5 },
-          hints: [T`$\log_22^{65536} = 65536 = 2^{16}$. Keep going from there.`],
-          solution: () => T`The sequence is $2^{65536} \to 65536 \to 16 \to 4 \to 2 \to 1$, which is $5$ applications. A number with nearly $20000$ digits has $\log^*$ equal to $5$, so for practical purposes the bound is a constant. Tarjan's $\alpha(n)$ grows more slowly still.`,
-          takeaway: T`$\log^*$ is effectively constant, so union-find costs almost nothing per operation.`,
-          check: () => { let x = 65536, c = 1; while (x > 1) { x = Math.log2(x); c++; } return { value: c, tol: 1e-9 }; },
+          prompt: (p) => T`Take the deepest tree from the last part, with $2^{${p.k}}$ elements. Now run one find on a deepest element, with path compression, which points every node on the find path straight at the root. How many elements get a new parent?`,
+          answer: { type: "number", int: true, value: (p) => p.k - 1, traps: [{ value: (p) => p.k, say: "The node just below the root already points at the root." }, { value: (p) => p.k + 1, say: "Count only the nodes whose parent actually changes. The root has no parent." }] },
+          hints: [(p) => T`The find path from a deepest element to the root has $${p.k}$ edges, so $${p.k + 1}$ nodes including the root.`, T`Which nodes on the path already have the root as their parent?`],
+          solution: (p) => T`The path has $${p.k + 1}$ nodes. The root keeps no parent and its child on the path already points at it, so the other $${p.k - 1}$ nodes get the root as their new parent, and a later find on any of them takes one step. Each find pays for its path once and flattens it for good. With union by size as well, a sequence of $m$ operations costs $O(m\,\alpha(n))$, where Tarjan's inverse Ackermann function $\alpha(n)$ is at most $4$ for any $n$ that fits in the universe.`,
+          takeaway: "Path compression flattens the whole find path at once, so repeated finds become almost free.",
         },
       ],
     },

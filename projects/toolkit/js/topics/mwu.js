@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
@@ -218,11 +218,11 @@ export default {
       id: "regret",
       title: "Tuning Hedge",
       level: 1,
-      gen: (r) => r.pick([{ N: 3000, L: 8, T: 10000 }, { N: 3000, L: 8, T: 1000000 }, { N: 400, L: 6, T: 30000 }, { N: 400, L: 6, T: 120000 }]),
-      prompt: (p) => T`You run Hedge with $N = ${comma(p.N)}$ experts, so $\ln N \approx ${p.L}$, for $T = ${comma(p.T)}$ rounds, with losses in $[0, 1]$ and the best $\eta$. What is the regret bound $\sqrt{(T/2)\ln N}$?`,
-      answer: { type: "number", approx: true, value: (p) => Math.sqrt((p.T / 2) * p.L), traps: [{ value: (p) => (p.T / 2) * p.L, say: "Don't forget the square root." }] },
-      hints: [(p) => T`$(T/2)\ln N \approx ${comma((p.T / 2) * p.L)}$.`],
-      solution: (p) => T`$\sqrt{${comma((p.T / 2) * p.L)}} = ${comma(Math.sqrt((p.T / 2) * p.L))}$, which is $${fmt(Math.sqrt((p.T / 2) * p.L) / p.T, 3)}$ per round. Over many rounds you lose almost exactly what the best expert loses.`,
+      gen: (r) => { const c = r.pick([{ N: 3000, L: 8, eps: 0.01 }, { N: 3000, L: 8, eps: 0.02 }, { N: 400, L: 6, eps: 0.01 }, { N: 400, L: 6, eps: 0.02 }]); return { ...c, T: c.L / (2 * c.eps * c.eps) }; },
+      prompt: (p) => T`You run Hedge with $N = ${comma(p.N)}$ experts, so $\ln N \approx ${p.L}$, with losses in $[0, 1]$, tuning $\eta$ for the number of rounds $T$. How large must $T$ be for the regret bound to guarantee an average regret of at most $${p.eps}$ per round?`,
+      answer: { type: "number", approx: true, value: (p) => p.T, traps: [{ value: (p) => Math.sqrt(p.L / 2) / p.eps, say: T`The regret bound grows like $\sqrt T$, so the regret per round shrinks like $1/\sqrt T$, not $1/T$.` }] },
+      hints: [T`With the best $\eta$, Hedge's regret over $T$ rounds is at most $\sqrt{(T/2)\ln N}$.`, (p) => T`So the regret per round is at most $\sqrt{\ln N/(2T)}$. Solve $\sqrt{${p.L}/(2T)} = ${p.eps}$.`],
+      solution: (p) => T`The regret per round is at most $\sqrt{\ln N/(2T)}$, and $\sqrt{${p.L}/(2T)} \le ${p.eps}$ needs $T \ge \frac{${p.L}}{2\cdot ${p.eps}^2} = ${comma(p.T)}$. The number of experts only enters through $\ln N$, while the accuracy enters as $1/\eps^2$. Over many rounds you lose almost exactly what the best expert loses.`,
       visual: (el, p) => curves(el, {
         x: { min: 100, max: 1e7, log: true, label: "rounds T" },
         y: { min: 0, max: 0.3, label: "regret bound per round, √(ln N / 2T)" },
@@ -235,15 +235,18 @@ export default {
       takeaway: T`Hedge's regret is $\sqrt{(T/2)\ln N}$, logarithmic in $N$ and $\sqrt T$ in time.`,
       followups: [
         {
-          id: "eta",
-          title: "The learning rate",
-          teaser: "Which learning rate achieves that?",
-          level: 1,
-          prompt: () => T`What learning rate $\eta$ minimizes $\frac{\ln N}{\eta} + \frac{\eta T}{8}$ for these $N$ and $T$?`,
-          answer: { type: "number", approx: true, value: (p) => Math.sqrt((8 * p.L) / p.T) },
-          hints: [T`Set the derivative to zero, $\frac{\ln N}{\eta^2} = \frac T8$.`],
-          solution: (p) => T`$\eta = \sqrt{8\ln N/T} = \sqrt{${8 * p.L}/${comma(p.T)}} = ${fmt(Math.sqrt((8 * p.L) / p.T), 3)}$. At the optimum the two terms are equal, each $\sqrt{(T/8)\ln N}$, and they add up to $\sqrt{(T/2)\ln N}$. A small $\eta$ means trusting each round only a little, which is right when there are many rounds to average over.`,
-          takeaway: T`The best $\eta$ is $\sqrt{8\ln N/T}$, where the two terms balance.`,
+          id: "ftl",
+          title: "Why not follow the leader?",
+          teaser: "The learning rate turned all the way up.",
+          level: 2,
+          prompt: () => T`As $\eta \to \infty$, Hedge becomes follow-the-leader, which always picks the expert with the smallest total loss so far, breaking ties towards expert $1$. Two experts get losses $(\tfrac12, 0)$ in round $1$, then $(0, 1)$, $(1, 0)$, $(0, 1)$, $(1, 0)$ and so on. What is follow-the-leader's regret after $T = 1000$ rounds?`,
+          answer: { type: "number", value: () => 500, traps: [{ value: () => 0, say: "Follow the leader in each round. The leader keeps switching just as its loss arrives." }] },
+          hints: [
+            T`After round $1$ the totals are $(\tfrac12, 0)$, so round $2$ picks expert $2$. Which expert gets the loss of $1$ in round $2$?`,
+            T`The leader switches every round and is always the one that loses. So follow-the-leader loses $\tfrac12$ in round $1$ and then $1$ in every round, while each expert loses about once every two rounds.`,
+          ],
+          solution: () => T`Each round the leader is exactly the expert about to lose $1$, so follow-the-leader loses $\tfrac12 + 999 = 999.5$. Expert $1$ loses $\tfrac12$ plus $1$ in rounds $3, 5, \dots, 999$, which is $499.5$, and expert $2$ loses $500$. So the regret is $999.5 - 499.5 = 500$, growing linearly in $T$. A small $\eta$ fixes this by not jumping fully to the current leader. The bound $\frac{\ln N}{\eta} + \frac{\eta T}{8}$ is smallest at $\eta = \sqrt{8\ln N/T}$, where the two terms balance.`,
+          takeaway: T`Following the leader can have regret $\Theta(T)$. A learning rate of order $\sqrt{\ln N/T}$ smooths it to $O(\sqrt{T\ln N})$.`,
         },
         {
           id: "regret-square",
@@ -274,12 +277,16 @@ export default {
       id: "wm",
       title: "Deterministic weighted majority",
       level: 2,
-      gen: (r) => r.pick([{ m: 10, e: 6 }, { m: 20, e: 10 }, { m: 50, e: 10 }, { m: 34, e: 6 }]),
-      prompt: (p) => T`Weighted majority halves the weight of every expert that errs and predicts with the weighted majority. It makes at most $2.41\,(m + \log_2 N)$ mistakes, where $m$ is the best expert's number of mistakes. With $N = ${comma(2 ** p.e)}$ experts and the best making $m = ${p.m}$ mistakes, what does the bound give?`,
-      answer: { type: "number", approx: true, value: (p) => 2.41 * (p.m + p.e) },
-      hints: [(p) => T`$\log_2 ${2 ** p.e} = ${p.e}$.`],
-      solution: (p) => T`$2.41\,(${p.m} + ${p.e}) = 2.41 \cdot ${p.m + p.e} \approx ${fmt(2.41 * (p.m + p.e), 3)}$. The constant is $1/\log_2\frac43$, because each mistake shrinks the total weight to at most $\frac34$ of what it was, while the best expert keeps weight $2^{-m}$. The factor $2.41$ in front of $m$ is the price of being deterministic.`,
-      takeaway: T`Weighted majority makes $O(m + \log N)$ mistakes, with a constant factor on $m$.`,
+      gen: (r) => r.pick([{ m: 4, e: 20 }, { m: 100, e: 10 }, { m: 50, e: 10 }, { m: 34, e: 6 }]),
+      prompt: (p) => T`Weighted majority predicts each yes or no outcome with the weighted majority vote of $N = ${comma(2 ** p.e)}$ experts, all starting with weight $1$. Suppose that instead of halving, it multiplies the weight of every expert that errs by $\tfrac14$. If the best expert makes $m = ${p.m}$ mistakes, at most how many mistakes does the algorithm make?`,
+      answer: { type: "number", approx: true, value: (p) => (2 * p.m + p.e) / Math.log2(8 / 5), traps: [{ value: (p) => 2.41 * (p.m + p.e), say: T`That's the bound for halving. Redo the weight argument with a factor of $\tfrac14$.` }] },
+      hints: [
+        T`When the algorithm errs, at least half of the total weight was on experts that erred, and that part shrinks to a quarter.`,
+        T`So each mistake leaves at most $\tfrac12 + \tfrac18 = \tfrac58$ of the total weight. The total starts at $N$ and is always at least the best expert's weight, $4^{-m}$.`,
+        (p) => T`Solve $${comma(2 ** p.e)}\cdot(\tfrac58)^M \ge 4^{-${p.m}}$ for $M$.`,
+      ],
+      solution: (p) => T`After $M$ mistakes the total weight is at most $N(\tfrac58)^M$ and at least $4^{-m}$, so $M\log_2\tfrac85 \le 2m + \log_2 N$, which gives $M \le \frac{2\cdot${p.m} + ${p.e}}{${fmt(Math.log2(8 / 5), 3)}} \approx ${fmt((2 * p.m + p.e) / Math.log2(8 / 5), 3)}$. Halving gives $\frac{m + \log_2 N}{\log_2(4/3)} = 2.41(m + \log_2 N) \approx ${fmt(2.41 * (p.m + p.e), 3)}$. A harsher penalty punishes the bad experts faster, which lowers the $\log_2 N$ term, but costs more on $m$, about $2.95m$ against $2.41m$. No choice gets the factor on $m$ below $2$, which is the price of being deterministic.`,
+      takeaway: T`Weighted majority makes $O(m + \log N)$ mistakes, and the penalty factor trades the constant on $m$ against the one on $\log N$.`,
       followups: [
         {
           id: "wm-lower",

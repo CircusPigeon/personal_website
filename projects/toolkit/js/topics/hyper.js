@@ -1,7 +1,7 @@
-import { walsh, popcount } from "../num.js?v=6975219f7ee5";
-import { fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { walsh, popcount } from "../num.js?v=4e31681f51bf";
+import { fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -248,15 +248,20 @@ export default {
       },
       followups: [
         {
-          id: "bonami-ratio",
-          title: "Compared with the second moment",
-          teaser: "The ratio Bonami controls.",
-          level: 1,
-          prompt: (p) => T`$\E[f^2] = ${p.n}$. What is $\E[f^4]/\E[f^2]^2$?`,
-          answer: { type: "number", value: (p) => 3 - 2 / p.n },
-          hints: [(p) => T`Divide $${3 * p.n * p.n - 2 * p.n}$ by $${p.n}^2$.`],
-          solution: (p) => T`$\tfrac{${3 * p.n * p.n - 2 * p.n}}{${p.n * p.n}} = 3 - \tfrac2{${p.n}} = ${fmt(3 - 2 / p.n, 4)}$. As $n$ grows it tends to $3$, the ratio for a Gaussian. The Bonami lemma promises at most $9$ for every degree-$1$ function, and this one is well inside that.`,
-          takeaway: "Degree-1 functions of random bits have fourth moment at most 3 times the squared second moment.",
+          id: "bonami-weights",
+          title: "Unequal weights",
+          teaser: "The ratio Bonami controls, for every linear function.",
+          level: 2,
+          prompt: () => T`Now take any nonzero $f = a_1x_1 + \dots + a_nx_n$ with real weights $a_i$. Where does $\E[f^4]/\E[f^2]^2$ always lie?`,
+          answer: {
+            type: "choice",
+            options: () => [T`In $[1, 3)$, equal to $1$ only when one weight is nonzero`, T`It is always $3 - 2/n$, whatever the weights`, T`In $[3, 9]$`, T`In $(0, 1]$`],
+            correct: () => 0,
+            why: [null, "That's the value for equal weights. Unequal weights change it.", T`Equal weights already give $3 - 2/n$, which is below $3$.`, T`$\E[f^4] \ge \E[f^2]^2$ always, since $\Var[f^2] \ge 0$.`],
+          },
+          hints: [T`Redo the expansion with weights. The patterns $iiii$ and $iijj$ give $\E[f^4] = \sum_i a_i^4 + 3\sum_{i \ne j}a_i^2a_j^2$.`, T`That is $3\big(\sum_i a_i^2\big)^2 - 2\sum_i a_i^4$. Compare $\sum_i a_i^4$ with $\big(\sum_i a_i^2\big)^2$.`],
+          solution: () => T`The expansion gives $\E[f^4] = 3\big(\sum a_i^2\big)^2 - 2\sum a_i^4$, so $$\frac{\E[f^4]}{\E[f^2]^2} = 3 - 2\,\frac{\sum a_i^4}{\big(\sum a_i^2\big)^2}.$$ The fraction is positive and at most $1$, with $1$ exactly when a single weight is nonzero. So the ratio lies in $[1, 3)$. It is $1$ for a dictator $f = x_1$, which takes only the values $\pm1$, and it approaches $3$, the Gaussian value, when the weight is spread over many bits. The Bonami lemma allows up to $9$ for degree $1$, so it has room to spare here, but $9^d$ is the right growth for degree $d$.`,
+          takeaway: T`For linear functions of random bits, $\E[f^4]$ lies between $\E[f^2]^2$ and $3\,\E[f^2]^2$.`,
         },
       ],
     },
@@ -273,15 +278,18 @@ export default {
       takeaway: T`At most $1/\tau^2$ coefficients have size $\tau$ or more.`,
       followups: [
         {
-          id: "heavy-estimate",
-          title: "Estimating one coefficient",
-          teaser: "How many samples per coefficient?",
-          level: 1,
-          prompt: () => T`$\hat f(S) = \E[f(x)\chi_S(x)]$ is the mean of a $\pm1$ random variable, so an average of $m$ samples has standard deviation at most $1/\sqrt m$. How many samples make that at most $0.01$?`,
-          answer: { type: "number", int: true, value: () => 10000, traps: [{ value: () => 100, say: T`$1/\sqrt m = 0.01$ needs $\sqrt m = 100$.` }] },
-          hints: [T`Solve $1/\sqrt m = 0.01$.`],
-          solution: () => T`$\sqrt m = 100$, so $m = 10{,}000$. Halving the error costs four times as many samples, the usual $1/\gamma^2$ rate.`,
-          takeaway: T`Estimating a coefficient to within $\gamma$ takes about $1/\gamma^2$ samples.`,
+          id: "heavy-tight",
+          title: "Can the bound be met?",
+          teaser: "Every coefficient as large as it can be.",
+          level: 2,
+          prompt: () => T`Take $\tau = \tfrac14$, so at most $16$ coefficients can have $|\hat f(S)| \ge \tfrac14$. What is the smallest $n$ for which some Boolean $f : \{-1,1\}^n \to \{-1,1\}$ has $16$ such coefficients?`,
+          answer: { type: "number", int: true, value: () => 4, traps: [{ value: () => 16, say: T`Sixteen sets don't need sixteen variables. There are $2^n$ sets $S$.` }] },
+          hints: [
+            T`There are only $2^n$ sets $S$, so $n \ge 4$. The question is whether $n = 4$ works.`,
+            T`On two bits, $g(a, b) = \tfrac12(1 + a + b - ab)$ is Boolean and has four coefficients of size $\tfrac12$. Try $f(x) = g(x_1, x_2)\,g(x_3, x_4)$.`,
+          ],
+          solution: () => T`With $n = 3$ there are only $8$ sets, so $n \ge 4$. On $4$ bits, $f(x) = g(x_1, x_2)\,g(x_3, x_4)$ is Boolean because both factors are $\pm1$. Its coefficients are the products $\hat g(S)\,\hat g(T) = \pm\tfrac14$, one for each of the $16$ sets, so $n = 4$ works and the bound $1/\tau^2$ is met exactly. Functions whose coefficients all have the same size $2^{-n/2}$ are called bent, and they exist for every even $n$.`,
+          takeaway: T`The $1/\tau^2$ bound is tight. Bent functions spread their weight evenly over all $2^n$ coefficients.`,
         },
       ],
     },

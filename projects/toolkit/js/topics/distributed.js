@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { stats, controls, div } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { stats, controls, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";

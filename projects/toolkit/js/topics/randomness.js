@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -170,10 +170,13 @@ export default {
           title: "Two-sided error",
           teaser: "Majority vote and Hoeffding.",
           level: 2,
-          prompt: () => T`A $\cls{BPP}$ algorithm errs with probability $\frac13$ on each run, in either direction. You take the majority of $k$ runs. Using Hoeffding's bound $e^{-k/18}$, about how many runs bring the error to $10^{-6}$?`,
+          prompt: () => T`A $\cls{BPP}$ algorithm errs with probability $\frac13$ on each run, in either direction, so "accept if any run accepts" no longer works. You take the majority of $k$ runs instead. Using Hoeffding's inequality, about how many runs bring the error to $10^{-6}$?`,
           answer: { type: "number", approx: true, value: () => 18 * Math.log(1e6), traps: [{ value: () => 20, say: "Majority vote can't simply multiply errors like that, because a wrong majority only needs half the runs to be wrong." }] },
-          hints: [T`Solve $e^{-k/18} = 10^{-6}$.`],
-          solution: () => T`$k = 18\ln10^6 \approx ${N(18 * Math.log(1e6), 3)}$. The exact binomial tail first drops below $10^{-6}$ at $193$ runs, so Hoeffding overestimates a little, but the exponential decay is what matters.`,
+          hints: [
+            T`The majority is wrong only if at least $k/2$ runs err, while on average $k/3$ do. That is a deviation of $t = k/6$ above the mean.`,
+            T`Hoeffding gives $\Pr[\text{sum} \ge \text{mean} + t] \le e^{-2t^2/k}$ for $k$ independent variables in $[0, 1]$. With $t = k/6$ that is $e^{-k/18}$.`,
+          ],
+          solution: () => T`The majority errs only if the number of wrong runs exceeds its mean $k/3$ by $k/6$, which Hoeffding bounds by $e^{-2(k/6)^2/k} = e^{-k/18}$. That is $10^{-6}$ at $k = 18\ln10^6 \approx ${N(18 * Math.log(1e6), 3)}$. The exact binomial tail first drops below $10^{-6}$ at $193$ runs, so Hoeffding overestimates a little, but the exponential decay is what matters.`,
           takeaway: T`Two-sided error needs a majority vote, and $O(\log\frac1\delta)$ runs still suffice.`,
           check: () => { let k = 1; while (majorityError(k, 1 / 3) > 1e-6) k += 2; return { value: k === 193 ? 18 * Math.log(1e6) : -1, tol: 1e-9 }; }, // the solution quotes the exact count
         },

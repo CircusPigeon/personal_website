@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -171,29 +171,39 @@ export default {
     },
 
     {
-      id: "repeat",
+      id: "repeat-threshold",
       title: "Run the verifier again",
-      level: 1,
-      gen: (r) => r.pick([{ s: 2, target: 1000, k: 10 }, { s: 4, target: 1000, k: 5 }, { s: 2, target: 1000000, k: 20 }, { s: 8, target: 1000000, k: 7 }]),
-      prompt: (p) => T`A verifier accepts a false claim with probability at most $\tfrac1{${p.s}}$, whatever the proof. You run it $k$ times with independent coins and accept only if every run accepts. What is the smallest $k$ that brings the chance of accepting a false claim below $\tfrac1{${p.target.toLocaleString("en-US").replace(/,/g, "{,}")}}$?`,
+      level: 2,
+      prompt: () => T`A PCP verifier accepts a true claim with probability at least $0.9$, given the right proof, and accepts a false claim with probability at most $0.5$, whatever the proof. You run it $k$ times on the same proof with independent coins, and accept if at least $70\%$ of the runs accept. Using Hoeffding's inequality for each kind of error, what is the smallest $k$ that makes both error probabilities at most $10^{-6}$?`,
       answer: {
-        type: "number", int: true, value: (p) => p.k,
-        traps: [{ value: (p) => p.target / p.s, say: "The error shrinks by a factor of the base with each run, so $k$ is a logarithm." }],
+        type: "number", int: true, approx: true, slack: 1, value: () => Math.ceil(Math.log(1e6) / 0.08),
+        traps: [{ value: () => 20, say: T`That's right for "accept only if every run accepts" with soundness $\tfrac12$. But that rule would also reject a true claim with probability $1 - 0.9^{20} \approx 0.88$.` }],
       },
-      hints: [(p) => T`After $k$ runs the chance is at most $${p.s}^{-k}$.`, T`$2^{10} = 1024$.`],
-      solution: (p) => T`After $k$ runs a false claim survives with probability at most $${p.s}^{-k}$. You need $${p.s}^k > ${p.target.toLocaleString("en-US").replace(/,/g, "{,}")}$, and the smallest such $k$ is $${p.k}$, since $${p.s}^{${p.k}} = ${(p.s ** p.k).toLocaleString("en-US").replace(/,/g, "{,}")}$ while $${p.s}^{${p.k - 1}} = ${(p.s ** (p.k - 1)).toLocaleString("en-US").replace(/,/g, "{,}")}$ is too small. The number of queries grows by the same factor $${p.k}$, still a constant.`,
-      takeaway: T`Independent repetition multiplies soundness errors, so $k$ runs give $s^k$.`,
+      hints: [
+        T`Accepting only when every run accepts no longer works, because a true claim would then be rejected with probability $1 - 0.9^k$. That's why the threshold sits between $0.5$ and $0.9$.`,
+        T`Either error needs the number of accepting runs to move $0.2k$ away from its mean. Hoeffding bounds that by $e^{-2(0.2k)^2/k} = e^{-0.08k}$.`,
+        T`Solve $e^{-0.08k} \le 10^{-6}$, using $\ln 10^6 \approx 13.8$.`,
+      ],
+      solution: () => T`On a false claim the accepting runs average at most $0.5k$, and the verifier is fooled only if they reach $0.7k$. On a true claim they average at least $0.9k$, and it rejects only if they fall below $0.7k$. Both are deviations of $0.2k$, so Hoeffding bounds each error by $e^{-2(0.2)^2k} = e^{-0.08k}$. That is at most $10^{-6}$ once $k \ge 13.8/0.08 \approx 172.7$, so $k = 173$.
+
+      With perfect completeness, "accept only if all runs accept" gives soundness $2^{-k}$ and needs only $20$ runs. Without it you need a threshold test, and the gap of $0.2$ on each side costs a factor $1/(2\cdot0.2^2) = 12.5$ in the exponent. Either way the number of queries grows by a constant factor.`,
+      takeaway: T`Without perfect completeness, repetition needs a threshold test, and the error falls like $e^{-2\gamma^2k}$ for a gap $\gamma$ on each side.`,
       followups: [
         {
-          id: "repeat-coins",
+          id: "repeat-log",
           title: "The cost in random bits",
           teaser: "Independent runs need fresh coins.",
           level: 2,
-          prompt: (p) => T`Each run uses $2\log_2 n$ random bits. The combined verifier of $${p.k}$ independent runs has $n^d$ possible random strings. What is $d$?`,
-          answer: { type: "number", int: true, value: (p) => 2 * p.k, traps: [{ value: () => 2, say: "The runs use independent coins, so the bits add up." }] },
-          hints: [(p) => T`$${p.k}$ runs use $${p.k} \cdot 2\log_2 n$ random bits in all.`],
-          solution: (p) => T`The runs use $${2 * p.k}\log_2 n$ random bits, so there are $2^{${2 * p.k}\log_2 n} = n^{${2 * p.k}}$ random strings. That's still a polynomial, because $${p.k}$ is a constant. Repeating $\Theta(\log n)$ times would make it $n^{\Theta(\log n)}$, which is why amplification beyond constants needs smarter tricks like expander walks.`,
-          takeaway: "Constant repetition keeps the randomness logarithmic and the proof polynomial.",
+          prompt: () => T`A verifier with perfect completeness and soundness $\tfrac12$ uses $c\log_2 n$ random bits. To push its soundness down to $\tfrac1n$, you repeat it independently about $\log_2 n$ times. How many possible random strings does the combined verifier have?`,
+          answer: {
+            type: "choice",
+            options: () => [T`$n^{\Theta(\log n)}$, more than any polynomial`, T`$n^{O(1)}$, still a polynomial`, T`$2^{\Theta(n)}$`, T`$O(n\log n)$`],
+            correct: () => 0,
+            why: [null, T`That holds for a constant number of runs. Here the number of runs grows with $n$.`, T`It's large, but $\log_2^2 n$ random bits give far fewer than $2^n$ strings.`, "Each run multiplies the number of random strings, it doesn't add to it."],
+          },
+          hints: [T`Independent runs need fresh coins, so the random bits add up.`, T`$\log_2 n$ runs of $c\log_2 n$ bits each make $c\log_2^2 n$ bits.`],
+          solution: () => T`The runs use $c\log_2^2 n$ random bits, so there are $2^{c\log_2^2 n} = n^{c\log_2 n}$ random strings. That is more than any polynomial, so the proof positions the verifier can read are no longer polynomially many and the result isn't a PCP with $O(\log n)$ randomness. A constant number of runs is fine, since $kc\log_2 n$ is still $O(\log n)$. Going further needs randomness-efficient repetition, such as running the verifier on the steps of a walk on an expander, which reuses most of the random bits from one run to the next.`,
+          takeaway: "Constant repetition keeps the randomness logarithmic. Logarithmically many independent repetitions don't.",
         },
       ],
     },
@@ -259,17 +269,16 @@ export default {
       ],
     },
     {
-      id: "dinur",
+      id: "dinur-size",
       title: "Amplifying the gap",
       level: 2,
-      prompt: () => T`Dinur's proof of the PCP theorem starts from a constraint graph with $m = 2^{20}$ constraints, where an unsatisfiable instance violates at least a $\frac1m$ fraction of them. Each round of gap amplification doubles the violated fraction, as long as it is below a fixed constant, and multiplies the size of the instance by a constant. How many rounds bring the violated fraction to $\tfrac12$?`,
+      prompt: () => T`Dinur's proof of the PCP theorem starts from a constraint graph with $m$ constraints, where an unsatisfiable instance violates at least a $\frac1m$ fraction of them. Each round of gap amplification doubles the violated fraction, as long as it is below a fixed constant, and multiplies the number of constraints by $8$. After the $\log_2 m$ rounds it takes to reach a constant fraction, the instance has about $m^d$ constraints. What is $d$?`,
       answer: {
-        type: "number", int: true,
-        value: () => 19,
-        traps: [{ value: () => 20, say: T`Doubling $2^{-20}$ nineteen times gives $2^{-1}$.` }],
+        type: "number", value: () => 4,
+        traps: [{ value: () => 3, say: T`That's the growth factor $8^{\log_2 m}$ alone. The instance started with $m$ constraints.` }],
       },
-      hints: [T`After $r$ rounds the violated fraction is $\frac{2^r}{m} = 2^{r - 20}$.`],
-      solution: () => T`$2^{r - 20} = \tfrac12$ at $r = 19$. In general it takes $O(\log m)$ rounds, and since each multiplies the size by a constant $C$, the final instance has size $C^{O(\log m)}\cdot m = m^{O(1)}$. That is the PCP theorem in combinatorial form. Satisfiable instances stay satisfiable, and unsatisfiable ones end up violating a constant fraction of constraints.`,
+      hints: [T`After $\log_2 m$ rounds the size is $8^{\log_2 m}\cdot m$.`, T`$8^{\log_2 m} = (2^{\log_2 m})^3$.`],
+      solution: () => T`The size is $8^{\log_2 m}\cdot m = m^{\log_2 8}\cdot m = m^4$, so $d = 4$. Any constant factor $C$ per round gives $m^{1 + \log_2 C}$, a polynomial, because there are only logarithmically many rounds. A factor that grew with $m$, or a number of rounds that grew faster than $\log m$, would break this. That is the PCP theorem in combinatorial form. Satisfiable instances stay satisfiable, and unsatisfiable ones end up violating a constant fraction of constraints.`,
       takeaway: T`Constant-factor gap amplification for $O(\log m)$ rounds costs only a polynomial blowup.`,
     },
     {

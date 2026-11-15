@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const comma = (x) => Math.round(x).toLocaleString("en-US").replace(/,/g, "{,}");
@@ -452,13 +452,17 @@ export default {
       id: "collision",
       title: "Finding a collision faster than search",
       level: 2,
-      prompt: () => T`A function on $N = 10^9$ inputs is two-to-one, and you want a collision. A quantum strategy queries $k$ random inputs classically and stores their outputs, then runs Grover's search over the other inputs for one whose output is already stored, which takes about $\sqrt{N/k}$ queries. Choose $k$ so that the two parts cost the same. What is $k$?`,
+      prompt: () => T`A function on $N = 10^9$ inputs is two-to-one, and you want a collision. A quantum strategy queries $k$ random inputs classically and stores their outputs, then runs Grover's search over the other inputs for one whose output is already stored. Roughly which $k$ minimizes the total number of queries?`,
       answer: {
         type: "number", approx: true,
         value: () => 1000,
-        traps: [{ value: () => Math.sqrt(1e9), say: "That's the classical birthday bound. Balance the two terms." }],
+        traps: [{ value: () => Math.sqrt(1e9), say: "That's the classical birthday bound. Balance the two parts." }],
       },
-      hints: [T`You need $k = \sqrt{N/k}$.`, T`So $k^{3/2} = \sqrt N$, and $k = N^{1/3}$.`],
+      hints: [
+        T`Each stored output has exactly one other preimage, so about $k$ of the $N$ inputs are marked for the search.`,
+        T`Grover finds one of $k$ marked items among $N$ in about $\sqrt{N/k}$ queries. Balance that against the $k$ classical queries.`,
+        T`$k = \sqrt{N/k}$ gives $k^{3/2} = \sqrt N$, so $k = N^{1/3}$.`,
+      ],
       solution: () => T`$k = N^{1/3} = 1000$, for about $2000$ queries in total, against about $\sqrt N \approx 31{,}600$ classically. This is the algorithm of Brassard, Høyer and Tapp, and Aaronson and Shi proved $\Omega(N^{1/3})$ is optimal. Finding a collision is quantumly easier than search, $N^{1/3}$ against $\sqrt N$, which matters for hash functions.`,
       takeaway: T`Quantum collision finding takes $N^{1/3}$ queries, and that's optimal.`,
     },

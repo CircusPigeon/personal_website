@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const mod = (a, p) => ((a % p) + p) % p;
@@ -252,15 +252,19 @@ export default {
     },
 
     {
-      id: "matching",
+      id: "matching-ones",
       title: "Matchings from a determinant",
       level: 2,
-      gen: (r) => r.pick([{ n: 50, S: 1000 }, { n: 10, S: 100 }, { n: 100, S: 10000 }]),
-      prompt: (p) => T`A bipartite graph with $${p.n}$ vertices on each side has a perfect matching exactly when the determinant of its Edmonds matrix, with a variable $x_{ij}$ in place of each edge, is not identically zero. That determinant is a polynomial of degree $${p.n}$. You plug in independent uniform values from $\{1, \dots, ${comma(p.S)}\}$. If a perfect matching exists, at most what is the chance the determinant comes out $0$ anyway?`,
-      answer: { type: "number", value: (p) => p.n / p.S },
-      hints: [T`Apply Schwartz–Zippel with $d$ the degree and $|S|$ the size of the set of values.`],
-      solution: (p) => T`$\frac{${p.n}}{${comma(p.S)}} = ${p.n / p.S}$. Computing one numeric determinant takes polynomial time, while expanding the symbolic determinant would take exponential time. The same idea gives parallel and algebraic matching algorithms.`,
-      takeaway: "Graph questions can become 'is this determinant zero?', and Schwartz–Zippel answers that fast.",
+      prompt: () => T`A bipartite graph has a perfect matching exactly when the determinant of its Edmonds matrix, with a variable $x_{ij}$ in place of each edge and $0$ elsewhere, is not identically zero. Why not simply set every $x_{ij} = 1$ and check whether that number is nonzero?`,
+      answer: {
+        type: "choice",
+        options: () => [T`The determinant adds the matchings with signs, so they can cancel. For the $4$-cycle it gives $1 - 1 = 0$`, "It would work, but it is slower than plugging in random values", T`The determinant of a $0/1$ matrix is always $0$ or $\pm1$`, "It would count the matchings, and counting takes exponential time"],
+        correct: () => 0,
+        why: [null, T`It isn't slower, it's wrong. Try the $4$-cycle.`, T`$0/1$ matrices can have large determinants, and that isn't the issue anyway.`, "The determinant takes polynomial time. It's the permanent that counts matchings."],
+      },
+      hints: [T`Expand the determinant as a signed sum over permutations. Each perfect matching gives one term.`, T`Try the $4$-cycle, whose $2\times2$ biadjacency matrix is all ones.`],
+      solution: () => T`$\det = \sum_\sigma \operatorname{sgn}(\sigma)\prod_i x_{i\sigma(i)}$, with one term for each perfect matching. With every variable equal to $1$ the terms are $\pm1$ and can cancel. The $4$-cycle has two perfect matchings, yet $\det\begin{pmatrix}1&1\\1&1\end{pmatrix} = 0$. As polynomials, different matchings give different monomials, which can't cancel, so the symbolic determinant is nonzero. Random values from a set $S$ keep it nonzero with probability at least $1 - n/|S|$ by Schwartz–Zippel. The permanent adds the same terms without signs and does count the matchings, but computing it is #P-hard.`,
+      takeaway: "A determinant adds matchings with signs, so plug in random values, not ones, to avoid cancellation.",
     },
 
     {

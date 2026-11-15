@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { fmtTex as N } from "../format.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -286,10 +286,13 @@ export default {
       id: "incidencebounds",
       title: "Two bounds on incidences",
       level: 2,
-      prompt: () => T`Take $n = 10^6$ points and $n$ lines in the plane. Two points determine one line, and Cauchy–Schwarz turns that into a bound of about $n^{3/2}$ incidences. Szemerédi–Trotter gives about $n^{4/3}$. Ignoring constants, how many times smaller is the second bound?`,
-      answer: { type: "number", value: () => 10, traps: [{ value: () => 100, say: T`Check the exponent. The ratio is $n^{3/2 - 4/3} = n^{1/6}$.` }] },
-      hints: [T`The ratio is $n^{3/2}/n^{4/3} = n^{1/6}$, and $(10^6)^{1/6} = 10$.`],
-      solution: () => T`$n^{3/2 - 4/3} = n^{1/6} = 10$, that is $10^9$ against $10^8$. The first bound holds for any incidence structure with no $2 \times 2$ pattern, and finite projective planes attain it. So it can't be improved without using something special about the real plane, and that's what Szemerédi–Trotter uses.`,
+      prompt: () => T`Take $n = 10^6$ points and $n$ lines in the plane. Using only the fact that two points lie on at most one common line, together with Cauchy–Schwarz, about how many point–line incidences can there be at most?`,
+      answer: { type: "number", approx: true, tol: 0.1, value: () => 1e9, traps: [{ value: () => 1e8, say: T`That's the Szemerédi–Trotter bound $n^{4/3}$, which needs more than counting pairs.` }] },
+      hints: [
+        T`Say line $\ell$ contains $k_\ell$ of the points, so the number of incidences is $I = \sum_\ell k_\ell$. Two lines never share a pair of points, so $\sum_\ell\binom{k_\ell}{2} \le \binom n2$.`,
+        T`Cauchy–Schwarz over the $n$ lines gives $\sum_\ell k_\ell^2 \ge I^2/n$. So roughly $\frac{I^2}{n} \le n^2$.`,
+      ],
+      solution: () => T`From $\sum_\ell \binom{k_\ell}{2} \le \binom n2$ and $\sum_\ell k_\ell^2 \ge I^2/n$ you get $\frac{I^2}{n} - I \le n^2$, so $I \lesssim n^{3/2} = 10^9$. Szemerédi–Trotter gives about $n^{4/3} = 10^8$, ten times smaller. The counting bound holds for any incidence structure with no $2 \times 2$ pattern, and finite projective planes attain it. So it can't be improved without using something special about the real plane, and that's what Szemerédi–Trotter uses.`,
       takeaway: T`Szemerédi–Trotter beats the counting bound by $n^{1/6}$, using more than the fact that two points determine a line.`,
       followups: [
         {
@@ -297,10 +300,10 @@ export default {
           title: "Lines through many points",
           teaser: "How many lines can be rich?",
           level: 2,
-          prompt: () => T`Of the lines through $n = 10^6$ points, how many can contain at least $k = 100$ points? Counting pairs gives at most about $\frac{n^2}{k^2}$. Szemerédi–Trotter gives about $\frac{n^2}{k^3}$ for this range of $k$. Ignoring constants, how many times smaller is that?`,
-          answer: { type: "number", value: () => 100 },
-          hints: [T`The ratio of the two bounds is $k$.`],
-          solution: () => T`$\frac{n^2/k^2}{n^2/k^3} = k = 100$, that is $10^8$ against $10^6$ lines. To derive the second bound, say $L$ lines each have at least $k$ points, so $Lk \lesssim n^{2/3}L^{2/3}$, which rearranges to $L \lesssim \frac{n^2}{k^3}$. The grid shows it's tight, so rich lines really are this rare.`,
+          prompt: () => T`Of the lines through $n = 10^6$ points, at most how many can contain $k = 100$ or more of them? Use only the fact that two points lie on at most one common line.`,
+          answer: { type: "number", approx: true, value: () => (1e6 * (1e6 - 1)) / 2 / 4950, traps: [{ value: () => 1e6, say: T`That's the Szemerédi–Trotter bound $n^2/k^3$, which needs the geometry of the plane.` }] },
+          hints: [T`Two different lines can't both contain the same pair of points.`, T`Each rich line contains at least $\binom{100}{2} = 4950$ pairs, and there are $\binom{n}{2}$ pairs in all.`],
+          solution: () => T`The rich lines contain disjoint sets of pairs, each at least $4950$ of them, so there are at most $\binom{10^6}{2}/4950 \approx 1.0\times10^8$, about $n^2/k^2$. Szemerédi–Trotter gives about $\frac{n^2}{k^3} = 10^6$, a hundred times fewer. To derive it, say $L$ lines each have at least $k$ points, so $Lk \lesssim n^{2/3}L^{2/3}$, which rearranges to $L \lesssim \frac{n^2}{k^3}$. The grid shows it's tight, so rich lines really are this rare.`,
           takeaway: T`At most about $\frac{n^2}{k^3}$ lines contain $k$ or more of $n$ points.`,
         },
       ],

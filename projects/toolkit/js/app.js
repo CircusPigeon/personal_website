@@ -1,12 +1,12 @@
 // Toolkit: routing and screens (home, topic pages, single problems, practice sets).
 
-import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=6975219f7ee5";
-import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=6975219f7ee5";
-import { tex, escapeHtml } from "./tex.js?v=6975219f7ee5";
-import { store, progress } from "./store.js?v=6975219f7ee5";
-import { watchMath } from "./fitmath.js?v=6975219f7ee5";
-import { AREA_ICONS } from "./viz/areaicons.js?v=6975219f7ee5";
-import { LAYOUTS, isPrototype, colourFor, switcher, renderLayout, colourRows } from "./homeproto.js?v=6975219f7ee5";
+import { TOPICS, AREAS, byId, areaOf } from "./topics/index.js?v=4e31681f51bf";
+import { mountProblem, rich, levelDots, statusIcon } from "./problem.js?v=4e31681f51bf";
+import { tex, escapeHtml } from "./tex.js?v=4e31681f51bf";
+import { store, progress } from "./store.js?v=4e31681f51bf";
+import { watchMath } from "./fitmath.js?v=4e31681f51bf";
+import { AREA_ICONS } from "./viz/areaicons.js?v=4e31681f51bf";
+import { LAYOUTS, isPrototype, colourFor, switcher, renderLayout, colourRows } from "./homeproto.js?v=4e31681f51bf";
 
 // Home page prototypes, only with ?home=<layout> in the address
 const PROTO = (() => { const q = new URLSearchParams(location.search), k = q.get("home"); return LAYOUTS.some(([x]) => x === k) ? { layout: k, colour: colourFor(k, q.get("colour")), open: q.get("open"), bare: q.has("bare") } : null; })();

@@ -1,4 +1,4 @@
-import { stats, div } from "../widgets.js?v=6975219f7ee5";
+import { stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const tt = (w) => `\\texttt{${w}}`;

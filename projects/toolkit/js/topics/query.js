@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { fmtTex as N } from "../format.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -235,11 +235,14 @@ export default {
           title: "Huang's theorem",
           teaser: "Sensitivity bounds degree.",
           level: 2,
-          prompt: () => T`Huang proved $\deg(f) \le s(f)^2$ for every Boolean function. A Boolean function has degree $400$ as a real polynomial. At least how large is its sensitivity?`,
-          answer: { type: "number", int: true, value: () => 20, traps: [{ value: () => 400, say: T`Degree can be as large as the square of sensitivity.` }] },
-          hints: [T`$400 \le s(f)^2$.`],
-          solution: () => T`$s(f) \ge \sqrt{400} = 20$. Before 2019 nobody could rule out functions with tiny sensitivity and huge degree. Huang's result, combined with $bs \le 2\deg^2$, gives $bs(f) \le 2s(f)^4$, and the best known separation is $bs = \Theta(s^2)$ (Rubinstein's function), so the right exponent is between $2$ and $4$.`,
-          takeaway: T`$\deg(f) \le s(f)^2$, so sensitivity is polynomially related to every other measure.`,
+          prompt: () => T`Huang proved $\deg(f) \le s(f)^2$ for every Boolean function. Let $f$ be the OR of $10$ ANDs, each on its own block of $10$ bits, so $n = 100$ and $\deg(f) = 100$. What is its sensitivity $s(f)$?`,
+          answer: { type: "number", int: true, value: () => 10, traps: [{ value: () => 100, say: "That's the degree. Most single flips leave the output alone." }, { value: () => 1, say: T`Try an input where the output is $0$ but every AND is one bit short.` }] },
+          hints: [
+            T`If $f(x) = 1$, a flip can change the output only inside a satisfied AND, and only if no other AND is satisfied. How many bits is that at most?`,
+            T`If $f(x) = 0$, a flip changes the output only by completing an AND that is one bit short. How many ANDs can be one bit short at once?`,
+          ],
+          solution: () => T`With output $1$, at most the $10$ bits of the only satisfied AND are sensitive. With output $0$, at most one bit per AND is sensitive, and every AND can have exactly $9$ ones, giving $10$. So $s(f) = 10$, while $\deg(f) = 100 = s(f)^2$. Huang's bound is exactly tight for this function. Before 2019 nobody could rule out functions with tiny sensitivity and huge degree. Combined with $bs \le 2\deg^2$, Huang gives $bs(f) \le 2s(f)^4$, and the best known separation is $bs = \Theta(s^2)$ (Rubinstein's function), so the right exponent there is between $2$ and $4$.`,
+          takeaway: T`$\deg(f) \le s(f)^2$, and an OR of ANDs on $\sqrt n$ blocks shows the square is needed.`,
         },
       ],
     },

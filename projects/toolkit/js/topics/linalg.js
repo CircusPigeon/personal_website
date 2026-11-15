@@ -1,5 +1,5 @@
-import { fmt } from "../format.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { fmt } from "../format.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -152,15 +152,20 @@ export default {
       takeaway: T`Symmetry suggests eigenvectors. Here they are $(1, 1)$ and $(1, -1)$.`,
       followups: [
         {
-          id: "eig2-det",
-          title: "The determinant",
-          teaser: "Product of the eigenvalues.",
+          id: "eig2-commute",
+          title: "Which matrices commute with it?",
+          teaser: "Shared eigenvectors.",
           level: 1,
-          prompt: () => T`What is $\det A$?`,
-          answer: { type: "number", value: (p) => p.a * p.a - p.b * p.b, traps: [{ value: (p) => 2 * p.a, say: "That's the trace, the sum of the eigenvalues." }] },
-          hints: [T`The determinant is the product of the eigenvalues.`],
-          solution: (p) => T`$${p.a + p.b}\cdot${p.a - p.b} = ${p.a * p.a - p.b * p.b}$, which matches $${p.a}^2 - ${p.b}^2$ computed directly.${p.a === p.b ? " The determinant is $0$, so $A$ is singular, with rank $1$." : ""}`,
-          takeaway: T`$\det A$ is the product of the eigenvalues, and $\operatorname{tr} A$ is their sum.`,
+          prompt: () => T`Which of these matrices commutes with $A$, whatever the numbers in $A$ are?`,
+          answer: {
+            type: "choice",
+            options: () => [T`$\begin{pmatrix}5 & -2\\ -2 & 5\end{pmatrix}$`, T`$\begin{pmatrix}1 & 0\\ 0 & 2\end{pmatrix}$`, T`$\begin{pmatrix}0 & 1\\ -1 & 0\end{pmatrix}$`, T`$\begin{pmatrix}1 & 2\\ 2 & 3\end{pmatrix}$`],
+            correct: () => 0,
+            why: [null, T`Its eigenvectors are $(1, 0)$ and $(0, 1)$, which $A$ doesn't share unless its off-diagonal entry is $0$.`, T`Multiply it out. $AB$ and $BA$ differ unless the off-diagonal entry of $A$ is $0$.`, T`Its eigenvectors aren't $(1, 1)$ and $(1, -1)$, since swapping the coordinates changes it.`],
+          },
+          hints: [T`Two diagonalizable matrices with the same eigenvectors commute, since in that basis both are diagonal.`, T`Which option is unchanged by swapping the two coordinates, like $A$?`],
+          solution: () => T`Every matrix of the form $\begin{pmatrix}c & d\\ d & c\end{pmatrix}$ has eigenvectors $(1, 1)$ and $(1, -1)$, so in that basis it and $A$ are both diagonal, and diagonal matrices commute. That's $\begin{pmatrix}5 & -2\\ -2 & 5\end{pmatrix}$, with eigenvalues $3$ and $7$. For symmetric matrices the converse holds too. They commute exactly when they can be diagonalized by the same orthonormal basis.`,
+          takeaway: "Symmetric matrices commute exactly when they share an orthonormal basis of eigenvectors.",
         },
         {
           id: "eig2-cube",
@@ -188,15 +193,18 @@ export default {
       takeaway: T`$\tr(A^k) = \sum_i\lambda_i^k$.`,
       followups: [
         {
-          id: "trace-det",
-          title: "The determinant",
-          teaser: "Now the product.",
-          level: 1,
-          prompt: () => T`What is $\det A$?`,
-          answer: { type: "number", value: (p) => p.ev.reduce((s, x) => s * x, 1) },
-          hints: [T`Multiply the eigenvalues.`],
-          solution: (p) => T`$${p.ev.map((x) => (x < 0 ? `(${x})` : x)).join(" \\cdot ")} = ${p.ev.reduce((s, x) => s * x, 1)}$.${p.ev.includes(0) ? " A zero eigenvalue means A is singular." : ""}`,
-          takeaway: "The determinant is zero exactly when some eigenvalue is zero.",
+          id: "trace-rank",
+          title: "Rank from eigenvalues?",
+          teaser: "Repeated eigenvalues hide information.",
+          level: 2,
+          prompt: () => T`Another $3 \times 3$ matrix $B$ has eigenvalues $0$, $0$ and $5$. What is the largest rank $B$ can have?`,
+          answer: { type: "number", int: true, value: () => 2, traps: [{ value: () => 1, say: T`That's the rank if $B$ is diagonalizable. It doesn't have to be.` }, { value: () => 3, say: T`$0$ is an eigenvalue, so $B$ is singular.` }] },
+          hints: [
+            T`If $B$ were diagonalizable, its rank would be the number of nonzero eigenvalues.`,
+            T`$B$ need not be diagonalizable. Try a block like $\begin{pmatrix}0 & 1\\ 0 & 0\end{pmatrix}$, which has eigenvalue $0$ twice.`,
+          ],
+          solution: () => T`$B = \begin{pmatrix}0 & 1 & 0\\ 0 & 0 & 0\\ 0 & 0 & 5\end{pmatrix}$ is upper triangular with diagonal $0, 0, 5$, so those are its eigenvalues, and it has rank $2$. Rank $3$ is impossible because $0$ is an eigenvalue. So the eigenvalues don't determine the rank. They only give a lower bound, the number of nonzero eigenvalues counted with multiplicity, and for symmetric matrices, which are always diagonalizable, that bound is exact.`,
+          takeaway: "Eigenvalues determine the rank only for diagonalizable matrices, such as symmetric ones.",
         },
       ],
     },

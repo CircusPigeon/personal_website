@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
-import { drawGraph } from "../viz/graphs.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
+import { drawGraph } from "../viz/graphs.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -446,7 +446,7 @@ export default {
       id: "branching",
       title: "Branching on a vertex",
       level: 2,
-      prompt: () => T`A branching algorithm for maximum independent set picks a vertex $v$ of degree at least $3$ and tries both cases. Either $v$ is left out, leaving $n - 1$ vertices, or $v$ is put in and its neighbours are deleted, leaving at most $n - 4$. So $T(n) = T(n - 1) + T(n - 4)$, and the running time is $O(c^n)$ for the largest root $c$ of $x^4 = x^3 + 1$. What is $c$, to two decimal places?`,
+      prompt: () => T`A branching algorithm for maximum independent set picks a vertex $v$ of degree at least $3$ and recurses on both cases, $v$ left out of the set or $v$ put in it. When every vertex has degree at most $2$, the graph is a union of paths and cycles, solved directly in polynomial time. The running time is $O(c^n)$ on $n$ vertices. What is the smallest such $c$ this analysis gives, to two decimal places?`,
       answer: {
         type: "number", tol: 0.005,
         value: () => { let lo = 1, hi = 2; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (m ** 4 - m ** 3 - 1 > 0) hi = m; else lo = m; } return lo; },
@@ -455,7 +455,11 @@ export default {
           { value: () => (1 + Math.sqrt(5)) / 2, say: T`That's the root for $T(n - 1) + T(n - 2)$, branching on a vertex of degree $1$.` },
         ],
       },
-      hints: [T`Plug $T(n) = c^n$ into the recurrence. $c^n = c^{n-1} + c^{n-4}$ gives $c^4 = c^3 + 1$.`, T`$c$ is between $1.3$ and $1.4$. At $1.38$, $c^4 \approx 3.63$ and $c^3 + 1 \approx 3.63$.`],
+      hints: [
+        T`Leaving $v$ out removes one vertex. Putting $v$ in means none of its neighbours can join, so they go too. How many vertices does that remove at least?`,
+        T`So $T(n) \le T(n - 1) + T(n - 4)$. Plug in $T(n) = c^n$, which gives $c^4 = c^3 + 1$.`,
+        T`$c$ is between $1.3$ and $1.4$. At $1.38$, $c^4 \approx 3.63$ and $c^3 + 1 \approx 3.63$.`,
+      ],
       solution: () => T`$c \approx 1.380$, so the algorithm runs in $O(1.381^n)$ time instead of $2^n$. Careful case analysis, called measure and conquer, gets maximum independent set down to about $1.2^n$. For years the exponential time hypothesis (ETH), that 3SAT needs $2^{\Omega(n)}$ time, was the reason to think only the base could improve, since by sparsification it would apply to independent set too. OpenAI announced a refutation of ETH in October 2026, still being checked, and even if it holds it doesn't directly give faster algorithms for independent set.`,
       takeaway: T`A branching recurrence $T(n) = \sum_iT(n - a_i)$ runs in $c^n$, where $c$ is the largest root of $1 = \sum_ix^{-a_i}$.`,
     },

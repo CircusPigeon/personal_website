@@ -1,8 +1,8 @@
-import { choose, logChoose, rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves, pairedBars } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { choose, logChoose, rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves, pairedBars } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -337,11 +337,12 @@ export default {
           title: "An unbiased alternative",
           teaser: "Is it unbiased? And if not, what is?",
           level: 2,
-          prompt: (p) => T`$e^{-\hat\lambda}$ is biased. The unbiased estimator of $e^{-\lambda}$ that uses the total count $S = \sum x_i$ is $\left(1 - \frac1n\right)^S$ with $n = 5$. Evaluate it for the data $${p.xs.join(", ")}$.`,
-          answer: { type: "number", approx: true, tol: 0.005, value: (p) => Math.pow(0.8, sum(p.xs)) },
+          prompt: (p) => T`$e^{-\hat\lambda}$ is biased. There is an estimator of the form $z^S$, where $S = \sum x_i$ is the total count over the $5$ hours and $z$ is a constant, that is exactly unbiased for $e^{-\lambda}$. What is its value for the data $${p.xs.join(", ")}$?`,
+          answer: { type: "number", approx: true, tol: 0.005, value: (p) => Math.pow(0.8, sum(p.xs)), traps: [{ value: (p) => Math.exp(-mean(p.xs)), say: "That's the MLE again, which is biased." }] },
           hints: [
-            (p) => T`Here $S = ${sum(p.xs)}$ and $1 - 1/n = 0.8$.`,
-            T`If you want to see why it is unbiased, use $S \sim \Poi(n\lambda)$ and $\E[z^S] = e^{n\lambda(z-1)}$.`,
+            T`$S$ is a sum of $5$ independent $\Poi(\lambda)$ counts, so $S \sim \Poi(5\lambda)$.`,
+            T`For $S \sim \Poi(\mu)$, $\E[z^S] = \sum_s e^{-\mu}\frac{(z\mu)^s}{s!} = e^{\mu(z - 1)}$.`,
+            (p) => T`You need $e^{5\lambda(z - 1)} = e^{-\lambda}$ for every $\lambda$, so $z = 1 - \tfrac15$. Then evaluate $z^{${sum(p.xs)}}$.`,
           ],
           solution: (p) => T`$0.8^{${sum(p.xs)}} = ${N(Math.pow(0.8, sum(p.xs)), 4)}$, against the MLE $${N(Math.exp(-mean(p.xs)), 4)}$. It's unbiased because $\E[z^S] = e^{n\lambda(z-1)}$ for $S \sim \Poi(n\lambda)$, and $z = 1 - 1/n$ makes this $e^{-\lambda}$.
 
@@ -422,9 +423,12 @@ export default {
           title: "Correcting the bias",
           teaser: "Use the gap argument to fix it.",
           level: 2,
-          prompt: (p) => T`Inverting the last formula gives the unbiased estimator $\hat N = m\left(1 + \frac1k\right) - 1$, where $m$ is the largest serial. It adds one average gap above the maximum. What is it for the serials $${p.serials.join(", ")}$?`,
-          answer: { type: "number", tol: 0.002, value: (p) => p.serials[p.serials.length - 1] * (1 + 1 / p.k) - 1 },
-          hints: [(p) => T`Here $m = ${p.serials[p.serials.length - 1]}$ and $k = ${p.k}$.`],
+          prompt: (p) => T`Use the last result to build an estimator of $N$ that depends only on the largest serial $m$ and is unbiased for every $N$. What does it give for the serials $${p.serials.join(", ")}$?`,
+          answer: { type: "number", tol: 0.002, value: (p) => p.serials[p.serials.length - 1] * (1 + 1 / p.k) - 1, traps: [{ value: (p) => p.serials[p.serials.length - 1] * (1 + 1 / p.k), say: T`Close. Solve $\E[m] = \frac{k}{k+1}(N + 1)$ for $N$ exactly, including the $+1$.` }] },
+          hints: [
+            T`$\E[m] = \frac{k}{k+1}(N + 1)$. Solve for $N$ in terms of $\E[m]$.`,
+            T`$N = \frac{k+1}{k}\E[m] - 1$. Because this is linear, putting $m$ in place of $\E[m]$ gives an unbiased estimator.`,
+          ],
           solution: (p) => {
             const m = p.serials[p.serials.length - 1];
             return T`$${m}\cdot\left(1 + \tfrac1{${p.k}}\right) - 1 = ${N(m * (1 + 1 / p.k) - 1, 5)}$, and the truth in this generated example is $${p.Ntrue}$. In World War II, Allied statisticians estimated German tank production this way from serial numbers on captured tanks. Their estimates were far closer to the figures in German records found after the war than conventional intelligence estimates, which were several times too high. Among unbiased estimators this one has minimum variance, since it is a function of the sufficient statistic $m$.`;

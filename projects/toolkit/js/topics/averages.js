@@ -1,7 +1,7 @@
-import { rng as makeRng, normalPdf } from "../num.js?v=6975219f7ee5";
-import { fmt, fmtTex } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng, normalPdf } from "../num.js?v=4e31681f51bf";
+import { fmt, fmtTex } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
@@ -156,15 +156,24 @@ export default {
           takeaway: "Halving the error takes 4 times as many samples.",
         },
         {
-          id: "se-range",
-          title: "A 95% range",
-          teaser: "How far off is a typical average?",
-          level: 1,
-          prompt: () => T`By the central limit theorem, about $95\%$ of such averages land within what distance of the true mean?`,
-          answer: { type: "number", approx: true, value: (p) => (1.96 * p.s) / Math.sqrt(p.n) },
-          hints: [T`$95\%$ of a normal distribution lies within $1.96$, about $2$, standard deviations of its mean.`],
-          solution: (p) => T`$1.96 \times ${fmt(p.s / Math.sqrt(p.n), 3)} \approx ${fmt((1.96 * p.s) / Math.sqrt(p.n), 3)}$, close to two standard errors.`,
-          takeaway: "About 95% of averages fall within 2 standard errors of the mean.",
+          id: "se-combine",
+          title: "A better instrument",
+          teaser: "Combining two averages of different quality.",
+          level: 2,
+          prompt: (p) => T`You also take $12$ measurements of the same quantity with a better instrument, whose standard deviation is $${(2 * p.s) / Math.sqrt(p.n)}$. Combining all $${p.n + 12}$ measurements in the best possible weighted average, what is the standard deviation of the result?`,
+          answer: {
+            type: "number", value: (p) => p.s / Math.sqrt(p.n) / 2,
+            traps: [{ value: (p) => Math.sqrt(p.n * p.s * p.s + 12 * (4 * p.s * p.s) / p.n) / (p.n + 12), say: "That's the plain average of all of them, which gives the noisy measurements too much say." }],
+          },
+          hints: [
+            (p) => T`The $12$ new measurements average to an estimate with variance $${fmt((4 * p.s * p.s) / p.n, 3)}/12$. Compare that with the variance $${fmt((p.s * p.s) / p.n, 3)}$ of the first average.`,
+            T`The best way to combine two independent unbiased estimates weights each by $1/\text{variance}$, and then the precisions $1/\text{variance}$ add.`,
+          ],
+          solution: (p) => {
+            const v = (p.s * p.s) / p.n;
+            return T`The first average has variance $${fmt(v, 3)}$, and the new one has variance $${fmt(4 * v, 3)}/12 = ${fmt(v / 3, 3)}$, a third as much. Weighting each by its precision gives total precision $\tfrac{1}{${fmt(v, 3)}} + \tfrac{3}{${fmt(v, 3)}} = \tfrac{4}{${fmt(v, 3)}}$, so the variance is $${fmt(v / 4, 3)}$ and the standard deviation is $${fmt(Math.sqrt(v) / 2, 3)}$, half the old standard error. The new estimate gets three quarters of the weight. Averaging all $${p.n + 12}$ measurements equally would do worse, because each noisy measurement would count as much as a good one.`;
+          },
+          takeaway: T`Independent estimates combine best with weights proportional to $1/\text{variance}$, and their precisions add.`,
         },
       ],
     },
@@ -249,10 +258,13 @@ export default {
       title: "When samples are correlated",
       level: 2,
       gen: (r) => ({ rho: r.pick([0.01, 0.04, 0.09, 0.25]) }),
-      prompt: (p) => T`You average $n$ measurements, each with standard deviation $1$, but every pair has correlation $\rho = ${p.rho}$, say from a shared calibration error. Using $\Var[\bar X] = \frac{1}{n}\big(1 + (n - 1)\rho\big)$, what does the standard deviation of the average approach as $n \to \infty$?`,
+      prompt: (p) => T`You average $n$ measurements, each with standard deviation $1$, but every pair has correlation $\rho = ${p.rho}$, say from a shared calibration error. What does the standard deviation of the average approach as $n \to \infty$?`,
       answer: { type: "number", value: (p) => Math.sqrt(p.rho), traps: [{ value: () => 0, say: "Correlated errors don't cancel. The variance has a floor." }, { value: (p) => p.rho, say: "That's the limiting variance. Take the square root." }] },
-      hints: [T`For large $n$, $\frac{1 + (n-1)\rho}{n} \to \rho$.`],
-      solution: (p) => T`The variance tends to $\rho = ${p.rho}$, so the standard deviation tends to $\sqrt{${p.rho}} = ${fmt(Math.sqrt(p.rho), 3)}$. No amount of averaging gets below it, because the shared part of the error is in every measurement.`,
+      hints: [
+        T`$\Var\big[\sum_i X_i\big]$ is the sum of all the variances and all the covariances $\Cov[X_i, X_j]$ with $i \ne j$.`,
+        T`There are $n$ variances equal to $1$ and $n(n - 1)$ ordered pairs with covariance $\rho$. Divide by $n^2$ for the average.`,
+      ],
+      solution: (p) => T`$\Var\big[\sum_i X_i\big] = n + n(n - 1)\rho$, so $\Var[\bar X] = \frac{1}{n}\big(1 + (n - 1)\rho\big)$. The first part dies away, but $\frac{n - 1}{n}\rho \to \rho = ${p.rho}$. So the standard deviation tends to $\sqrt{${p.rho}} = ${fmt(Math.sqrt(p.rho), 3)}$. No amount of averaging gets below it, because the shared part of the error is in every measurement.`,
       takeaway: T`Correlation $\rho$ puts a floor of $\sigma\sqrt\rho$ under the error of an average.`,
       followups: [
         {

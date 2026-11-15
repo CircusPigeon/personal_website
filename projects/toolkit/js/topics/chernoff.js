@@ -1,8 +1,8 @@
-import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=6975219f7ee5";
-import { stats } from "../widgets.js?v=6975219f7ee5";
+import { binomTailGE, binomCdf, klBern, normalTail, poissonTailGE, rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { tailPlot, pow10, fromLog10 } from "../viz/tails.js?v=4e31681f51bf";
+import { stats } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -328,20 +328,21 @@ export default {
           takeaway: "Bounds certify and the binomial tells the truth. The gap is a constant factor in the number of runs.",
         },
         {
-          id: "amplify-weak",
+          id: "amplify-scaling",
           title: "A barely-better-than-chance algorithm",
-          teaser: "What if the algorithm is only slightly better than a coin flip?",
+          teaser: "What if the advantage shrinks with the input?",
           level: 2,
-          gen: (r, p) => ({ ...p, eps: r.pick([0.01, 0.02, 0.05]) }),
-          prompt: (p) => T`Suppose instead the algorithm is correct with probability $\tfrac12 + ${p.eps}$. With the same Hoeffding argument, what is the smallest odd $k$ that guarantees error at most $10^{-${p.d}}$?`,
-          answer: { type: "number", approx: true, int: true, slack: 1, value: (p) => smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * p.eps * p.eps)) },
-          hints: [
-            (p) => T`It is the same calculation with advantage $\gamma = ${p.eps}$ over $\tfrac12$. The bound is $e^{-2\gamma^2 k}$.`,
-            (p) => T`So $k \ge \ln(10^{${p.d}})/(2\gamma^2) = ${p.d}\ln 10/(2\cdot ${p.eps}^2)$, rounded up to an odd number.`,
-          ],
-          solution: (p) => T`$k \ge ${p.d}\ln 10 / (2\cdot ${p.eps}^2) = ${N(Math.log(10 ** p.d) / (2 * p.eps * p.eps), 6)}$, so $k = ${smallestOdd((k) => k >= Math.log(10 ** p.d) / (2 * p.eps * p.eps))}$.
+          prompt: () => T`Now the algorithm is correct with probability only $\tfrac12 + \tfrac1n$ on inputs of length $n$. With the same Hoeffding argument, how many runs does the majority vote need for error at most $2^{-n}$?`,
+          answer: {
+            type: "choice",
+            options: () => [T`$\Theta(n^3)$`, T`$\Theta(n)$`, T`$\Theta(n^2)$`, T`$2^{\Theta(n)}$`],
+            correct: () => 0,
+            why: [null, T`That would be right for a constant advantage. Here the advantage shrinks with $n$.`, T`That pays for the advantage but not for the error $2^{-n}$, which costs another factor of $n$.`, "A polynomially small advantage only costs a polynomial number of runs."],
+          },
+          hints: [T`For advantage $\gamma$, Hoeffding bounds the error by $e^{-2\gamma^2 k}$.`, T`Set $\gamma = 1/n$ and require $e^{-2k/n^2} \le 2^{-n}$.`],
+          solution: () => T`The bound $e^{-2\gamma^2k}$ with $\gamma = 1/n$ is $e^{-2k/n^2}$, and it is at most $2^{-n}$ once $k \ge \tfrac{\ln 2}{2}\,n^3$. So $\Theta(n^3)$ runs suffice, a polynomial.
 
-          The cost is $1/\gamma^2$ in the advantage but only $\log(1/\delta)$ in the error. This is why "correct with probability $\tfrac12 + 1/\poly(n)$" is as good as BPP, while "correct with probability $\tfrac12 + 2^{-n}$" (PP) is not. The number of runs needed would be exponential.`,
+          The cost is $1/\gamma^2$ in the advantage but only $\log(1/\delta)$ in the error. This is why "correct with probability $\tfrac12 + 1/\poly(n)$" is as good as BPP, while "correct with probability $\tfrac12 + 2^{-n}$" (PP) is not. There the number of runs would be exponential.`,
           takeaway: T`Repetitions scale as $\log(1/\delta)/\gamma^2$, cheap in $\delta$ and expensive in the advantage $\gamma$.`,
         },
       ],
@@ -446,7 +447,7 @@ export default {
       title: "Rare events with a tiny mean",
       level: 2,
       gen: (r) => r.pick([{ mu: 1, R: 8 }, { mu: 2, R: 12 }, { mu: 2, R: 16 }, { mu: 3, R: 18 }]),
-      prompt: (p) => T`The number $X$ of requests a server gets in one millisecond is a sum of many independent Bernoulli variables, with $\E[X] = ${p.mu}$. Bound $\Pr[X \ge ${p.R}]$ using the full Chernoff bound $\left(\frac{e^\delta}{(1+\delta)^{1+\delta}}\right)^{\mu}$.`,
+      prompt: (p) => T`The number $X$ of requests a server gets in one millisecond is a sum of many independent Bernoulli variables, with $\E[X] = ${p.mu}$. What is the best bound on $\Pr[X \ge ${p.R}]$ that a Chernoff bound gives? Make sure the form you use is valid this far above the mean.`,
       answer: {
         type: "number", approx: true, tol: 0.01, value: (p) => fullChernoff(p.mu, p.R),
         traps: [
@@ -455,8 +456,9 @@ export default {
         ],
       },
       hints: [
-        (p) => T`Here $1 + \delta = R/\mu = ${p.R / p.mu}$, so $\delta = ${p.R / p.mu - 1}$.`,
-        T`Rewriting the bound in terms of $R$ gives $e^{-\mu}(e\mu/R)^R$, which is easier to evaluate.`,
+        (p) => T`Here $1 + \delta = R/\mu = ${p.R / p.mu}$, so $\delta = ${p.R / p.mu - 1}$, far above $1$. The familiar $e^{-\delta^2\mu/3}$ only holds for $\delta \le 1$.`,
+        T`The full bound $\left(\frac{e^\delta}{(1+\delta)^{1+\delta}}\right)^{\mu}$ holds for every $\delta > 0$.`,
+        T`In terms of $R = (1 + \delta)\mu$ it is $e^{-\mu}(e\mu/R)^R$, which is easier to evaluate.`,
       ],
       solution: (p) => {
         const d = p.R / p.mu - 1, b = fullChernoff(p.mu, p.R), tr = poissonTailGE(p.mu, p.R);
@@ -492,29 +494,32 @@ export default {
       takeaway: T`For a small mean the tail decays like $(e\mu/R)^R$, super-exponentially in $R$, and $e^{-\delta^2\mu/3}$ gets it wrong.`,
       followups: [
         {
-          id: "rare-threshold",
+          id: "rare-normal",
           title: "Provisioning for one-in-a-billion",
-          teaser: "How much capacity do you need for a one-in-a-billion overload?",
+          teaser: "Can you trust the bell curve out here?",
           level: 2,
-          prompt: (p) => T`With $\E[X] = ${p.mu}$ as before, what is the smallest integer $R$ for which the full Chernoff bound $e^{-\mu}(e\mu/R)^R$ is at most $10^{-9}$?`,
+          prompt: (p) => T`To handle all but a $10^{-9}$ fraction of milliseconds, a colleague approximates $X$ by a normal distribution with mean $${p.mu}$ and variance $${p.mu}$, and provisions for $6$ standard deviations above the mean. Compared with what the server really needs, that capacity is`,
           answer: {
-            type: "number", int: true,
-            value: (p) => { for (let R = p.mu + 1; ; R++) if (fullChernoff(p.mu, R) <= 1e-9) return R; },
+            type: "choice",
+            options: () => ["too small, because the true tail is far heavier than the normal one this far out", "too large, because the normal tail is heavier than the Poisson one", "about right, by the central limit theorem", "too small, but only by a fraction of a request"],
+            correct: () => 0,
+            why: [null, T`Out here the normal tail falls like $e^{-t^2/2\sigma^2}$, faster than the Poisson tail's $(e\mu/R)^R$.`, "The central limit theorem describes deviations of a few standard deviations. A one-in-a-billion event is far outside that range, especially for a small mean.", "Compare the two tails at the normal answer. The Poisson tail there is far above one in a billion."],
           },
           hints: [
-            T`Take logs. You need $R\ln\frac{R}{e\mu} + \mu \ge 9\ln 10 \approx 20.7$.`,
-            T`The left side increases with $R$, so try a few values. Each extra unit of $R$ multiplies the bound by roughly $e\mu/R$, which is well below $1$ here.`,
+            (p) => T`The normal answer is about $${p.mu} + 6\sqrt{${p.mu}} \approx ${N(p.mu + 6 * Math.sqrt(p.mu), 3)}$.`,
+            T`For large $R$, the normal tail falls like $e^{-(R-\mu)^2/2\mu}$, while the Poisson tail falls like $(e\mu/R)^R = e^{-R\ln(R/e\mu)}$. Which shrinks faster?`,
           ],
           solution: (p) => {
-            let R = p.mu + 1;
-            while (fullChernoff(p.mu, R) > 1e-9) R++;
+            const Rn = Math.ceil(p.mu + 5.998 * Math.sqrt(p.mu));
             let Rt = p.mu + 1;
             while (poissonTailGE(p.mu, Rt) > 1e-9) Rt++;
-            return T`The bound first drops below $10^{-9}$ at $R = ${R}$, where it gives $${N(fullChernoff(p.mu, R))}$. The exact Poisson tail crosses $10^{-9}$ at $R = ${Rt}$.
+            let R = p.mu + 1;
+            while (fullChernoff(p.mu, R) > 1e-9) R++;
+            return T`The normal approximation puts the $10^{-9}$ point at about $${p.mu} + 6\sqrt{${p.mu}}$, so the colleague provisions $${Rn}$. But $X$ is essentially $\Poi(${p.mu})$, and $\Pr[\Poi(${p.mu}) \ge ${Rn}] \approx ${N(poissonTailGE(p.mu, Rn), 2)}$, far more often than one in a billion. The exact Poisson tail only drops below $10^{-9}$ at $R = ${Rt}$, and the full Chernoff bound guarantees it from $R = ${R}$.
 
-            Very little room is needed. A mean of $${p.mu}$ gets a one-in-a-billion overload threshold of about $${R}$. Since $R\ln R$ is what matters, going from $10^{-9}$ to $10^{-18}$ needs much less than twice the headroom.`;
+            The normal tail decays like $e^{-t^2}$, faster than the Poisson tail's $e^{-R\ln R}$, so far out it underestimates the risk. The central limit theorem is about a few standard deviations, and a one-in-a-billion event at a small mean is nowhere near that regime. For tails this rare, use a bound that is valid there, like Chernoff, rather than the bell curve.`;
           },
-          takeaway: T`Thresholds for rare events grow like $\log(1/\delta)/\log\log(1/\delta)$ when the mean is constant.`,
+          takeaway: "Far in the tail, a small-mean count is much heavier-tailed than its normal approximation.",
         },
       ],
     },
@@ -659,15 +664,16 @@ export default {
       id: "manyrecords",
       title: "Too many records",
       level: 3,
-      prompt: () => T`You see $n = 10^6$ distinct values in uniformly random order, and the $k$-th is a record if it beats all earlier ones. The expected number of records is $H_n \approx 14.39$. Bound the probability of at least $e\cdot H_n$ records, using the Chernoff bound $\Pr[X \ge (1 + \delta)\mu] \le \big(\frac{e^\delta}{(1+\delta)^{1+\delta}}\big)^\mu$.`,
+      prompt: () => T`You see $n = 10^6$ distinct values in uniformly random order, and the $k$-th is a record if it beats all earlier ones. The expected number of records is $H_n \approx 14.39$. What bound does the full multiplicative Chernoff bound give on the probability of at least $e\cdot H_n \approx 39$ records? First check that it applies.`,
       answer: {
         type: "number", approx: true,
         value: () => { let h = 0; for (let k = 1; k <= 1e6; k++) h += 1 / k; return Math.exp(-h); },
         traps: [{ value: () => 1 / Math.E, say: T`Check the exponent. With $1 + \delta = e$ the base simplifies to $e^{-1}$, raised to the power $\mu = H_n$.` }],
       },
       hints: [
-        T`Chernoff needs independent indicators. The record indicators are independent, with $\Pr[k\text{-th is a record}] = \frac1k$.`,
-        T`Take $1 + \delta = e$. Then $\frac{e^{\delta}}{(1+\delta)^{1+\delta}} = \frac{e^{e-1}}{e^e} = e^{-1}$.`,
+        T`Chernoff needs independent indicators. Is "the $k$-th value is a record" independent of which earlier values were records? Think about how the relative order of the first $k$ values is generated.`,
+        T`The record indicators are independent, with $\Pr[k\text{-th is a record}] = \frac1k$. Now take $1 + \delta = e$ in $\left(\frac{e^{\delta}}{(1+\delta)^{1+\delta}}\right)^{\mu}$.`,
+        T`$\frac{e^{e-1}}{e^e} = e^{-1}$.`,
       ],
       solution: () => T`The bound is $(e^{-1})^{H_n} = e^{-H_n} \approx e^{-14.39} \approx 5.6\times10^{-7}$, roughly $\frac{1}{e^\gamma n}$. Two facts make it work. Record indicators are independent, though they don't look it, and $1 + \delta = e$ collapses the Chernoff base to $e^{-1}$. The same trick shows that the depth of a random binary search tree is $O(\log n)$ with high probability.`,
       takeaway: T`Chernoff with $1 + \delta = e$ gives $\Pr[X \ge e\mu] \le e^{-\mu}$.`,

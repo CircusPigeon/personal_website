@@ -1,8 +1,8 @@
-import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves, pairedBars } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
+import { binomLogPmf, klBern, rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves, pairedBars } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -357,18 +357,18 @@ export default {
       takeaway: T`By Parseval and Cauchy–Schwarz, TV to uniform is at most $\tfrac12\sqrt{\sum_{S\ne\emptyset}\text{bias}_S^2}$.`,
       followups: [
         {
-          id: "small-bias",
-          title: "Small-bias spaces",
-          teaser: "How small must every parity's bias be for full closeness to uniform?",
+          id: "small-bias-far",
+          title: "Small bias, far from uniform",
+          teaser: "A tiny sample space can fool every parity.",
           level: 1,
-          prompt: () => T`A distribution on $\{0,1\}^n$ with $n = 20$ has every nonempty parity's bias at most $\eps$ in absolute value. The XOR lemma gives $\TV(\mu, U) \le \tfrac12\,2^{n/2}\eps$. What $\eps$ makes this at most $0.01$?`,
-          answer: { type: "number", tol: 0.01, value: () => 0.02 / 1024 },
+          prompt: () => T`A sample space for $n = 40$ bits has $2^{20}$ points, about a million. Drawing one of them uniformly gives a distribution $\mu$ whose bias against every nonempty parity is below $0.01$. What is $\TV(\mu, U)$, its distance from the uniform distribution on $\{0,1\}^{40}$?`,
+          answer: { type: "number", value: () => 1 - 2 ** -20, traps: [{ value: () => 0.01, say: "Small bias fools the parities, not every test. Look for a test that isn't a parity." }] },
           hints: [
-            T`$2^{20/2} = 1024$.`,
-            T`So you need $\tfrac12\cdot 1024\cdot\eps \le 0.01$.`,
+            T`Take the event "$x$ is one of the $2^{20}$ points". How likely is it under $\mu$, and under $U$?`,
+            T`$\TV(\mu, U)$ is the largest gap $\mu(A) - U(A)$ over all events $A$, and that event attains it.`,
           ],
-          solution: () => T`$\tfrac12\cdot 1024\,\eps \le 0.01$ needs $\eps \le 0.02/1024 \approx ${N(0.02 / 1024, 3)}$. The $2^{n/2}$ loss is real. The uniform distribution on a random subset of size about $\eps^{-2}n$ is $\eps$-biased but supported on a tiny fraction of the cube, so it's far from uniform in TV. $\eps$-biased spaces (Naor–Naor, Alon–Goldreich–Håstad–Peralta) of size $\poly(n/\eps)$ fool every <i>linear</i> test, which is exactly what they're used for.`,
-          takeaway: T`Small bias fools parities, and for TV you pay a $2^{n/2}$ factor.`,
+          solution: () => T`Under $\mu$ the event "$x$ lies in the sample space" has probability $1$, and under $U$ it has probability $2^{20}/2^{40} = 2^{-20}$. It is the best test, since it contains exactly the points where $\mu$ is above $U$, so $\TV(\mu, U) = 1 - 2^{-20} \approx 1$. Every parity is fooled, yet one non-linear test catches the space almost always. This is why turning bias into total variation costs the factor $2^{n/2}$ in the XOR lemma, and why $\eps$-biased spaces (Naor–Naor, Alon–Goldreich–Håstad–Peralta) of size $\poly(n/\eps)$ are used to fool <i>linear</i> tests rather than all tests.`,
+          takeaway: "A small sample space can fool every parity and still be almost as far from uniform as possible.",
         },
       ],
     },

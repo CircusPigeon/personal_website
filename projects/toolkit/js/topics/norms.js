@@ -1,7 +1,7 @@
-import { symEigen, rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { symEigen, rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -234,15 +234,15 @@ export default {
       takeaway: T`For rank one, $\|A\|_2 = \|A\|_F$.`,
       followups: [
         {
-          id: "frobenius-identity",
-          title: "The identity",
-          teaser: "The opposite extreme.",
+          id: "frobenius-rank",
+          title: "Rank from two norms",
+          teaser: "The Frobenius norm needs room.",
           level: 1,
-          prompt: (p) => T`What is the Frobenius norm of the $${p.n * p.n}\times${p.n * p.n}$ identity matrix?`,
-          answer: { type: "number", value: (p) => p.n, traps: [{ value: () => 1, say: "That's its operator norm." }] },
-          hints: [(p) => T`Add up the squared entries, which are $${p.n * p.n}$ ones.`],
-          solution: (p) => T`$\|I\|_F = \sqrt{${comma(p.n * p.n)}} = ${p.n}$, while $\|I\|_2 = 1$. The identity sits at the other end of $\|A\|_2 \le \|A\|_F \le \sqrt r\,\|A\|_2$, with all $r = ${comma(p.n * p.n)}$ singular values equal. Its stable rank $\|A\|_F^2/\|A\|_2^2$ is $${comma(p.n * p.n)}$, against $1$ for $J$.`,
-          takeaway: T`With all singular values equal, $\|A\|_F = \sqrt r\,\|A\|_2$.`,
+          prompt: () => T`A matrix has $\|A\|_F = 10$ and $\|A\|_2 = 5$. At least what is its rank?`,
+          answer: { type: "number", int: true, value: () => 4, traps: [{ value: () => 2, say: T`Compare squares. $\|A\|_F^2$ is the sum of the squared singular values.` }] },
+          hints: [T`$\|A\|_F^2 = \sum_i\sigma_i^2$ and $\|A\|_2 = \sigma_1$.`, T`With rank $r$ there are $r$ nonzero singular values, each at most $\sigma_1$.`],
+          solution: () => T`$100 = \|A\|_F^2 = \sum_{i \le r}\sigma_i^2 \le r\sigma_1^2 = 25r$, so $r \ge 4$, with equality when four singular values all equal $5$. The ratio $\|A\|_F^2/\|A\|_2^2$ is called the stable rank. It is at most the rank, and unlike the rank it doesn't jump when you perturb the matrix slightly. $J$ has stable rank $1$, and the $n \times n$ identity has stable rank $n$.`,
+          takeaway: T`$\operatorname{rank} A \ge \|A\|_F^2/\|A\|_2^2$, the stable rank.`,
         },
       ],
     },

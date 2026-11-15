@@ -1,7 +1,7 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmt } from "../format.js?v=6975219f7ee5";
-import { curves } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmt } from "../format.js?v=4e31681f51bf";
+import { curves } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -263,15 +263,21 @@ export default {
       takeaway: T`Gradient descent on a strongly convex function takes about $\kappa\ln(1/\eps)$ steps.`,
       followups: [
         {
-          id: "gd-accel",
-          title: "With momentum",
-          teaser: "What does Nesterov's acceleration buy?",
-          level: 1,
-          prompt: (p) => T`Accelerated gradient descent needs about $\sqrt\kappa\ln(1/\eps)$ steps. How many for the same $\kappa = ${comma(p.kappa)}$ and factor $10^6$?`,
-          answer: { type: "number", approx: true, value: (p) => Math.sqrt(p.kappa) * Math.log(1e6) },
-          hints: [(p) => T`$\sqrt{${comma(p.kappa)}} \approx ${fmt(Math.sqrt(p.kappa), 3)}$.`],
-          solution: (p) => T`$\sqrt{${comma(p.kappa)}}\cdot 13.8 \approx ${comma(Math.round(Math.sqrt(p.kappa) * Math.log(1e6)))}$, which is $\sqrt\kappa \approx ${fmt(Math.sqrt(p.kappa), 3)}$ times fewer. No method that only uses gradients can beat $\Omega(\sqrt\kappa\ln(1/\eps))$ in general, by a result of Nemirovski and Yudin, so acceleration is optimal.`,
-          takeaway: T`Acceleration replaces $\kappa$ with $\sqrt\kappa$, and that's optimal.`,
+          id: "gd-step",
+          title: "Why the condition number?",
+          teaser: "The steep direction limits the step.",
+          level: 2,
+          prompt: (p) => T`Take $f(x, y) = \tfrac12\big(x^2 + ${comma(p.kappa)}\,y^2\big)$, which has condition number $${comma(p.kappa)}$. Gradient descent with a fixed step size $\eta$ maps $(x, y)$ to $(x, y) - \eta\nabla f(x, y)$. Above what step size $\eta$ does it blow up from some starting points?`,
+          answer: {
+            type: "number", value: (p) => 2 / p.kappa,
+            traps: [{ value: () => 2, say: T`That's the limit for $x$ alone. The steep $y$ direction is the one that blows up first.` }, { value: (p) => 1 / p.kappa, say: T`At $\eta = 1/\kappa$ the $y$ coordinate goes to $0$ in one step, but somewhat larger steps still converge.` }],
+          },
+          hints: [
+            (p) => T`One step multiplies $x$ by $1 - \eta$ and $y$ by $1 - ${comma(p.kappa)}\,\eta$.`,
+            T`Both factors must have absolute value below $1$.`,
+          ],
+          solution: (p) => T`One step multiplies $x$ by $1 - \eta$ and $y$ by $1 - ${comma(p.kappa)}\,\eta$. The second factor stays inside $(-1, 1)$ only for $\eta < 2/${comma(p.kappa)} = ${fmt(2 / p.kappa, 3)}$. With such a small step, $x$ shrinks by a factor of at least $1 - 2/\kappa$ per step, so the flat direction needs on the order of $\kappa$ steps. That is where the $\kappa$ in the rate comes from. Momentum helps because it lets the flat direction build up speed without making the steep direction overshoot, and it improves $\kappa$ to $\sqrt\kappa$, which Nemirovski and Yudin showed is optimal for methods that only use gradients.`,
+          takeaway: T`The steepest direction caps the step size at $2/L$, so the flattest direction crawls, and that gap is the condition number.`,
         },
       ],
     },

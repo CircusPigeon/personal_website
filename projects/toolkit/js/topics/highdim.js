@@ -1,8 +1,8 @@
-import { lgamma, rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves, pairedBars } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, div } from "../widgets.js?v=6975219f7ee5";
+import { lgamma, rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves, pairedBars } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -307,13 +307,13 @@ export default {
       title: "How many dimensions do you need?",
       level: 2,
       gen: (r) => ({ n: r.pick([1e4, 1e6, 1e9]), eps: r.pick([0.1, 0.2]) }),
-      prompt: (p) => T`You have $n = ${N(p.n)}$ points in $\R^{d}$ with $d$ huge. With the Johnson–Lindenstrauss bound $k \ge \frac{4\ln n}{\eps^2/2 - \eps^3/3}$, how many dimensions $k$ suffice to preserve every pairwise squared distance to within a factor $1 \pm ${p.eps}$?`,
-      answer: { type: "number", approx: true, tol: 0.01, value: (p) => jlK(p.n, p.eps) },
+      prompt: (p) => T`A random projection from $\R^d$ to $\R^k$, suitably scaled, distorts one given squared distance by more than a factor $1 \pm \eps$ with probability at most $2e^{-ck/2}$, where $c = \eps^2/2 - \eps^3/3$. You have $n = ${N(p.n)}$ points and want every pairwise squared distance kept within a factor $1 \pm ${p.eps}$. How large must $k$ be for a union bound to show that a random projection works with positive probability?`,
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => jlK(p.n, p.eps), traps: [{ value: (p) => jlK(p.n, p.eps) / 2, say: T`There are about $n^2/2$ pairs, not $n$. The union bound is over pairs.` }] },
       hints: [
-        (p) => T`$\ln n = ${N(Math.log(p.n), 4)}$.`,
-        (p) => T`The denominator is $${p.eps}^2/2 - ${p.eps}^3/3 = ${N(p.eps * p.eps / 2 - p.eps ** 3 / 3, 4)}$.`,
+        T`There are $\binom n2$ pairs. The chance that some pair is distorted is at most $\binom n2 \cdot 2e^{-ck/2} < n^2e^{-ck/2}$.`,
+        (p) => T`So $k \ge \frac{4\ln n}{c}$ is enough. Here $\ln n = ${N(Math.log(p.n), 4)}$ and $c = ${N(p.eps * p.eps / 2 - p.eps ** 3 / 3, 4)}$.`,
       ],
-      solution: (p) => T`$k \ge \frac{4\cdot ${N(Math.log(p.n), 4)}}{${p.eps}^2/2 - ${p.eps}^3/3} = ${N(jlK(p.n, p.eps))}$. For $${N(p.n)}$ points that's a big saving if they started in, say, a million dimensions, and none if they started in 100. JL is about the number of points, not the ambient dimension. The $1/\eps^2$ dependence is tight (Larsen and Nelson), so the bound is far from free for small $\eps$.`,
+      solution: (p) => T`A union bound over the fewer than $n^2/2$ pairs needs $n^2e^{-ck/2} \le 1$, that is $k \ge \frac{4\ln n}{c} = \frac{4\cdot ${N(Math.log(p.n), 4)}}{${p.eps}^2/2 - ${p.eps}^3/3} = ${N(jlK(p.n, p.eps))}$. The pairs enter only through $\ln(n^2)$, which is why the dimension grows like $\log n$. For $${N(p.n)}$ points that's a big saving if they started in, say, a million dimensions, and none if they started in 100. JL is about the number of points, not the ambient dimension. The $1/\eps^2$ dependence is tight (Larsen and Nelson), so the bound is far from free for small $\eps$.`,
       takeaway: T`JL needs $k = O(\log n/\eps^2)$ dimensions, independent of $d$.`,
       followups: [
         {

@@ -1,9 +1,9 @@
-import { binomTailGE, binomLogPmf } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves, pairedBars } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
-import { pow10, fromLog10 } from "../viz/tails.js?v=6975219f7ee5";
+import { binomTailGE, binomLogPmf } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves, pairedBars } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
+import { pow10, fromLog10 } from "../viz/tails.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -155,44 +155,42 @@ export default {
           takeaway: T`Hoeffding's sample size is $\ln(2/\delta)/(2\eps^2)$.`,
         },
         {
-          id: "polling-tiny",
-          title: "One in a million",
-          teaser: "Now ask for failure probability one in a million.",
-          level: 1,
-          prompt: (p) => T`Keep the accuracy $\eps = ${p.eps}$ but demand failure probability $\delta = 10^{-6}$. How many samples does the <b>Chebyshev</b> argument need?`,
-          answer: { type: "number", tol: 0.005, value: (p) => 1 / (4 * p.eps * p.eps * 1e-6) },
+          id: "polling-town",
+          title: "A small town",
+          teaser: "Polling without asking anyone twice.",
+          level: 2,
+          prompt: (p) => T`Back to Chebyshev. Now the town has exactly $N = ${N(1 / (4 * p.eps * p.eps * p.delta))}$ voters, and you poll without replacement, so nobody is asked twice. Any two draws are then slightly negatively correlated, with covariance $-q(1 - q)/(N - 1)$ between their indicators. Using the worst case $q = \tfrac12$, what is the smallest $n$ that guarantees $|\hat q - q| < ${p.eps}$ with probability at least $${1 - p.delta}$?`,
+          answer: {
+            type: "number", int: true, approx: true, slack: 1,
+            value: (p) => { const n0 = 1 / (4 * p.eps * p.eps * p.delta); return Math.ceil((n0 * n0) / (2 * n0 - 1)); },
+            traps: [{ value: (p) => 1 / (4 * p.eps * p.eps * p.delta), say: "That's the answer with replacement. The negative covariances shrink the variance." }],
+          },
           hints: [
-            T`Chebyshev's requirement was $\frac{1}{4n\eps^2} \le \delta$. Only $\delta$ changes.`,
-            T`So $n \ge \frac{1}{4\eps^2\delta}$ with $\delta = 10^{-6}$. Chebyshev's sample size grows like $1/\delta$.`,
+            T`The number of yes answers has $n$ variances $q(1 - q)$ and $n(n - 1)$ covariances $-q(1-q)/(N-1)$.`,
+            T`That gives $\Var[\hat q] = \frac{q(1-q)}{n}\cdot\frac{N - n}{N - 1}$.`,
+            (p) => T`With $q = \tfrac12$, require $\frac{1}{4n}\cdot\frac{N - n}{N - 1} \le ${p.eps}^2 \cdot ${p.delta}$, where $\frac{1}{${p.eps}^2 \cdot ${p.delta}} = 4N$.`,
           ],
           solution: (p) => {
-            const ch = 1 / (4 * p.eps * p.eps * 1e-6), ho = Math.ceil(Math.log(2e6) / (2 * p.eps * p.eps));
-            return T`Chebyshev needs $1/(4\eps^2\delta) = ${N(ch)}$. Hoeffding needs $\ln(2\cdot 10^6)/(2\eps^2) = ${N(ho)}$, about $${N(ch / ho, 3)}$ times fewer.
-
-            Chebyshev pays $1/\delta$ and Hoeffding pays $\ln(1/\delta)$. When you only have pairwise independence, and so only Chebyshev, the median trick in the last problem recovers $\log(1/\delta)$.`;
+            const n0 = 1 / (4 * p.eps * p.eps * p.delta);
+            return T`$\Var\big[\sum \text{answers}\big] = nq(1-q) - n(n-1)\frac{q(1-q)}{N-1}$, so $\Var[\hat q] = \frac{q(1-q)}{n}\cdot\frac{N-n}{N-1}$. The second factor is the finite population correction. With $q = \tfrac12$, Chebyshev needs $\frac{N - n}{n(N - 1)} \le \frac1N$, that is $n \ge \frac{N^2}{2N - 1}$, so $n = ${Math.ceil((n0 * n0) / (2 * n0 - 1))}$, about half the town and half of what sampling with replacement needs. The correction matters only when the sample is a real fraction of the population. Asking all $N$ voters gives variance $0$, and for a country of millions the factor is essentially $1$.`;
           },
-          visual: (el, p) => curves(el, {
-            x: { min: 1e-8, max: 0.2, log: true, label: "failure probability δ" },
-            y: { min: 100, max: 1e12, log: true, label: `samples needed for ε = ${p.eps}` },
-            fns: [
-              { label: "Chebyshev 1/(4ε²δ)", color: "var(--s5)", f: (d) => 1 / (4 * p.eps * p.eps * d) },
-              { label: "Hoeffding ln(2/δ)/(2ε²)", color: "var(--s2)", f: (d) => Math.log(2 / d) / (2 * p.eps * p.eps) },
-            ],
-            marks: [{ type: "vline", x: 1e-6, label: "δ = 10⁻⁶", color: "var(--ink-3)", width: 1 }],
-          }),
-          takeaway: T`$1/\delta$ versus $\log(1/\delta)$ is the price of using only the second moment.`,
+          takeaway: T`Sampling $n$ out of $N$ without replacement multiplies the variance by $\frac{N - n}{N - 1}$.`,
         },
       ],
     },
 
     {
-      id: "second-moment-perm",
+      id: "second-moment-fixed",
       title: "A second-moment lower bound",
-      level: 1,
-      prompt: () => T`Let $X$ be the number of fixed points of a uniformly random permutation of $[n]$, with $n \ge 2$. You know $\E[X] = 1$ and $\E[X^2] = 2$. What lower bound on $\Pr[X > 0]$ does the inequality $\Pr[X > 0] \ge \E[X]^2/\E[X^2]$ give?`,
-      answer: { type: "number", tol: 0.001, value: () => 0.5, traps: [{ value: () => 0, say: T`That's what Chebyshev's form $\Pr[X = 0] \le \Var[X]/\E[X]^2 = 1$ gives. The Cauchy–Schwarz form is stronger.` }] },
-      hints: [T`Plug $\E[X] = 1$ and $\E[X^2] = 2$ into $\E[X]^2/\E[X^2]$.`],
-      solution: () => T`$\E[X]^2/\E[X^2] = 1/2$. The inequality comes from Cauchy–Schwarz, since $\E[X] = \E[X\one[X>0]] \le \sqrt{\E[X^2]\Pr[X>0]}$.
+      level: 2,
+      prompt: () => T`Let $X$ be the number of fixed points of a uniformly random permutation of $[n]$, with $n \ge 2$. What lower bound on $\Pr[X > 0]$ does the second moment method give, using only $\E[X]$ and $\E[X^2]$?`,
+      answer: { type: "number", tol: 0.001, value: () => 0.5, traps: [{ value: () => 0, say: T`That's what Chebyshev's form $\Pr[X = 0] \le \Var[X]/\E[X]^2 = 1$ gives. The Cauchy–Schwarz form is stronger.` }, { value: () => 1, say: T`$\E[X] = 1$, but $\E[X]^2$ has to be divided by $\E[X^2]$.` }] },
+      hints: [
+        T`Write $X = \sum_i \one[\sigma(i) = i]$. Then $\E[X] = n \cdot \tfrac1n = 1$.`,
+        T`$\E[X^2] = \sum_{i,j}\Pr[\sigma(i) = i \text{ and } \sigma(j) = j]$. The $n$ terms with $i = j$ give $1$, and each of the $n(n-1)$ terms with $i \ne j$ is $\frac{1}{n(n-1)}$.`,
+        T`So $\E[X^2] = 2$. Use $\Pr[X > 0] \ge \E[X]^2/\E[X^2]$.`,
+      ],
+      solution: () => T`$\E[X] = 1$ and $\E[X^2] = 1 + n(n-1)\cdot\frac{1}{n(n-1)} = 2$, so $\E[X]^2/\E[X^2] = 1/2$. The inequality comes from Cauchy–Schwarz, since $\E[X] = \E[X\one[X>0]] \le \sqrt{\E[X^2]\Pr[X>0]}$.
 
       The weaker Chebyshev form gives nothing here, because $\Var[X]/\E[X]^2 = 1$. The Cauchy–Schwarz form is never worse, since $\E[X]^2/\E[X^2] = 1/(1 + \Var[X]/\E[X]^2)$.`,
       takeaway: T`$\Pr[X > 0] \ge \E[X]^2/\E[X^2] = 1/(1 + \Var[X]/\E[X]^2)$.`,
@@ -244,15 +242,16 @@ export default {
       takeaway: T`The median of $k$ constant-confidence estimates fails with probability $e^{-\Omega(k)}$.`,
       followups: [
         {
-          id: "median-k",
+          id: "median-copies",
           title: "How many copies for one in a million?",
           teaser: "How many copies do you need for one-in-a-million failure?",
           level: 2,
-          prompt: () => T`Using Hoeffding, $\Pr[\Bin(k, \tfrac14) \ge \tfrac k2] \le e^{-2k(1/4)^2} = e^{-k/8}$. What is the smallest odd $k$ for which this guarantees failure probability at most $10^{-6}$?`,
+          prompt: () => T`Each copy still fails with probability $\tfrac14$, independently. Using Hoeffding's inequality, what is the smallest odd $k$ for which the median of $k$ copies provably fails with probability at most $10^{-6}$?`,
           answer: { type: "number", approx: true, int: true, slack: 1, value: () => { const k = Math.ceil(8 * Math.log(1e6)); return k % 2 ? k : k + 1; } },
           hints: [
-            T`You need $e^{-k/8} \le 10^{-6}$, which means $k \ge 8\ln(10^6)$.`,
-            T`$\ln(10^6) = 6\ln 10 \approx 13.8$. Then round up to an odd integer.`,
+            T`The median fails only if at least $k/2$ copies fail, while on average only $k/4$ do. So the count of failures must exceed its mean by $t = k/4$.`,
+            T`Hoeffding for a sum of $k$ independent variables in $[0, 1]$ gives $\Pr[\text{sum} \ge \text{mean} + t] \le e^{-2t^2/k}$.`,
+            T`With $t = k/4$ that is $e^{-k/8}$. Solve $e^{-k/8} \le 10^{-6}$ and round up to an odd integer.`,
           ],
           solution: () => {
             let k = 1;
@@ -297,14 +296,15 @@ export default {
           takeaway: T`$\Pr[T > n\ln n + cn] \le e^{-c}$.`,
         },
         {
-          id: "coupon-gumbel",
+          id: "coupon-limit",
           title: "The exact limit",
           teaser: "How close is that union bound to the truth?",
           level: 2,
-          prompt: (p) => T`As $n \to \infty$, the number of missing types after $n\ln n + cn$ draws converges to a Poisson variable with mean $e^{-c}$. What is $\lim_{n\to\infty}\Pr[T > n\ln n + ${p.c}n]$?`,
+          prompt: (p) => T`What is $\lim_{n\to\infty}\Pr[T > n\ln n + ${p.c}n]$ exactly? The events "type $i$ is still missing" are rare and nearly independent.`,
           answer: { type: "number", approx: true, tol: 0.002, value: (p) => 1 - Math.exp(-Math.exp(-p.c)) },
           hints: [
-            T`$T$ exceeds the threshold exactly when at least one type is missing, that is, when the Poisson count is nonzero.`,
+            T`Let $M$ be the number of types still missing after $m = n\ln n + cn$ draws. $T > m$ exactly when $M \ge 1$.`,
+            T`$\E[M] = n(1 - 1/n)^m \to e^{-c}$. Rare, nearly independent events make $M$ approximately Poisson.`,
             T`$\Pr[\Poi(\lambda) = 0] = e^{-\lambda}$, here with $\lambda = e^{-c}$.`,
           ],
           solution: (p) => T`$\Pr[\Poi(e^{-${p.c}}) \ge 1] = 1 - \exp(-e^{-${p.c}}) \approx ${N(1 - Math.exp(-Math.exp(-p.c)))}$. This is the Gumbel distribution. $(T - n\ln n)/n$ converges to a standard Gumbel.
@@ -381,21 +381,6 @@ export default {
       takeaway: "Only overlapping structures contribute to the variance, so count those.",
       followups: [
         {
-          id: "triangles-sparse",
-          title: "At the threshold",
-          teaser: "What does the bound give right at the threshold?",
-          level: 2,
-          gen: (r) => ({ c: r.pick([2, 3, 6]) }),
-          prompt: (p) => T`Take $p = c/n$ with $c = ${p.c}$ and $n \to \infty$. Using $\frac{\Var[X]}{\E[X]^2} \approx \frac{1}{\E[X]} + \frac{18}{n^2p}$ and $\E[X] \to c^3/6$, what does the second moment method's bound on $\Pr[\text{no triangle}]$ tend to?`,
-          answer: { type: "number", tol: 0.002, value: (p) => 6 / p.c ** 3 },
-          hints: [
-            T`With $p = c/n$ the second term is $\frac{18}{n^2p} = \frac{18}{cn} \to 0$.`,
-            T`So only $\frac{1}{\E[X]}$ survives, with $\E[X] \to c^3/6$.`,
-          ],
-          solution: (p) => T`The second term vanishes, so the bound tends to $\frac{1}{c^3/6} = \frac{6}{${p.c ** 3}} \approx ${N(6 / p.c ** 3, 3)}$. The truth is $e^{-c^3/6} \approx ${N(Math.exp(-(p.c ** 3) / 6), 3)}$, since the triangle count is approximately Poisson. So at $p = c/n$ the bound stays away from $0$. Right at the threshold the second moment can't prove a triangle exists, which is correct, since one exists only with constant probability. For large $c$ it gives a polynomially small bound on what is really an exponentially small probability.`,
-          takeaway: "The second moment gives polynomial tails, never exponential ones.",
-        },
-        {
           id: "triangles-regime",
           title: "When does it prove existence?",
           teaser: "For which edge probabilities does the argument work?",
@@ -408,6 +393,20 @@ export default {
           ],
           solution: () => T`The bound is about $\frac{6}{(np)^3} + \frac{18}{n^2p}$, which tends to $0$ exactly when $np \to \infty$. With $p = \frac{\log n}{n}$ we get $np = \log n \to \infty$. So $1/n$ is a sharp-ish threshold. $np \to 0$ gives no triangles (first moment), $np \to \infty$ gives triangles (second moment), and $np = c$ gives probability $1 - e^{-c^3/6}$ in between.`,
           takeaway: T`The threshold for triangles is $p = \Theta(1/n)$.`,
+        },
+        {
+          id: "triangles-k4",
+          title: "Four vertices instead of three",
+          teaser: "The same bookkeeping for a bigger clique.",
+          level: 2,
+          prompt: () => T`Run the same argument for copies of $K_4$, the complete graph on $4$ vertices, in $G(n, p)$. Writing $p = n^{-a}$, the first moment rules out copies of $K_4$ for $a$ above some value and the second moment guarantees them below it. What is that value of $a$?`,
+          answer: { type: "number", value: () => 2 / 3, traps: [{ value: () => 1, say: T`That's the triangle threshold. A $K_4$ needs $6$ edges on $4$ vertices.` }] },
+          hints: [
+            T`The expected number of copies is $\binom n4p^6 = \Theta(n^4p^6)$. Where is that of constant order?`,
+            T`For the second moment, two copies sharing $2$ vertices share $1$ edge, and two sharing $3$ vertices share $3$ edges. Check that both kinds of pair are negligible once $n^4p^6 \to \infty$.`,
+          ],
+          solution: () => T`$\E[X] = \Theta(n^4p^6)$, which tends to $0$ when $p \ll n^{-2/3}$, so there is no $K_4$ by the first moment. Above $n^{-2/3}$, the pairs sharing an edge contribute $\Theta(n^6p^{11})$ to the variance and the pairs sharing a triangle contribute $\Theta(n^5p^9)$. Divided by $\E[X]^2 = \Theta(n^8p^{12})$ these are $\frac{1}{n^2p}$ and $\frac{1}{n^3p^3}$, and both vanish when $p \gg n^{-2/3}$. So the threshold is $p = n^{-2/3}$. It works this cleanly because no part of $K_4$ is denser than the whole. For a graph with a dense piece, the threshold is set by that piece instead.`,
+          takeaway: T`The threshold for $K_4$ is $p = n^{-2/3}$, where the expected count becomes constant.`,
         },
       ],
     },

@@ -1,7 +1,7 @@
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const klBern = (p, q) => p * Math.log(p / q) + (1 - p) * Math.log((1 - p) / (1 - q));
@@ -161,9 +161,12 @@ export default {
       title: "How long to explore",
       level: 2,
       gen: (r) => ({ d: r.pick([0.1, 0.05, 0.2]) }),
-      prompt: (p) => T`Two arms have means differing by $\Delta = ${p.d}$, with rewards in $[0, 1]$. You pull each $m$ times and commit to the arm with the higher average. The difference of the averages is an average of $m$ independent terms in $[-1, 1]$, so Hoeffding gives $\Pr[\text{wrong}] \le e^{-m\Delta^2/2}$. How large must $m$ be to make this at most $1\%$?`,
-      answer: { type: "number", approx: true, value: (p) => (2 * Math.log(100)) / (p.d * p.d), traps: [{ value: (p) => Math.log(100) / (p.d * p.d), say: T`The exponent has $\Delta^2/2$, not $\Delta^2$.` }] },
-      hints: [T`You need $\frac{m\Delta^2}{2} \ge \ln 100 \approx 4.6$.`],
+      prompt: (p) => T`Two arms have means differing by $\Delta = ${p.d}$, with rewards in $[0, 1]$. You pull each $m$ times and commit to the arm with the higher average. Apply Hoeffding's inequality to the $m$ differences between paired pulls of the two arms. How large must $m$ be to make the chance of committing to the worse arm at most $1\%$?`,
+      answer: { type: "number", approx: true, value: (p) => (2 * Math.log(100)) / (p.d * p.d), traps: [{ value: (p) => Math.log(100) / (p.d * p.d), say: T`Each difference lies in $[-1, 1]$, a range of $2$, which halves the exponent.` }, { value: (p) => (4 * Math.log(100)) / (p.d * p.d), say: T`That's from the looser bound $e^{-m\Delta^2/4}$. Hoeffding on the differences gives $e^{-m\Delta^2/2}$.` }] },
+      hints: [
+        T`Each difference lies in $[-1, 1]$ and has mean $\Delta$. You commit wrongly only if their average falls to $0$ or below, a deviation of $\Delta$.`,
+        T`Hoeffding for $m$ terms with range $2$ gives $e^{-2m^2\Delta^2/(4m)} = e^{-m\Delta^2/2}$. You need $\frac{m\Delta^2}{2} \ge \ln 100 \approx 4.6$.`,
+      ],
       solution: (p) => T`$m \ge \frac{2\ln100}{\Delta^2} = \frac{9.21}{${N(p.d * p.d)}} \approx ${N((2 * Math.log(100)) / (p.d * p.d), 3)}$ pulls per arm. Halving the gap quadruples the exploration, and exploring costs $m\Delta$, so small gaps cost about $\frac{1}{\Delta}$ each, the same $\frac{\log}{\Delta}$ shape as UCB's bound.`,
       takeaway: T`Telling apart arms $\Delta$ apart takes about $\frac{\log(1/\delta)}{\Delta^2}$ pulls each.`,
     },
@@ -183,10 +186,13 @@ export default {
       id: "laibound",
       title: "The Lai–Robbins constant",
       level: 2,
-      prompt: () => T`Two Bernoulli arms have means $0.6$ and $0.5$. The Lai–Robbins bound says every consistent algorithm has regret at least about $c\ln T$ with $c = \frac{\Delta}{\KL(0.5\,\|\,0.6)}$. What is $c$?`,
-      answer: { type: "number", approx: true, value: () => 0.1 / klBern(0.5, 0.6), traps: [{ value: () => 10, say: T`That uses $\KL \approx \Delta^2$. Near $\tfrac12$ the divergence between Bernoullis is about $2\Delta^2$.` }] },
-      hints: [T`$\KL(0.5\|0.6) = 0.5\ln\frac{0.5}{0.6} + 0.5\ln\frac{0.5}{0.4}$.`, T`$\ln\frac56 \approx -0.182$ and $\ln\frac54 \approx 0.223$.`],
-      solution: () => T`$\KL \approx \tfrac12(-0.182 + 0.223) \approx ${N(klBern(0.5, 0.6), 3)}$, so $c \approx \frac{0.1}{${N(klBern(0.5, 0.6), 3)}} \approx ${N(0.1 / klBern(0.5, 0.6), 3)}$. For means near $\tfrac12$, $\KL \approx 2\Delta^2$, so $c \approx \frac{1}{2\Delta} = 5$. UCB1's analysis gives $\frac{8}{\Delta} = 80$, so it's off by a constant factor, while KL-UCB and Thompson sampling match $c$ exactly.`,
+      prompt: () => T`Two Bernoulli arms have means $0.6$ and $0.5$. Over $T = 10^6$ rounds, about how many times must any consistent algorithm pull the worse arm, according to the Lai–Robbins lower bound?`,
+      answer: { type: "number", approx: true, value: () => Math.log(1e6) / klBern(0.5, 0.6), traps: [{ value: () => (0.1 * Math.log(1e6)) / klBern(0.5, 0.6), say: T`That's the regret, $\Delta$ times the number of pulls. The question asks for the pulls.` }, { value: () => Math.log(1e6) / 0.01, say: T`That uses $\KL \approx \Delta^2$. Near $\tfrac12$ the divergence between Bernoullis is about $2\Delta^2$.` }] },
+      hints: [
+        T`Lai and Robbins say the regret is at least about $\frac{\Delta}{\KL(\mu\,\|\,\mu^*)}\ln T$, and each pull of the worse arm costs $\Delta$. So it is pulled about $\frac{\ln T}{\KL(0.5\,\|\,0.6)}$ times.`,
+        T`$\KL(0.5\|0.6) = 0.5\ln\frac{0.5}{0.6} + 0.5\ln\frac{0.5}{0.4}$, with $\ln\frac56 \approx -0.182$ and $\ln\frac54 \approx 0.223$.`,
+      ],
+      solution: () => T`$\KL(0.5\|0.6) \approx \tfrac12(-0.182 + 0.223) \approx ${N(klBern(0.5, 0.6), 3)}$, so the worse arm needs about $\frac{\ln 10^6}{${N(klBern(0.5, 0.6), 3)}} \approx \frac{13.8}{${N(klBern(0.5, 0.6), 3)}} \approx ${N(Math.log(1e6) / klBern(0.5, 0.6), 3)}$ pulls, a regret of about $${N((0.1 * Math.log(1e6)) / klBern(0.5, 0.6), 3)}$. The KL divergence measures how fast pulls of the worse arm reveal that it is worse, so fewer pulls would leave a consistent algorithm unable to rule out that it is the better one. For means near $\tfrac12$, $\KL \approx 2\Delta^2$, so the constant in front of $\ln T$ is about $\frac{1}{2\Delta} = 5$. UCB1's analysis gives $\frac{8}{\Delta} = 80$, while KL-UCB and Thompson sampling match the Lai–Robbins constant exactly.`,
       takeaway: T`The best achievable regret is about $\sum_i\frac{\Delta_i}{\KL(\mu_i\|\mu^*)}\ln T$.`,
     },
 

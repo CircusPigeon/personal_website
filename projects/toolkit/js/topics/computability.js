@@ -1,5 +1,5 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { controls, div } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { controls, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 

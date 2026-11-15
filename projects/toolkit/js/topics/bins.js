@@ -1,9 +1,9 @@
-import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves, pairedBars } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
-import { pow10, fromLog10 } from "../viz/tails.js?v=6975219f7ee5";
+import { harmonic, poissonPmf, binomTailGE, rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves, pairedBars } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
+import { pow10, fromLog10 } from "../viz/tails.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -473,17 +473,17 @@ export default {
           takeaway: T`With two random choices the maximum load is $\ln\ln n/\ln 2 + O(1)$.`,
         },
         {
-          id: "maxload-count",
-          title: "Bins with at least ten",
-          teaser: "How many bins have ten or more balls, on average?",
-          level: 1,
-          prompt: () => T`With one choice again, a bin's load is about $\Poi(1)$, and $\Pr[\Poi(1) \ge 10] \approx 1.11\times 10^{-7}$. What is the expected number of bins (out of $10^6$) that receive at least $10$ balls?`,
-          answer: { type: "number", approx: true, tol: 0.02, value: () => 1e6 * binomTailGE(1e6, 1e-6, 10) },
+          id: "maxload-ten",
+          title: "Ten or more",
+          teaser: "How often does some bin reach ten?",
+          level: 2,
+          prompt: () => T`With one choice again, what upper bound does the union bound give on the probability that some bin gets at least $10$ balls? Approximate each bin's load by $\Poi(1)$.`,
+          answer: { type: "number", approx: true, tol: 0.1, value: () => 1e6 * binomTailGE(1e6, 1e-6, 10) },
           hints: [
-            T`Use linearity over the $10^6$ bins.`,
-            T`Each bin contributes its probability of having at least $10$ balls, about $1.11\times 10^{-7}$.`,
+            T`$\Pr[\text{some bin} \ge 10] \le 10^6 \cdot \Pr[\text{one bin} \ge 10]$.`,
+            T`$\Pr[\Poi(1) = 10] = e^{-1}/10! \approx 1.01\times10^{-7}$, and the later terms of the tail add only about $10\%$ to it, since each is at most $\tfrac1{11}$ of the one before.`,
           ],
-          solution: () => T`$10^6\cdot\Pr[\Bin(10^6, 10^{-6}) \ge 10] \approx 10^6\cdot ${N(binomTailGE(1e6, 1e-6, 10), 3)} \approx ${N(1e6 * binomTailGE(1e6, 1e-6, 10), 3)}$. By Markov (the union bound), the probability that the maximum is at least $10$ is at most this, about $11\%$. The Poisson approximation says $1 - e^{-0.111} \approx 10.5\%$, so the union bound is almost exact in the tail.`,
+          solution: () => T`$\Pr[\Poi(1) \ge 10] = e^{-1}\big(\tfrac1{10!} + \tfrac1{11!} + \dots\big) \approx 1.11\times10^{-7}$, so the union bound gives $10^6 \cdot 1.11\times 10^{-7} \approx ${N(1e6 * binomTailGE(1e6, 1e-6, 10), 3)}$, about $11\%$. The Poisson approximation of the exact probability is $1 - e^{-0.111} \approx 10.5\%$, so in the tail the union bound is almost an equality. The same estimate at $9$ gives about $1.1$, which says nothing, and that is why the maximum usually sits at $9$.`,
           takeaway: T`$\Pr[\max \ge k] \le n\Pr[\text{one bin} \ge k]$, and in the tail this is nearly an equality.`,
         },
       ],
@@ -528,17 +528,15 @@ export default {
       takeaway: T`Two choices square the tail at every level, so the maximum load is $\log_2\ln n + O(1)$.`,
       followups: [
         {
-          id: "twochoice-trillion",
-          title: "A trillion bins",
-          teaser: "How much worse is it with a million times more bins?",
+          id: "twochoice-start",
+          title: "Where the squaring starts",
+          teaser: "Something has to make the fraction small first.",
           level: 1,
-          prompt: () => T`Now $n = 10^{12}$. Starting again from $\beta = \tfrac12$ and squaring once per level, after how many levels does $\beta$ first drop below $10^{-12}$?`,
-          answer: { type: "number", int: true, value: () => 6 },
-          hints: [
-            T`$10^{12} \approx 2^{40}$, so now you need $2^k > 40$.`,
-          ],
-          solution: () => T`$2^{-32} \approx 2.3\times 10^{-10}$ is not yet below $10^{-12}$, but $2^{-64} \approx 5\times 10^{-20}$ is, so it takes $6$ levels, one more than for a million bins. Squaring $n$ doubles $\log_2 n$, and the exponent doubles at every level, so squaring the number of bins adds exactly one level. With one choice, the fullest bin goes from about $9$ balls at a million bins to about $14$ at a trillion.`,
-          takeaway: "Squaring the number of bins adds one to the two-choice maximum load.",
+          prompt: () => T`The squaring argument needs a starting level where the fraction is already small. After $n$ balls go into $n$ bins, by any process at all, at most what fraction of the bins can hold at least $4$ balls?`,
+          answer: { type: "number", value: () => 0.25, traps: [{ value: () => 1 / 16, say: "No randomness is needed, and none is used. Count the balls." }] },
+          hints: [T`Each bin with at least $4$ balls uses up $4$ of the $n$ balls.`],
+          solution: () => T`If $m$ bins hold at least $4$ balls each, they hold at least $4m$ balls between them, so $4m \le n$ and $m \le n/4$. In general at most $n/i$ bins can have load $i$ or more. That plain counting bound gives a starting level with $\beta_i \le \tfrac1i$, and from there the two-choice process squares the fraction at every level. The standard proof starts this way at load $6$ and then has to check that the squaring holds with high probability, not just on average.`,
+          takeaway: T`With $n$ balls in $n$ bins, at most $n/i$ bins can have load $i$ or more, whatever the process.`,
         },
         {
           id: "twochoice-d",

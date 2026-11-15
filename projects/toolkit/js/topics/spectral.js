@@ -1,9 +1,9 @@
-import { symEigen } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves, pairedBars } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
-import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=6975219f7ee5";
+import { symEigen } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves, pairedBars } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
+import { GRAPHS, drawGraph, spectrum, sweep, diverging } from "../viz/graphs.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -184,15 +184,16 @@ export default {
     {
       id: "cycle-gap",
       title: "The cycle, where Cheeger's square root is real",
-      level: 1,
+      level: 2,
       gen: (r) => ({ n: r.pick([50, 100, 1000]) }),
-      prompt: (p) => T`For the cycle $C_{${N(p.n)}}$, which is 2-regular so that $\mathcal L = L/2$, $\lambda_2(\mathcal L) = 1 - \cos\frac{2\pi}{n}$ with $n = ${N(p.n)}$. Estimate it.`,
-      answer: { type: "number", approx: true, tol: 0.01, value: (p) => 1 - Math.cos((2 * Math.PI) / p.n) },
+      prompt: (p) => T`The cycle $C_{${N(p.n)}}$ is $2$-regular, so its normalized Laplacian is $\mathcal L = I - \tfrac12A$. What is $\lambda_2(\mathcal L)$, its second-smallest eigenvalue?`,
+      answer: { type: "number", approx: true, tol: 0.01, value: (p) => 1 - Math.cos((2 * Math.PI) / p.n), traps: [{ value: (p) => 2 / p.n, say: T`That's the conductance $\phi$. On the cycle, $\lambda_2$ is about its square.` }] },
       hints: [
-        T`For small $\theta$, $1 - \cos\theta \approx \theta^2/2$.`,
-        T`So $\lambda_2 \approx (2\pi/n)^2/2 = 2\pi^2/n^2$, with $\pi^2 \approx 9.87$.`,
+        T`Try the vectors $x_j = e^{2\pi i kj/n}$. Then $(Ax)_j = x_{j-1} + x_{j+1}$.`,
+        T`So $A$ has eigenvalues $2\cos\frac{2\pi k}{n}$, and $\mathcal L$ has $1 - \cos\frac{2\pi k}{n}$. The smallest nonzero one is at $k = 1$.`,
+        T`For small $\theta$, $1 - \cos\theta \approx \theta^2/2$, so $\lambda_2 \approx 2\pi^2/n^2$ with $\pi^2 \approx 9.87$.`,
       ],
-      solution: (p) => T`$1 - \cos\frac{2\pi}{n} \approx \frac{2\pi^2}{n^2} = \frac{19.74}{${N(p.n * p.n)}} \approx ${N(1 - Math.cos((2 * Math.PI) / p.n), 3)}$. The cycle's conductance is $\phi = 2/n$, from cutting it into two arcs with $2$ edges and volume $n$. So $\lambda_2 \approx \frac{\pi^2}{2}\phi^2$, and the cycle sits at the square-root end of Cheeger's inequality, $\phi \le \sqrt{2\lambda_2}$.`,
+      solution: (p) => T`The waves $x_j = e^{2\pi i kj/n}$ are eigenvectors, since $x_{j-1} + x_{j+1} = 2\cos\frac{2\pi k}{n}\,x_j$. So $\lambda_2(\mathcal L) = 1 - \cos\frac{2\pi}{n} \approx \frac{2\pi^2}{n^2} = \frac{19.74}{${N(p.n * p.n)}} \approx ${N(1 - Math.cos((2 * Math.PI) / p.n), 3)}$. The cycle's conductance is $\phi = 2/n$, from cutting it into two arcs with $2$ edges and volume $n$. So $\lambda_2 \approx \frac{\pi^2}{2}\phi^2$, and the cycle sits at the square-root end of Cheeger's inequality, $\phi \le \sqrt{2\lambda_2}$.`,
       takeaway: T`$\lambda_2(C_n) = \Theta(1/n^2)$ while $\phi = \Theta(1/n)$, so Cheeger's square root is needed.`,
       followups: [
         {
@@ -201,13 +202,14 @@ export default {
           teaser: "A graph at the other end of Cheeger's inequality.",
           level: 1,
           gen: (r) => ({ d: r.pick([5, 10, 20]) }),
-          prompt: (p) => T`The hypercube $Q_{${p.d}}$ is $${p.d}$-regular with Laplacian eigenvalues $2i$ for $i = 0, \dots, ${p.d}$. What is $\lambda_2(\mathcal L) = \lambda_2(L)/d$?`,
-          answer: { type: "number", tol: 0.001, value: (p) => 2 / p.d },
+          prompt: (p) => T`The hypercube $Q_{${p.d}}$ has vertex set $\{0,1\}^{${p.d}}$, with an edge between strings that differ in one bit, so it is $${p.d}$-regular and $\mathcal L = I - \tfrac1{${p.d}}A$. What is $\lambda_2(\mathcal L)$?`,
+          answer: { type: "number", tol: 0.001, value: (p) => 2 / p.d, traps: [{ value: (p) => 1 / p.d, say: "That's the conductance. Here the spectral gap is twice it." }] },
           hints: [
-            T`The second-smallest Laplacian eigenvalue is $2\cdot 1 = 2$.`,
-            T`Divide by the degree $d$.`,
+            T`Try the characters $\chi_S(x) = (-1)^{\sum_{i\in S}x_i}$ as eigenvectors.`,
+            T`Flipping bit $i$ multiplies $\chi_S$ by $-1$ if $i \in S$ and leaves it alone otherwise. So $A\chi_S = (d - 2|S|)\,\chi_S$.`,
+            T`Then $\mathcal L$ has eigenvalue $\frac{2|S|}{d}$. The smallest nonzero one has $|S| = 1$.`,
           ],
-          solution: (p) => T`$\lambda_2(\mathcal L) = 2/${p.d} = ${N(2 / p.d, 3)}$. A dimension cut (all vertices with $x_1 = 0$) has $2^{d-1}$ edges and volume $d\cdot 2^{d-1}$, so $\phi \le 1/d$, and in fact $\phi(Q_d) = 1/d$. Here $\lambda_2 = 2\phi$, so the hypercube sits at the linear end of Cheeger. Both ends of $\frac{\lambda_2}{2} \le \phi \le \sqrt{2\lambda_2}$ are tight up to constants.`,
+          solution: (p) => T`$A\chi_S = (d - 2|S|)\chi_S$, so $\mathcal L$ has eigenvalues $2|S|/d$, and $\lambda_2(\mathcal L) = 2/${p.d} = ${N(2 / p.d, 3)}$. A dimension cut (all vertices with $x_1 = 0$) has $2^{d-1}$ edges and volume $d\cdot 2^{d-1}$, so $\phi \le 1/d$, and in fact $\phi(Q_d) = 1/d$. Here $\lambda_2 = 2\phi$, so the hypercube sits at the linear end of Cheeger. Both ends of $\frac{\lambda_2}{2} \le \phi \le \sqrt{2\lambda_2}$ are tight up to constants.`,
           takeaway: T`The hypercube has $\lambda_2 = 2/d$ and $\phi = 1/d$.`,
         },
       ],
@@ -227,33 +229,33 @@ export default {
       takeaway: "Counting spanning trees is a determinant. Multiply the nonzero eigenvalues and divide by $n$, the number of vertices.",
       followups: [
         {
-          id: "cayley",
-          title: "Cayley's formula",
-          teaser: "The complete graph, in one line.",
-          level: 1,
-          gen: (r) => ({ n: r.pick([4, 5, 6, 10]) }),
-          prompt: (p) => T`The Laplacian of $K_{${p.n}}$ has eigenvalue $0$ once and $${p.n}$ with multiplicity $${p.n - 1}$. How many spanning trees does $K_{${p.n}}$ have?`,
-          answer: { type: "number", int: true, value: (p) => Math.pow(p.n, p.n - 2) },
+          id: "cube-edge",
+          title: "Trees through one edge",
+          teaser: "Symmetry instead of eigenvalues.",
+          level: 2,
+          prompt: () => T`What fraction of the $384$ spanning trees of $Q_3$ contain one particular edge?`,
+          answer: { type: "number", value: () => 7 / 12, traps: [{ value: () => 0.5, say: T`Count edges. Each tree uses $7$ of the cube's $12$ edges.` }] },
           hints: [
-            T`Use the matrix-tree theorem, $\tau = \frac1n\prod_{i\ge2}\lambda_i$.`,
-            T`There are $n - 1$ nonzero eigenvalues, each equal to $n$.`,
+            T`Every spanning tree of the $8$ vertices has $7$ edges, and $Q_3$ has $12$ edges.`,
+            T`The cube looks the same from every edge, so every edge lies in the same number of trees.`,
           ],
-          solution: (p) => T`$\frac{1}{${p.n}}\cdot ${p.n}^{${p.n - 1}} = ${p.n}^{${p.n - 2}} = ${N(Math.pow(p.n, p.n - 2))}$, which is Cayley's formula as a one-line corollary. The eigenvalues come from $L = nI - J$, where $J$ has eigenvalue $n$ on $\one$ and $0$ on its orthogonal complement.`,
-          takeaway: T`$\tau(K_n) = n^{n-2}$.`,
+          solution: () => T`Counting pairs (tree, edge in it) two ways, $384 \cdot 7 = 12 \cdot t$, where $t$ is the number of trees through each edge. So $t = 224$, a fraction $\tfrac{7}{12}$. By Kirchhoff's theorem this fraction is also the effective resistance between the edge's ends when every edge is a $1$ ohm resistor. Foster's theorem says these resistances always add up to $n - 1$ over the edges, which here is $12 \cdot \tfrac7{12} = 7$.`,
+          takeaway: T`The fraction of spanning trees through an edge is its effective resistance, and in an edge-symmetric graph it is $\frac{n-1}{m}$.`,
         },
         {
-          id: "kab",
-          title: "Complete bipartite",
-          teaser: "And a complete bipartite graph?",
+          id: "cayley-derive",
+          title: "Cayley's formula",
+          teaser: "The complete graph, eigenvalues and all.",
           level: 2,
-          prompt: () => T`$K_{3,5}$ has Laplacian eigenvalues $0$, $3$ (multiplicity $4$), $5$ (multiplicity $2$), and $8$. How many spanning trees does it have?`,
-          answer: { type: "number", int: true, value: () => 2025 },
+          gen: (r) => ({ n: r.pick([4, 5, 6, 10]) }),
+          prompt: (p) => T`Use the matrix-tree theorem to count the spanning trees of $K_{${p.n}}$. You'll need its Laplacian eigenvalues first.`,
+          answer: { type: "number", int: true, value: (p) => Math.pow(p.n, p.n - 2), traps: [{ value: (p) => Math.pow(p.n, p.n - 1), say: T`Divide by $n$. The matrix-tree theorem is $\frac1n\prod_{i\ge2}\lambda_i$.` }] },
           hints: [
-            T`Use the matrix-tree theorem with $n = 3 + 5 = 8$.`,
-            T`Multiply the nonzero eigenvalues with their multiplicities, $3^4\cdot 5^2\cdot 8$, then divide by $8$.`,
+            T`The Laplacian of $K_n$ is $L = nI - J$, where $J$ is the all-ones matrix.`,
+            T`$J$ has eigenvalue $n$ on $\one$ and $0$ on every vector whose entries sum to zero. So $L$ has eigenvalue $0$ once and $n$ with multiplicity $n - 1$.`,
           ],
-          solution: () => T`$\frac18\cdot 3^4\cdot 5^2\cdot 8 = 81\cdot 25 = 2025$. In general $\tau(K_{a,b}) = a^{b-1}b^{a-1}$.`,
-          takeaway: T`$\tau(K_{a,b}) = a^{b-1}b^{a-1}$.`,
+          solution: (p) => T`$L = nI - J$ has eigenvalue $0$ on $\one$ and $n$ on the $(n-1)$-dimensional space of vectors summing to zero. So $\tau = \frac{1}{${p.n}}\cdot ${p.n}^{${p.n - 1}} = ${p.n}^{${p.n - 2}} = ${N(Math.pow(p.n, p.n - 2))}$, which is Cayley's formula as a one-line corollary.`,
+          takeaway: T`$\tau(K_n) = n^{n-2}$.`,
         },
       ],
     },
@@ -312,18 +314,18 @@ export default {
       takeaway: T`Mixing time is about $\log n$ divided by the spectral gap, and low dimension means slow mixing.`,
       followups: [
         {
-          id: "cycle-relax",
-          title: "Relaxation time of the cycle",
-          teaser: "Put a number on the cycle.",
-          level: 2,
-          prompt: () => T`The lazy walk on $C_{100}$ has transition matrix $\frac12(I + P)$, with second eigenvalue $\frac12(1 + \cos\frac{2\pi}{100})$. Its relaxation time is $1/(1 - \lambda_2)$, where $\lambda_2$ is that eigenvalue. Estimate it.`,
-          answer: { type: "number", approx: true, tol: 0.02, value: () => 1 / (0.5 * (1 - Math.cos((2 * Math.PI) / 100))) },
+          id: "why-lazy",
+          title: "Why lazy?",
+          teaser: "What goes wrong without the self-loops.",
+          level: 1,
+          prompt: () => T`On $C_{100}$, the plain random walk with transition matrix $P$, which always moves, never converges to the uniform distribution from a fixed start. Which eigenvalue of $P$ is to blame?`,
+          answer: { type: "number", value: () => -1, traps: [{ value: () => 1, say: T`Eigenvalue $1$ belongs to the uniform distribution, the one you want to converge to.` }, { value: () => 0, say: T`An eigenvalue of $0$ dies out after one step. The trouble is one that never shrinks.` }] },
           hints: [
-            T`$1 - \tfrac12(1 + \cos\theta) = \tfrac12(1 - \cos\theta) \approx \theta^2/4$.`,
-            T`With $\theta = 2\pi/100$, the gap is about $\pi^2/10^4$. The relaxation time is one over that.`,
+            T`$C_{100}$ is bipartite. Where can the walk be after an even number of steps?`,
+            T`Try the vector that is $+1$ on even vertices and $-1$ on odd ones.`,
           ],
-          solution: () => T`The gap is $\tfrac12(1 - \cos\tfrac{2\pi}{100}) \approx \frac{\pi^2}{n^2}$, so the relaxation time is about $n^2/\pi^2 \approx ${N(1 / (0.5 * (1 - Math.cos((2 * Math.PI) / 100))), 4)}$ steps. After a few multiples of that (no $\log n$ needed for the cycle), the walk's position is nearly uniform. That is thousands of steps for $100$ vertices, while a hypercube with $128$ vertices has relaxation time $7$.`,
-          takeaway: T`The cycle's relaxation time is about $n^2/\pi^2$.`,
+          solution: () => T`The vector that is $+1$ on even vertices and $-1$ on odd ones is flipped by every step, so $P$ has eigenvalue $-1$. Its component never shrinks, and the walk alternates between the even and the odd vertices forever. The lazy walk $\tfrac12(I + P)$ maps each eigenvalue $\mu$ of $P$ to $\tfrac12(1 + \mu)$, so $-1$ becomes $0$ and every eigenvalue lands in $[0, 1]$. The price is only a factor of $2$ in time. The lazy walk's gap is $\tfrac12(1 - \cos\tfrac{2\pi}{100})$, giving a relaxation time of about $n^2/\pi^2 \approx 1000$ steps.`,
+          takeaway: T`Bipartite graphs give $P$ the eigenvalue $-1$, and the lazy walk removes it at the cost of a factor of $2$.`,
         },
       ],
     },

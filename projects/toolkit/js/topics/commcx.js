@@ -1,5 +1,5 @@
-import { fmtTex as N } from "../format.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { fmtTex as N } from "../format.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const pop = (x) => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
@@ -157,10 +157,13 @@ export default {
           title: "Without shared randomness",
           teaser: "Private coins cost a log.",
           level: 2,
-          prompt: () => T`Without shared randomness, Alice picks a random prime $p$ below $n^2$ and sends $p$ and $x \bmod p$, reading $x$ as an $n$-bit number. For $n = 10^6$, about how many bits does she send?`,
-          answer: { type: "number", approx: true, value: () => 2 * Math.log2(1e12) },
-          hints: [T`Each of $p$ and $x \bmod p$ is below $n^2 = 10^{12}$, and $\log_2 10^{12} \approx 40$.`],
-          solution: () => T`About $2\log_2 10^{12} \approx 80$ bits. If $x \ne y$, the number $x - y < 2^n$ has fewer than $n$ prime factors, while there are about $n^2/\ln n^2$ primes below $n^2$, so $p$ divides $x - y$ with probability $O(\log n/n)$. Newman's theorem says $O(\log n)$ extra bits always suffice to replace shared randomness with private.`,
+          prompt: () => T`Without shared randomness, Alice picks a uniformly random prime $p$ below $n^2$ and sends $p$ and $x \bmod p$, reading $x$ as an $n$-bit number. Bob compares it with $y \bmod p$. For $n = 10^6$ and $x \ne y$, at most about what is the chance that Bob is fooled?`,
+          answer: { type: "number", approx: true, tol: 0.1, value: () => Math.log(1e12) / 1e6, traps: [{ value: () => 1e-12, say: T`That's the chance of hitting one particular number below $n^2$. Here $p$ only has to be one of the prime factors of $x - y$.` }] },
+          hints: [
+            T`Bob is fooled exactly when $p$ divides $x - y$, a nonzero number below $2^n$. How many different primes can divide it?`,
+            T`Fewer than $n$, since each is at least $2$. By the prime number theorem there are about $n^2/\ln(n^2)$ primes below $n^2$.`,
+          ],
+          solution: () => T`$x - y$ is nonzero and below $2^{10^6}$, so it has fewer than $10^6$ distinct prime factors. There are about $10^{12}/\ln 10^{12} \approx 3.6\times10^{10}$ primes below $n^2$, so a random one divides $x - y$ with probability at most about $\frac{10^6}{3.6\times10^{10}} \approx ${N(Math.log(1e12) / 1e6, 2)}$. Alice sends two numbers below $10^{12}$, about $80$ bits. Newman's theorem says $O(\log n)$ extra bits always suffice to replace shared randomness with private.`,
           takeaway: T`Private-coin equality costs $\Theta(\log n)$ bits.`,
         },
       ],

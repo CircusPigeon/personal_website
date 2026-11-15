@@ -1,8 +1,8 @@
-import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves, pairedBars } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { h2, entropy, huffmanLengths, lfact, logChoose } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves, pairedBars } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -260,15 +260,18 @@ export default {
       takeaway: T`$\log_2\binom nk \approx k\log_2(en/k)$ for small $k$.`,
       followups: [
         {
-          id: "subset-entropy",
-          title: "The entropy estimate",
-          teaser: "Compare with the binary-entropy estimate.",
+          id: "subset-source",
+          title: "Not knowing the count",
+          teaser: T`A random string with about ten $1$s.`,
           level: 2,
-          prompt: () => T`The estimate $\log_2\binom{n}{k} \approx n\,h(k/n)$, where $h$ is the binary entropy and $h(0.01) \approx 0.0808$, gives what for $n = 1000$ and $k = 10$?`,
-          answer: { type: "number", approx: true, tol: 0.005, value: () => 1000 * h2(0.01) },
-          hints: [T`It's $n\cdot h(k/n) = 1000\cdot h(0.01)$.`],
-          solution: () => T`$1000\cdot h(0.01) \approx ${N(1000 * h2(0.01), 4)}$ bits, about $3$ more than the truth. The entropy estimate is an upper bound, off by $\tfrac12\log_2(2\pi n\alpha(1-\alpha)) \approx \tfrac12\log_2 62 \approx 3$ bits. It is fine for exponents but not for exact bit counts.`,
-          takeaway: T`$\binom{n}{\alpha n} = 2^{nh(\alpha)}/\Theta(\sqrt n)$.`,
+          prompt: () => T`A source emits $1000$ independent bits, each $1$ with probability $0.01$, so about ten of them are $1$s. How many bits per block of $1000$ does the best compressor need, on average?`,
+          answer: { type: "number", approx: true, tol: 0.01, value: () => 1000 * h2(0.01), traps: [{ value: () => logChoose(1000, 10) * LOG2E, say: T`That's for exactly ten $1$s. Here the number of $1$s varies too.` }] },
+          hints: [
+            T`The answer is the entropy of the block, $1000\,h(0.01)$, where $h(p) = p\log_2\frac1p + (1-p)\log_2\frac1{1-p}$.`,
+            T`$0.01\log_2 100 \approx 0.0664$ and $0.99\log_2\frac1{0.99} \approx 0.0144$.`,
+          ],
+          solution: () => T`The entropy is $1000\,h(0.01) \approx 1000(0.0664 + 0.0144) \approx ${N(1000 * h2(0.01), 3)}$ bits, about $3$ more than naming a $10$-element subset. Those extra bits pay for the number of $1$s, which is no longer fixed at $10$ but spread out like a $\Poi(10)$ count. Read the other way, $\log_2\binom{n}{k} \approx n\,h(k/n)$ is off by about $\tfrac12\log_2(2\pi n\alpha(1-\alpha)) \approx 3$ bits here. It is fine for exponents but not for exact bit counts.`,
+          takeaway: T`$\binom{n}{\alpha n} = 2^{nh(\alpha)}/\Theta(\sqrt n)$, and the missing bits are the cost of the count.`,
         },
       ],
     },
@@ -277,11 +280,11 @@ export default {
       id: "channel",
       title: "A noisy channel",
       level: 2,
-      prompt: () => T`A binary symmetric channel flips each transmitted bit independently with probability $0.11$. Its capacity is $1 - h(0.11)$ bits per use, where $h$ is the binary entropy, and $h(0.11) \approx 0.5$. About how many channel uses does it take to reliably send $1000$ bits of information?`,
-      answer: { type: "number", approx: true, tol: 0.02, value: () => 1000 / (1 - h2(0.11)) },
+      prompt: () => T`A binary symmetric channel flips each transmitted bit independently with probability $0.11$. With the best possible long codes, about how many channel uses does it take to reliably send $1000$ bits of information?`,
+      answer: { type: "number", approx: true, tol: 0.02, value: () => 1000 / (1 - h2(0.11)), traps: [{ value: () => 1000 / 0.89, say: T`Losing $11\%$ of the bits would cost that much if you knew which ones. Flips hide where they happened, which costs more.` }] },
       hints: [
-        T`Capacity is the number of information bits that each use of the channel can carry.`,
-        T`Here each use carries about $1 - 0.5 = 0.5$ bits.`,
+        T`Each use can carry at most the capacity, $1 - h(0.11)$ bits, where $h$ is the binary entropy.`,
+        T`$h(0.11) = 0.11\log_2\frac1{0.11} + 0.89\log_2\frac1{0.89} \approx 0.35 + 0.15$.`,
       ],
       solution: () => T`The capacity is about $0.5$ bits per use, so it takes about $2000$ uses, a rate of $\tfrac12$. Shannon's theorem says any rate below capacity is achievable with error probability going to $0$ (using long codes), and no rate above it is. Contrast this with repetition codes, whose rate $1/k$ must go to $0$ to drive the error to $0$. Good codes get vanishing error at a fixed positive rate.`,
       takeaway: T`Capacity $1 - h(p)$ is the best rate for reliable communication.`,

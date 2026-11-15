@@ -1,6 +1,6 @@
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
-import { fmtTex as N } from "../format.js?v=6975219f7ee5";
-import { rng } from "../num.js?v=6975219f7ee5";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
+import { fmtTex as N } from "../format.js?v=4e31681f51bf";
+import { rng } from "../num.js?v=4e31681f51bf";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -318,10 +318,13 @@ export default {
       title: "The Chebyshev step",
       level: 1,
       gen: (r) => r.pick([{ eps: 2, s: 1000 }, { eps: 1, s: 2000 }, { eps: 5, s: 200 }]),
-      prompt: (p) => T`In the double-sampling proof, a heavy range has a share of at least $\epsilon = ${p.eps}\%$, so a second sample of $s = ${p.s}$ points puts on average $\mu \ge \epsilon s$ points in it. Chebyshev bounds the chance that it gets fewer than $\frac\mu2$ by $\frac4\mu$. What is that bound here?`,
-      answer: { type: "number", value: (p) => 4 / ((p.eps / 100) * p.s), traps: [{ value: () => 0.5, say: T`That's the most the proof can tolerate. Here $\mu$ is larger, so the bound is smaller.` }] },
-      hints: [(p) => T`$\mu = \epsilon s = ${(p.eps / 100) * p.s}$.`],
-      solution: (p) => T`$\mu = ${(p.eps / 100) * p.s}$, so the bound is $\frac4{${(p.eps / 100) * p.s}} = ${4 / ((p.eps / 100) * p.s)}$. The proof needs it to be at most $\frac12$, which holds once $\epsilon s \ge 8$. Then a heavy range that misses the first sample is caught by the second at least half the time, and that's where the factor $2$ in the final bound comes from.`,
+      prompt: (p) => T`In the double-sampling proof, a heavy range holds a share $\epsilon = ${p.eps}\%$ of the points, and a second sample of $s = ${p.s}$ independent points puts on average $\mu = \epsilon s$ of them in it. Use Chebyshev's inequality to bound the chance that the range gets fewer than $\frac\mu2$ sample points.`,
+      answer: { type: "number", approx: true, tol: 0.06, value: (p) => (4 * (1 - p.eps / 100)) / ((p.eps / 100) * p.s), traps: [{ value: () => 0.5, say: T`That's the most the proof can tolerate. Here $\mu$ is larger, so the bound is smaller.` }] },
+      hints: [
+        T`The count is a sum of $s$ independent indicators, each $1$ with probability $\epsilon$, so its variance is $s\epsilon(1 - \epsilon) \le \mu$.`,
+        (p) => T`Falling below $\frac\mu2$ is a deviation of at least $\frac\mu2$, so Chebyshev gives at most $\frac{\Var}{(\mu/2)^2} \le \frac4\mu$, with $\mu = ${(p.eps / 100) * p.s}$.`,
+      ],
+      solution: (p) => T`The count has mean $\mu = ${(p.eps / 100) * p.s}$ and variance at most $\mu$, so Chebyshev gives $\Pr\big[X < \tfrac\mu2\big] \le \frac{\mu}{(\mu/2)^2} = \frac4\mu = ${4 / ((p.eps / 100) * p.s)}$, or a shade less using the exact variance $\mu(1 - \epsilon)$. The proof needs it to be at most $\frac12$, which holds once $\epsilon s \ge 8$. Then a heavy range that misses the first sample is caught by the second at least half the time, and that's where the factor $2$ in the final bound comes from.`,
       takeaway: T`The double-sampling proof only needs $\epsilon s \ge 8$, so that Chebyshev gives a second sample a fair chance.`,
     },
 

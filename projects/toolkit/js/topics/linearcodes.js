@@ -1,4 +1,4 @@
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");

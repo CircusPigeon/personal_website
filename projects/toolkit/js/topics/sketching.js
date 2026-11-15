@@ -1,8 +1,8 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const bloomFP = (b, k) => Math.pow(1 - Math.exp(-k / b), k);
@@ -169,9 +169,9 @@ export default {
           title: "How full does it get?",
           teaser: "From bits per item to the fill fraction.",
           level: 1,
-          prompt: () => T`After inserting $n$ items with $k$ hashes into $m$ bits, a bit is still $0$ with probability about $e^{-kn/m}$. With $10$ bits per item and $k = 7$, about what fraction of the bits are set?`,
-          answer: { type: "number", approx: true, value: () => 1 - Math.exp(-0.7) },
-          hints: [T`$kn/m = 7/10$, and $e^{-0.7} \approx 0.5$.`],
+          prompt: () => T`You insert $n$ items into a Bloom filter of $m = 10n$ bits, using $k = 7$ hash functions, each a uniformly random bit. About what fraction of the bits end up set?`,
+          answer: { type: "number", approx: true, value: () => 1 - Math.exp(-0.7), traps: [{ value: () => 0.7, say: "That counts every hash as setting a new bit. Some land on bits that are already set." }] },
+          hints: [T`There are $kn$ hash values in all, and each misses a given bit with probability $1 - \frac1m$.`, T`So a bit stays $0$ with probability $(1 - \frac1m)^{kn} \approx e^{-kn/m} = e^{-0.7}$, and $e^{-0.7} \approx 0.5$.`],
           solution: () => T`$1 - e^{-0.7} \approx 1 - 0.497 = 0.503$, so about half. That's no accident, since $7 \approx 10\ln 2$ is the best number of hash functions for $10$ bits per item. The false-positive rate is then about $2^{-7} \approx 0.8\%$.`,
           takeaway: T`The best $k$ makes the filter half full.`,
         },
@@ -192,9 +192,9 @@ export default {
           title: "Sizing for 1%",
           teaser: "How many bits per item for a 1% false-positive rate?",
           level: 2,
-          prompt: () => T`With the best $k$, the false-positive rate is $2^{-k}$ with $k = b\ln 2$ for $b$ bits per item. How many bits per item give a rate of $1\%$?`,
-          answer: { type: "number", approx: true, value: () => Math.log2(100) / Math.LN2 },
-          hints: [T`Solve $2^{-b\ln 2} = 0.01$, so $b\ln 2 = \log_2 100 \approx 6.64$.`],
+          prompt: () => T`Using the best number of hash functions, how many bits per item does a Bloom filter need for a false-positive rate of $1\%$?`,
+          answer: { type: "number", approx: true, value: () => Math.log2(100) / Math.LN2, traps: [{ value: () => Math.log2(100), say: T`That's the information-theoretic limit. A Bloom filter pays a factor $1/\ln 2$ more.` }] },
+          hints: [T`With the best $k$, half the bits are set, so the false-positive rate is $2^{-k}$, and $k = b\ln 2$ for $b$ bits per item.`, T`Solve $2^{-b\ln 2} = 0.01$, so $b\ln 2 = \log_2 100 \approx 6.64$.`],
           solution: () => T`$b\ln 2 = \log_2 100 \approx 6.64$, so $b \approx 9.6$ bits per item, with $k = 7$ hash functions. Each factor of $10$ in accuracy costs about $4.8$ more bits per item. The information-theoretic minimum is $\log_2 100 \approx 6.64$ bits, so Bloom filters are within a factor $1/\ln 2 \approx 1.44$ of the best possible.`,
           visual: (el) => curves(el, {
             x: { min: 1, max: 24, label: "bits per item m/n" },
@@ -215,9 +215,12 @@ export default {
       title: "Counting distinct items with one number",
       level: 1,
       gen: (r) => ({ v: r.pick([0.001, 0.0002, 0.0001, 0.00005]) }),
-      prompt: (p) => T`You hash every item of a stream to a uniform value in $[0, 1]$, so repeats of an item get the same value, and remember only the smallest hash seen. It is $${p.v}$. Using $\E[\min] = \frac{1}{d+1}$ for $d$ distinct items, estimate $d$.`,
+      prompt: (p) => T`You hash every item of a stream to a uniform value in $[0, 1]$, so repeats of an item get the same value, and remember only the smallest hash seen. It is $${p.v}$. Estimate the number $d$ of distinct items by matching the expected value of the minimum.`,
       answer: { type: "number", approx: true, value: (p) => 1 / p.v - 1 },
-      hints: [(p) => T`Solve $\frac1{d+1} = ${p.v}$.`],
+      hints: [
+        T`$d$ independent uniform values cut $[0, 1]$ into $d + 1$ pieces. By symmetry, every piece has the same expected length.`,
+        (p) => T`So $\E[\min] = \frac{1}{d+1}$. Solve $\frac1{d+1} = ${p.v}$.`,
+      ],
       solution: (p) => T`$\frac{1}{d+1} = ${p.v}$ gives $\hat d = \frac{1}{${p.v}} - 1 = ${comma(Math.round(1 / p.v - 1))}$. Repeats get the same hash, so they don't change the minimum, which is what makes this a <i>distinct</i> count, in one number of memory. The catch is accuracy. The minimum of $d$ uniforms is roughly exponential, so a single estimate is often off by a factor of $2$.`,
       visual: (el) => {
         const r = makeRng(4), d = 10000, M = 6000, bins = new Array(32).fill(0);
@@ -241,10 +244,10 @@ export default {
           teaser: "Keep a few more hashes to sharpen it.",
           level: 2,
           gen: (r, p) => ({ ...p, k: r.pick([100, 400]), vk: r.pick([0.02, 0.05]) }),
-          prompt: (p) => T`Instead, keep the $k = ${p.k}$ smallest distinct hash values. The $${p.k}$-th smallest is $${p.vk}$. Using $\hat d = \frac{k-1}{v_{(k)}}$, estimate $d$.`,
-          answer: { type: "number", approx: true, value: (p) => (p.k - 1) / p.vk },
-          hints: [(p) => T`Divide $${p.k - 1}$ by $${p.vk}$.`],
-          solution: (p) => T`$\hat d = \frac{${p.k - 1}}{${p.vk}} = ${comma((p.k - 1) / p.vk)}$. The $k$-th smallest of $d$ uniforms concentrates around $k/d$, with standard deviation about $1/\sqrt k$ times its mean, so keeping $${p.k}$ values gives roughly $${100 / Math.sqrt(p.k)}\%$ error. HyperLogLog gets similar accuracy while storing only small registers instead of whole hash values.`,
+          prompt: (p) => T`Instead, keep the $k = ${p.k}$ smallest distinct hash values. The $${p.k}$-th smallest is $${p.vk}$. Estimate $d$ the same way.`,
+          answer: { type: "number", approx: true, value: (p) => p.k / p.vk - 1, traps: [{ value: (p) => 1 / p.vk - 1, say: (p) => T`That treats $${p.vk}$ as the minimum. It is the $${p.k}$-th smallest, so it sits after $${p.k}$ gaps.` }] },
+          hints: [T`The $k$-th smallest value is the total length of the first $k$ of the $d + 1$ gaps.`, (p) => T`So $\E[v_{(k)}] = \frac{k}{d+1}$. Solve $\frac{${p.k}}{d+1} = ${p.vk}$.`],
+          solution: (p) => T`Matching $\frac{k}{d+1} = ${p.vk}$ gives $\hat d = \frac{${p.k}}{${p.vk}} - 1 = ${comma(p.k / p.vk - 1)}$. The exactly unbiased version is $\frac{k-1}{v_{(k)}} = ${comma((p.k - 1) / p.vk)}$, a hair smaller. The $k$-th smallest of $d$ uniforms concentrates around $k/d$, with standard deviation about $1/\sqrt k$ times its mean, so keeping $${p.k}$ values gives roughly $${100 / Math.sqrt(p.k)}\%$ error. HyperLogLog gets similar accuracy while storing only small registers instead of whole hash values.`,
           takeaway: T`Keeping $k$ hashes gives multiplicative error about $1/\sqrt k$.`,
         },
       ],
@@ -326,11 +329,14 @@ export default {
     {
       id: "countmin",
       title: "Sizing a count-min sketch",
-      level: 1,
+      level: 2,
       gen: (r) => r.pick([{ e: 1000, d: 10 }, { e: 100, d: 20 }, { e: 10000, d: 7 }, { e: 500, d: 10 }]),
-      prompt: (p) => T`A count-min sketch with width $2/\eps$ and depth $\log_2(1/\delta)$ overestimates any item's count by at most $\eps$ times the stream length, with probability $1 - \delta$. How many counters does it use for $\eps = \tfrac1{${comma(p.e)}}$ and $\delta = 2^{-${p.d}}$?`,
-      answer: { type: "number", int: true, value: (p) => 2 * p.e * p.d },
-      hints: [(p) => T`The width is $${comma(2 * p.e)}$ and the depth is $${p.d}$.`],
+      prompt: (p) => T`A count-min sketch has $d$ independent rows of $w$ counters. In one row, the items that collide with a given item add $\|f\|_1/w$ to its count on average, where $\|f\|_1$ is the stream length, and the estimate is the minimum over the rows. Choose $w$ so that Markov's inequality makes each row overcount by $\eps\|f\|_1$ or more with probability at most $\tfrac12$, and $d$ so that all rows do with probability at most $\delta$. How many counters is that for $\eps = \tfrac1{${comma(p.e)}}$ and $\delta = 2^{-${p.d}}$?`,
+      answer: { type: "number", int: true, value: (p) => 2 * p.e * p.d, traps: [{ value: (p) => p.e * p.d, say: T`With $w = 1/\eps$, Markov only bounds the failure probability by $1$. You need $w = 2/\eps$ to get $\tfrac12$.` }] },
+      hints: [
+        T`Markov gives $\Pr[\text{overcount} \ge \eps\|f\|_1] \le \frac{\|f\|_1/w}{\eps\|f\|_1} = \frac{1}{w\eps}$. Make that $\tfrac12$.`,
+        T`The minimum fails only if every row does, with probability at most $2^{-d}$.`,
+      ],
       solution: (p) => T`Width $${comma(2 * p.e)}$ and depth $${p.d}$ make $${comma(2 * p.e * p.d)}$ counters, however many distinct items there are. In one row, the expected overcount from colliding items is at most $\|f\|_1/w = \eps\|f\|_1/2$, so by Markov it exceeds $\eps\|f\|_1$ with probability at most $\tfrac12$. The minimum over $${p.d}$ independent rows fails only if every row does, which has probability at most $2^{-${p.d}}$.`,
       takeaway: T`Markov in each row and independence across rows give width $2/\eps$ and depth $\log_2(1/\delta)$.`,
     },

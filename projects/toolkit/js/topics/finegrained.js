@@ -1,6 +1,6 @@
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats } from "../widgets.js?v=6975219f7ee5";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 // dimension at which N random vectors per side (each coordinate 1 with probability 1/2) expect one orthogonal pair
@@ -108,9 +108,13 @@ export default {
       title: "From SAT to orthogonal vectors",
       level: 2,
       gen: (r) => ({ b: r.pick([1.9, 1.99, 1.5]) }),
-      prompt: (p) => T`Splitting the variables into halves turns a $k$-SAT instance with $n$ variables into an orthogonal vectors instance with $N = 2^{n/2}$ vectors per side. If OV could be solved in time $N^{${p.b}}\poly(d)$, then $k$-SAT could be solved in time $2^{cn}\poly(n)$. What is $c$?`,
-      answer: { type: "number", value: (p) => p.b / 2, traps: [{ value: (p) => p.b, say: T`$N$ is $2^{n/2}$, not $2^n$.` }] },
-      hints: [(p) => T`Substitute $N = 2^{n/2}$ into $N^{${p.b}}$.`],
+      prompt: (p) => T`The standard reduction from $k$-SAT with $n$ variables and $m$ clauses to orthogonal vectors splits the variables into two halves. If OV could be solved in time $N^{${p.b}}\poly(d)$ for $N$ vectors per side in dimension $d$, then $k$-SAT could be solved in time $2^{cn}\poly(n)$. What is $c$?`,
+      answer: { type: "number", value: (p) => p.b / 2, traps: [{ value: (p) => p.b, say: T`There are $2^{n/2}$ assignments to half of the variables, not $2^n$.` }] },
+      hints: [
+        T`Each side gets one vector for every assignment to its half of the variables, with one coordinate per clause, equal to $0$ when that partial assignment already satisfies the clause.`,
+        T`Two vectors are orthogonal exactly when their halves together satisfy every clause. So $N = 2^{n/2}$ and $d = m$.`,
+        (p) => T`Substitute $N = 2^{n/2}$ into $N^{${p.b}}$.`,
+      ],
       solution: (p) => T`$N^{${p.b}} = 2^{${p.b}n/2} = 2^{${p.b / 2}n}$, so $c = ${p.b / 2}$. Since that is below $1$ for every $k$, a truly subquadratic OV algorithm would give SAT algorithms beating $2^n$ by an exponential factor, contradicting SETH. The implication only runs this way, so the 2026 claims against SETH don't make OV any easier.`,
       takeaway: T`An $N^{2-\epsilon}$ algorithm for orthogonal vectors would give $2^{(1-\epsilon/2)n}$ for SAT.`,
     },
@@ -167,9 +171,12 @@ export default {
       id: "clique",
       title: "Finding a 6-clique",
       level: 2,
-      prompt: () => T`Nešetřil and Poljak find a $6$-clique in an $n$-vertex graph by building a new graph whose vertices are the edges of the original, joining two of them when their four endpoints are distinct and form a $4$-clique. A triangle in the new graph is a $6$-clique in the original, and fast matrix multiplication finds a triangle in an $m$-vertex graph in $m^\omega$ time, with $\omega \approx 2.37$. What is the exponent of $n$ in the running time?`,
-      answer: { type: "number", approx: true, value: () => 2 * 2.37, traps: [{ value: () => 2.37, say: T`The new graph has up to $n^2$ vertices, so $m^\omega = n^{2\omega}$.` }, { value: () => 6, say: "That's brute force over all 6-tuples." }] },
-      hints: [T`A $6$-clique is a triangle of three disjoint edges that are pairwise fully joined.`, T`The new graph has $m \le n^2$ vertices.`],
+      prompt: () => T`Fast matrix multiplication finds a triangle in an $m$-vertex graph in $m^\omega$ time, with $\omega \approx 2.37$. Reduce finding a $6$-clique in an $n$-vertex graph to finding a triangle in a larger graph. What exponent of $n$ do you get?`,
+      answer: { type: "number", approx: true, value: () => 2 * 2.37, traps: [{ value: () => 2.37, say: T`The new graph has up to $n^2$ vertices, so $m^\omega = n^{2\omega}$.` }, { value: () => 6, say: T`That's brute force over all $6$-tuples.` }, { value: () => 3 * 2.37, say: T`Splitting into three groups of two needs only pairs as vertices, about $n^2$ of them, not $n^3$.` }] },
+      hints: [
+        T`Split a $6$-clique into three pairs of vertices. Make each edge of the original graph a vertex of the new graph.`,
+        T`Join two new vertices when their four endpoints are distinct and form a $4$-clique. Then a triangle in the new graph is a $6$-clique in the original, and the new graph has at most $n^2$ vertices.`,
+      ],
       solution: () => T`$m^\omega \le (n^2)^\omega = n^{2\omega} \approx n^{4.74}$, against $n^6$ for brute force. In general a $3t$-clique takes $n^{t\omega}$ time, and no better exponent is known. The $k$-clique hypothesis says none exists. The 2026 paper on 3SUM and APSP refuted a different, zero-weight version of $k$-clique, not this one.`,
       takeaway: T`$k$-clique reduces to triangle detection on $n^{k/3}$ vertices, giving $n^{\omega k/3}$.`,
     },

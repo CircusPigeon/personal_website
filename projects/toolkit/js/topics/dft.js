@@ -1,6 +1,6 @@
-import { fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -30,6 +30,8 @@ function dft(f) {
 }
 
 const nextPow2 = (m) => 2 ** Math.ceil(Math.log2(m));
+const bin4 = (x) => x.toString(2).padStart(4, "0");
+const bitrev4 = (x) => parseInt(bin4(x).split("").reverse().join(""), 2);
 const comma = (x) => x.toLocaleString("en-US").replace(/,/g, "{,}");
 
 export default {
@@ -208,26 +210,49 @@ export default {
     },
 
     {
-      id: "fftops",
-      title: "Counting butterflies",
-      level: 1,
-      gen: (r) => ({ e: r.pick([8, 10, 12, 16]) }),
-      prompt: (p) => T`A radix-$2$ FFT of length $N = 2^{${p.e}}$ does $\log_2 N$ levels of $N/2$ butterflies. How many butterflies is that?`,
-      answer: { type: "number", int: true, value: (p) => (2 ** p.e / 2) * p.e, traps: [{ value: (p) => 4 ** p.e, say: T`That's $N^2$, the direct computation.` }] },
-      hints: [(p) => T`$N/2 = ${comma(2 ** (p.e - 1))}$ and $\log_2 N = ${p.e}$.`],
-      solution: (p) => T`$\tfrac N2\log_2 N = ${comma(2 ** (p.e - 1))} \cdot ${p.e} = ${comma(2 ** (p.e - 1) * p.e)}$.`,
-      takeaway: T`An FFT of length $N$ does $(N/2)\log_2 N$ butterflies.`,
+      id: "bitrev",
+      title: "Where does each entry end up?",
+      level: 2,
+      gen: (r) => ({ x: r.pick([1, 2, 3, 5, 7, 11, 12, 13]) }),
+      prompt: (p) => T`A radix-$2$ FFT of length $N = 16$ splits $f(0), \dots, f(15)$ into the even-indexed entries and the odd-indexed entries, keeping the even ones first. It splits each half the same way, by even and odd position within that half, until single entries are left. Counting positions from $0$, where in the final order does $f(${p.x})$ end up?`,
+      answer: {
+        type: "number", int: true, value: (p) => bitrev4(p.x),
+        traps: [{ value: (p) => p.x, say: "That's where it started. Each split moves it." }],
+      },
+      hints: [
+        T`The first split puts $f(x)$ in the first half exactly when $x$ is even. So the lowest bit of $x$ decides the highest bit of the position.`,
+        T`Inside the even half, $f(2j)$ sits at index $j$. So the next bit of $x$ decides the next bit of the position, and so on.`,
+        (p) => T`Write $${p.x} = ${bin4(p.x)}_2$ and read its bits backwards.`,
+      ],
+      solution: (p) => T`Each split reads the lowest remaining bit of the index and turns it into the next bit of the position, from the top down. So the position is the index with its $4$ bits reversed, and $${p.x} = ${bin4(p.x)}_2$ lands at $${bin4(bitrev4(p.x))}_2 = ${bitrev4(p.x)}$. This is the bit-reversal permutation. An iterative FFT puts its input in this order first, so that every butterfly can then work in place on neighbouring blocks.`,
+      takeaway: "The recursion of the FFT reads its input in bit-reversed order.",
       followups: [
         {
-          id: "fftops-speedup",
-          title: "The speedup",
-          teaser: "How much faster than the direct formula?",
+          id: "bitrev-fixed",
+          title: "Entries that stay put",
+          teaser: "Which indices does the reversal leave alone?",
           level: 1,
-          prompt: (p) => T`The direct formula uses about $N^2$ multiplications, and each butterfly uses one. By what factor does the FFT reduce the count for $N = 2^{${p.e}}$?`,
-          answer: { type: "number", value: (p) => (2 * 2 ** p.e) / p.e, approx: true },
-          hints: [T`$\dfrac{N^2}{(N/2)\log_2 N} = \dfrac{2N}{\log_2 N}$.`],
-          solution: (p) => T`$\dfrac{N^2}{(N/2)\log_2 N} = \dfrac{2N}{\log_2 N} = \dfrac{${comma(2 ** (p.e + 1))}}{${p.e}} \approx ${fmt((2 * 2 ** p.e) / p.e, 3)}$. The gap grows almost linearly in $N$, which is why the FFT made spectral methods practical.`,
-          takeaway: T`The FFT is faster than the direct DFT by a factor of about $2N/\log_2 N$.`,
+          prompt: () => T`Still with $N = 16$, how many of the entries $f(0), \dots, f(15)$ end up in the same position they started in?`,
+          answer: { type: "number", int: true, value: () => 4, traps: [{ value: () => 2, say: T`$0000_2$ and $1111_2$ aren't the only ones.` }] },
+          hints: [T`$f(x)$ stays put when the $4$ bits of $x$ read the same backwards.`, T`Such a pattern is fixed by its first two bits.`],
+          solution: () => T`$f(x)$ stays put exactly when $x$ is a palindrome in binary. A $4$-bit palindrome is determined by its first two bits, so there are $2^2 = 4$ of them, namely $0$, $6 = 0110_2$, $9 = 1001_2$ and $15$. For $N = 2^e$ there are $2^{\lceil e/2\rceil}$.`,
+          takeaway: "Bit reversal fixes exactly the indices whose binary digits form a palindrome.",
+        },
+        {
+          id: "bitrev-pad",
+          title: "Padding to a power of two",
+          teaser: "Why can't you just add zeros?",
+          level: 2,
+          prompt: () => T`You want the length-$1000$ DFT of some data, so you pad it with $24$ zeros and run a radix-$2$ FFT of length $1024$. What do the $1024$ outputs give you?`,
+          answer: {
+            type: "choice",
+            options: () => [T`A transform at the frequencies $k/1024$, which are not the frequencies $k/1000$ you wanted`, T`The $1000$ values you wanted, followed by $24$ zeros`, T`The $1000$ values you wanted, each multiplied by $1000/1024$`, T`The $1000$ values you wanted, with the last $24$ wrapped around`],
+            correct: () => 0,
+            why: [null, "The extra zeros are in the input. They don't turn into zeros in the output.", "It isn't a rescaling. Every output is a sum against a different wave.", "Wraparound comes from a length that's too short, and this one is longer."],
+          },
+          hints: [T`The length-$1024$ transform sums $f(x)\,e^{-2\pi i kx/1024}$. The length-$1000$ one sums $f(x)\,e^{-2\pi i kx/1000}$.`],
+          solution: () => T`The padded transform is $\sum_{x<1000} f(x)\,e^{-2\pi i kx/1024}$, so it measures the data against waves of frequency $k/1024$ cycles per sample. The DFT you wanted uses $k/1000$. These are two different samplings of the same smooth curve, and they agree only at the $8$ frequencies that are multiples of $1/8$. Padding is fine for convolution, where only the product of two transforms matters, but to get a DFT of length $1000$ itself you need an FFT that handles the factors $2^3 \cdot 5^3$, or Bluestein's trick.`,
+          takeaway: T`Zero-padding changes the frequency grid. It is right for convolution but not for computing a DFT of a given length.`,
         },
       ],
     },

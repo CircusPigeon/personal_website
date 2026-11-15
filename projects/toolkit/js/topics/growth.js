@@ -1,8 +1,8 @@
-import { harmonic, lfact, logChoose } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves, pairedBars } from "../viz/pics.js?v=6975219f7ee5";
-import { div } from "../widgets.js?v=6975219f7ee5";
+import { harmonic, lfact, logChoose } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves, pairedBars } from "../viz/pics.js?v=4e31681f51bf";
+import { div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const LOG2E = Math.LOG2E;
@@ -476,18 +476,18 @@ export default {
       takeaway: T`$H_n = \ln n + 0.577$, so $H_n \ge c$ needs $n \approx e^{c - 0.577}$.`,
       followups: [
         {
-          id: "stack-ten",
-          title: "Ten block lengths",
-          teaser: "And an overhang of 10 block lengths?",
+          id: "stack-double",
+          title: "Twice as many blocks",
+          teaser: "What does doubling the stack buy?",
           level: 1,
-          prompt: () => T`With the harmonic stack, roughly how many blocks give an overhang of $10$ block lengths?`,
-          answer: { type: "number", approx: true, tol: 0.02, value: () => Math.exp(20 - 0.5772156649) },
+          prompt: () => T`A harmonic stack already has a large number $n$ of blocks, and you double it to $2n$ blocks. By about how many block lengths does the overhang grow?`,
+          answer: { type: "number", approx: true, value: () => Math.LN2 / 2, traps: [{ value: () => Math.LN2, say: T`That's how much $H_n$ grows. The overhang is half of $H_n$.` }] },
           hints: [
-            T`$H_n = 20$ means $\ln n \approx 19.42$.`,
-            T`$e^{19.42} = 10^{19.42/2.303} \approx 10^{8.4}$.`,
+            T`The overhang is $\tfrac12 H_n$, so you need $\tfrac12(H_{2n} - H_n)$.`,
+            T`$H_{2n} - H_n = \frac1{n+1} + \dots + \frac1{2n}$, which is close to $\int_n^{2n}\frac{dt}{t}$.`,
           ],
-          solution: () => T`$n \approx e^{19.42} \approx 2.7\times 10^8$, over a quarter of a billion blocks. Logarithmic growth means a modest target can require an absurd input.`,
-          takeaway: "Logarithmic growth is easy to start and hopeless to push.",
+          solution: () => T`$H_{2n} - H_n \to \ln 2$, so the overhang grows by $\tfrac12\ln 2 \approx 0.35$ block lengths, whatever $n$ is. Every doubling buys the same third of a block, so an overhang of $10$ block lengths needs about $e^{19.4} \approx 2.7\times 10^8$ blocks. Logarithmic growth means a modest target can require an absurd input.`,
+          takeaway: "Under logarithmic growth, every doubling of the input buys the same fixed amount.",
         },
       ],
     },

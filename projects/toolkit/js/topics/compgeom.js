@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N } from "../format.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N } from "../format.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -266,25 +266,31 @@ export default {
     },
 
     {
-      id: "hullsize",
-      title: "How many hull vertices?",
-      level: 1,
-      prompt: () => T`Random points uniform in a disk have about $3.4n^{1/3}$ vertices on their convex hull. If $n$ goes from $10^6$ to $10^9$, by what factor does the number of hull vertices grow?`,
-      answer: { type: "number", value: () => 10, traps: [{ value: () => 1000, say: "The number of points grows by that factor, but the hull only grows as the cube root." }] },
-      hints: [T`The ratio is $\big(\frac{10^9}{10^6}\big)^{1/3}$.`],
-      solution: () => T`$(10^3)^{1/3} = 10$, from about $340$ vertices to about $3400$. Most points lie inside, so an output-sensitive algorithm running in $O(n\log h)$ time beats $O(n\log n)$ here.`,
-      takeaway: T`A random point set has very few hull vertices, about $n^{1/3}$ in a disk.`,
+      id: "hulllast",
+      title: "Is the last point outside?",
+      level: 2,
+      prompt: () => T`$n = 10^6$ points are independent and uniform in a disk, and the convex hull of all of them has $340$ vertices on average. What is the probability that the last point lies outside the convex hull of the other $999{,}999$?`,
+      answer: { type: "number", value: () => 340 / 1e6, traps: [{ value: () => 1 / 340, say: "Flip it around. Which points of the full set are outside the hull of the rest?" }] },
+      hints: [
+        T`In general position, a point is outside the hull of the others exactly when it is a vertex of the hull of all $n$.`,
+        T`The points are exchangeable, so the last one is equally likely to be any of them. How many of the $n$ are hull vertices, on average?`,
+      ],
+      solution: () => T`The last point is outside the hull of the others exactly when it is a vertex of the full hull. All $n$ points play the same role, so this has probability $\E[h]/n = 340/10^6 = 3.4\times10^{-4}$. This is backwards analysis. Instead of asking where a new point falls, ask which of the existing points could have been the last. In a disk $\E[h] \approx 3.4n^{1/3}$, so most points are deep inside, and an output-sensitive algorithm running in $O(n\log h)$ time beats $O(n\log n)$.`,
+      takeaway: T`The chance that a random point of $n$ is a hull vertex is $\E[h]/n$, by symmetry.`,
       followups: [
         {
-          id: "hullsquare",
+          id: "hullchanges",
           title: "In a square instead",
-          teaser: "Corners change the answer completely.",
+          teaser: "How often does an incremental hull change?",
           level: 2,
-          prompt: () => T`In a convex $k$-gon the expected number of hull vertices grows like $\frac{2k}{3}\ln n$. For a square, how many extra vertices do you expect when $n$ goes from $10^6$ to $10^9$?`,
-          answer: { type: "number", approx: true, value: () => (8 / 3) * Math.log(1000), traps: [{ value: () => 10, say: "That's the factor for a disk. In a polygon the growth is logarithmic, so the increase is additive." }] },
-          hints: [T`The increase is $\frac83\big(\ln10^9 - \ln10^6\big) = \frac83\ln1000$, and $\ln1000 \approx 6.9$.`],
-          solution: () => T`$\frac83\cdot6.9 \approx 18.4$ extra vertices, from about $37$ to about $55$. The hull hugs the corners of a polygon, where few points are near the boundary, and a smooth boundary lets many more points stick out. So the shape of the region changes the growth from a power of $n$ to a logarithm.`,
-          takeaway: T`The hull of $n$ random points has about $\log n$ vertices in a polygon, but a power of $n$ in a disk.`,
+          prompt: () => T`Now the points are uniform in a square, where the hull of $i$ random points has about $\frac83\ln i$ vertices on average. You insert $10^6$ points one at a time and update the hull. About how many of the insertions change it?`,
+          answer: { type: "number", approx: true, tol: 0.05, value: () => (4 / 3) * Math.log(1e6) ** 2, traps: [{ value: () => (8 / 3) * Math.log(1e6), say: "That's the size of the final hull. Many points were hull vertices for a while and later got swallowed." }] },
+          hints: [
+            T`By the last part, insertion $i$ changes the hull with probability $\E[h_i]/i \approx \frac{8\ln i}{3i}$.`,
+            T`Add these up, using $\int_1^n\frac{\ln x}{x}\,dx = \tfrac12\ln^2 n$ and $\ln 10^6 \approx 13.8$.`,
+          ],
+          solution: () => T`By linearity, the expected number of changes is $\sum_i \frac{8\ln i}{3i} \approx \frac83\cdot\frac{\ln^2 n}{2} = \frac43\ln^2 10^6 \approx ${N((4 / 3) * Math.log(1e6) ** 2, 3)}$, compared with only about $37$ vertices at the end. In a disk the same sum is $\sum 3.4\,i^{-2/3} \approx 10\,n^{1/3}$, about $1{,}000$. The hull hugs the corners of a polygon, where few points are near the boundary, while a smooth boundary lets many more points stick out, so the shape of the region changes the growth from a power of $n$ to a logarithm.`,
+          takeaway: T`An incremental hull changes $\sum_i \E[h_i]/i$ times, about $\log^2 n$ in a polygon and $n^{1/3}$ in a disk.`,
         },
       ],
     },
@@ -338,16 +344,16 @@ export default {
       id: "lifting",
       title: "The lifting map, by the numbers",
       level: 2,
-      gen: (r) => r.pick([{ a: 1, b: 2, c: 3, x: 4, y: 6 }, { a: 0, b: 0, c: 5, x: 1, y: 2 }, { a: 2, b: -1, c: 2, x: 2, y: 2 }]),
-      prompt: (p) => T`The circle with centre $(${p.a}, ${p.b})$ and radius $${p.c}$ lifts onto the plane $z = ${2 * p.a}x + ${2 * p.b}y + ${p.c * p.c - p.a * p.a - p.b * p.b}$. The point $(${p.x}, ${p.y})$ lifts to $(${p.x}, ${p.y}, ${p.x * p.x + p.y * p.y})$. How far is its lift above the plane, vertically? Give a negative number if it's below.`,
-      answer: { type: "number", value: (p) => (p.x - p.a) ** 2 + (p.y - p.b) ** 2 - p.c ** 2 },
+      gen: (r) => r.pick([{ x: 3, y: 2 }, { x: 1, y: 1 }, { x: 5, y: 1 }, { x: -1, y: 2 }]),
+      prompt: (p) => T`Lift the points $(0, 0)$, $(4, 0)$ and $(0, 2)$ to the paraboloid, $(x, y) \mapsto (x, y, x^2 + y^2)$, and take the plane through the three lifted points. How far above that plane is the lift of $(${p.x}, ${p.y})$, vertically? Give a negative number if it's below.`,
+      answer: { type: "number", value: (p) => p.x * p.x + p.y * p.y - 4 * p.x - 2 * p.y, traps: [{ value: (p) => -(p.x * p.x + p.y * p.y - 4 * p.x - 2 * p.y), say: "Check the sign. Above the plane means the lift is higher than the plane there." }] },
       hints: [
-        T`Compute the plane's height at $(x, y)$, and subtract it from $x^2 + y^2$.`,
-        T`In general the difference is $(x - a)^2 + (y - b)^2 - r^2$, by completing the square. Is the sign what you'd expect?`,
+        T`Write the plane as $z = \alpha x + \beta y + \gamma$. The lift of $(0, 0)$ is $(0, 0, 0)$, so $\gamma = 0$.`,
+        T`The other lifts are $(4, 0, 16)$ and $(0, 2, 4)$, which give $\alpha = 4$ and $\beta = 2$. Compare the plane's height with $x^2 + y^2$.`,
       ],
-      solution: (p) => { const v = (p.x - p.a) ** 2 + (p.y - p.b) ** 2 - p.c ** 2; return T`The height above the plane is $(x - a)^2 + (y - b)^2 - r^2 = ${v}$, the squared distance to the centre minus the squared radius. So the point is ${v < 0 ? "inside" : "outside"} the circle exactly because its lift is ${v < 0 ? "below" : "above"} the plane. That's the whole trick. An empty circle corresponds to a plane with every lifted point above it, so Delaunay triangles are the faces of a lower convex hull in 3D.`; },
+      solution: (p) => { const v = p.x * p.x + p.y * p.y - 4 * p.x - 2 * p.y; return T`The plane is $z = 4x + 2y$, so the lift of $(${p.x}, ${p.y})$ is $${p.x * p.x + p.y * p.y} - ${4 * p.x + 2 * p.y} = ${v}$ above it. Completing the square, $x^2 + y^2 - 4x - 2y = (x - 2)^2 + (y - 1)^2 - 5$, the squared distance to $(2, 1)$ minus $5$. That is the circle through the three points, with centre $(2, 1)$ and radius $\sqrt5$. So $(${p.x}, ${p.y})$ is ${v < 0 ? "inside" : "outside"} the circle exactly because its lift is ${v < 0 ? "below" : "above"} the plane. An empty circle corresponds to a plane with every lifted point above it, so Delaunay triangles are the faces of a lower convex hull in 3D.`; },
       takeaway: "Height above the lifted plane equals squared distance to the centre minus squared radius, so circle tests become plane tests.",
-      check: (p) => ({ value: p.x * p.x + p.y * p.y - (2 * p.a * p.x + 2 * p.b * p.y + p.c * p.c - p.a * p.a - p.b * p.b), tol: 1e-9 }),
+      check: (p) => ({ value: (p.x - 2) ** 2 + (p.y - 1) ** 2 - 5, tol: 1e-9 }),
     },
 
     {

@@ -1,7 +1,7 @@
-import { popcount } from "../num.js?v=6975219f7ee5";
-import { fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { popcount } from "../num.js?v=4e31681f51bf";
+import { fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -268,25 +268,42 @@ export default {
     },
 
     {
-      id: "vazirani",
-      title: "From bias to distance",
+      id: "xorbias",
+      title: "Adding two biased sources",
       level: 2,
-      gen: (r) => r.pick([{ n: 10, den: 64 }, { n: 8, den: 32 }, { n: 12, den: 256 }, { n: 16, den: 1024 }]),
-      prompt: (p) => T`A distribution on $\{0,1\}^{${p.n}}$ is $\tfrac1{${p.den}}$-biased. What upper bound does the XOR lemma, $\TV(D, U) \le \tfrac12\,2^{n/2}\,\eps$, give for its distance from uniform?`,
-      answer: { type: "number", value: (p) => (0.5 * 2 ** (p.n / 2)) / p.den, traps: [{ value: (p) => (0.5 * 2 ** p.n) / p.den, say: T`The lemma has $2^{n/2}$, the square root of the number of tests.` }] },
-      hints: [(p) => T`$2^{${p.n}/2} = ${2 ** (p.n / 2)}$.`],
-      solution: (p) => T`$\tfrac12 \cdot 2^{${p.n / 2}} \cdot \tfrac1{${p.den}} = \tfrac{${2 ** (p.n / 2)}}{${2 * p.den}} = ${fmt((0.5 * 2 ** (p.n / 2)) / p.den, 3)}$. The square root comes from Cauchy–Schwarz, which converts the $\ell_2$ size of the deviation, controlled by Parseval, into an $\ell_1$ size.`,
-      takeaway: T`Bias $\eps$ on $n$ bits gives distance at most $\tfrac12\cdot 2^{n/2}\eps$.`,
+      gen: (r) => r.pick([{ a: 8, b: 16 }, { a: 4, b: 32 }, { a: 16, b: 16 }, { a: 8, b: 8 }]),
+      prompt: (p) => T`$x$ is drawn from a $\tfrac1{${p.a}}$-biased distribution on $\{0,1\}^n$ and $y$, independently, from a $\tfrac1{${p.b}}$-biased one. At most how large can the bias of $x \oplus y$ be, against any nonempty parity?`,
+      answer: {
+        type: "number", value: (p) => 1 / (p.a * p.b),
+        traps: [{ value: (p) => Math.min(1 / p.a, 1 / p.b), say: "XORing in an independent source helps more than that." }, { value: (p) => 1 / p.a + 1 / p.b, say: "Biases don't add. Look at what XOR does to a character." }],
+      },
+      hints: [T`For a character, $\chi_S(x \oplus y) = \chi_S(x)\,\chi_S(y)$.`, T`For independent $x$ and $y$, the expectation of a product is the product of the expectations.`],
+      solution: (p) => T`$\E\big[\chi_S(x \oplus y)\big] = \E\big[\chi_S(x)\big]\,\E\big[\chi_S(y)\big]$, so the bias against $S$ is the product of the two biases, at most $\tfrac1{${p.a}} \cdot \tfrac1{${p.b}} = \tfrac1{${p.a * p.b}}$. It is reached when both sources have their largest bias on the same $S$, as two product distributions would. In Fourier terms, XOR is convolution on $\F_2^n$, and the transform turns convolution into a product.`,
+      takeaway: "XORing independent sources multiplies their biases.",
       followups: [
+        {
+          id: "xorbias-distance",
+          title: "From bias to distance",
+          teaser: "How many sources until you're close in every sense?",
+          level: 2,
+          prompt: () => T`You XOR $k$ independent samples, each from a $\tfrac14$-biased distribution on $\{0,1\}^{20}$. What is the smallest $k$ for which the XOR lemma guarantees that the result is within total variation $0.01$ of uniform?`,
+          answer: {
+            type: "number", int: true, value: () => 8,
+            traps: [{ value: () => 13, say: T`The lemma has $2^{n/2}$, the square root of the number of tests, not $2^n$.` }],
+          },
+          hints: [T`By the last part, the XOR of $k$ samples is $4^{-k}$-biased.`, T`The XOR lemma says an $\eps$-biased distribution on $n$ bits is within $\tfrac12\,2^{n/2}\eps$ of uniform. Here $2^{n/2} = 1024$.`],
+          solution: () => T`The XOR is $4^{-k}$-biased, so the lemma gives distance at most $\tfrac12 \cdot 1024 \cdot 4^{-k} = 512 \cdot 4^{-k}$. That is at most $0.01$ once $4^k \ge 51{,}200$. Since $4^7 = 16{,}384$ and $4^8 = 65{,}536$, you need $k = 8$. The square root in $2^{n/2}$ comes from Cauchy–Schwarz, which turns the $\ell_2$ size of the deviation, controlled by Parseval, into an $\ell_1$ size.`,
+          takeaway: T`Bias $\eps$ on $n$ bits gives distance at most $\tfrac12\cdot 2^{n/2}\eps$ from uniform.`,
+        },
         {
           id: "vazirani-local",
           title: "Looking at a few bits",
           teaser: T`Small bias gives almost $k$-wise independence.`,
           level: 2,
-          prompt: () => T`A distribution on $1000$ bits is $\tfrac1{64}$-biased. Look at any $6$ of the bits. Their joint distribution is also $\tfrac1{64}$-biased. What does the XOR lemma say about its distance from uniform on $\{0,1\}^6$?`,
-          answer: { type: "number", value: () => 1 / 16, traps: [{ value: () => 0.5 * 2 ** 500 / 64, say: "Apply the lemma to the 6 bits, not to all 1000." }] },
-          hints: [T`Every test on the $6$ bits is also a test on the $1000$ bits.`, T`Use $n = 6$ in the lemma.`],
-          solution: () => T`Tests on the $6$ chosen bits are tests on the full distribution, so they have bias at most $\tfrac1{64}$. The lemma with $n = 6$ gives $\tfrac12\cdot 2^3\cdot\tfrac1{64} = \tfrac1{16}$. So an $\eps$-biased distribution is almost $k$-wise independent, with error $\tfrac12 2^{k/2}\eps$.`,
+          prompt: () => T`A distribution on $1000$ bits is $\tfrac1{64}$-biased. What is the best upper bound the XOR lemma gives on the distance from uniform of any $6$ of its bits?`,
+          answer: { type: "number", value: () => 1 / 16, traps: [{ value: () => 0.5 * 2 ** 500 / 64, say: T`That's the lemma on all $1000$ bits, which says nothing. Apply it to the $6$ bits.` }] },
+          hints: [T`A parity of some of the $6$ bits is also a parity of the $1000$ bits. So how biased are the $6$ bits?`, T`Use the lemma with $n = 6$.`],
+          solution: () => T`Every parity of the $6$ chosen bits is a parity of the full string, so the $6$ bits on their own are $\tfrac1{64}$-biased too. The lemma with $n = 6$ gives $\tfrac12\cdot 2^3\cdot\tfrac1{64} = \tfrac1{16}$. So an $\eps$-biased distribution is almost $k$-wise independent, with error $\tfrac12 2^{k/2}\eps$ on every $k$ bits.`,
           takeaway: T`Small bias on $n$ bits gives almost $k$-wise independence on every $k$ of them.`,
         },
       ],

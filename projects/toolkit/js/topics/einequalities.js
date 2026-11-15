@@ -1,9 +1,9 @@
-import { choose, rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { pow10, fromLog10 } from "../viz/tails.js?v=6975219f7ee5";
-import { fmtTex as N, fmt } from "../format.js?v=6975219f7ee5";
-import { chart } from "../plot.js?v=6975219f7ee5";
-import { curves, pairedBars } from "../viz/pics.js?v=6975219f7ee5";
-import { controls, div } from "../widgets.js?v=6975219f7ee5";
+import { choose, rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { pow10, fromLog10 } from "../viz/tails.js?v=4e31681f51bf";
+import { fmtTex as N, fmt } from "../format.js?v=4e31681f51bf";
+import { chart } from "../plot.js?v=4e31681f51bf";
+import { curves, pairedBars } from "../viz/pics.js?v=4e31681f51bf";
+import { controls, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -212,24 +212,24 @@ export default {
       takeaway: T`Skip $n/e$ candidates, then take the next best-so-far, and the success probability tends to $1/e$.`,
       followups: [
         {
-          id: "secretary-100",
-          title: "With a hundred candidates",
-          teaser: "How many to skip with exactly 100 candidates?",
+          id: "secretary-nobody",
+          title: "Nobody hired",
+          teaser: "How often does the rule never pick anyone?",
           level: 1,
-          prompt: () => T`With exactly $n = 100$ candidates, how many should you reject before starting to hire?`,
-          answer: { type: "number", int: true, slack: 1, value: () => bestSecretary(100).r },
+          prompt: () => T`With the optimal rule and large $n$, what is the probability that you reach the end without hiring anyone?`,
+          answer: { type: "number", approx: true, tol: 0.003, value: () => 1 / Math.E, traps: [{ value: () => 1 - 1 / Math.E, say: "That's the chance of failing in some way. Failing can also mean hiring someone who isn't the best." }] },
           hints: [
-            T`Use the optimal fraction from the last question, $x = 1/e$.`,
-            T`So reject about $100/e$ candidates, rounded to a whole number.`,
+            T`After the first $r$, you hire anyone who beats all of them. When does nobody later beat all of the first $r$?`,
+            T`Exactly when the overall best is among the first $r$.`,
           ],
-          solution: () => T`The exact optimum is $r = ${bestSecretary(100).r}$, with success probability $${N(bestSecretary(100).p, 4)}$, and $100/e \approx 36.8$. The $1/e$ answer is accurate already for small $n$. With $n = 10$ the best is $r = 3$, succeeding with probability $${N(bestSecretary(10).p, 4)}$.`,
+          solution: () => T`Nobody is hired exactly when the best candidate of all is among the $r$ you rejected, because then no later candidate beats all of them, and otherwise the best one certainly does. That happens with probability $r/n \to 1/e \approx 0.368$. So the $1 - 2/e \approx 0.26$ left over is the chance of hiring someone who isn't the best. The chart shows the exact success probability for $n = 100$, where the best choice is $r = ${bestSecretary(100).r}$ and $100/e \approx 36.8$.`,
           visual: (el) => curves(el, {
             x: { min: 0, max: 99, int: true, label: "candidates rejected first, r (n = 100)" },
             y: { min: 0, max: 0.42, label: "Pr[hire the best]" },
             fns: [{ label: "success probability", color: "var(--s1)", f: (r) => secretary(100, r) }],
             marks: [{ type: "vline", x: bestSecretary(100).r, label: `best r = ${bestSecretary(100).r}`, color: "var(--s2)" }, { type: "hline", y: 1 / Math.E, label: "1/e", color: "var(--ink-3)", width: 1 }],
           }),
-          takeaway: T`The $1/e$ rule is essentially exact even for small $n$.`,
+          takeaway: T`The $1/e$ rule hires the best with probability $1/e$, and hires nobody with probability $1/e$ too.`,
         },
       ],
     },

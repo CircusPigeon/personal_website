@@ -1,6 +1,6 @@
-import { rng as makeRng } from "../num.js?v=6975219f7ee5";
-import { fmtTex as N } from "../format.js?v=6975219f7ee5";
-import { controls, stats, div } from "../widgets.js?v=6975219f7ee5";
+import { rng as makeRng } from "../num.js?v=4e31681f51bf";
+import { fmtTex as N } from "../format.js?v=4e31681f51bf";
+import { controls, stats, div } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 const NS = "http://www.w3.org/2000/svg";
@@ -308,23 +308,31 @@ export default {
       title: T`Choosing $d$ for Dijkstra's algorithm`,
       level: 2,
       gen: (r) => r.pick([{ n: 1e4, m: 1e6 }, { n: 1e5, m: 1e6 }, { n: 1e3, m: 1e6 }]),
-      prompt: (p) => T`Dijkstra's algorithm on a graph with $n$ vertices and $m$ edges does $n$ delete-mins and up to $m$ decrease-keys. In a $d$-ary heap, a decrease-key costs about $\log_dn$ and a delete-min about $d\log_dn$. With $n = ${N(p.n)}$ and $m = ${N(p.m)}$, which $d$ makes the total decrease-key work equal to the total delete-min work?`,
+      prompt: (p) => T`Dijkstra's algorithm on a graph with $n$ vertices and $m$ edges does $n$ delete-mins and up to $m$ decrease-keys. You keep the vertices in a $d$-ary heap, where every node has up to $d$ children. With $n = ${N(p.n)}$ and $m = ${N(p.m)}$, which $d$ makes the total work of the decrease-keys about equal to that of the delete-mins?`,
       answer: { type: "number", value: (p) => p.m / p.n, traps: [{ value: () => 2, say: "That's a binary heap. It makes delete-min cheap, but here decrease-keys are far more frequent." }] },
-      hints: [T`The total decrease-key work is about $m\log_dn$ and the total delete-min work is about $nd\log_dn$. Set them equal.`],
+      hints: [
+        T`A decrease-key sifts up, comparing with one parent per level. A delete-min sifts down, comparing with all $d$ children per level to find the smallest.`,
+        T`With about $\log_dn$ levels, they cost about $\log_dn$ and $d\log_dn$.`,
+        T`Set the totals $m\log_dn$ and $nd\log_dn$ equal.`,
+      ],
       solution: (p) => { const d = p.m / p.n, L = Math.round(Math.log(p.n) / Math.log(d)); return T`Setting $m\log_dn = nd\log_dn$ gives $d = m/n = ${N(d)}$. Then $\log_{${N(d)}}${N(p.n)} = ${L}$, so a decrease-key costs about $${L}$ steps and a delete-min about $${N(d * L)}$, for about $${N(2 * p.m * L)}$ in total. A binary heap would take about $m\log_2n \approx ${N(p.m * Math.log2(p.n), 2)}$. In general the choice $d = m/n$ gives $O(m\log_{m/n}n)$ time, which is linear once $m \ge n^{1+\epsilon}$.`; },
       takeaway: T`Make the heap $m/n$ wide, so that the frequent operation, decrease-key, gets cheap.`,
       followups: [
         {
-          id: "darylevels",
-          title: "How shallow is it?",
-          teaser: "Count the levels.",
+          id: "darywide",
+          title: "Why not wider still?",
+          teaser: "A flat heap has its own cost.",
           level: 1,
-          prompt: (p) => T`With $d = ${N(p.m / p.n)}$ and $n = ${N(p.n)}$ keys, how many levels does the heap have below the root?`,
-          answer: { type: "number", int: true, value: (p) => Math.round(Math.log(p.n) / Math.log(p.m / p.n)) },
-          hints: [T`Level $j$ below the root holds up to $d^j$ keys.`],
-          solution: (p) => { const d = p.m / p.n, L = Math.round(Math.log(p.n) / Math.log(d)); let sum = 0; for (let j = 0; j < L; j++) sum += d ** j; const above = L === 1 ? T`The root alone holds fewer than $${N(p.n)}$ keys` : T`Levels $0$ to $${L - 1}$ hold $${L === 2 ? `1 + ${N(d)}` : `1 + ${N(d)} + \cdots + ${N(d ** (L - 1))}`} = ${N(sum)} < ${N(p.n)}$ keys`; return T`${above}, and level $${L}$ alone could hold $${N(d ** L)}$. So the deepest key is $${L}$ levels below the root, which is $\log_dn$. A decrease-key rises at most that far.`; },
-          takeaway: T`A $d$-ary heap has about $\log_dn$ levels, which is a small constant when $d$ is a power of $n$.`,
-          check: (p) => { const d = p.m / p.n; let have = 1, lv = 0, cap = 1; while (have < p.n) { cap *= d; have += cap; lv++; } return { value: lv, tol: 1e-9 }; },
+          prompt: () => T`A wider heap is shallower, so decrease-keys get cheaper as $d$ grows. What goes wrong if you take $d = n$, so the heap is just a root and its children?`,
+          answer: {
+            type: "choice",
+            options: () => [T`Each delete-min must scan up to $n$ children to find the new minimum, so the $n$ delete-mins cost about $n^2$`, "The heap property can no longer be maintained", T`Decrease-keys become slow, since a key can rise $n$ levels`, "Inserting a vertex needs a new level every time"],
+            correct: () => 0,
+            why: [null, "It can. The root is the minimum and every child is at least the root.", "With one level below the root, a key rises at most once.", T`With $d = n$, every vertex fits directly under the root.`],
+          },
+          hints: [T`A delete-min replaces the root and sifts down. At each level it looks at all $d$ children.`],
+          solution: () => T`With $d = n$, a decrease-key costs $O(1)$, but each delete-min has to scan up to $n$ children, so the total is about $m + n^2$. That is the array implementation of Dijkstra, good for dense graphs and bad for sparse ones. The choice $d = m/n$ balances the two kinds of operation and gives $O(m\log_{m/n}n)$, which is linear once $m \ge n^{1+\epsilon}$.`,
+          takeaway: T`Widening a heap moves cost from decrease-key to delete-min, and $d = m/n$ balances them.`,
         },
       ],
     },

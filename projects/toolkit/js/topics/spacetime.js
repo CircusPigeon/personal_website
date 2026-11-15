@@ -1,4 +1,4 @@
-import { controls, stats, div, animate } from "../widgets.js?v=6975219f7ee5";
+import { controls, stats, div, animate } from "../widgets.js?v=4e31681f51bf";
 
 const T = String.raw;
 
@@ -161,18 +161,20 @@ export default {
       takeaway: T`Savitch's recursion has depth $\log_2$ of the path length.`,
       followups: [
         {
-          id: "savitch-space",
-          title: "How much space?",
-          teaser: "Frames times bits per frame.",
+          id: "savitch-machines",
+          title: "From graphs to machines",
+          teaser: "Run Savitch on a configuration graph.",
           level: 1,
-          prompt: (p) => T`Each frame stores $u$, $v$, the current midpoint $w$ and the length $L$, each written with $${LOG[p.N]}$ bits. With $${LOG[p.N]}$ frames on the stack, how many bits does the stack hold?`,
+          prompt: () => T`Run Savitch's algorithm on the configuration graph of a nondeterministic machine that uses space $s(n) \ge \log n$, asking whether the start configuration reaches an accepting one. Which inclusion does that prove?`,
           answer: {
-            type: "number", int: true, value: (p) => 4 * LOG[p.N] ** 2,
-            traps: [{ value: (p) => 4 * LOG[p.N], say: "That's one frame. There are several frames on the stack at once." }],
+            type: "choice",
+            options: () => [T`$\cls{NSPACE}(s) \subseteq \cls{SPACE}(s^2)$`, T`$\cls{NSPACE}(s) \subseteq \cls{SPACE}(s)$`, T`$\cls{NSPACE}(s) \subseteq \cls{SPACE}(\log^2 s)$`, T`$\cls{NSPACE}(s) \subseteq \cls{SPACE}(2^s)$`],
+            correct: () => 0,
+            why: [null, "Whether nondeterminism saves space is open. Savitch loses a square.", T`The graph has $2^{O(s)}$ vertices, not $s$, so $\log^2$ of its size is $s^2$.`, "That's true but far weaker. Savitch never writes down the whole graph."],
           },
-          hints: [(p) => T`One frame is $4 \times ${LOG[p.N]} = ${4 * LOG[p.N]}$ bits.`],
-          solution: (p) => T`$${LOG[p.N]}$ frames of $4 \cdot ${LOG[p.N]} = ${4 * LOG[p.N]}$ bits is $${4 * LOG[p.N] ** 2}$ bits. In general it is $O(\log^2 N)$, which is why directed reachability is in $\cls{SPACE}(\log^2 n)$.`,
-          takeaway: T`Depth $O(\log N)$ times $O(\log N)$ bits per frame gives $O(\log^2 N)$ space.`,
+          hints: [T`A configuration (state, head positions, tape contents) takes $O(s)$ bits to write down, so the graph has $N = 2^{O(s)}$ vertices.`, T`Savitch's algorithm on $N$ vertices uses $O(\log^2 N)$ space, and the edges can be computed on the fly.`],
+          solution: () => T`The configuration graph has $N = 2^{O(s)}$ vertices, and Savitch's algorithm on it needs $\log N$ levels of recursion with $O(\log N)$ bits per frame, so $O(\log^2 N) = O(s^2)$ space. The graph is never stored, since whether one configuration leads to another can be checked directly. So $\cls{NSPACE}(s) \subseteq \cls{SPACE}(s^2)$, and in particular $\cls{NPSPACE} = \cls{PSPACE}$. The condition $s \ge \log n$ is needed to write down the head position on the input.`,
+          takeaway: T`Savitch on the configuration graph gives $\cls{NSPACE}(s) \subseteq \cls{SPACE}(s^2)$.`,
         },
         {
           id: "savitch-time",
