@@ -11,7 +11,6 @@
   const tocLabel = $('span', tocBtn);
   const toc = $('#toc');
   const fab = $('#note-btn');
-  const fabLabel = $('span', fab);
   const chip = $('#sel-chip');
   const sheet = $('#note-sheet');
   const ta = $('textarea', sheet);
@@ -171,8 +170,7 @@
 
   function updateFab() {
     const on = !!marked;
-    fab.classList.toggle('marked', on);
-    fabLabel.textContent = on ? 'Note on passage' : 'Note';
+    fab.classList.toggle('marked', on);   // colour alone says a passage is marked
   }
 
   document.addEventListener('selectionchange', () => {
