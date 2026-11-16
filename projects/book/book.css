@@ -155,7 +155,6 @@ button { font: inherit; color: inherit; }
 .start .pill { height: 42px; padding: 0 20px; font-size: 0.98rem; }
 .start .pill.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .start .pill.primary:hover { filter: brightness(1.06); }
-.start .pill[hidden] { display: none; }
 
 /* ---- the text ---- */
 

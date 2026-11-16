@@ -10,7 +10,6 @@
   const tocBtn = $('#toc-btn');
   const tocLabel = $('span', tocBtn);
   const toc = $('#toc');
-  const resume = $('#resume');
   const fab = $('#note-btn');
   const fabLabel = $('span', fab);
   const chip = $('#sel-chip');
@@ -122,15 +121,17 @@
   addEventListener('resize', onScroll);
   onScroll();
 
-  // "Continue" on the front, back to the paragraph they were last at
-  const pos = store.get('book-pos');
-  const posChapter = pos && pos.ch && document.getElementById(pos.ch);
-  if (posChapter && !(posChapter === chapters[0] && pos.para <= 2)) {
-    resume.hidden = false;
-    resume.textContent = 'Continue';
-    resume.addEventListener('click', () => {
-      const ps = prose(posChapter);
-      const target = ps[Math.min(Math.max(pos.para, 1), ps.length) - 1] || posChapter;
+  // "Start reading" picks up at the paragraph the reader was last at, and
+  // only starts at chapter one the first time.
+  const start = $('.start .primary');
+  if (start) {
+    start.addEventListener('click', (e) => {
+      const pos = store.get('book-pos');
+      const ch = pos && pos.ch && document.getElementById(pos.ch);
+      if (!ch) return;                      // first visit: the link's own #ch1
+      e.preventDefault();
+      const ps = prose(ch);
+      const target = ps[Math.min(Math.max(pos.para, 1), ps.length) - 1] || ch;
       target.scrollIntoView({ block: 'start' });
     });
   }
