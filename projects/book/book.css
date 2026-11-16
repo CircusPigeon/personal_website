@@ -1,0 +1,315 @@
+/* The book page (/book). The chapters in book.html are written by
+   Website/Book/publish.py from draft.docx; everything else is by hand.
+   Warm dark by default, paper when the browser asks for light. */
+
+:root {
+    --bg: #15120f;
+    --surface: #1e1a16;
+    --raise: #29231d;
+    --rule: #3a322a;
+    --text: #e8e1d4;
+    --soft: #b8ad9c;
+    --faint: #877c6d;
+    --accent: #e2a867;
+    --accent-ink: #1b140c;
+    --mark: rgba(226, 168, 103, 0.32);
+    --shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg: #f6f1e7;
+        --surface: #fffdf8;
+        --raise: #eee6d6;
+        --rule: #ddd2bf;
+        --text: #29231d;
+        --soft: #5d5345;
+        --faint: #8b7f6d;
+        --accent: #985a1d;
+        --accent-ink: #fffaf2;
+        --mark: rgba(214, 150, 70, 0.3);
+        --shadow: 0 12px 36px rgba(70, 45, 10, 0.18);
+        color-scheme: light;
+    }
+}
+
+* { box-sizing: border-box; }
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 64px;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--serif);
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--mark); }
+
+.sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+button { font: inherit; color: inherit; }
+
+/* ---- top bar: slides away while reading down, back on the way up ---- */
+
+.bar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 10px;
+    height: 54px;
+    padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    font-family: var(--sans);
+    transition: transform 0.25s ease, border-color 0.2s;
+}
+.bar.lifted { border-bottom-color: var(--rule); }
+.bar.away { transform: translateY(-101%); }
+
+.back {
+    color: var(--soft); text-decoration: none; font-size: 0.95rem; white-space: nowrap;
+}
+.back:hover { color: var(--text); text-decoration: underline; }
+.bar .grow { flex: 1; }
+
+.pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 13px;
+    border: 1px solid var(--rule); border-radius: 999px;
+    background: transparent; color: var(--text);
+    font: 600 0.9rem var(--sans); text-decoration: none;
+    cursor: pointer; white-space: nowrap;
+}
+.pill:hover { background: var(--raise); }
+.pill svg { width: 15px; height: 15px; flex: none; }
+#toc-btn { max-width: 46vw; }
+#toc-btn span { overflow: hidden; text-overflow: ellipsis; }
+
+.progress {
+    position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%;
+    background: var(--accent);
+    transform-origin: 0 50%; transform: scaleX(0);
+}
+
+/* ---- contents ---- */
+
+.toc {
+    position: fixed; z-index: 30;
+    top: 60px; right: max(16px, env(safe-area-inset-right));
+    width: min(300px, calc(100vw - 32px));
+    max-height: min(70vh, 560px); overflow-y: auto;
+    padding: 8px;
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 14px;
+    box-shadow: var(--shadow);
+    font-family: var(--sans);
+}
+.toc[hidden] { display: none; }
+.toc a {
+    display: block; padding: 9px 12px; border-radius: 8px;
+    color: var(--soft); text-decoration: none; font-size: 0.98rem;
+}
+.toc a:hover { background: var(--raise); color: var(--text); }
+.toc a.here { color: var(--text); background: var(--raise); box-shadow: inset 3px 0 0 var(--accent); }
+.toc .toc-title { color: var(--faint); font-size: 0.8rem; letter-spacing: 0.08em; padding: 8px 12px 6px; }
+
+/* ---- front ---- */
+
+.front {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 28px 20px 0;
+}
+.cover {
+    display: block;
+    width: min(400px, 78vw); height: auto;
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+}
+.edition {
+    margin: 22px 0 0; color: var(--faint);
+    font: 0.92rem var(--sans); text-align: center;
+}
+.start {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    margin-top: 18px;
+}
+.start .pill { height: 42px; padding: 0 20px; font-size: 0.98rem; }
+.start .pill.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.start .pill.primary:hover { filter: brightness(1.06); }
+.start .pill[hidden] { display: none; }
+
+/* ---- the text ---- */
+
+.book {
+    max-width: 35rem;
+    margin: 0 auto;
+    padding: 0 22px 34vh;
+}
+
+/* a jump from the contents lands on the chapter's own white space, not on
+   the tail of the one before */
+.chapter { padding-top: 15vh; scroll-margin-top: -64px; }
+.chapter h2 {
+    margin: 0 0 2.4em;
+    text-align: center;
+    color: var(--accent);
+    font: 600 0.88rem/1.3 var(--sans);
+    letter-spacing: 0.28em;
+}
+.chapter p {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.62;
+    text-indent: 1.4em;
+}
+.chapter h2 + p,
+.chapter .break + p { text-indent: 0; }
+.chapter p.break {
+    margin: 1.1em 0;
+    text-indent: 0; text-align: center;
+    color: var(--faint); letter-spacing: 0.3em;
+}
+.chapter em { font-style: italic; }
+
+/* a passage that has a note open on it */
+.chapter p.noted { position: relative; }
+.chapter p.noted::before {
+    content: ''; position: absolute; left: -12px; top: 0.3em; bottom: 0.3em;
+    width: 3px; border-radius: 2px; background: var(--accent);
+}
+
+@media (min-width: 720px) {
+    .chapter p { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+    .chapter p.break { text-align: center; }
+}
+
+.the-end {
+    margin-top: 5em; text-align: center;
+    color: var(--faint); font: 0.92rem var(--sans);
+}
+.the-end .rule { display: block; width: 40px; height: 1px; margin: 0 auto 1.4em; background: var(--rule); }
+
+/* ---- notes ---- */
+
+.note-btn {
+    position: fixed; z-index: 25;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 42px; padding: 0 16px 0 14px;
+    border: 1px solid var(--rule); border-radius: 999px;
+    background: var(--surface); color: var(--soft);
+    font: 600 0.92rem var(--sans);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.2s;
+}
+.note-btn:hover { color: var(--text); }
+.note-btn svg { width: 17px; height: 17px; }
+.note-btn.marked { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.note-btn[hidden] { display: none; }
+
+/* a mouse selection also gets a chip right where it ends */
+.sel-chip {
+    position: absolute; z-index: 24;
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 30px; padding: 0 11px 0 9px;
+    border: none; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    font: 600 0.85rem var(--sans);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+}
+.sel-chip svg { width: 14px; height: 14px; }
+.sel-chip[hidden] { display: none; }
+
+.sheet {
+    position: fixed; z-index: 40;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: min(390px, calc(100vw - 32px));
+    padding: 14px 14px 12px;
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 16px;
+    box-shadow: var(--shadow);
+    font-family: var(--sans);
+}
+.sheet[hidden] { display: none; }
+.sheet-head { display: flex; align-items: flex-start; gap: 10px; }
+.sheet-where { flex: 1; min-width: 0; }
+.sheet-where b { display: block; font-size: 0.95rem; color: var(--text); }
+.sheet-where small {
+    display: block; margin-top: 2px; color: var(--faint); font-size: 0.82rem;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.icon-x {
+    flex: none; display: grid; place-items: center;
+    width: 30px; height: 30px; margin: -4px -4px 0 0;
+    border: none; border-radius: 8px; background: transparent; color: var(--faint);
+    cursor: pointer;
+}
+.icon-x:hover { background: var(--raise); color: var(--text); }
+.icon-x svg { width: 15px; height: 15px; }
+
+.quote {
+    position: relative;
+    margin: 10px 0 0; padding: 8px 34px 8px 12px;
+    border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0;
+    background: var(--raise);
+    color: var(--soft); font: italic 0.95rem/1.45 var(--serif);
+    max-height: 7.4em; overflow-y: auto;
+}
+.quote[hidden] { display: none; }
+.quote .icon-x { position: absolute; top: 6px; right: 6px; margin: 0; width: 26px; height: 26px; }
+
+.sheet textarea {
+    display: block; width: 100%; min-height: 104px; max-height: 40vh;
+    margin-top: 10px; padding: 10px 12px;
+    border: 1px solid var(--rule); border-radius: 10px;
+    background: var(--bg); color: var(--text);
+    font: 1rem/1.45 var(--sans);
+    resize: vertical;
+}
+.sheet textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 0; border-color: transparent; }
+.sheet-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.sheet-status { flex: 1; color: var(--faint); font-size: 0.86rem; }
+.sheet-status.ok { color: var(--accent); }
+.send {
+    height: 36px; padding: 0 18px;
+    border: none; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    font: 600 0.92rem var(--sans); cursor: pointer;
+}
+.send:disabled { opacity: 0.5; cursor: default; }
+
+/* ---- phones ---- */
+
+@media (max-width: 600px) {
+    .bar { height: 50px; gap: 8px; }
+    .back { font-size: 0.9rem; }
+    .pill { height: 32px; padding: 0 11px; font-size: 0.86rem; }
+    .toc { top: 54px; }
+    .front { padding-top: 22px; }
+    .book { padding: 0 20px 34vh; }
+    .chapter { padding-top: 11vh; }
+    .chapter p { font-size: 1.13rem; line-height: 1.6; }
+    .note-btn { height: 40px; padding: 0 14px 0 12px; }
+    /* the note form becomes a sheet along the bottom edge, lifted above the
+       keyboard by book.js (--kb) */
+    .sheet {
+        left: 0; right: 0; bottom: var(--kb, 0px); width: auto;
+        padding: 14px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        border-radius: 16px 16px 0 0; border-width: 1px 0 0;
+    }
+    .sheet textarea { min-height: 88px; font-size: 16px; } /* 16px stops iOS zooming in */
+}
