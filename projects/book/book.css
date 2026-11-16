@@ -127,14 +127,16 @@ button { font: inherit; color: inherit; }
 
 /* ---- front ---- */
 
-/* The cover is a page of its own: it fills the first screen under the bar,
-   and chapter one starts below it. svh, so a phone's address bar showing
-   or hiding does not change what fits. */
+/* The cover is a page of its own, and chapter one starts below it. A phone's
+   screen grows when its address bar slides away, so the cover fills the
+   tallest the screen can get (lvh); the extra padding at the bottom keeps the
+   cover and button centred in what shows while the bar is out (svh). */
 .front {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: calc(100vh - var(--bar));
-    min-height: calc(100svh - var(--bar));
+    min-height: calc(100lvh - var(--bar));
     padding: 16px 0 28px;
+    padding-bottom: calc(28px + 100lvh - 100svh);
 }
 .cover {
     display: block;
