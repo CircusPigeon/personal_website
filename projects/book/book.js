@@ -102,6 +102,7 @@
     lastY = y;
 
     const ch = currentChapter();
+    document.body.classList.toggle('at-cover', !ch);
     if (ch !== shown) {
       shown = ch;
       tocLabel.textContent = ch ? ch.dataset.title : 'Contents';
@@ -126,7 +127,7 @@
   const posChapter = pos && pos.ch && document.getElementById(pos.ch);
   if (posChapter && !(posChapter === chapters[0] && pos.para <= 2)) {
     resume.hidden = false;
-    resume.textContent = 'Continue \u00b7 ' + posChapter.dataset.title;
+    resume.textContent = 'Continue';
     resume.addEventListener('click', () => {
       const ps = prose(posChapter);
       const target = ps[Math.min(Math.max(pos.para, 1), ps.length) - 1] || posChapter;
