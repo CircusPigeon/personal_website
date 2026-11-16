@@ -294,7 +294,6 @@ button { font: inherit; color: inherit; }
 .sheet textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 0; border-color: transparent; }
 .sheet-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .sheet-status { flex: 1; color: var(--faint); font-size: 0.86rem; }
-.sheet-status.ok { color: var(--accent); }
 .send {
     height: 36px; padding: 0 18px;
     border: none; border-radius: 999px;
@@ -302,6 +301,23 @@ button { font: inherit; color: inherit; }
     font: 600 0.92rem var(--sans); cursor: pointer;
 }
 .send:disabled { opacity: 0.5; cursor: default; }
+
+/* the "Note saved" popup, bottom centre, clear of the note button */
+.toast {
+    position: fixed; z-index: 45; left: 50%;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 16px 9px 13px; border-radius: 999px;
+    background: var(--text); color: var(--bg);
+    font: 600 0.9rem var(--sans); white-space: nowrap;
+    box-shadow: var(--shadow);
+    opacity: 0; transform: translate(-50%, 8px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast[hidden] { display: none; }
+.toast svg { width: 15px; height: 15px; color: var(--accent); }
 
 /* ---- phones ---- */
 

@@ -119,6 +119,7 @@
     if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
   }, { passive: true });
   addEventListener('resize', onScroll);
+  addEventListener('load', onScroll);   // after the browser has jumped to a #chapter link
   onScroll();
 
   // "Start reading" picks up at the paragraph the reader was last at, and
@@ -222,13 +223,33 @@
     describe();
     if (ctx.el) ctx.el.classList.add('noted');
     statusLine.textContent = '';
-    statusLine.classList.remove('ok');
     if (!ta.value) ta.value = store.get('book-note-draft') || '';
     sheet.hidden = false;
     fab.hidden = true;
     chip.hidden = true;
     bar.classList.remove('away');
     ta.focus({ preventScroll: true });
+  }
+
+  const toastEl = document.createElement('div');
+  toastEl.className = 'toast';
+  toastEl.setAttribute('role', 'status');
+  toastEl.hidden = true;
+  document.body.append(toastEl);
+  let toastTimer = 0;
+
+  function toast(text) {
+    toastEl.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" '
+      + 'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    toastEl.append(text);
+    toastEl.hidden = false;
+    void toastEl.offsetWidth;               // so the fade-in runs from hidden
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show');
+      toastTimer = setTimeout(() => { toastEl.hidden = true; }, 250);
+    }, 1800);
   }
 
   function closeSheet() {
@@ -250,7 +271,6 @@
     const note = ta.value.trim();
     if (!note) { statusLine.textContent = 'Write a note first.'; ta.focus(); return; }
     sendBtn.disabled = true;
-    statusLine.classList.remove('ok');
     statusLine.textContent = 'Sending\u2026';
     let res = null;
     try {
@@ -264,11 +284,14 @@
       if (!res.ok) throw new Error(String(res.status));
       ta.value = '';
       store.drop('book-note-draft');
-      statusLine.textContent = 'Saved.';
-      statusLine.classList.add('ok');
+      statusLine.textContent = '';
       const sel = getSelection();
       if (sel) sel.removeAllRanges();
-      setTimeout(() => { if (!sheet.hidden && !ta.value) closeSheet(); }, 1200);
+      // Close at once. Left open, the sheet rode down the screen behind the
+      // phone's keyboard as it closed, so the confirmation is a toast instead.
+      ta.blur();
+      closeSheet();
+      toast('Note saved');
     } catch {
       statusLine.textContent = res && res.status === 429
         ? 'That\u2019s a lot of notes for one hour. Try again later.'
