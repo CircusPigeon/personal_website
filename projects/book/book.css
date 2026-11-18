@@ -173,8 +173,8 @@ button { font: inherit; color: inherit; }
     margin: 0 0 2.4em;
     text-align: center;
     color: var(--accent);
-    font: 600 0.88rem/1.3 var(--sans);
-    letter-spacing: 0.28em;
+    font: 600 1.15rem/1.3 var(--sans);
+    letter-spacing: 0.24em;
 }
 .chapter p {
     margin: 0;
@@ -330,6 +330,7 @@ button { font: inherit; color: inherit; }
     .book { padding: 0 20px 34vh; }
     .chapter { padding-top: 11vh; }
     .chapter p { font-size: 1.13rem; line-height: 1.6; }
+    .chapter h2 { font-size: 1.05rem; }
     .note-btn { height: 40px; padding: 0 14px 0 12px; }
     /* the note form becomes a sheet along the bottom edge, lifted above the
        keyboard by book.js (--kb) */
