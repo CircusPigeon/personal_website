@@ -450,14 +450,6 @@ img { height: auto; }
 
 .pub:last-child { border-bottom: 1px solid var(--rule); }
 
-.pub-year {
-    flex: 0 0 44px;
-    padding-top: 4px;
-    color: var(--faint);
-    font-family: var(--mono);
-    font-size: 0.85rem;
-}
-
 .pub-body { flex: 1; min-width: 0; }
 
 .pub-title {
@@ -824,7 +816,6 @@ footer.site .email-copy svg { width: 15px; height: 15px; fill: none; stroke: cur
 
     /* Stacked: year, text, then the figure across the column. */
     .pub { flex-direction: column; gap: 10px; }
-    .pub-year { flex: none; padding: 0; }
     .pub-fig { max-width: 100%; }
     video.pub-media, .pub-media.wide { width: 100%; height: auto; }
     .pub-media.square { height: 160px; }
