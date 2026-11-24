@@ -191,6 +191,21 @@ button { font: inherit; color: inherit; }
 }
 .chapter em { font-style: italic; }
 
+/* the in-world document a Part opens on (the terms, a notice, a log): set
+   in from both sides and a size down, clause by clause, with its source
+   flush right under it */
+.chapter p.doc {
+    margin: 0 1.4em 0.8em;
+    text-indent: 0; text-align: left;
+    font-size: 1.04rem; line-height: 1.55;
+}
+.chapter p.src {
+    margin: 0.3em 1.4em 2.8em;
+    text-indent: 0; text-align: right;
+    color: var(--soft); font: 0.9rem/1.4 var(--sans);
+}
+.chapter .src + p { text-indent: 0; }
+
 /* a passage that has a note open on it */
 .chapter p.noted { position: relative; }
 .chapter p.noted::before {
