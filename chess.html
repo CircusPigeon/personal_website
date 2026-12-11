@@ -5,13 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chess - Ethan Mader</title>
-    <meta name="description" content="Every bullet game Ethan Mader has played on chess.com, checked by Stockfish: his best moves, missed tactics, openings and time use.">
+    <meta name="description" content="Every bullet game I've played on chess.com, checked move by move by Stockfish. My best moves, missed tactics, openings and time use.">
     <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Ethan Mader">
     <meta property="og:title" content="Chess | Ethan Mader">
-    <meta property="og:description" content="Every bullet game Ethan Mader has played on chess.com, checked by Stockfish: his best moves, missed tactics, openings and time use.">
+    <meta property="og:description" content="Every bullet game I've played on chess.com, checked move by move by Stockfish. My best moves, missed tactics, openings and time use.">
     <meta property="og:url" content="https://ethan-mader.com/chess">
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -20,8 +20,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
     <link rel="stylesheet" href="projects/chess/chess.css?v=68eb58a1">
     <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-    <script defer src="projects/chess/data.js?v=dd18fbae"></script>
-    <script defer src="projects/chess/chess.js?v=0ac43cf4"></script>
+    <script defer src="projects/chess/data.js?v=83802f6f"></script>
+    <script defer src="projects/chess/chess.js?v=e828eecd"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
@@ -30,8 +30,8 @@
 <main class="cr" id="report">
 
 <header id="overview" class="cr-section">
-  <h1 class="cr-title">Bullet chess, 2017 to now</h1>
-  <p class="cr-lede">Every bullet game you have played on chess.com since 2017, checked move by move by Stockfish. Your best moves, the wins you let slip, and where the points go.</p>
+  <h1 class="cr-title">My bullet games, through Stockfish</h1>
+  <p class="cr-lede">Every bullet game I've played on chess.com since 2017, checked move by move by Stockfish. My best moves, the wins I let slip, and where the points go.</p>
   <div class="cr-tiles">
     <div class="cr-card">
       <div class="cr-tile-label">Bullet games</div>
@@ -63,13 +63,13 @@
 
 <section class="cr-section" id="best">
   <h2>Best moves</h2>
-  <p>Moves where everything else was much worse, or where you gave up material and stayed winning. These nine were picked by hand from about 5,000 candidates and checked again with a much deeper search.</p>
+  <p>Moves where everything else was much worse, or where I gave up material and stayed winning. These nine were picked by hand from about 5,000 candidates and checked again with a much deeper search.</p>
   <div class="cr-moves" data-draw="topMoves"></div>
 </section>
 
 <section class="cr-section" id="mates">
   <h2>Checkmates</h2>
-  <p>Half of your checkmates were given by the queen and about a quarter on the back rank. The longest forced mate took 12 moves, against mgilangjanuar in July 2026, mostly a rook escorting an h-pawn up the board.</p>
+  <p>Half of my checkmates were given by the queen and about a quarter on the back rank. The longest forced mate took 12 moves, against mgilangjanuar in July 2026, mostly a rook escorting an h-pawn up the board.</p>
   <div class="cr-grid2">
     <div class="cr-card">
       <h3>Forced mates of three moves or more</h3>
@@ -82,8 +82,8 @@
       </div>
     </div>
     <div class="cr-card">
-      <h3>How you deliver mate</h3>
-      <p class="cr-sub">Every checkmate you gave, by the piece and pattern of the final move.</p>
+      <h3>How I deliver mate</h3>
+      <p class="cr-sub">Every checkmate I gave, by the piece and pattern of the final move.</p>
       <div class="cr-chart" data-draw="matePatterns" style="min-height: 180px"></div>
     </div>
   </div>
@@ -91,24 +91,24 @@
 
 <section class="cr-section" id="puzzles">
   <h2>Missed chances</h2>
-  <p>Stockfish found about 4,500 moves where you were clearly winning and gave most of it back in one move. In 139 of them a forced mate was on the board. Here are six to try. Each answer stays hidden until you open it.</p>
+  <p>Stockfish found about 4,500 moves where I was clearly winning and gave most of it back in one move. In 139 of them a forced mate was on the board. Here are six to try. Each answer stays hidden until you open it.</p>
   <div class="cr-moves" data-draw="puzzles"></div>
 </section>
 
 <section class="cr-section" id="slip">
   <h2>Where the points go</h2>
-  <p>You and your opponents blunder at nearly the same rate, about 7.5 times per 100 moves. You are slightly worse in the opening and with under three seconds left, and you get there more often, because you fall a second or two behind on the clock between moves 20 and 35. One loss in three came after you had a 90% chance of winning. The clock still works for you overall. You won 548 lost positions on time and lost 342 won ones.</p>
+  <p>My opponents and I blunder at nearly the same rate, about 7.5 times per 100 moves. I am slightly worse in the opening and with under three seconds left, and I get there more often, because I fall a second or two behind on the clock between moves 20 and 35. One loss in three came after I had a 90% chance of winning. The clock still works for me overall. I won 548 lost positions on time and lost 342 won ones.</p>
   <div class="cr-grid2">
     <div class="cr-card">
       <h3>Blunders per 100 moves, by phase</h3>
       <p class="cr-sub">A blunder costs the player who makes it 15 points or more of winning chances. Opponents means the same players in the same games.</p>
-      <div class="cr-legend"><span><i class="cr-sw cr-sw-0"></i>You</span><span><i class="cr-sw cr-sw-1"></i>Opponents</span></div>
+      <div class="cr-legend"><span><i class="cr-sw cr-sw-0"></i>Me</span><span><i class="cr-sw cr-sw-1"></i>Opponents</span></div>
       <div class="cr-chart" data-draw="phase"></div>
     </div>
     <div class="cr-card">
       <h3>Blunders per 100 moves, by time left</h3>
       <p class="cr-sub">Time left on the mover's clock just after the move.</p>
-      <div class="cr-legend"><span><i class="cr-sw cr-sw-0"></i>You</span><span><i class="cr-sw cr-sw-1"></i>Opponents</span></div>
+      <div class="cr-legend"><span><i class="cr-sw cr-sw-0"></i>Me</span><span><i class="cr-sw cr-sw-1"></i>Opponents</span></div>
       <div class="cr-chart" data-draw="clockBl"></div>
     </div>
     <div class="cr-card">
@@ -119,11 +119,11 @@
     <div class="cr-card">
       <h3>Who was winning when the flag fell</h3>
       <p class="cr-sub">Games that ended on time, judged by Stockfish at the last move.</p>
-      <div class="cr-legend"><span><i class="cr-sw cr-sw-0"></i>You were winning</span><span><i class="cr-sw cr-sw-m"></i>About even</span><span><i class="cr-sw cr-sw-1"></i>You were losing</span></div>
+      <div class="cr-legend"><span><i class="cr-sw cr-sw-0"></i>I was winning</span><span><i class="cr-sw cr-sw-m"></i>About even</span><span><i class="cr-sw cr-sw-1"></i>I was losing</span></div>
       <div class="cr-chart" data-draw="flags" style="min-height: 120px"></div>
     </div>
     <div class="cr-card">
-      <h3>What your blunders were</h3>
+      <h3>What my blunders were</h3>
       <p class="cr-sub">Hung material means the reply wins two or more points with a capture. Allowed mate means it let in a forced mate in five or fewer. Other covers threats left unanswered and positions given away.</p>
       <div class="cr-chart" data-draw="kinds" style="min-height: 120px"></div>
     </div>
@@ -138,7 +138,7 @@
 
 <section class="cr-section" id="openings">
   <h2>Openings</h2>
-  <p>Most openings land within a few points of what the ratings predict, so none of them is costing you much. The clear exception is 1.b3 answered with g6. You score 30% there over 42 games, and Stockfish already has you at 22% after ten moves. As White, the Giuoco Piano is your weakest line, at 36% over 42 games.</p>
+  <p>Most openings land within a few points of what the ratings predict, so none of them is costing me much. The clear exception is 1.b3 answered with g6. I score 30% there over 42 games, and Stockfish already has me at 22% after ten moves. As White, the Giuoco Piano is my weakest line, at 36% over 42 games.</p>
   <div class="cr-grid2">
     <div class="cr-card">
       <h3>As White</h3>
@@ -153,7 +153,7 @@
   </div>
   <div class="cr-card" style="margin-top: 12px">
     <h3>First moves</h3>
-    <p class="cr-sub">As White, your first move. As Black, your opponent's first move and your reply. Setups with at least 40 games. A coloured number is outside its 95% interval.</p>
+    <p class="cr-sub">As White, my first move. As Black, my opponent's first move and my reply. Setups with at least 40 games. A coloured number is outside its 95% interval.</p>
     <div class="cr-table-wrap">
       <table class="cr-table">
         <thead><tr><th>Setup</th><th class="cr-num">Games</th><th class="cr-num">Won</th><th class="cr-num">Lost</th><th class="cr-num">Against rating</th><th class="cr-num">± (95%)</th></tr></thead>
@@ -165,7 +165,7 @@
 
 <section class="cr-section" id="habits">
   <h2>Sessions and tilt</h2>
-  <p>No sign of tilt. After a loss you score a little above what the ratings predict, not below. You do need to warm up, though. The first game of a session is your weakest and games from the eleventh on are your best, about 5 points per 100 apart.</p>
+  <p>No sign of tilt. After a loss I score a little above what the ratings predict, not below. I do need to warm up, though. The first game of a session is my weakest and games from the eleventh on are my best, about 5 points per 100 apart.</p>
   <div class="cr-grid2">
     <div class="cr-card">
       <h3>By game number in a session</h3>
@@ -183,12 +183,12 @@
 <details class="cr-details" id="method">
   <summary>How this was worked out</summary>
   <ul>
-    <li>The games are every standard bullet game in chess.com's public archive for YoureToastKid, which means 1+0, 1+1, 2+1 and a few 30 second games. Variants are left out.</li>
-    <li>Stockfish 19 looked at every position, for about 36,000 nodes on your moves and 24,000 on your opponent's, which is roughly depth 13. That catches bullet tactics but not every deep idea.</li>
+    <li>The games are every standard bullet game in chess.com's public archive for my account, YoureToastKid, which means 1+0, 1+1, 2+1 and a few 30 second games. Variants are left out.</li>
+    <li>Stockfish 19 looked at every position, for about 36,000 nodes on my moves and 24,000 on my opponents', which is roughly depth 13. That catches bullet tactics but not every deep idea.</li>
     <li>Evaluations are turned into winning chances with the lichess formula. A move's cost is how much it lowers the mover's winning chances. A blunder costs 15 points or more and a mistake 10 to 15, as on lichess.</li>
-    <li>"Against rating" is each result minus the score the Elo formula predicts from the two ratings, averaged and shown per 100 games. Opponents are paired to your rating, so this is fairer than a raw win rate.</li>
+    <li>"Against rating" is each result minus the score the Elo formula predicts from the two ratings, averaged and shown per 100 games. Opponents are paired to my rating, so this is fairer than a raw win rate.</li>
     <li>Best moves are moves that matched Stockfish where the next best move was much worse, or that gave up two or more points of material and kept the advantage. Plain recaptures and free captures are left out, and the final picks are by hand.</li>
-    <li>A missed tactic is a position where you had at least a 75% chance and your move dropped it to 60% or less.</li>
+    <li>A missed tactic is a position where I had at least a 75% chance and my move dropped it to 60% or less.</li>
   </ul>
 </details>
 

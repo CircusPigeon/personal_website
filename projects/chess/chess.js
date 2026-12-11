@@ -307,34 +307,34 @@ dash.draw('rating', (el) => {
 dash.draw('phase', (el) => {
   const rows = CR.rowsOr(el, 'phase'); if (!rows) return;
   CR.groupedBars(el, {rows, cat: 'phase', cats: ['opening', 'middlegame', 'endgame'],
-    series: [{key: 'you', label: 'You'}, {key: 'opponents', label: 'Opponents'}], value: 'blunders',
-    label: 'Blunders per 100 moves by phase, for you and your opponents', fmtV: CR.F.f1,
+    series: [{key: 'you', label: 'Me'}, {key: 'opponents', label: 'Opponents'}], value: 'blunders',
+    label: 'Blunders per 100 moves by phase, for me and my opponents', fmtV: CR.F.f1,
     tipExtra: (r) => ` per 100 moves (${CR.F.int(r.moves)} moves)`});
 });
 
 dash.draw('clockBl', (el) => {
   const rows = CR.rowsOr(el, 'clock'); if (!rows) return;
   CR.groupedBars(el, {rows, cat: 'bucket', cats: ['over 30s', '15-30s', '7-15s', '3-7s', 'under 3s'],
-    series: [{key: 'you', label: 'You'}, {key: 'opponents', label: 'Opponents'}], value: 'blunders',
-    label: 'Blunders per 100 moves by time left, for you and your opponents', fmtV: CR.F.f1,
+    series: [{key: 'you', label: 'Me'}, {key: 'opponents', label: 'Opponents'}], value: 'blunders',
+    label: 'Blunders per 100 moves by time left, for me and my opponents', fmtV: CR.F.f1,
     tipExtra: (r) => ` per 100 moves (${CR.F.int(r.moves)} moves)`});
 });
 
 dash.draw('clockMove', (el) => {
   const rows = CR.rowsOr(el, 'clock_by_move'); if (!rows) return;
-  CR.lines(el, {rows, x: 'move', series: [{key: 'you', label: 'You'}, {key: 'opponents', label: 'Opponents'}],
-    label: 'Average seconds left after each move number in 1+0 games, for you and your opponents',
+  CR.lines(el, {rows, x: 'move', series: [{key: 'you', label: 'Me'}, {key: 'opponents', label: 'Opponents'}],
+    label: 'Average seconds left after each move number in 1+0 games, for me and my opponents',
     fmtY: (v) => CR.F.int(v) + 's', fmtX: (v) => 'move ' + Math.round(v), yDomain: [0, 60], endLabels: true});
 });
 
 dash.draw('flags', (el) => {
   const rows = CR.rowsOr(el, 'flags'); if (!rows) return;
   const c = CR.colors();
-  const parts = [['you were winning', 'You were winning', c[0], '#fff'], ['about even', 'About even', CR.MUTED, 'var(--ink)'], ['you were losing', 'You were losing', c[1], '#fff']];
-  CR.stacked(el, {label: 'Who was winning when the flag fell, for your losses and wins on time',
+  const parts = [['you were winning', 'I was winning', c[0], '#fff'], ['about even', 'About even', CR.MUTED, 'var(--ink)'], ['you were losing', 'I was losing', c[1], '#fff']];
+  CR.stacked(el, {label: 'Who was winning when the flag fell, for my losses and wins on time',
     rows: ['you ran out', 'opponent ran out'].map((who) => {
       const sub = rows.filter((r) => r.flagged === who);
-      return {label: who === 'you ran out' ? 'You ran out' : 'Opponent ran out', total: d3.sum(sub, (r) => r.games),
+      return {label: who === 'you ran out' ? 'I ran out' : 'Opponent ran out', total: d3.sum(sub, (r) => r.games),
         parts: parts.map(([k, l, col, ink]) => ({label: l, color: col, ink, value: (sub.find((r) => r.position === k) || {}).games || 0}))};
     })});
 });
@@ -342,9 +342,9 @@ dash.draw('flags', (el) => {
 dash.draw('kinds', (el) => {
   const rows = CR.rowsOr(el, 'blunder_kinds'); if (!rows) return;
   const name = {'hung material': 'Hung material', 'allowed mate': 'Allowed mate', 'missed threat / positional': 'Other'};
-  CR.hbars(el, {label: 'Share of your blunders by kind', fmtV: CR.F.pct0,
+  CR.hbars(el, {label: 'Share of my blunders by kind', fmtV: CR.F.pct0,
     rows: rows.map((r) => ({label: name[r.kind] || r.kind, value: r.share,
-      tip: [[name[r.kind] || r.kind, null], [`${CR.F.pct0(r.share)} of your blunders (${CR.F.int(r.blunders)})`, 'cr-muted']]}))});
+      tip: [[name[r.kind] || r.kind, null], [`${CR.F.pct0(r.share)} of my blunders (${CR.F.int(r.blunders)})`, 'cr-muted']]}))});
 });
 
 dash.draw('length', (el) => {
@@ -361,7 +361,7 @@ function openingRows(rows, side) {
     label: r.opening, value: r.over_per100, ci: r.ci95, n: r.games,
     tip: [[r.opening, null], [`${CR.F.signed1(r.over_per100)} per 100 games against the rating prediction (±${CR.F.f1(r.ci95)})`, 'cr-muted'],
       [`Won ${CR.F.pct0(r.win_pct)} and lost ${CR.F.pct0(r.loss_pct)} of ${CR.F.int(r.games)} games`, 'cr-muted'],
-      ...(r.wp10 != null ? [[`Your winning chances after move 10 average ${CR.F.pct0(r.wp10)}`, 'cr-muted']] : [])]}));
+      ...(r.wp10 != null ? [[`My winning chances after move 10 average ${CR.F.pct0(r.wp10)}`, 'cr-muted']] : [])]}));
 }
 ['white', 'black'].forEach((side) => dash.draw(side === 'white' ? 'openWhite' : 'openBlack', (el) => {
   const rows = CR.rowsOr(el, 'openings'); if (!rows) return;
@@ -402,7 +402,7 @@ dash.draw('tilt', (el) => {
 
 dash.draw('matePatterns', (el) => {
   const rows = CR.rowsOr(el, 'mate_patterns'); if (!rows) return;
-  CR.hbars(el, {label: 'Checkmates you delivered by pattern', fmtV: CR.F.int,
+  CR.hbars(el, {label: 'Checkmates I delivered by pattern', fmtV: CR.F.int,
     rows: rows.map((r) => ({label: r.pattern.charAt(0).toUpperCase() + r.pattern.slice(1), value: r.mates}))});
 });
 
