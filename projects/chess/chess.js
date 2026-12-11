@@ -1,0 +1,453 @@
+// ethan-mader.com/chess: draws the report from window.__CHESS_DATA (data.js), written by
+// scripts/report_data.py and scripts/publish.py in the Chess folder.
+// Every chart is a "drawing": dash.draw(name, fn) runs fn on each element with data-draw="name",
+// once the page is ready and again whenever the page's width changes.
+window.dash = (() => {
+  const draws = [];
+  const data = (id) => {
+    const rows = (window.__CHESS_DATA || {})[id];
+    return rows ? {status: 'ok', data: rows} : {status: 'missing', data: []};
+  };
+  const run = () => draws.forEach(([name, fn]) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => {
+    try { fn(el); } catch (e) { console.error('drawing ' + name, e); }
+  }));
+  let lastW = 0, timer = null;
+  const onResize = () => {
+    const w = document.documentElement.clientWidth;
+    if (w === lastW) return;
+    lastW = w;
+    clearTimeout(timer);
+    timer = setTimeout(run, 120);
+  };
+  const start = () => { lastW = document.documentElement.clientWidth; run(); window.addEventListener('resize', onResize); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start);
+  return {colors: ['var(--c0)', 'var(--c1)'], data, draw: (name, fn) => draws.push([name, fn]), redraw: run};
+})();
+
+window.CR = (() => {
+  const loc = d3.formatLocale({decimal: '.', thousands: ',', grouping: [3], currency: ['$', ''], minus: '-'});
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const F = {
+    int: loc.format(','),
+    f1: loc.format('.1f'),
+    pct0: (v) => loc.format('.0f')(v) + '%',
+    pct1: (v) => loc.format('.1f')(v) + '%',
+    signed1: (v) => (v > 0 ? '+' : '') + loc.format('.1f')(v),
+    s1: (v) => loc.format('.1f')(v) + 's',
+    date: (v) => { const p = String(v).split('-'); return p.length === 3 ? `${MONTHS[+p[1] - 1]} ${+p[2]}, ${p[0]}` : String(v); },
+    raw: (v) => String(v),
+  };
+  const fmt = (name) => F[name] || F.raw;
+  const colors = () => dash.colors;
+  const MUTED = 'var(--muted-mark)';
+  function findRow(rows, where) {
+    const c = (where || '').split('&').filter(Boolean).map((p) => p.split('=').map((s) => decodeURIComponent(s)));
+    return rows.find((r) => c.every(([k, v]) => String(r[k]) === v));
+  }
+  function rowsOr(el, id) {
+    const d = dash.data(id);
+    if (d.status === 'ok') return d.data;
+    el.replaceChildren();
+    const p = document.createElement('p'); p.className = 'cr-fail'; p.textContent = 'This part did not load.'; el.append(p);
+    return null;
+  }
+  function tip(el) {
+    let t = el.querySelector(':scope > .cr-tip');
+    if (!t) { t = document.createElement('div'); t.className = 'cr-tip'; t.hidden = true; el.append(t); }
+    return {
+      show(ev, lines) {
+        t.replaceChildren();
+        lines.forEach(([txt, cls]) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = txt; t.append(d); });
+        t.hidden = false;
+        const box = el.getBoundingClientRect();
+        let x = ev.clientX - box.left + 12, y = ev.clientY - box.top + 12;
+        const w = t.offsetWidth, h = t.offsetHeight;
+        if (x + w > box.width) x = Math.max(0, ev.clientX - box.left - w - 12);
+        if (y + h > box.height + 40) y = Math.max(0, ev.clientY - box.top - h - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+  function svgIn(el, height, label) {
+    el.querySelectorAll(':scope > svg, :scope > .cr-fail').forEach((s) => s.remove());
+    const w = Math.max(200, el.clientWidth);
+    const svg = d3.select(el).insert('svg', ':first-child').attr('width', w).attr('height', height)
+      .attr('viewBox', `0 0 ${w} ${height}`).attr('role', 'img').attr('aria-label', label);
+    return {svg, w};
+  }
+  function textWidth(svg, texts, cls) {
+    const g = svg.append('g').attr('class', cls || 'cr-axis');
+    let m = 0;
+    texts.forEach((t) => { m = Math.max(m, g.append('text').text(t).node().getComputedTextLength()); });
+    g.remove();
+    return m;
+  }
+  function roundTop(x, yv, bw, y0) {
+    const hgt = Math.max(0, y0 - yv), rad = Math.min(4, bw / 2, hgt);
+    const p = d3.path();
+    p.moveTo(x, y0); p.lineTo(x, yv + rad); p.quadraticCurveTo(x, yv, x + rad, yv);
+    p.lineTo(x + bw - rad, yv); p.quadraticCurveTo(x + bw, yv, x + bw, yv + rad); p.lineTo(x + bw, y0); p.closePath();
+    return p.toString();
+  }
+  // Vertical grouped bars from long-format rows: one bar per (category, series), value printed on top.
+  function groupedBars(el, {rows, cat, cats, series, value, label, fmtV, height = 220, tipExtra}) {
+    const {svg, w} = svgIn(el, height, label);
+    const c = colors();
+    const y = d3.scaleLinear().domain([0, (d3.max(rows, (r) => r[value]) || 1) * 1.15]).nice().range([height - 26, 8]);
+    const m = {l: textWidth(svg, y.ticks(4).map(fmtV)) + 10, r: 4};
+    const x0 = d3.scaleBand().domain(cats).range([m.l, w - m.r]).paddingInner(0.28).paddingOuter(0.1);
+    const x1 = d3.scaleBand().domain(series.map((s) => s.key)).range([0, x0.bandwidth()]).padding(0.08);
+    svg.append('g').attr('class', 'cr-gridlines').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(4).tickSize(-(w - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'cr-axis').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(6).tickFormat(fmtV)).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'cr-axis').attr('transform', `translate(0,${height - 26})`)
+      .call(d3.axisBottom(x0).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').style('stroke', 'var(--axis)'));
+    const tt = tip(el);
+    const bw = Math.min(x1.bandwidth(), 44);
+    rows.forEach((r) => {
+      const si = series.findIndex((s) => s.key === r.who);
+      if (si < 0 || !cats.includes(r[cat])) return;
+      const x = x0(r[cat]) + x1(series[si].key) + (x1.bandwidth() - bw) / 2;
+      svg.append('path').attr('d', roundTop(x, y(r[value]), bw, y(0))).style('fill', c[si])
+        .on('pointerenter pointermove', (ev) => tt.show(ev, [[`${r[cat]}, ${series[si].label.toLowerCase()}`, null], [fmtV(r[value]) + (tipExtra ? tipExtra(r) : ''), 'cr-muted']]))
+        .on('pointerleave', () => tt.hide());
+      svg.append('text').attr('class', 'cr-lab-muted').attr('x', x + bw / 2).attr('y', y(r[value]) - 5).attr('text-anchor', 'middle').text(fmtV(r[value]));
+    });
+  }
+  // Lines over a numeric or month x, with a crosshair tooltip and the series named at the right end.
+  function lines(el, {rows, x, xType, series, label, fmtY, fmtX, height = 220, yDomain, endLabels}) {
+    const {svg, w} = svgIn(el, height, label);
+    const c = colors();
+    const xs = rows.map((r) => (xType === 'month' ? new Date(r[x] + '-15T00:00:00Z') : r[x]));
+    const ally = rows.flatMap((r) => series.map((s) => r[s.key])).filter((v) => v != null);
+    const y = d3.scaleLinear().domain(yDomain || d3.extent(ally)).nice().range([height - 24, 8]);
+    const endW = endLabels ? textWidth(svg, series.map((s) => s.label), 'cr-axis') + 10 : 0;
+    const m = {l: textWidth(svg, y.ticks(5).map(fmtY)) + 10, r: 10 + endW};
+    const xsc = (xType === 'month' ? d3.scaleUtc() : d3.scaleLinear()).domain(d3.extent(xs)).range([m.l, w - m.r]);
+    svg.append('g').attr('class', 'cr-gridlines').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(w - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'cr-axis').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(0).tickPadding(6).tickFormat(fmtY)).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'cr-axis').attr('transform', `translate(0,${height - 24})`)
+      .call(d3.axisBottom(xsc).ticks(Math.max(2, Math.floor((w - m.l - m.r) / 85))).tickSize(0).tickPadding(8).tickFormat((v) => fmtX(v, false)))
+      .call((g) => g.select('.domain').style('stroke', 'var(--axis)'));
+    const ends = [];
+    series.forEach((s, si) => {
+      const pts = rows.map((r, i) => ({x: xs[i], y: r[s.key]})).filter((p) => p.y != null);
+      const segs = [];
+      pts.forEach((p, i) => {
+        const prev = pts[i - 1];
+        if (!prev || (xType === 'month' && p.x - prev.x > 45 * 864e5)) segs.push([]);
+        segs[segs.length - 1].push(p);
+      });
+      segs.forEach((sg) => {
+        svg.append('path').datum(sg).attr('fill', 'none').style('stroke', c[si]).attr('stroke-width', 2).attr('stroke-linejoin', 'round')
+          .attr('d', d3.line().x((p) => xsc(p.x)).y((p) => y(p.y)));
+        if (sg.length === 1) svg.append('circle').attr('cx', xsc(sg[0].x)).attr('cy', y(sg[0].y)).attr('r', 2.5).style('fill', c[si]);
+      });
+      if (pts.length) ends.push({s, si, y: y(pts[pts.length - 1].y)});
+    });
+    if (endLabels) {
+      ends.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+      ends.forEach((e) => svg.append('text').attr('class', 'cr-lab').attr('x', w - m.r + 8).attr('y', e.y).attr('dy', '0.35em').text(e.s.label));
+    }
+    const tt = tip(el);
+    const hair = svg.append('line').attr('class', 'cr-ref').attr('y1', 8).attr('y2', height - 24).attr('visibility', 'hidden');
+    const dots = series.map((s, si) => svg.append('circle').attr('r', 4).style('fill', c[si]).style('stroke', 'var(--surface)').attr('stroke-width', 2).attr('visibility', 'hidden'));
+    svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', Math.max(0, w - m.l - m.r)).attr('height', height).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const xv = xsc.invert(d3.pointer(ev)[0]);
+        let bi = 0, bd = Infinity;
+        xs.forEach((v, i) => { const d = Math.abs(v - xv); if (d < bd) { bd = d; bi = i; } });
+        const r = rows[bi];
+        hair.attr('x1', xsc(xs[bi])).attr('x2', xsc(xs[bi])).attr('visibility', 'visible');
+        series.forEach((s, si) => { if (r[s.key] != null) dots[si].attr('cx', xsc(xs[bi])).attr('cy', y(r[s.key])).attr('visibility', 'visible'); });
+        tt.show(ev, [[fmtX(xs[bi], true), null], ...series.map((s) => [`${s.label} ${r[s.key] == null ? '—' : fmtY(r[s.key])}`, 'cr-muted'])]);
+      })
+      .on('pointerleave', () => { tt.hide(); hair.attr('visibility', 'hidden'); dots.forEach((d) => d.attr('visibility', 'hidden')); });
+  }
+  // Horizontal dot-and-whisker rows around zero. rows: [{label, value, ci, n, tip}]
+  function dotCI(el, {rows, label, rowH = 30, fmtV, sub}) {
+    const height = rows.length * rowH + 30;
+    const {svg, w} = svgIn(el, height, label);
+    const c = colors();
+    const m = {l: textWidth(svg, rows.map((r) => r.label)) + 12, r: textWidth(svg, rows.map(sub)) + 14};
+    const ext = d3.max(rows, (r) => Math.abs(r.value) + r.ci) || 1;
+    const x = d3.scaleLinear().domain([-ext, ext]).nice().range([m.l, w - m.r]);
+    svg.append('g').attr('class', 'cr-gridlines').attr('transform', `translate(0,${height - 22})`)
+      .call(d3.axisBottom(x).ticks(5).tickSize(-(height - 30)).tickFormat(''));
+    svg.append('g').attr('class', 'cr-axis').attr('transform', `translate(0,${height - 22})`)
+      .call(d3.axisBottom(x).ticks(5).tickSize(0).tickPadding(6).tickFormat(fmtV)).call((g) => g.select('.domain').remove());
+    svg.append('line').attr('class', 'cr-ref').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', height - 22);
+    const tt = tip(el);
+    rows.forEach((r, i) => {
+      const cy = i * rowH + rowH / 2;
+      svg.append('text').attr('class', 'cr-lab').attr('x', m.l - 10).attr('y', cy).attr('dy', '0.35em').attr('text-anchor', 'end').text(r.label);
+      svg.append('text').attr('class', 'cr-lab-muted').attr('x', w - m.r + 10).attr('y', cy).attr('dy', '0.35em').text(sub(r));
+      svg.append('line').attr('x1', x(r.value - r.ci)).attr('x2', x(r.value + r.ci)).attr('y1', cy).attr('y2', cy)
+        .style('stroke', c[0]).attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('opacity', 0.45);
+      svg.append('circle').attr('cx', x(r.value)).attr('cy', cy).attr('r', 5).style('fill', c[0]).style('stroke', 'var(--surface)').attr('stroke-width', 2);
+      svg.append('rect').attr('x', 0).attr('y', cy - rowH / 2).attr('width', w).attr('height', rowH).attr('fill', 'transparent')
+        .on('pointerenter pointermove', (ev) => tt.show(ev, r.tip)).on('pointerleave', () => tt.hide());
+    });
+  }
+  // Horizontal bars with the value printed at the end. rows: [{label, value, tip}]
+  function hbars(el, {rows, label, fmtV, rowH = 30}) {
+    const height = rows.length * rowH + 6;
+    const {svg, w} = svgIn(el, height, label);
+    const c = colors();
+    const m = {l: textWidth(svg, rows.map((r) => r.label)) + 12, r: textWidth(svg, rows.map((r) => fmtV(r.value))) + 12};
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.value) || 1]).range([m.l, w - m.r]);
+    const tt = tip(el);
+    rows.forEach((r, i) => {
+      const cy = i * rowH + rowH / 2, bh = Math.min(16, rowH - 10);
+      const len = Math.max(0, x(r.value) - m.l), rad = Math.min(4, bh / 2, len);
+      const x0 = m.l, y0 = cy - bh / 2, x1 = m.l + len;
+      const p = d3.path();
+      p.moveTo(x0, y0); p.lineTo(x1 - rad, y0); p.quadraticCurveTo(x1, y0, x1, y0 + rad); p.lineTo(x1, y0 + bh - rad);
+      p.quadraticCurveTo(x1, y0 + bh, x1 - rad, y0 + bh); p.lineTo(x0, y0 + bh); p.closePath();
+      svg.append('text').attr('class', 'cr-lab').attr('x', m.l - 10).attr('y', cy).attr('dy', '0.35em').attr('text-anchor', 'end').text(r.label);
+      svg.append('path').attr('d', p.toString()).style('fill', c[0])
+        .on('pointerenter pointermove', (ev) => tt.show(ev, r.tip || [[r.label, null], [fmtV(r.value), 'cr-muted']])).on('pointerleave', () => tt.hide());
+      svg.append('text').attr('class', 'cr-lab-muted').attr('x', x1 + 6).attr('y', cy).attr('dy', '0.35em').text(fmtV(r.value));
+    });
+  }
+  // 100% stacked horizontal bars. rows: [{label, total, parts: [{label, value, color, ink}]}]
+  function stacked(el, {rows, label, rowH = 34, unit}) {
+    const height = rows.length * rowH + 22;
+    const {svg, w} = svgIn(el, height, label);
+    const m = {l: textWidth(svg, rows.map((r) => r.label)) + 12, r: 6};
+    const x = d3.scaleLinear().domain([0, 100]).range([m.l, w - m.r]);
+    svg.append('g').attr('class', 'cr-axis').attr('transform', `translate(0,${height - 20})`)
+      .call(d3.axisBottom(x).ticks(4).tickSize(0).tickPadding(6).tickFormat((v) => v + '%')).call((g) => g.select('.domain').remove());
+    const tt = tip(el);
+    rows.forEach((r, i) => {
+      const cy = i * rowH + rowH / 2, bh = Math.min(22, rowH - 10);
+      svg.append('text').attr('class', 'cr-lab').attr('x', m.l - 10).attr('y', cy).attr('dy', '0.35em').attr('text-anchor', 'end').text(r.label);
+      let acc = 0;
+      r.parts.forEach((p) => {
+        const share = r.total ? 100 * p.value / r.total : 0;
+        const xa = x(acc), wd = Math.max(0, x(acc + share) - xa - 2);
+        svg.append('rect').attr('x', xa).attr('y', cy - bh / 2).attr('width', wd).attr('height', bh).attr('rx', 3).style('fill', p.color)
+          .on('pointerenter pointermove', (ev) => tt.show(ev, [[`${r.label}, ${p.label.toLowerCase()}`, null],
+            [unit === 'pct' ? F.pct1(share) : `${F.pct0(share)} (${F.int(p.value)} games)`, 'cr-muted']]))
+          .on('pointerleave', () => tt.hide());
+        if (wd > 34) svg.append('text').attr('class', 'cr-lab-on').attr('x', xa + wd / 2).attr('y', cy).attr('dy', '0.35em')
+          .attr('text-anchor', 'middle').style('fill', p.ink || '#fff').text(F.pct0(share));
+        acc += share;
+      });
+    });
+  }
+  // A chess board from a FEN, seen from the player's side, with an optional arrow for a move.
+  const GLYPH = {k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟'};
+  function board(container, fen, uci, flip, label) {
+    const S = 40, N = 8 * S;
+    const svg = d3.select(container).append('svg').attr('class', 'cr-board').attr('viewBox', `0 0 ${N} ${N}`).attr('role', 'img').attr('aria-label', label);
+    const sq = (f, r) => [(flip ? 7 - f : f) * S, (flip ? r : 7 - r) * S];
+    for (let f = 0; f < 8; f++) for (let r = 0; r < 8; r++) {
+      const [x, y] = sq(f, r);
+      svg.append('rect').attr('x', x).attr('y', y).attr('width', S).attr('height', S).attr('fill', (f + r) % 2 ? '#ece3d3' : '#b29a7c');
+    }
+    let from = null, to = null;
+    if (uci && uci.length >= 4) {
+      from = [uci.charCodeAt(0) - 97, +uci[1] - 1];
+      to = [uci.charCodeAt(2) - 97, +uci[3] - 1];
+      [from, to].forEach(([f, r]) => { const [x, y] = sq(f, r); svg.append('rect').attr('x', x).attr('y', y).attr('width', S).attr('height', S).attr('fill', 'rgba(240, 200, 40, 0.45)'); });
+    }
+    for (let i = 0; i < 8; i++) {
+      const [fx, fy] = sq(i, flip ? 7 : 0);
+      svg.append('text').attr('x', fx + S - 3).attr('y', fy + S - 3).attr('text-anchor', 'end').attr('font-size', 8).attr('fill', '#5a4a36').attr('font-family', 'sans-serif').text(String.fromCharCode(97 + i));
+      const [rx, ry] = sq(flip ? 7 : 0, i);
+      svg.append('text').attr('x', rx + 3).attr('y', ry + 9).attr('font-size', 8).attr('fill', '#5a4a36').attr('font-family', 'sans-serif').text(String(i + 1));
+    }
+    fen.split(' ')[0].split('/').forEach((row, ri) => {
+      let f = 0;
+      for (const ch of row) {
+        if (/\d/.test(ch)) { f += +ch; continue; }
+        const [x, y] = sq(f, 7 - ri);
+        const white = ch === ch.toUpperCase();
+        svg.append('text').attr('x', x + S / 2).attr('y', y + S / 2).attr('dy', '0.36em').attr('text-anchor', 'middle')
+          .attr('font-size', S * 0.98).attr('font-family', '"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols2","DejaVu Sans",serif')
+          .attr('fill', white ? '#fbfaf7' : '#1d1a16').attr('stroke', white ? '#1d1a16' : 'none').attr('stroke-width', white ? 1.1 : 0)
+          .attr('paint-order', 'stroke').text(GLYPH[ch.toLowerCase()] + '︎');
+        f++;
+      }
+    });
+    if (from && to) {
+      const [x1, y1] = sq(...from), [x2, y2] = sq(...to);
+      const ax = x1 + S / 2, ay = y1 + S / 2, bx = x2 + S / 2, by = y2 + S / 2;
+      const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len;
+      const ex = bx - ux * 12, ey = by - uy * 12, px = -uy, py = ux;
+      svg.append('line').attr('x1', ax).attr('y1', ay).attr('x2', ex).attr('y2', ey).attr('stroke', 'rgba(30, 110, 200, 0.8)').attr('stroke-width', 7).attr('stroke-linecap', 'round');
+      svg.append('path').attr('d', `M${bx},${by} L${ex + px * 11},${ey + py * 11} L${ex - px * 11},${ey - py * 11} Z`).attr('fill', 'rgba(30, 110, 200, 0.8)');
+    }
+  }
+  const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u) ? u : null);
+  const tcName = (t) => ({'60': '1+0', '60+1': '1+1', '120+1': '2+1', '30': '30 seconds', '120': '2+0'}[t] || t);
+  return {F, fmt, MUTED, findRow, rowsOr, tip, groupedBars, lines, dotCI, hbars, stacked, board, safeUrl, tcName, colors};
+})();
+
+// Any single number in the text: data-source, data-field, data-where and data-fmt say which cell and how.
+dash.draw('num', (el) => {
+  const d = dash.data(el.dataset.source);
+  const row = d.status === 'ok' ? CR.findRow(d.data, el.dataset.where) : null;
+  const v = row ? row[el.dataset.field] : null;
+  el.textContent = v == null || v === '' ? '—' : CR.fmt(el.dataset.fmt)(v);
+});
+
+dash.draw('rating', (el) => {
+  const rows = CR.rowsOr(el, 'rating'); if (!rows) return;
+  CR.lines(el, {rows, x: 'month', xType: 'month', series: [{key: 'rating', label: 'Rating'}], label: 'Bullet rating at the end of each month',
+    fmtY: CR.F.int, fmtX: (v, long) => d3.utcFormat(long ? '%B %Y' : '%Y')(v), height: 230});
+});
+
+dash.draw('phase', (el) => {
+  const rows = CR.rowsOr(el, 'phase'); if (!rows) return;
+  CR.groupedBars(el, {rows, cat: 'phase', cats: ['opening', 'middlegame', 'endgame'],
+    series: [{key: 'you', label: 'You'}, {key: 'opponents', label: 'Opponents'}], value: 'blunders',
+    label: 'Blunders per 100 moves by phase, for you and your opponents', fmtV: CR.F.f1,
+    tipExtra: (r) => ` per 100 moves (${CR.F.int(r.moves)} moves)`});
+});
+
+dash.draw('clockBl', (el) => {
+  const rows = CR.rowsOr(el, 'clock'); if (!rows) return;
+  CR.groupedBars(el, {rows, cat: 'bucket', cats: ['over 30s', '15-30s', '7-15s', '3-7s', 'under 3s'],
+    series: [{key: 'you', label: 'You'}, {key: 'opponents', label: 'Opponents'}], value: 'blunders',
+    label: 'Blunders per 100 moves by time left, for you and your opponents', fmtV: CR.F.f1,
+    tipExtra: (r) => ` per 100 moves (${CR.F.int(r.moves)} moves)`});
+});
+
+dash.draw('clockMove', (el) => {
+  const rows = CR.rowsOr(el, 'clock_by_move'); if (!rows) return;
+  CR.lines(el, {rows, x: 'move', series: [{key: 'you', label: 'You'}, {key: 'opponents', label: 'Opponents'}],
+    label: 'Average seconds left after each move number in 1+0 games, for you and your opponents',
+    fmtY: (v) => CR.F.int(v) + 's', fmtX: (v) => 'move ' + Math.round(v), yDomain: [0, 60], endLabels: true});
+});
+
+dash.draw('flags', (el) => {
+  const rows = CR.rowsOr(el, 'flags'); if (!rows) return;
+  const c = CR.colors();
+  const parts = [['you were winning', 'You were winning', c[0], '#fff'], ['about even', 'About even', CR.MUTED, 'var(--ink)'], ['you were losing', 'You were losing', c[1], '#fff']];
+  CR.stacked(el, {label: 'Who was winning when the flag fell, for your losses and wins on time',
+    rows: ['you ran out', 'opponent ran out'].map((who) => {
+      const sub = rows.filter((r) => r.flagged === who);
+      return {label: who === 'you ran out' ? 'You ran out' : 'Opponent ran out', total: d3.sum(sub, (r) => r.games),
+        parts: parts.map(([k, l, col, ink]) => ({label: l, color: col, ink, value: (sub.find((r) => r.position === k) || {}).games || 0}))};
+    })});
+});
+
+dash.draw('kinds', (el) => {
+  const rows = CR.rowsOr(el, 'blunder_kinds'); if (!rows) return;
+  const name = {'hung material': 'Hung material', 'allowed mate': 'Allowed mate', 'missed threat / positional': 'Other'};
+  CR.hbars(el, {label: 'Share of your blunders by kind', fmtV: CR.F.pct0,
+    rows: rows.map((r) => ({label: name[r.kind] || r.kind, value: r.share,
+      tip: [[name[r.kind] || r.kind, null], [`${CR.F.pct0(r.share)} of your blunders (${CR.F.int(r.blunders)})`, 'cr-muted']]}))});
+});
+
+dash.draw('length', (el) => {
+  const rows = CR.rowsOr(el, 'length'); if (!rows) return;
+  const c = CR.colors();
+  CR.stacked(el, {label: 'Win, draw and loss shares by game length', unit: 'pct',
+    rows: ['1-20', '21-30', '31-40', '41-50', '51-60', '61+'].map((k) => rows.find((r) => r.length === k)).filter(Boolean).map((r) => ({
+      label: r.length + ' moves', total: 100,
+      parts: [{label: 'Win', value: r.win, color: c[0]}, {label: 'Draw', value: r.draw, color: CR.MUTED, ink: 'var(--ink)'}, {label: 'Loss', value: r.loss, color: c[1]}]}))});
+});
+
+function openingRows(rows, side) {
+  return rows.filter((r) => r.side === side).sort((a, b) => b.over_per100 - a.over_per100).map((r) => ({
+    label: r.opening, value: r.over_per100, ci: r.ci95, n: r.games,
+    tip: [[r.opening, null], [`${CR.F.signed1(r.over_per100)} per 100 games against the rating prediction (±${CR.F.f1(r.ci95)})`, 'cr-muted'],
+      [`Won ${CR.F.pct0(r.win_pct)} and lost ${CR.F.pct0(r.loss_pct)} of ${CR.F.int(r.games)} games`, 'cr-muted'],
+      ...(r.wp10 != null ? [[`Your winning chances after move 10 average ${CR.F.pct0(r.wp10)}`, 'cr-muted']] : [])]}));
+}
+['white', 'black'].forEach((side) => dash.draw(side === 'white' ? 'openWhite' : 'openBlack', (el) => {
+  const rows = CR.rowsOr(el, 'openings'); if (!rows) return;
+  CR.dotCI(el, {rows: openingRows(rows, side), label: `Score against the rating prediction by opening, as ${side === 'white' ? 'White' : 'Black'}`,
+    fmtV: CR.F.signed1, sub: (r) => CR.F.int(r.n) + ' games'});
+}));
+
+dash.draw('firstMoves', (tb) => {
+  const d = dash.data('first_moves');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.forEach((r) => {
+    const tr = document.createElement('tr');
+    [[r.setup, ''], [CR.F.int(r.games), 'cr-num'], [CR.F.pct0(r.win_pct), 'cr-num'], [CR.F.pct0(r.loss_pct), 'cr-num'],
+      [CR.F.signed1(r.over_per100), 'cr-num'], [CR.F.f1(r.ci95), 'cr-num']].forEach(([t, cls], i) => {
+      const td = document.createElement('td'); td.textContent = t; if (cls) td.className = cls;
+      if (i === 4 && Math.abs(r.over_per100) > r.ci95) td.classList.add(r.over_per100 > 0 ? 'cr-good' : 'cr-bad');
+      tr.append(td);
+    });
+    tb.append(tr);
+  });
+});
+
+dash.draw('sessions', (el) => {
+  const rows = CR.rowsOr(el, 'sessions'); if (!rows) return;
+  CR.dotCI(el, {label: 'Score against the rating prediction by game number in a session', fmtV: CR.F.signed1, sub: (r) => CR.F.int(r.n) + ' games',
+    rows: rows.slice().sort((a, b) => a.order - b.order).map((r) => ({label: r.game_in_session + ' game', value: r.over_per100, ci: r.ci95, n: r.games,
+      tip: [[`${r.game_in_session} game of a session`, null], [`${CR.F.signed1(r.over_per100)} per 100 games (±${CR.F.f1(r.ci95)})`, 'cr-muted'], [`${CR.F.int(r.games)} games`, 'cr-muted']]}))});
+});
+
+dash.draw('tilt', (el) => {
+  const rows = CR.rowsOr(el, 'tilt'); if (!rows) return;
+  CR.dotCI(el, {label: 'Score against the rating prediction after a win, loss or draw', fmtV: CR.F.signed1, sub: (r) => CR.F.int(r.n) + ' games',
+    rows: ['after a win', 'after a loss', 'after a draw'].map((k) => rows.find((r) => r.after === k)).filter(Boolean).map((r) => ({
+      label: r.after.replace(/^a/, 'A'), value: r.over_per100, ci: r.ci95, n: r.games,
+      tip: [[r.after.replace(/^a/, 'A'), null], [`${CR.F.signed1(r.over_per100)} per 100 games (±${CR.F.f1(r.ci95)})`, 'cr-muted'], [`${CR.F.int(r.games)} games`, 'cr-muted']]}))});
+});
+
+dash.draw('matePatterns', (el) => {
+  const rows = CR.rowsOr(el, 'mate_patterns'); if (!rows) return;
+  CR.hbars(el, {label: 'Checkmates you delivered by pattern', fmtV: CR.F.int,
+    rows: rows.map((r) => ({label: r.pattern.charAt(0).toUpperCase() + r.pattern.slice(1), value: r.mates}))});
+});
+
+dash.draw('mateRows', (tb) => {
+  const d = dash.data('long_mates');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.filter((r) => r.forced_len >= 3).forEach((r) => {
+    const tr = document.createElement('tr');
+    const td = (cls) => { const x = document.createElement('td'); if (cls) x.className = cls; tr.append(x); return x; };
+    const a = td('cr-date'), u = CR.safeUrl(r.url);
+    if (u) { const l = document.createElement('a'); l.href = u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = CR.F.date(r.date); a.append(l); } else a.textContent = CR.F.date(r.date);
+    td('cr-num').textContent = String(r.forced_len);
+    td('cr-line').textContent = `${r.move_no}${r.color === 'white' ? '.' : '...'} ${r.line}`;
+    td().textContent = `${r.opp_name} (${r.opp_rating})`;
+    tb.append(tr);
+  });
+});
+
+function moveCards(el, id, puzzle) {
+  const rows = CR.rowsOr(el, id); if (!rows) return;
+  el.replaceChildren();
+  rows.slice().sort((a, b) => a.rank - b.rank).forEach((r) => {
+    const card = document.createElement('article');
+    card.className = 'cr-card cr-move';
+    CR.board(card, r.fen, puzzle ? null : r.played, r.color === 'black', puzzle ? `Puzzle position, ${r.color} to move` : `Position before ${r.label}`);
+    const h = document.createElement('h3'); h.textContent = r.title; card.append(h);
+    const s = document.createElement('div'); s.className = 'cr-san';
+    s.textContent = puzzle ? `${r.color === 'white' ? 'White' : 'Black'} to move` : r.label;
+    card.append(s);
+    const meta = document.createElement('div'); meta.className = 'cr-meta';
+    meta.textContent = `Against ${r.opp_name} (${r.opp_rating}) on ${CR.F.date(r.date)}, ${CR.tcName(r.time_control)}, with ${CR.F.f1(r.clock)} seconds left`;
+    card.append(meta);
+    if (puzzle) {
+      const det = document.createElement('details'); det.className = 'cr-answer';
+      const sm = document.createElement('summary'); sm.textContent = 'Show the answer'; det.append(sm);
+      const p = document.createElement('p'); p.textContent = r.note; det.append(p);
+      card.append(det);
+    } else {
+      const p = document.createElement('p'); p.className = 'cr-note'; p.textContent = r.note; card.append(p);
+    }
+    const u = CR.safeUrl(r.url);
+    if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.className = 'cr-meta'; a.textContent = 'Open the game on chess.com'; card.append(a); }
+    el.append(card);
+  });
+}
+dash.draw('topMoves', (el) => moveCards(el, 'top_moves', false));
+dash.draw('puzzles', (el) => moveCards(el, 'puzzles', true));
