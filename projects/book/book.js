@@ -585,13 +585,21 @@
       return [order[0], 0];
     }
 
+    // how tall the player is, for what stacks above it (the note box, the toast)
+    function fitPlayer() {
+      document.documentElement.style.setProperty('--player-h', player.offsetHeight + 'px');
+    }
+    // (re-measured whenever it changes size: its text fills in after it opens, and phones rotate)
+    if (window.ResizeObserver) new ResizeObserver(() => { if (!player.hidden) fitPlayer(); }).observe(player);
+    else addEventListener('resize', () => { if (!player.hidden) fitPlayer(); });
+
     function open() {
       const start = startPoint();
       if (!start) { toast('This chapter isn’t read aloud yet', true); return; }
       showToc(false);
       document.body.classList.add('listening');
       player.hidden = false;
-      document.documentElement.style.setProperty('--player-h', player.offsetHeight + 'px');
+      fitPlayer();
       userScrollAt = 0;
       load(start[0], start[1], true);
     }
