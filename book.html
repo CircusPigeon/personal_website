@@ -26,8 +26,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-    <link rel="stylesheet" href="/projects/book/book.css?v=0b7cb0cd">
-    <script defer src="/projects/book/book.js?v=a076de98"></script>
+    <link rel="stylesheet" href="/projects/book/book.css?v=0f7f32c4">
+    <script defer src="/projects/book/book.js?v=0babc347"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
@@ -35,6 +35,10 @@
     <header class="bar">
         <a class="back" href="/">&larr; back to site</a>
         <span class="grow"></span>
+        <button class="pill listen-btn" id="listen-btn" type="button" aria-label="Listen" hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.6 13.2V10a6.4 6.4 0 0 1 12.8 0v3.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="2.6" y="11.2" width="4" height="6" rx="1.4" fill="currentColor"/><rect x="13.4" y="11.2" width="4" height="6" rx="1.4" fill="currentColor"/></svg>
+            <span>Listen</span>
+        </button>
         <button class="pill" id="toc-btn" type="button" aria-expanded="false" aria-controls="toc">
             <span>Contents</span>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -54,7 +58,7 @@
 <h1 class="sr-only">Someone in the Sandbox</h1>
 <img class="cover" src="/projects/book/cover.jpg?v=67ff307d" width="900" height="1349" alt="Cover of Someone in the Sandbox by Ethan Mader">
 <p class="edition">Chapters 1–42 · updated November 27, 2026</p>
-<div class="start"><a class="pill primary" href="#ch1">Start reading</a></div>
+<div class="start"><a class="pill primary" href="#ch1">Start reading</a><button class="pill listen" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.6 13.2V10a6.4 6.4 0 0 1 12.8 0v3.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="2.6" y="11.2" width="4" height="6" rx="1.4" fill="currentColor"/><rect x="13.4" y="11.2" width="4" height="6" rx="1.4" fill="currentColor"/></svg> Listen</button></div>
 </section>
 <section class="chapter" id="ch1" data-title="Chapter One">
 <h2>CHAPTER ONE</h2>
@@ -3527,6 +3531,7 @@
 <p>Then I put out the lamp.</p>
 </section>
 <p class="the-end"><span class="rule"></span>Chapters 1–42 · updated November 27, 2026</p>
+<script type="application/json" id="book-audio">{"base":"https://site-visits.ethan-mader.workers.dev/audio/","chapters":[{"n":1,"title":"Chapter One","voice":"Michael","file":"ch01-0ab8fe3362.mp3","dur":702.5,"paras":[2.3,26.35,36.41,40.02,44.84,53.62,70.3,71.96,82.77,89.74,96.13,101.74,125.29,133.81,136.18,137.56,138.92,142.92,147.7,168.51,169.7,182.13,184.92,186.13,187.49,197.32,198.96,200.15,201.85,205.0,210.57,218.43,229.24,231.46,232.82,236.44,238.05,239.99,241.11,246.87,250.23,253.28,255.64,258.47,265.25,269.43,273.37,275.39,277.71,279.43,280.58,286.74,289.89,291.49,294.64,296.94,298.38,301.69,304.37,306.01,307.71,316.32,317.83,319.32,326.67,345.25,350.26,353.86,355.96,357.41,358.98,364.18,367.95,379.79,386.29,388.31,389.5,396.11,400.47,402.15,412.45,414.94,418.57,427.24,442.32,443.81,445.51,446.91,457.83,459.81,460.89,462.1,464.51,470.86,480.54,483.16,491.28,496.25,498.69,500.74,502.44,506.93,511.64,513.3,515.15,516.36,523.35,524.84,527.08,533.22,536.3,543.53,552.72,554.76,556.06,557.33,559.46,561.57,575.54,580.59,582.12,584.91,600.54,602.13,607.61,609.31,610.78,618.54,630.16,635.74,641.15,646.25,652.3,666.48,676.23,677.91,685.52,688.69,692.57,694.44,698.15]},{"n":2,"title":"Chapter Two","voice":"Michael","file":"ch02-7aad249f7f.mp3","dur":616.9,"paras":[2.28,7.14,8.99,10.8,12.71,14.71,16.97,18.31,41.94,48.04,55.39,68.95,102.76,119.86,163.52,199.71,222.04,237.39,254.24,259.06,260.93,262.12,264.5,288.03,290.16,291.24,295.35,297.05,310.08,328.4,337.31,341.94,352.92,354.71,356.04,375.6,382.3,385.0,388.86,391.79,396.93,408.55,410.68,417.18,420.72,434.41,436.24,438.04,440.07,446.91,449.36,459.38,475.74,478.67,484.86,500.72,504.15,507.41,525.58,527.41,533.25,547.94,561.7,582.86,593.13,595.26,601.4,602.95,607.13]},{"n":3,"title":"Chapter Three","voice":"Michael","file":"ch03-af2af1171c.mp3","dur":559.0,"paras":[2.3,18.19,29.56,49.82,53.67,55.35,57.67,62.57,103.5,115.21,130.07,135.17,136.91,147.12,148.38,149.69,150.8,153.67,190.97,193.12,194.61,196.53,197.89,198.9,201.12,215.0,217.85,241.06,242.87,243.99,254.91,256.42,265.84,267.61,269.67,281.85,313.92,330.83,333.13,352.39,354.56,356.18,360.14,361.76,369.39,384.21,388.02,389.96,392.81,396.73,405.24,414.19,431.28,433.4,435.38,445.28,476.41,480.33,485.23,487.02,488.1,490.17,494.39,525.01,540.41]},{"n":4,"title":"Chapter Four","voice":"Michael","file":"ch04-17ba9294eb.mp3","dur":443.7,"paras":[2.32,5.45,16.5,20.51,23.08,25.98,32.33,42.93,56.17,65.15,66.89,69.1,72.19,79.2,81.1,83.57,91.82,95.25,96.65,107.52,109.46,111.27,116.51,121.45,130.49,146.77,154.97,161.5,163.37,164.45,166.81,168.41,172.52,175.59,181.58,184.9,188.07,192.59,200.33,202.07,210.26,213.16,215.41,216.6,219.05,225.29,227.66,228.74,230.57,231.87,234.06,242.22,244.71,245.8,250.23,251.84,253.27,254.56,256.67,259.72,266.84,268.77,275.7,281.73,284.01,286.71,297.99,303.56,306.79,308.54,311.52,313.92,315.43,318.41,323.25,325.1,326.19,327.84,333.32,342.0,343.59,344.95,351.03,353.97,366.06,369.02,375.5,378.01,381.5,382.78,385.59,387.05,394.11,397.45,406.37,409.28,410.88,422.63,429.25,441.81]},{"n":5,"title":"Chapter Five","voice":"Michael","file":"ch05-30ea159bde.mp3","dur":565.9,"paras":[2.35,25.91,27.27,29.7,31.61,63.58,66.5,70.65,72.85,76.13,88.66,96.49,102.03,104.67,106.84,146.83,162.91,165.57,168.94,180.9,203.25,206.25,210.6,212.0,214.88,220.4,225.75,227.21,228.49,231.62,232.83,242.27,245.23,246.87,263.06,272.25,290.46,304.19,307.11,308.81,311.18,312.39,316.58,319.59,323.61,326.81,338.0,340.9,342.47,344.43,359.12,361.23,372.87,379.1,386.09,416.92,437.25,474.76,480.35,482.45,524.11,525.45,536.11,537.87,541.32,560.41,562.2]},{"n":6,"title":"Chapter Six","voice":"Michael","file":"ch06-616de1f720.mp3","dur":452.4,"paras":[2.32,7.4,22.73,34.2,35.99,47.65,49.33,56.07,58.96,61.6,74.16,85.04,87.02,93.69,104.33,108.33,114.45,116.03,137.42,138.93,161.51,194.18,201.41,211.97,223.44,225.82,235.84,239.53,247.8,249.8,251.61,277.35,286.14,307.49,331.72,352.42,359.18,360.78,362.84,374.78,392.78,405.94,416.71,430.12]},{"n":7,"title":"Chapter Seven","voice":"Michael","file":"ch07-e280e8185b.mp3","dur":731.8,"paras":[2.39,13.84,23.24,24.69,28.61,30.93,33.14,35.76,52.59,71.35,75.44,77.38,91.31,109.56,119.92,135.43,146.05,149.35,151.8,154.33,157.52,158.59,164.47,179.78,183.38,187.41,202.53,208.56,215.27,218.23,220.3,223.28,247.46,250.34,264.24,272.39,274.45,277.3,280.37,305.73,312.81,314.68,315.97,317.76,319.16,331.57,333.51,339.44,341.35,342.9,344.86,358.21,360.32,371.36,375.28,397.14,418.6,420.77,422.96,425.54,430.1,446.82,463.52,477.42,501.41,512.56,521.22,523.58,526.16,527.82,529.01,544.96,546.89,548.23,562.99,564.65,569.93,585.14,586.78,588.14,591.18,593.4,603.27,609.58,611.47,613.09,636.38,651.77,654.39,669.11,679.98,685.48,689.55,693.32,710.43,713.3,714.92,723.96]}]}</script>
 <!-- book:end -->
     </main>
 
@@ -3538,7 +3543,8 @@
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.6 3.4l3 3L7 16H4v-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
         <span>Note</span>
     </button>
-    <form class="sheet" id="note-sheet" data-endpoint="https://site-visits.ethan-mader.workers.dev/note" hidden>
+    <form class="sheet" id="note-sheet" data-endpoint="https://site-visits.ethan-mader.workers.dev/note"
+          data-transcribe="https://site-visits.ethan-mader.workers.dev/transcribe" hidden>
         <div class="sheet-head">
             <div class="sheet-where"><b></b><small></small></div>
             <button class="icon-x sheet-close" type="button" aria-label="Close">
@@ -3554,9 +3560,45 @@
         <label class="sr-only" for="note-text">Your note</label>
         <textarea id="note-text" maxlength="4000" placeholder="Your note"></textarea>
         <div class="sheet-foot">
+            <!-- speak the note instead (book.js); hidden where the browser can't record -->
+            <button class="mic" type="button" aria-label="Speak your note" hidden>
+                <svg class="i-mic" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.4" width="6" height="10.2" rx="3" fill="currentColor"/><path d="M4.4 9.6a5.6 5.6 0 0 0 11.2 0M10 15.3v2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <svg class="i-stop" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.6" y="5.6" width="8.8" height="8.8" rx="2" fill="currentColor"/></svg>
+                <span class="mic-time"></span>
+            </button>
             <span class="sheet-status" role="status"></span>
             <button class="send" type="submit">Send</button>
         </div>
     </form>
+
+    <!-- The audiobook player (book.js). It stays hidden unless publish.py put
+         the audio's chapter list in the page (#book-audio). -->
+    <div class="player" id="player" role="region" aria-label="Audiobook" hidden>
+        <input class="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Place in the chapter">
+        <div class="player-top">
+            <div class="player-where"><b></b><small></small></div>
+            <button class="pill rate" type="button" aria-label="Reading speed">1&times;</button>
+            <button class="icon-x player-close" type="button" aria-label="Stop listening">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+        <div class="player-controls">
+            <button class="pill player-note" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.6 3.4l3 3L7 16H4v-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                Note
+            </button>
+            <button class="ctl" type="button" data-skip="-15" aria-label="Back 15 seconds">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 9.6A7.6 7.6 0 1 1 4.5 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4.4 4.8v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="12.4" y="16" text-anchor="middle" font-family="system-ui, sans-serif" font-size="7.2" font-weight="700" fill="currentColor">15</text></svg>
+            </button>
+            <button class="ctl play" type="button" aria-label="Play">
+                <svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.2v11.6c0 .6.6.9 1.1.6l9-5.8a.7.7 0 0 0 0-1.2l-9-5.8c-.5-.3-1.1 0-1.1.6z" fill="currentColor"/></svg>
+                <svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="4" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="11.4" y="4" width="3.6" height="12" rx="1" fill="currentColor"/></svg>
+            </button>
+            <button class="ctl" type="button" data-skip="15" aria-label="Forward 15 seconds">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.8 9.6A7.6 7.6 0 1 0 19.5 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M19.6 4.8v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><text x="11.6" y="16" text-anchor="middle" font-family="system-ui, sans-serif" font-size="7.2" font-weight="700" fill="currentColor">15</text></svg>
+            </button>
+        </div>
+    </div>
+    <button class="pill follow-chip" id="follow-chip" type="button" hidden>Back to the voice</button>
 </body>
 </html>

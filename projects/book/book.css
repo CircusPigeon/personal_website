@@ -13,6 +13,7 @@
     --accent: #e2a867;
     --accent-ink: #1b140c;
     --mark: rgba(226, 168, 103, 0.32);
+    --speak: rgba(226, 168, 103, 0.1);
     --shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
     --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
     --sans: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -32,6 +33,7 @@
         --accent: #985a1d;
         --accent-ink: #fffaf2;
         --mark: rgba(214, 150, 70, 0.3);
+        --speak: rgba(214, 150, 70, 0.13);
         --shadow: 0 12px 36px rgba(70, 45, 10, 0.18);
         color-scheme: light;
     }
@@ -317,6 +319,26 @@ button { font: inherit; color: inherit; }
 }
 .send:disabled { opacity: 0.5; cursor: default; }
 
+/* speaking a note: tap to record, tap again to stop; the words land in the box */
+.mic {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; min-width: 36px; padding: 0 9px;
+    border: 1px solid var(--rule); border-radius: 999px;
+    background: transparent; color: var(--text);
+    font: 600 0.86rem var(--sans); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.mic[hidden] { display: none; }
+.mic svg { width: 18px; height: 18px; flex: none; }
+.mic .i-stop, .mic.recording .i-mic { display: none; }
+.mic.recording .i-stop { display: block; }
+.mic-time:empty { display: none; }
+.mic.recording {
+    border-color: transparent; background: #d9534f; color: #fff;
+    padding-right: 12px;
+}
+.mic.recording .i-stop { animation: breathe 1.2s ease-in-out infinite; }
+.mic.busy { opacity: 0.55; cursor: default; }
+
 /* the "Note saved" popup, bottom centre, clear of the note button */
 .toast {
     position: fixed; z-index: 45; left: 50%;
@@ -333,6 +355,100 @@ button { font: inherit; color: inherit; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast[hidden] { display: none; }
 .toast svg { width: 15px; height: 15px; color: var(--accent); }
+
+/* ---- listening ---- */
+
+.listen-btn svg { width: 17px; height: 17px; }
+.listen-btn[hidden], .start .listen[hidden] { display: none; }
+.start .listen svg { width: 18px; height: 18px; }
+
+/* the paragraph being read aloud */
+.chapter p { transition: background-color 0.4s, box-shadow 0.4s; }
+.chapter p.speaking {
+    background: var(--speak);
+    box-shadow: 0 0 0 0.35em var(--speak);
+    border-radius: 2px;
+}
+
+/* the player has its own Note button */
+.listening .note-btn { display: none; }
+.listening .toast { bottom: calc(var(--player-h, 140px) + 26px); }
+/* the note box sits above the player instead of over it (on a phone it covers it; see below) */
+.listening .sheet { bottom: calc(var(--player-h, 140px) + 26px); }
+
+.player {
+    position: fixed; z-index: 26; left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: min(430px, calc(100vw - 32px));
+    padding: 4px 14px 12px;
+    transform: translateX(-50%);
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 18px;
+    box-shadow: var(--shadow);
+    font-family: var(--sans);
+}
+.player[hidden] { display: none; }
+
+.scrub {
+    -webkit-appearance: none; appearance: none;
+    display: block; width: 100%; height: 22px; margin: 0;
+    background: transparent; cursor: pointer;
+    --p: 0%;
+}
+.scrub:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 4px; }
+.scrub::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 2px;
+    background: linear-gradient(to right, var(--accent) var(--p), var(--rule) var(--p));
+}
+.scrub::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; margin-top: -5px;
+    border: none; border-radius: 50%; background: var(--accent);
+}
+.scrub::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rule); }
+.scrub::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+.scrub::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: var(--accent); }
+
+.player-top { display: flex; align-items: center; gap: 8px; }
+.player-where { flex: 1; min-width: 0; }
+.player-where b {
+    display: block; color: var(--text); font-size: 0.95rem;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.player-where small { display: block; margin-top: 1px; color: var(--faint); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.player .rate { height: 28px; min-width: 50px; padding: 0 10px; justify-content: center; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.player .icon-x { margin: 0 -6px 0 0; }
+
+.player-controls {
+    display: grid; grid-template-columns: 1fr auto auto auto 1fr;
+    align-items: center; gap: 12px; margin-top: 4px;
+}
+.player-note { justify-self: start; height: 32px; padding: 0 12px 0 10px; color: var(--soft); font-size: 0.86rem; }
+.player-note svg { width: 15px; height: 15px; }
+.player-note:hover { color: var(--text); }
+.ctl {
+    display: grid; place-items: center;
+    width: 44px; height: 44px; padding: 0;
+    border: none; border-radius: 50%; background: transparent; color: var(--text);
+    cursor: pointer;
+}
+.ctl:hover { background: var(--raise); }
+.ctl svg { width: 28px; height: 28px; }
+.ctl.play { width: 56px; height: 56px; background: var(--accent); color: var(--accent-ink); }
+.ctl.play:hover { background: var(--accent); filter: brightness(1.06); }
+.ctl.play svg { width: 24px; height: 24px; }
+.player .i-pause { display: none; }
+.player.playing .i-play { display: none; }
+.player.playing .i-pause { display: block; }
+.player.waiting .ctl.play { animation: breathe 1.2s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: 0.6; } }
+
+.follow-chip {
+    position: fixed; z-index: 25; left: 50%;
+    bottom: calc(var(--player-h, 140px) + 26px);
+    transform: translateX(-50%);
+    background: var(--surface); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.follow-chip[hidden] { display: none; }
 
 /* ---- phones ---- */
 
@@ -354,5 +470,15 @@ button { font: inherit; color: inherit; }
         padding: 14px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
         border-radius: 16px 16px 0 0; border-width: 1px 0 0;
     }
+    .listening .sheet { bottom: var(--kb, 0px); }   /* over the paused player */
     .sheet textarea { min-height: 88px; font-size: 16px; } /* 16px stops iOS zooming in */
+    /* the Listen button is just its icon; the bar has no room for the word */
+    .listen-btn { width: 34px; padding: 0; justify-content: center; }
+    .listen-btn span { display: none; }
+    /* the player runs along the bottom edge */
+    .player {
+        left: 0; right: 0; bottom: 0; width: auto; transform: none;
+        padding: 2px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        border-radius: 18px 18px 0 0; border-width: 1px 0 0;
+    }
 }
