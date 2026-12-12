@@ -783,6 +783,13 @@
       }, 0);
     }
 
+    // How long a hint's stage stays up before the next one, or before the
+    // board takes its move: long enough to read the line and find the
+    // squares it is about.
+    function stageMs(text) {
+      return stageLength(text) > 60 ? 3000 : 2400;
+    }
+
     // The interval only writes elapsed every 250ms, so stopping has to take a
     // final reading. Without it the time banked is whatever the last tick
     // happened to say -- up to a quarter second early, and exactly 0:00 for a
@@ -1520,17 +1527,12 @@
     var dragging = false, dragValue = null;
 
     board.addEventListener('pointerdown', function (e) {
-      // A hint holds the board while it is up. Dismissing it is one action and
-      // placing is another, so the loop of hint, place, hint, place cannot be
-      // walked without deciding to walk it each time.
-      // While the argument is still being made the board is held, and a
-      // press jumps to the conclusion rather than throwing it away -- losing
-      // the hint because you reached for the square it was about is not a
-      // reasonable thing to do to someone. Once it has finished, the board is
-      // open and the press falls through to place a piece.
+      // While the argument is still being made the board is held, and a press
+      // does nothing. It used to jump to the conclusion, which made a hint as
+      // quick as two clicks. Once the hint has had its time, the board opens
+      // for the move it asked for.
       if (hinting && !hintWaiting) {
         e.preventDefault();
-        while (hintAt < hintStages.length) playStage();
         return;
       }
       var t = e.target.closest('.kn-cell');
@@ -1605,8 +1607,10 @@
       else if (e.key === 'ArrowRight' && c < n - 1) to = i + 1;
       else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        // The same rule the pointer follows: a waiting hint holds the board.
-        // Arrows still move, so the squares can be read either way.
+        // The same rule the pointer follows: a hint holds the board while it
+        // plays, and a waiting one takes only its own squares. Arrows still
+        // move, so the squares can be read either way.
+        if (hinting && !hintWaiting) return;
         if (hintWaiting && hintWaiting.cells.indexOf(i) < 0) return;
         cycle(i);
         cellEls[i].focus();
@@ -1812,36 +1816,35 @@
     }
 
     function playStage() {
-      // Cancel the pending step on the way in, not on the way out. Pressing the
-      // board fast-forwards the argument by calling this in a loop, and each
-      // call schedules the next one; without this the loop leaves a timer
-      // behind per stage, and they fire afterwards on a walkthrough that has
-      // already ended.
       if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
       var stage = hintStages && hintStages[hintAt++];
       if (!stage) return;
       setStatus(stage.text, !!stage.bad);
       paintStage(stage);
-      // The last stage holds. The hint stays up until it is dismissed, so a
-      // slow reader is never raced by a timer -- but the steps before it were
-      // still going by faster than a line can be read and matched to the
-      // square it is about, which is two jobs rather than one.
-      hintTimer = hintAt < hintStages.length
-        ? setTimeout(playStage, stageLength(stage.text) > 60 ? 3000 : 2400)
-        : null;
-      // On the last stage the board opens again and the hint waits: it is
-      // asking for a move, and it should still be on the screen while that
-      // move is made rather than needing to be remembered.
-      if (!hintTimer) {
-        hintWaiting = hintAsk;
-        container.classList.remove('kn-hinting');
-        // The squares that answer a press, marked so they are the only ones
-        // that look like they do. The rest of what the hint lit is the reason,
-        // not the move.
-        if (hintWaiting) {
-          container.classList.add('kn-asking');
-          hintWaiting.cells.forEach(function (c) { cellEls[c].classList.add('kn-ask'); });
-        }
+      // Every stage is given its time, the last one included, and none of it
+      // can be skipped. A hint that could be pressed through was a way to
+      // solve the daily without thinking at about the speed of clicking, and
+      // a time posted that way stood on the same leaderboard as one worked
+      // out. Now a hint costs what it takes to read.
+      hintTimer = setTimeout(hintAt < hintStages.length ? playStage : waitForMove,
+                             stage.hold || stageMs(stage.text));
+    }
+
+    // Once the last stage has had its time, the board opens again and the hint
+    // waits: it is asking for a move, and it should still be on the screen
+    // while that move is made rather than needing to be remembered. The hint
+    // stays up until it is answered or dismissed, so a slow reader is never
+    // raced by a timer.
+    function waitForMove() {
+      hintTimer = null;
+      hintWaiting = hintAsk;
+      container.classList.remove('kn-hinting');
+      // The squares that answer a press, marked so they are the only ones
+      // that look like they do. The rest of what the hint lit is the reason,
+      // not the move.
+      if (hintWaiting) {
+        container.classList.add('kn-asking');
+        hintWaiting.cells.forEach(function (c) { cellEls[c].classList.add('kn-ask'); });
       }
     }
 
@@ -1947,15 +1950,22 @@
 
       hintStages = hintStagesFor(h, piece, lines);
       // Anyone who has asked not to be shown motion gets the whole argument at
-      // once instead of a sequence they cannot slow down.
+      // once instead of a sequence they cannot slow down. It is held for as
+      // long as the sequence would have taken, so it is no quicker a way
+      // through. The lines are joined as pieces, not as strings: joining
+      // them as strings printed each coloured word with its colour's name
+      // stuck to it ("These squares,why are all...").
       if (stillMotion && hintStages.length > 1) {
         var all = hintStages;
         hintStages = [{
-          text: all.map(function (st) { return st.text; }).join(' '),
+          text: all.reduce(function (acc, st, i) {
+            return acc.concat(i ? [' '] : [], typeof st.text === 'string' ? [st.text] : st.text);
+          }, []),
           bad: all.some(function (st) { return st.bad; }),
           marks: all.reduce(function (acc, st) {
             return acc.concat(st.marks || []);
-          }, [])
+          }, []),
+          hold: all.reduce(function (ms, st) { return ms + stageMs(st.text); }, 0)
         }];
       }
 
