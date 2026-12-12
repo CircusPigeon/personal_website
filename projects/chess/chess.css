@@ -100,6 +100,10 @@ body {
 .cr-move a, .cr-table a { color: inherit; }
 .cr-move a.cr-meta { margin-top: auto; padding-top: 6px; }
 .cr-board { width: 100%; height: auto; display: block; border-radius: 6px; }
+.cr-move .cr-san.cr-line { font-size: 1.05rem; line-height: 1.4; }
+.cr-group { font-size: 1.02rem; font-weight: 600; margin: 4px 0 2px; }
+.cr-group-sub { font-size: var(--small); color: var(--soft); margin: 0 0 12px; line-height: 1.45; }
+.cr-after { margin-top: 12px; }
 .cr-answer summary { cursor: pointer; font-size: var(--small); color: var(--soft); margin-top: 4px; }
 .cr-answer p { margin: 6px 0 0; line-height: 1.55; }
 

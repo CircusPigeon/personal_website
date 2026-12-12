@@ -406,19 +406,25 @@ dash.draw('matePatterns', (el) => {
     rows: rows.map((r) => ({label: r.pattern.charAt(0).toUpperCase() + r.pattern.slice(1), value: r.mates}))});
 });
 
-dash.draw('mateRows', (tb) => {
-  const d = dash.data('long_mates');
-  tb.replaceChildren();
-  if (d.status !== 'ok') return;
-  d.data.filter((r) => r.forced_len >= 3).forEach((r) => {
-    const tr = document.createElement('tr');
-    const td = (cls) => { const x = document.createElement('td'); if (cls) x.className = cls; tr.append(x); return x; };
-    const a = td('cr-date'), u = CR.safeUrl(r.url);
-    if (u) { const l = document.createElement('a'); l.href = u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = CR.F.date(r.date); a.append(l); } else a.textContent = CR.F.date(r.date);
-    td('cr-num').textContent = String(r.forced_len);
-    td('cr-line').textContent = `${r.move_no}${r.color === 'white' ? '.' : '...'} ${r.line}`;
-    td().textContent = `${r.opp_name} (${r.opp_rating})`;
-    tb.append(tr);
+dash.draw('mateCards', (el) => {
+  const rows = CR.rowsOr(el, 'long_mates'); if (!rows) return;
+  el.replaceChildren();
+  rows.forEach((r) => {
+    const card = document.createElement('article');
+    card.className = 'cr-card cr-move';
+    const first = `${r.move_no}${r.color === 'white' ? '.' : '...'} ${r.line.split(' ')[0]}`;
+    CR.board(card, r.start_fen, r.played, r.color === 'black', `Position before ${first}`);
+    const h = document.createElement('h3'); h.textContent = `Mate in ${r.forced_len}`; card.append(h);
+    const s = document.createElement('div'); s.className = 'cr-san cr-line';
+    s.textContent = `${r.move_no}${r.color === 'white' ? '.' : '...'} ${r.line}`;
+    card.append(s);
+    const meta = document.createElement('div'); meta.className = 'cr-meta';
+    const clk = r.clock_at_start == null ? '' : `, with ${CR.F.f1(r.clock_at_start)} seconds left`;
+    meta.textContent = `Against ${r.opp_name} (${r.opp_rating}) on ${CR.F.date(r.date)}, ${CR.tcName(r.time_control)}${clk}`;
+    card.append(meta);
+    const u = CR.safeUrl(r.url);
+    if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.className = 'cr-meta'; a.textContent = 'Open the game on chess.com'; card.append(a); }
+    el.append(card);
   });
 });
 
