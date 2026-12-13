@@ -50,7 +50,6 @@
     toc.hidden = !open;
     tocBtn.setAttribute('aria-expanded', String(open));
     if (open) {
-      bar.classList.remove('away');
       const here = $('.here', toc);
       if (here) here.scrollIntoView({ block: 'nearest' });
     }
@@ -82,7 +81,6 @@
     return ps.length ? { index: ps.length, el: ps[ps.length - 1] } : { index: 0, el: null };
   }
 
-  let lastY = scrollY;
   let shown = null;
   let saveTimer = 0;
   let ticking = false;
@@ -93,11 +91,6 @@
     const max = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
     bar.classList.toggle('lifted', y > 4);
-    if (toc.hidden && sheet.hidden) {
-      if (y > lastY + 6 && y > 200) bar.classList.add('away');
-      else if (y < lastY - 6 || y < 200) bar.classList.remove('away');
-    }
-    lastY = y;
 
     const ch = currentChapter();
     document.body.classList.toggle('at-cover', !ch);
@@ -225,7 +218,6 @@
     sheet.hidden = false;
     fab.hidden = true;
     chip.hidden = true;
-    bar.classList.remove('away');
     ta.focus({ preventScroll: true });
   }
 
