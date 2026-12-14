@@ -254,7 +254,7 @@
   function renderChart(S) {
     var wrap = $('end-chart');
     wrap.innerHTML = '';
-    var W = 320, H = 150, L = 34, R = 12, T = 10, B = 26;
+    var W = 320, H = 150, L = 42, R = 8, T = 10, B = 26;
     var ys = [S];
     game.rounds.forEach(function (r) { ys.push(r.bid, r.ask, r.fair); });
     var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
@@ -270,7 +270,6 @@
       g.appendChild(svg('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, fmt(Math.round(v * 4) / 4)));
     });
     g.appendChild(svg('line', { x1: L, x2: W - R, y1: y(S), y2: y(S), class: 'answer' }));
-    g.appendChild(svg('text', { x: W - R, y: y(S) - 5, 'text-anchor': 'end', class: 'axis' }, 'answer ' + fmt(S)));
     game.rounds.forEach(function (r, i) {
       var top = y(r.ask), bot = y(r.bid);
       g.appendChild(svg('rect', { x: x(i) - 9, y: top, width: 18, height: Math.max(bot - top, 2), rx: 3, class: 'bar' }));
@@ -278,7 +277,7 @@
       g.appendChild(svg('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', class: 'axis' }, 'Round ' + r.round));
     });
     wrap.appendChild(g);
-    wrap.appendChild(el('p', 'chart-note', 'Bars are your market each round, dots the fair value at the time.'));
+    wrap.appendChild(el('p', 'chart-note', 'Bars are your market each round, dots the fair value at the time, and the dashed line the answer (' + fmt(S) + ').'));
   }
 
   /* Best result per mode, kept on this device. A replayed deal doesn't count,
