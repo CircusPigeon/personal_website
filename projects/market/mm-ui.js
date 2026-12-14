@@ -96,7 +96,8 @@
   }
   function setQuote(nb, na) {
     nb = snap(nb); na = snap(na);
-    if (na - nb < mode.tick) return false;
+    if (na - nb < mode.tick) { $('error').textContent = 'Your buy price has to stay below your sell price.'; return false; }
+    $('error').textContent = '';
     bid = nb; ask = na;
     renderQuote();
     return true;
@@ -117,29 +118,29 @@
       var b = el('button', id === game.mode ? 'on' : '', MM.MODES[id].name);
       b.type = 'button';
       b.setAttribute('aria-pressed', id === game.mode ? 'true' : 'false');
-      b.addEventListener('click', function () { if (id !== game.mode || game.rounds.length) start(id); });
+      b.addEventListener('click', function () { if (id !== game.mode || game.rounds.length) { replayed = false; start(id); } });
       nav.appendChild(b);
     });
   }
 
   function renderStatus() {
-    var r = game.done ? 4 : game.round;
-    $('round-label').textContent = game.done ? 'Settled' : 'Round ' + r + ' of 4';
+    var R = MM.CONFIG.rounds, r = game.done ? R : game.round;
+    $('round-label').textContent = game.done ? 'Settled' : 'Round ' + r + ' of ' + R;
     var dots = $('dots');
     dots.innerHTML = '';
-    for (var i = 1; i <= 4; i++) dots.appendChild(el('i', i < r || game.done ? 'done' : i === r ? 'now' : ''));
+    for (var i = 1; i <= R; i++) dots.appendChild(el('i', i < r || game.done ? 'done' : i === r ? 'now' : ''));
     var p = game.position;
     var pos = $('pos');
     pos.textContent = p > 0 ? 'Long ' + p : p < 0 ? 'Short ' + (-p) : 'Flat';
     pos.className = 'pos' + (p > 0 ? ' long' : p < 0 ? ' short' : '');
-    pos.title = 'Your position: you can hold at most 10 either way';
+    pos.title = 'Your position: you can hold at most ' + MM.CONFIG.positionLimit + ' either way';
   }
 
   var SUITS = ['♠', '♥', '♦', '♣'];
   function renderPieces() {
     var wrap = $('pieces');
     wrap.innerHTML = '';
-    wrap.className = 'pieces ' + game.mode;
+    wrap.className = 'pieces ' + mode.look;
     var shown = {}, fresh = {};
     var pub = game.done ? game.pieces.map(function (_, i) { return i; }) : MM.publicIdx(game, game.round);
     pub.forEach(function (i) { shown[i] = true; });
@@ -148,10 +149,10 @@
     game.pieces.forEach(function (v, i) {
       var up = !!shown[i];
       var d = el('div', 'piece' + (up ? ' up' : '') + (fresh[i] ? ' fresh' : ''));
-      if (game.mode === 'dice') {
+      if (mode.look === 'dice') {
         if (up) d.appendChild(pips(v)); else d.appendChild(el('span', 'q', '?'));
         d.setAttribute('aria-label', up ? 'die showing ' + v : 'hidden die');
-      } else if (game.mode === 'cards') {
+      } else if (mode.look === 'cards') {
         var k = suitUse[v] = (suitUse[v] || 0) + 1;
         var suit = SUITS[(v + k) % 4];
         if (up) {
@@ -179,7 +180,7 @@
   function renderQuote() {
     $('bid').value = fmt(bid);
     $('ask').value = fmt(ask);
-    $('go').textContent = game.round === 4 ? 'Open the last round' : 'Open the market';
+    $('go').textContent = game.round === MM.CONFIG.rounds ? 'Open the last round' : 'Open the market';
   }
 
   function renderResult(rec) {
@@ -212,10 +213,7 @@
 
   function renderEnd() {
     var b = MM.breakdown(game), S = MM.trueValue(game), p = MM.pnl(game);
-    var parts = game.pieces.map(mode.label);
-    $('end-value').textContent = game.mode === 'coins'
-      ? 'It was ' + S + ' heads.'
-      : 'It was ' + parts.join(' + ') + ' = ' + S + '.';
+    $('end-value').textContent = mode.describe(game.pieces, S);
     var pnl = $('end-pnl');
     pnl.textContent = Math.abs(p) < 0.004 ? 'You broke even' : (p > 0 ? 'You made ' : 'You lost ') + fmt(Math.abs(p));
     pnl.className = 'end-pnl' + (p > 0.004 ? ' good' : p < -0.004 ? ' bad' : '');
@@ -232,14 +230,37 @@
     line('Traders who knew more', b.informed, 'How the hidden pieces moved after you traded with someone who had private information.');
     line('Luck of the draw', b.luck, 'How the hidden pieces moved after your other trades. Zero on average.');
     $('tip').textContent = MM.tip(game);
+    renderBest(p);
+  }
+
+  /* Best result per mode, kept on this device. A replayed deal doesn't count,
+   * since you already know the answer. */
+  var replayed = false;
+  function renderBest(p) {
+    var out = $('end-best');
+    out.textContent = '';
+    var store;
+    try { store = JSON.parse(localStorage.getItem('mm-best') || '{}') || {}; } catch (e) { return; }
+    var prev = store[game.mode];
+    if (replayed) {
+      if (prev != null) out.textContent = 'Replays don\'t count toward your best (' + money(prev) + ' in ' + mode.name + ').';
+      return;
+    }
+    if (prev == null || p > prev + 0.004) {
+      store[game.mode] = Math.round(p * 100) / 100;
+      try { localStorage.setItem('mm-best', JSON.stringify(store)); } catch (e) { /* full or private */ }
+      out.textContent = prev == null ? 'Your first ' + mode.name + ' game on this device.' : 'A new best in ' + mode.name + '. Your old best was ' + money(prev) + '.';
+    } else {
+      out.textContent = 'Your best in ' + mode.name + ' is ' + money(prev) + '.';
+    }
   }
 
   /* ---------------- wiring ---------------- */
   function init() {
     $('quote').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
     $('next').addEventListener('click', next);
-    $('again').addEventListener('click', function () { start(game.mode); });
-    $('replay').addEventListener('click', function () { start(game.mode, game.seed); });
+    $('again').addEventListener('click', function () { replayed = false; start(game.mode); });
+    $('replay').addEventListener('click', function () { replayed = true; start(game.mode, game.seed); });
     $('both-up').addEventListener('click', function () { shift(1); });
     $('both-down').addEventListener('click', function () { shift(-1); });
     Array.prototype.forEach.call(document.querySelectorAll('.step'), function (b) {

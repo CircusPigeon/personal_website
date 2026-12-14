@@ -120,6 +120,17 @@
     return { lo: sum(knownVals), counts: dp[hidden] };
   }
 
+  // Highest of the dice: the known highest K (0 if none) and `hidden` more
+  // fair dice. Ways for the maximum to be v: 0 if K > v, v^h if K = v, and
+  // v^h - (v-1)^h if K < v.
+  function maxCounts(knownVals, hidden) {
+    var K = knownVals.length ? Math.max.apply(null, knownVals) : 0, counts = [];
+    for (var v = 1; v <= 6; v++) {
+      counts.push(K > v ? 0 : K === v ? Math.pow(v, hidden) : Math.pow(v, hidden) - Math.pow(v - 1, hidden));
+    }
+    return { lo: 1, counts: counts };
+  }
+
   function distMean(d) {
     var num = 0, den = 0;
     for (var i = 0; i < d.counts.length; i++) { num += (d.lo + i) * d.counts[i]; den += d.counts[i]; }
@@ -127,7 +138,8 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Modes. Every mode has four rounds and three reveals.
+   * Modes. Every mode has four rounds and three reveals. The value is the
+   * sum of the pieces unless the mode says otherwise (value).
    *   pieces   how many hidden pieces
    *   reveal   how many pieces turn over after rounds 1, 2, 3
    *   unit     a typical "one point of edge" in this market, which scales
@@ -142,7 +154,25 @@
       deal: function (rng) { return [1 + rng.int(6), 1 + rng.int(6), 1 + rng.int(6)]; },
       counts: diceCounts,
       mean: function (known, hidden) { return sum(known) + 3.5 * hidden; },
-      label: function (v) { return String(v); }
+      label: function (v) { return String(v); },
+      look: 'dice',
+      describe: function (p, S) { return 'It was ' + p.join(' + ') + ' = ' + S + '.'; }
+    },
+    high: {
+      id: 'high', name: 'High die', pieces: 4, reveal: [1, 1, 1],
+      question: 'the highest of four dice', lo: 1, hi: 6, unit: 0.5, tick: 0.25,
+      deal: function (rng) { var d = []; for (var i = 0; i < 4; i++) d.push(1 + rng.int(6)); return d; },
+      counts: maxCounts,
+      value: function (p) { return Math.max.apply(null, p); },
+      // E[max] = sum over v of P(max >= v) = sum of 1 - [K < v] ((v-1)/6)^h
+      mean: function (known, hidden) {
+        var K = known.length ? Math.max.apply(null, known) : 0, e = 0;
+        for (var v = 1; v <= 6; v++) e += K >= v ? 1 : 1 - Math.pow((v - 1) / 6, hidden);
+        return e;
+      },
+      label: function (v) { return String(v); },
+      look: 'dice',
+      describe: function (p, S) { return 'The dice were ' + p.join(', ') + ', so the highest was ' + S + '.'; }
     },
     cards: {
       id: 'cards', name: 'Cards', pieces: 4, reveal: [1, 1, 1],
@@ -158,7 +188,9 @@
         var left = 52 - known.length;
         return sum(known) + hidden * (364 - sum(known)) / left;
       },
-      label: function (v) { return ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[v] || String(v); }
+      label: function (v) { return ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[v] || String(v); },
+      look: 'cards',
+      describe: function (p, S) { return 'It was ' + p.map(this.label).join(' + ') + ' = ' + S + '.'; }
     },
     coins: {
       id: 'coins', name: 'Coins', pieces: 12, reveal: [3, 3, 3],
@@ -166,7 +198,9 @@
       deal: function (rng) { var c = []; for (var i = 0; i < 12; i++) c.push(rng() < 0.5 ? 1 : 0); return c; },
       counts: coinCounts,
       mean: function (known, hidden) { return sum(known) + 0.5 * hidden; },
-      label: function (v) { return v ? 'H' : 'T'; }
+      label: function (v) { return v ? 'H' : 'T'; },
+      look: 'coins',
+      describe: function (p, S) { return 'It was ' + S + ' heads.'; }
     }
   };
 
@@ -225,7 +259,7 @@
 
   function publicMean(game, r) { return meanGiven(game, publicIdx(game, r)); }
 
-  function trueValue(game) { return sum(game.pieces); }
+  function trueValue(game) { var m = modeOf(game); return m.value ? m.value(game.pieces) : sum(game.pieces); }
 
   function snap(x, tick) { return Math.round(x / tick) * tick; }
 
@@ -244,7 +278,7 @@
     if (Math.abs(bid / m.tick - Math.round(bid / m.tick)) > 1e-9 ||
         Math.abs(ask / m.tick - Math.round(ask / m.tick)) > 1e-9)
       return 'Prices move in steps of ' + m.tick + '.';
-    if (bid >= ask) return 'Your bid has to be below your ask.';
+    if (bid >= ask) return 'Your buy price has to be below your sell price.';
     var pad = 4 * m.unit;
     if (bid < m.lo - pad || ask > m.hi + pad)
       return 'Keep your prices between ' + (m.lo - pad) + ' and ' + (m.hi + pad) + '.';
@@ -361,6 +395,29 @@
         var saw = 'Thought the last reveal (' + (d > 0 ? 'up ' : 'down ') + fx(Math.abs(d)) + ') was an overreaction';
         if (cost > 1.5 * ctx.unit) return { side: 0, why: saw + ', but your price was too far from fair. Passed.' };
         return { side: side, qty: 1, why: saw + ', so it ' + (side > 0 ? 'bought.' : 'sold.') };
+      }
+    },
+    {
+      id: 'stale', name: 'Slow trader', weight: 1.5, from: 2,
+      what: 'Missed the last reveal and still prices off the old fair value.',
+      act: function (ctx) {
+        var old = ctx.fair - ctx.lastMove;
+        var saw = 'Hadn\'t caught up with the last reveal and still valued it at ' + fx(old);
+        if (!ctx.lastMove) return { side: 0, why: saw + ', which is right this time. Your market covered it, so passed.' };
+        var t = edgeTrade(old, ctx.bid, ctx.ask, 0.5 * ctx.unit, ctx.unit);
+        if (!t) return { side: 0, why: saw + ', inside your market. Passed.' };
+        return { side: t.side, qty: Math.min(t.qty, 2), why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
+      }
+    },
+    {
+      id: 'closer', name: 'Closer', weight: 2, from: 4,
+      what: 'Has to close a position before the end and trades size at any reasonable price.',
+      act: function (ctx) {
+        var side = ctx.rng() < 0.5 ? 1 : -1, qty = 2 + ctx.rng.int(2);
+        var cost = side > 0 ? ctx.ask - ctx.fair : ctx.fair - ctx.bid;
+        var need = 'Had to ' + (side > 0 ? 'buy ' : 'sell ') + qty + ' to close out before the end';
+        if (cost > 1.5 * ctx.unit) return { side: 0, why: need + ', but your ' + (side > 0 ? 'ask' : 'bid') + ' was too far from fair. Passed.' };
+        return { side: side, qty: qty, why: need + ' and your price was fair enough.' };
       }
     }
   ];
@@ -501,7 +558,7 @@
   return {
     CONFIG: CONFIG, MODES: MODES, TRADERS: TRADERS,
     makeRNG: makeRNG, choose: choose,
-    diceCounts: diceCounts, coinCounts: coinCounts, cardCounts: cardCounts, distMean: distMean,
+    diceCounts: diceCounts, maxCounts: maxCounts, coinCounts: coinCounts, cardCounts: cardCounts, distMean: distMean,
     newGame: newGame, publicIdx: publicIdx, hiddenIdx: hiddenIdx,
     meanGiven: meanGiven, distributionGiven: distributionGiven, publicMean: publicMean,
     trueValue: trueValue, suggestQuote: suggestQuote, validateQuote: validateQuote,

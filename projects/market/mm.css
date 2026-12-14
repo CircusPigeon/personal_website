@@ -129,7 +129,10 @@ kbd { padding: 0 5px; border: 1px solid var(--rule); border-bottom-width: 2px; b
     background: var(--accent); color: #fff; font-weight: 700; font-size: 1.05rem;
 }
 .go:active { filter: brightness(0.92); }
-.error { color: var(--bad); font-size: 0.9rem; text-align: center; min-height: 1.3em; margin: 8px 0 0; }
+.error { color: var(--bad); font-size: 0.9rem; text-align: center; margin: 8px 0 0; }
+.error:empty { display: none; }
+.end-best { color: var(--soft); font-size: 0.9rem; margin: -6px 0 14px; }
+.end-best:empty { display: none; }
 
 /* round result */
 .result h2 { font-size: 1.1rem; margin: 0 0 8px; }
