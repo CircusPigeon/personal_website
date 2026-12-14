@@ -270,8 +270,8 @@ window.CR = (() => {
         if (/\d/.test(ch)) { f += +ch; continue; }
         const [x, y] = sq(f, 7 - ri);
         const white = ch === ch.toUpperCase();
-        svg.append('text').attr('x', x + S / 2).attr('y', y + S / 2).attr('dy', '0.36em').attr('text-anchor', 'middle')
-          .attr('font-size', S * 0.98).attr('font-family', '"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols2","DejaVu Sans",serif')
+        pieceAt(svg.append('text'), GLYPH[ch.toLowerCase()], x + S / 2, y + S / 2, S * 0.98)
+          .attr('font-size', S * 0.98).attr('font-family', PIECE_FONT)
           .attr('fill', white ? '#fbfaf7' : '#1d1a16').attr('stroke', white ? '#1d1a16' : 'none').attr('stroke-width', white ? 1.1 : 0)
           .attr('paint-order', 'stroke').text(GLYPH[ch.toLowerCase()] + '︎');
         f++;
@@ -462,6 +462,25 @@ const loadRules = (() => {
   return () => p || (p = import('./vendor/chess-rules.js?v=1.4.0').then((m) => m.Chess));
 })();
 const PIECE_FONT = '"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols2","DejaVu Sans",serif';
+// Piece glyphs sit differently in every font: some are drawn left of centre, low, or high. So measure each glyph's
+// ink on a canvas in the same font, once per device, and place the text so the ink's centre lands on the square's centre.
+const PIECE_INK = {};
+function pieceAt(sel, ch, cx, cy, size) {
+  if (!(ch in PIECE_INK)) {
+    let m = null;
+    try {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `100px ${PIECE_FONT}`;
+      const t = ctx.measureText(ch + '︎');
+      const w = t.actualBoundingBoxLeft + t.actualBoundingBoxRight, h = t.actualBoundingBoxAscent + t.actualBoundingBoxDescent;
+      if (w > 1 && h > 1 && isFinite(w) && isFinite(h)) m = {x: (t.actualBoundingBoxRight - t.actualBoundingBoxLeft) / 200, y: (t.actualBoundingBoxDescent - t.actualBoundingBoxAscent) / 200};
+    } catch (e) { m = null; }
+    PIECE_INK[ch] = m;
+  }
+  const m = PIECE_INK[ch];
+  if (!m) return sel.attr('x', cx).attr('y', cy).attr('dy', '0.36em').attr('text-anchor', 'middle');
+  return sel.attr('x', cx - m.x * size).attr('y', cy - m.y * size).attr('dy', null).attr('text-anchor', 'start');
+}
 const sqName = (f, r) => String.fromCharCode(97 + f) + (r + 1);
 
 // An SVG board you can move pieces on, by tapping a piece and then a square, or by dragging.
@@ -510,12 +529,12 @@ function playBoard(container, flip, label) {
     }));
     if (st.drag && st.drag.moved) {
       const pc = st.game.get(st.drag.from);
-      if (pc) pieceText(st.drag.x, st.drag.y, pc).attr('font-size', S * 1.15).style('pointer-events', 'none');
+      if (pc) pieceAt(pieceText(st.drag.x, st.drag.y, pc), GLYPH2[pc.type], st.drag.x, st.drag.y, S * 1.15).attr('font-size', S * 1.15).style('pointer-events', 'none');
     }
   }
   function pieceText(cx, cy, pc) {
     const white = pc.color === 'w';
-    return svg.append('text').attr('x', cx).attr('y', cy).attr('dy', '0.36em').attr('text-anchor', 'middle')
+    return pieceAt(svg.append('text'), GLYPH2[pc.type], cx, cy, S * 0.98)
       .attr('font-size', S * 0.98).attr('font-family', PIECE_FONT)
       .attr('fill', white ? '#fbfaf7' : '#1d1a16').attr('stroke', white ? '#1d1a16' : 'none').attr('stroke-width', white ? 1.1 : 0)
       .attr('paint-order', 'stroke').text(GLYPH2[pc.type] + '︎');
