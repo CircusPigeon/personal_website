@@ -65,13 +65,33 @@ document.querySelectorAll('video.pub-media').forEach(function (v) {
     syncLabel();
 });
 
-// ---------- Email link ----------
-// The address is put together at click time and opened in the visitor's mail
-// app. It used to be copied to the clipboard with a "Copied" toast, which was
-// shown even when the copy had silently failed.
+// ---------- Email copy ----------
+// The address is put together at click time, so it never appears in the
+// served HTML. "Copied" shows only once the copy has really succeeded; if the
+// browser refuses, the toast shows the address so it can be copied by hand.
+function copyFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'absolute';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+}
 document.querySelectorAll('.email-copy').forEach(function (btn) {
     btn.addEventListener('click', function () {
-        window.location.href = 'mailto:' + btn.dataset.user + '@' + btn.dataset.domain;
+        var email = btn.dataset.user + '@' + btn.dataset.domain;
+        var done = function () { showToast('Copied to clipboard'); };
+        var failed = function () { showToast(copyFallback(email) ? 'Copied to clipboard' : email); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(email).then(done, failed);
+        } else {
+            failed();
+        }
     });
 });
 
