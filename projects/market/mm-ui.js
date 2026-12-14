@@ -316,13 +316,7 @@
 
     var u = fromURL();
     start(u.mode || 'dice', u.seed);
-    // First visit: open the guide once.
-    try {
-      if (!localStorage.getItem('mm-seen-guide')) {
-        localStorage.setItem('mm-seen-guide', '1');
-        $('guide-open').click();
-      }
-    } catch (e) { /* private mode: skip */ }
+    // The guide stays closed until asked for: "How to play" opens it.
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
