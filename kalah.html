@@ -33,7 +33,7 @@
 
         function ensureWorker() {
           if (_worker) return _worker;
-          _worker = new Worker("./projects/kalah/kalah-worker.js");
+          _worker = new Worker("./projects/kalah/kalah-worker.js?v=3");
           _worker.onmessage = function (e) {
             var msg = e.data || {};
             var p = _pending.get(msg.id);
@@ -80,7 +80,7 @@
 
           // GET /api/initial → precomputed initial tree (4-ply, depth-12).
           if (path === "/api/initial" || /\/api\/initial$/.test(path)) {
-            return _fetch("./projects/kalah/initial_tree.json", init);
+            return _fetch("./projects/kalah/initial_tree.json?v=3", init);
           }
 
           // POST /api/expand → alpha-beta expand. Worker keeps the search

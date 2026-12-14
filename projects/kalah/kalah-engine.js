@@ -97,7 +97,12 @@
   // Alpha-beta with TT + move-ordering — port of solver.py
   // ------------------------------------------------------------------
   // The TT persists across calls so subsequent expansions reuse results.
+  // Entries are [value, bestMove, flag]. A search that ended in a cutoff only
+  // bounds the true value: LOWER if it failed high (value >= beta), UPPER if
+  // it failed low (value <= alpha). Only an EXACT entry may answer an
+  // arbitrary window.
   var _tt = new Map();
+  var EXACT = 0, LOWER = 1, UPPER = 2;
 
   function boardKey(board) {
     // Length-14 small-integer board → compact comma-joined string.
@@ -117,11 +122,20 @@
     }
     var key = ttKey(board, player, depth);
     var hit = _tt.get(key);
-    if (hit !== undefined) return hit;
+    if (hit !== undefined) {
+      var hv = hit[0], hflag = hit[2];
+      if (hflag === EXACT || (hflag === LOWER && hv >= beta) ||
+          (hflag === UPPER && hv <= alpha)) {
+        return [hv, hit[1]];
+      }
+    }
+    var alpha0 = alpha, beta0 = beta;
 
-    // Move ordering: promote a shallower depth's best-move to the front.
+    // Move ordering: promote a prior best-move to the front -- from an
+    // unusable same-depth entry if there is one, else from the deepest
+    // shallower search.
     var ordered = moves;
-    for (var d = depth - 1; d > 0; d--) {
+    for (var d = depth; d > 0; d--) {
       var prior = _tt.get(ttKey(board, player, d));
       if (prior !== undefined && prior[1] !== null && moves.indexOf(prior[1]) !== -1) {
         var bm = prior[1];
@@ -159,9 +173,9 @@
       }
     }
 
-    var result = [best, bestMove];
-    _tt.set(key, result);
-    return result;
+    var flag = best <= alpha0 ? UPPER : best >= beta0 ? LOWER : EXACT;
+    _tt.set(key, [best, bestMove, flag]);
+    return [best, bestMove];
   }
 
   // ------------------------------------------------------------------

@@ -14,7 +14,7 @@
 // max-age, and the previous deploy ended with `})(window);` (which throws
 // inside a Worker because there's no `window`). Bump this query when the
 // engine changes to force browsers to fetch the new version.
-importScripts("./kalah-engine.js?v=2");
+importScripts("./kalah-engine.js?v=3");
 
 self.onmessage = function (e) {
   var msg = e.data || {};
