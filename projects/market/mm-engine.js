@@ -299,6 +299,26 @@
     return null;
   }
 
+  // Density of U1 + U2 + U3 for independent uniforms on [0, 1].
+  function irwinHall3(x) {
+    if (x <= 0 || x >= 3) return 0;
+    if (x < 1) return x * x / 2;
+    if (x < 2) return (-2 * x * x + 6 * x - 3) / 2;
+    return (3 - x) * (3 - x) / 2;
+  }
+
+  // What the tipster's rumor is worth: the exact expected value given the
+  // open pieces and a reading est = value + (U1 + U2 + U3 - 1.5) * 4 * unit.
+  function rumorMean(game, pub, est, unit, fair) {
+    var d = distributionGiven(game, pub), num = 0, den = 0;
+    for (var i = 0; i < d.counts.length; i++) {
+      if (!d.counts[i]) continue;
+      var w = d.counts[i] * irwinHall3((est - (d.lo + i)) / (4 * unit) + 1.5);
+      num += w * (d.lo + i); den += w;
+    }
+    return den > 0 ? num / den : fair;
+  }
+
   var TRADERS = [
     {
       id: 'insider', informed: true, name: 'Insider', weight: 2, from: 1,
@@ -309,8 +329,8 @@
         var ev = meanGiven(ctx.game, ctx.pub.concat([peek]));
         var t = edgeTrade(ev, ctx.bid, ctx.ask, 0.5 * ctx.unit, ctx.unit);
         var saw = 'Had seen a hidden ' + ctx.mode.label(ctx.game.pieces[peek]) + ', so valued it at ' + fx(ev);
-        if (!t) return { side: 0, why: saw + ', inside your market. Passed.' };
-        return { side: t.side, qty: t.qty, why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
+        if (!t) return { side: 0, ev: ev, why: saw + ', inside your market. Passed.' };
+        return { side: t.side, qty: t.qty, ev: ev, why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
       }
     },
     {
@@ -323,8 +343,8 @@
         var ev = meanGiven(ctx.game, known);
         var t = edgeTrade(ev, ctx.bid, ctx.ask, 0.5 * ctx.unit, ctx.unit);
         var saw = 'Had seen all but one hidden piece and valued it at ' + fx(ev);
-        if (!t) return { side: 0, why: saw + ', inside your market. Passed.' };
-        return { side: t.side, qty: t.qty, why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
+        if (!t) return { side: 0, ev: ev, why: saw + ', inside your market. Passed.' };
+        return { side: t.side, qty: t.qty, ev: ev, why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
       }
     },
     {
@@ -333,10 +353,11 @@
       act: function (ctx) {
         var noise = (ctx.rng() + ctx.rng() + ctx.rng() - 1.5) * 4 * ctx.unit; // sd 2 units
         var est = trueValue(ctx.game) + noise;
+        var ev = rumorMean(ctx.game, ctx.pub, est, ctx.unit, ctx.fair);
         var t = edgeTrade(est, ctx.bid, ctx.ask, 1.5 * ctx.unit, ctx.unit);
         var saw = 'Heard a rumor that put it near ' + fx(est);
-        if (!t) return { side: 0, why: saw + ', close enough to your market. Passed.' };
-        return { side: t.side, qty: Math.min(t.qty, 2), why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
+        if (!t) return { side: 0, ev: ev, why: saw + ', close enough to your market. Passed.' };
+        return { side: t.side, qty: Math.min(t.qty, 2), ev: ev, why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
       }
     },
     {
@@ -471,7 +492,10 @@
           entry.price = q > 0 ? bid : ask;
           game.position += q;
           game.cash -= q * entry.price;
-          game.fills.push({ round: r, trader: tr.id, q: q, price: entry.price, fair: fair, mid: mid });
+          // infoEV: what the trader's information said the value was (fair
+          // value for traders who know only what you know).
+          game.fills.push({ round: r, trader: tr.id, q: q, price: entry.price, fair: fair, mid: mid,
+            infoEV: d.ev != null ? d.ev : fair });
         }
       }
       rec.trades.push(entry);
@@ -496,30 +520,36 @@
   }
 
   /* Profit breakdown. For a fill of q lots at price p, with public fair
-   * value f when you traded and true value S:
+   * value f when you traded, true value S, and e what your counterparty's
+   * information said the value was (e = f for traders who know only what
+   * you know):
    *
-   *   q (S - p) = q (f - p) + q (S - f)
-   *               edge         adverse selection
+   *   q (S - p) = q (f - p) + q (e - f) + q (S - e)
+   *               edge        informed    luck
    *
    * "Edge" is what the trade was worth on what everyone could see; it is
-   * positive when you buy below fair or sell above it. "Adverse selection"
-   * is how the hidden pieces moved against you afterwards. It splits into
-   * the part from traders with private information (negative on average:
-   * they pick you off) and the rest (zero on average: luck). Everything
-   * adds up to the settled profit exactly. */
+   * positive when you buy below fair or sell above it. "Informed" is what
+   * the counterparty knew that you didn't: the expected cost of being
+   * picked off, negative on average. "Luck" is how the
+   * hidden pieces fell beyond what anyone in the trade knew; it averages
+   * zero (up to a small bias from fills cut by the position limit). adverse = informed + luck is the old q (S - f). The skill score,
+   * edge + informed, has the same expected value as the profit but none of
+   * the luck. Everything adds up to the settled profit exactly. */
   function breakdown(game) {
     var S = trueValue(game);
-    var out = { edge: 0, adverse: 0, informed: 0, luck: 0, total: 0, lots: 0, byTrader: {} };
+    var out = { edge: 0, adverse: 0, informed: 0, luck: 0, skill: 0, total: 0, lots: 0, byTrader: {} };
     game.fills.forEach(function (f) {
+      var info = f.infoEV != null ? f.infoEV : f.fair;
       var e = f.q * (f.fair - f.price), ad = f.q * (S - f.fair);
+      var inf = f.q * (info - f.fair), lk = f.q * (S - info);
       out.edge += e; out.adverse += ad; out.lots += Math.abs(f.q);
-      // Adverse selection against traders with private information is the
-      // cost of being picked off; against everyone else it is just luck.
-      if (traderById(f.trader).informed) out.informed += ad; else out.luck += ad;
-      var b = out.byTrader[f.trader] || (out.byTrader[f.trader] = { lots: 0, edge: 0, adverse: 0, total: 0 });
-      b.lots += Math.abs(f.q); b.edge += e; b.adverse += ad; b.total += e + ad;
+      out.informed += inf; out.luck += lk;
+      var b = out.byTrader[f.trader] ||
+        (out.byTrader[f.trader] = { lots: 0, edge: 0, adverse: 0, informed: 0, luck: 0, total: 0 });
+      b.lots += Math.abs(f.q); b.edge += e; b.adverse += ad; b.informed += inf; b.luck += lk; b.total += e + ad;
     });
     out.total = out.edge + out.adverse;
+    out.skill = out.edge + out.informed;
     return out;
   }
 
@@ -561,7 +591,7 @@
     diceCounts: diceCounts, maxCounts: maxCounts, coinCounts: coinCounts, cardCounts: cardCounts, distMean: distMean,
     newGame: newGame, publicIdx: publicIdx, hiddenIdx: hiddenIdx,
     meanGiven: meanGiven, distributionGiven: distributionGiven, publicMean: publicMean,
-    trueValue: trueValue, suggestQuote: suggestQuote, validateQuote: validateQuote,
+    trueValue: trueValue, rumorMean: rumorMean, suggestQuote: suggestQuote, validateQuote: validateQuote,
     submitQuote: submitQuote, pnl: pnl, breakdown: breakdown, tip: tip,
     traderById: traderById, replay: replay, snapshot: snapshot
   };

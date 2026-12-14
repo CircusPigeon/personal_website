@@ -152,7 +152,9 @@ kbd { padding: 0 5px; border: 1px solid var(--rule); border-bottom-width: 2px; b
 
 /* end */
 .end-value { font-family: var(--serif); font-size: 1.25rem; margin: 0; }
-.end-pnl { font-size: 2rem; font-weight: 700; margin: 4px 0 12px; }
+.end-pnl { font-size: 2rem; font-weight: 700; margin: 4px 0 4px; }
+.end-skill { margin: 0 0 12px; color: var(--soft); }
+.end-skill b { font-family: var(--mono); }
 .end-pnl.good, .end-lines .good { color: var(--good); }
 .end-pnl.bad, .end-lines .bad { color: var(--bad); }
 .end-lines { list-style: none; padding: 0; margin: 0 0 14px; }

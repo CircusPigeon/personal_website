@@ -217,6 +217,12 @@
     var pnl = $('end-pnl');
     pnl.textContent = Math.abs(p) < 0.004 ? 'You broke even' : (p > 0 ? 'You made ' : 'You lost ') + fmt(Math.abs(p));
     pnl.className = 'end-pnl' + (p > 0.004 ? ' good' : p < -0.004 ? ' bad' : '');
+    var skill = $('end-skill');
+    skill.textContent = '';
+    skill.appendChild(document.createTextNode('Skill score '));
+    skill.appendChild(el('b', '', money(b.skill)));
+    skill.appendChild(document.createTextNode(': your result with the luck taken out.'));
+    skill.title = 'Buying low, selling high, plus what traders who knew more were expected to take from you. Same average as your profit, far less noise.';
     var ul = $('end-lines');
     ul.innerHTML = '';
     function line(label, v, note) {
@@ -227,8 +233,8 @@
       ul.appendChild(li);
     }
     line('Buying low, selling high', b.edge, 'Each trade at your price against the fair value at the time.');
-    line('Traders who knew more', b.informed, 'How the hidden pieces moved after you traded with someone who had private information.');
-    line('Luck of the draw', b.luck, 'How the hidden pieces moved after your other trades. Zero on average.');
+    line('Traders who knew more', b.informed, 'What your counterparties\' private information said the trades were worth to them, at your expense.');
+    line('Luck of the draw', b.luck, 'How the hidden pieces fell beyond what anyone in each trade knew. Zero on average.');
     $('tip').textContent = MM.tip(game);
     renderBest(p);
   }
