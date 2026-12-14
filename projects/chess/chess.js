@@ -414,7 +414,7 @@ dash.draw('mateCards', (el) => {
     const card = document.createElement('article');
     card.className = 'cr-card cr-move';
     puzzleCard(card, {fen: r.start_fen, tokens: r.line.split(' ').filter(Boolean), side: r.color,
-      title: `Mate in ${r.forced_len}`, prompt: `Find the mate in ${r.forced_len}.`,
+      title: `Mate in ${r.forced_len}`, prompt: `Find the mate in ${r.forced_len}.`, tree: r.tree,
       done: `I played ${r.move_no}${r.color === 'white' ? '.' : '...'} ${r.line}`});
     const meta = document.createElement('div'); meta.className = 'cr-meta';
     const clk = r.clock_at_start == null ? '' : `, with ${CR.F.f1(r.clock_at_start)} seconds left`;
@@ -547,98 +547,131 @@ function readLine(Chess, fen, tokens) {
   return out;
 }
 
-// A puzzle on a card: the reader plays one side, the other side answers from the line.
-// spec: {fen, tokens, side, title, done (text shown once solved), mateOnly}
+// A puzzle on a card: the reader plays one side, the other side answers.
+// spec: {fen, tokens, side, title, prompt, done (text shown once solved), tree}
+// tree (from scripts/puzzle_trees.py) lists every answer as good as the game's line at each
+// step, with the defender's reply: {main, m: {uci: {r: reply, n: next node}}}. Without a tree
+// the card falls back to the line in tokens. A move that mates on the spot is always right.
 function puzzleCard(card, spec) {
   const flip = spec.side === 'black';
-  const holder = document.createElement('div'); card.append(holder);
-  const pb = playBoard(holder, flip, `${spec.side === 'white' ? 'White' : 'Black'} to move. Tap or drag a piece to move it.`);
-  const h = document.createElement('h3'); h.textContent = spec.title; card.append(h);
+  const side = flip ? 'b' : 'w';
+  const toMove = flip ? 'Black to move' : 'White to move';
+  card.classList.add('cr-pz');
+  const head = document.createElement('div'); head.className = 'cr-pz-head';
+  const h = document.createElement('h3'); h.textContent = spec.title;
+  const turn = document.createElement('span'); turn.className = 'cr-turn';
+  const dot = document.createElement('i'); dot.className = 'cr-dot cr-dot-' + side;
+  turn.append(dot, document.createTextNode(toMove));
+  head.append(h, turn); card.append(head);
+  const holder = document.createElement('div'); holder.className = 'cr-pz-board'; card.append(holder);
+  const pb = playBoard(holder, flip, `${toMove}. Tap or drag a piece to move it.`);
   const status = document.createElement('div'); status.className = 'cr-status'; status.setAttribute('aria-live', 'polite'); card.append(status);
   const bar = document.createElement('div'); bar.className = 'cr-buttons'; card.append(bar);
   const btn = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', fn); bar.append(b); return b; };
-  const done = document.createElement('p'); done.className = 'cr-note'; done.hidden = true; card.append(done);
-  const side = spec.side === 'white' ? 'w' : 'b';
+  const done = document.createElement('p'); done.className = 'cr-pz-done'; done.hidden = true; card.append(done);
   const say = (t, cls) => { status.textContent = t; status.className = 'cr-status' + (cls ? ' ' + cls : ''); };
-  let Chess = null, line = [], game = null, idx = 0, busy = false, solved = false, hints = 0;
+  let Chess = null, root = null, node = null, game = null, busy = false, solved = false, hints = 0, timer = 0;
   const bHint = btn('Hint', () => hint());
-  const bSol = btn('Show the solution', () => solution());
-  const bReset = btn('Start over', () => reset());
-  const toMove = `${spec.side === 'white' ? 'White' : 'Black'} to move`;
+  const bSol = btn('Solution', () => solution());
+  const bReset = btn('Restart', () => reset());
+
+  // Turn a plain line into the same shape as a tree with one answer per step.
+  function lineTree(line) {
+    let next = null;
+    for (let i = (line.length - 1) - ((line.length - 1) % 2); i >= 0; i -= 2) {
+      const u = uci(line[i]);
+      next = {main: u, m: {[u]: {r: line[i + 1] ? uci(line[i + 1]) : null, n: next}}};
+    }
+    return next;
+  }
+  const uci = (m) => m.from + m.to + (m.promotion || '');
+  const sanOf = (u) => { try { const g = new Chess(game.fen()); return g.move({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4]}).san; } catch (e) { return u; } };
+
   function reset() {
-    game = new Chess(spec.fen); idx = 0; busy = false; solved = false; hints = 0;
+    clearTimeout(timer);
+    game = new Chess(spec.fen); node = root; busy = false; solved = false; hints = 0;
     pb.set(game, {mover: side, last: null}); pb.lock(false);
-    say(`${toMove}. ${spec.prompt}`);
+    say(spec.prompt);
     done.hidden = true; bHint.disabled = false; bSol.disabled = false;
   }
   function finish(text) {
     solved = true; pb.lock(true);
     say(text, 'cr-ok');
-    done.textContent = spec.done; done.hidden = !spec.done;
+    done.textContent = spec.done || ''; done.hidden = !spec.done;
     bHint.disabled = true; bSol.disabled = true;
   }
-  function reply() {
-    if (idx >= line.length) { finish(game.isCheckmate() ? 'Checkmate. Solved!' : 'Solved!'); return; }
+  function play(u) {
+    const m = game.move({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || undefined});
+    pb.set(game, {last: [m.from, m.to]});
+    return m;
+  }
+  // After the reader's move: the defender answers, or the puzzle is over.
+  function answer(branch, m) {
+    const over = game.isCheckmate() || !branch || !branch.r;
+    if (over) { finish(game.isCheckmate() ? `${m.san}. Checkmate!` : `${m.san}. Solved!`); return; }
     busy = true; pb.lock(true);
-    setTimeout(() => {
-      const m = line[idx++];
-      game.move({from: m.from, to: m.to, promotion: m.promotion});
-      pb.mark({last: [m.from, m.to]});
-      busy = false;
-      if (idx >= line.length) { finish('Solved!'); return; }
-      pb.lock(false);
-      say(`${m.san}. Your move again.`);
+    timer = setTimeout(() => {
+      const r = play(branch.r);
+      node = branch.n; busy = false;
+      if (!node) { finish('Solved!'); return; }
+      pb.lock(false); hints = 0;
+      say(`${r.san}. Your move.`);
     }, 450);
   }
   function tryMove(from, to) {
-    if (busy || solved) return;
-    const want = line[idx];
-    const promo = want && want.from === from && want.to === to ? (want.promotion || 'q') : 'q';
-    const m = game.move({from, to, promotion: promo});
-    const right = (want && m.from === want.from && m.to === want.to && (m.promotion || '') === (want.promotion || '')) || game.isCheckmate();
-    if (!right) {
-      game.undo();
-      pb.set(game, {bad: to});
-      say(`${m.san} isn't it. Try again.`, 'cr-bad');
+    if (busy || solved || !node) return;
+    const keys = Object.keys(node.m);
+    const key = keys.find((k) => k.slice(0, 4) === from + to && (k.length === 4 || k[4] === 'q')) || keys.find((k) => k.slice(0, 4) === from + to);
+    const m = game.move({from, to, promotion: key && key[4] ? key[4] : 'q'});
+    if (key || game.isCheckmate()) {
+      pb.set(game, {last: [m.from, m.to], hint: null});
+      const alt = key && key !== node.main;
+      if (!game.isCheckmate()) say(alt ? `${m.san} works too.` : `${m.san} is right.`, 'cr-ok');
+      answer(key ? node.m[key] : null, m);
       return;
     }
-    idx++;
-    pb.set(game, {last: [m.from, m.to]});
-    if (game.isCheckmate()) { finish(`${m.san}. Checkmate. Solved!`); return; }
-    if (idx >= line.length) { finish(`${m.san}. Solved!`); return; }
-    say(`${m.san}. Correct. Wait for the reply.`, 'cr-ok');
-    reply();
+    game.undo();
+    pb.set(game, {bad: to, hint: null});
+    say(`${m.san} isn't it. Try again.`, 'cr-bad');
   }
   function hint() {
-    if (solved || busy || !line[idx]) return;
+    if (solved || busy || !node) return;
     hints++;
-    pb.mark({hint: line[idx].from, bad: null});
-    say(hints > 1 ? `Move the highlighted piece. The answer is ${line[idx].san}.` : 'Move the highlighted piece.');
+    pb.mark({hint: node.main.slice(0, 2), bad: null});
+    say(hints > 1 ? `Play ${sanOf(node.main)}.` : 'Move the highlighted piece.');
   }
   function solution() {
-    if (solved || busy) return;
+    if (solved || busy || !node) return;
     busy = true; pb.lock(true); bHint.disabled = true; bSol.disabled = true;
     const step = () => {
-      if (idx >= line.length) { finish('That was the line.'); status.className = 'cr-status'; return; }
-      const m = line[idx++];
-      game.move({from: m.from, to: m.to, promotion: m.promotion});
-      pb.set(game, {last: [m.from, m.to]});
+      const branch = node.m[node.main];
+      const m = play(node.main);
       say(m.san);
-      setTimeout(step, 700);
+      if (game.isCheckmate() || !branch.r) { timer = setTimeout(() => { finish(game.isCheckmate() ? 'Checkmate. That was the line.' : 'That was the line.'); status.className = 'cr-status'; }, 500); return; }
+      timer = setTimeout(() => {
+        const r = play(branch.r); say(r.san);
+        node = branch.n;
+        if (!node) { timer = setTimeout(() => { finish('That was the line.'); status.className = 'cr-status'; }, 500); return; }
+        timer = setTimeout(step, 700);
+      }, 700);
     };
     step();
   }
   say('Loading the board…');
+  pb.mark({onTry: (f, t) => tryMove(f, t)});
   loadRules().then((C) => {
     Chess = C;
-    line = readLine(Chess, spec.fen, spec.tokens);
-    // A line that doesn't end in mate stops after the reader's third move.
-    const ends = line.length && (() => { const g = new Chess(spec.fen); line.forEach((m) => g.move(m.san)); return g.isCheckmate(); })();
-    if (!ends) { line = line.slice(0, 5); if (line.length % 2 === 0) line = line.slice(0, -1); }
-    if (!line.length) { say('This puzzle could not be loaded.'); return; }
+    if (spec.tree && spec.tree.main) root = spec.tree;
+    else {
+      let line = readLine(Chess, spec.fen, spec.tokens);
+      // A line that doesn't end in mate stops after the reader's third move.
+      const ends = line.length && (() => { const g = new Chess(spec.fen); line.forEach((m) => g.move(m.san)); return g.isCheckmate(); })();
+      if (!ends) { line = line.slice(0, 5); if (line.length % 2 === 0) line = line.slice(0, -1); }
+      root = lineTree(line);
+    }
+    if (!root) { say('This puzzle could not be loaded.'); return; }
     reset();
-  }).catch(() => say('The board could not load. The answer: ' + (spec.done || '')));
-  pb.mark({onTry: (f, t) => tryMove(f, t)});
+  }).catch(() => say('The board could not load. ' + (spec.done || '')));
 }
 
 function moveCard(r, puzzle) {
@@ -651,7 +684,7 @@ function moveCard(r, puzzle) {
     const mate = /mate in (\d)/i.exec(r.title);
     puzzleCard(card, {fen: r.fen, tokens: (r.pv || '').split(' ').filter(Boolean), side: r.color,
       title: r.title.replace(/^Puzzle of the month: f/, 'Puzzle of the month: F'),
-      prompt: mate ? `Find the mate in ${mate[1]}.` : 'Find the best move.', done: r.note});
+      prompt: mate ? `Find the mate in ${mate[1]}.` : 'Find the best move.', done: r.note, tree: r.tree});
     card.append(meta);
   } else {
     CR.board(card, r.fen, r.played, r.color === 'black', `Position before ${r.label}`);
