@@ -14,4 +14,13 @@
   <symbol id="toolkit" viewBox="0 0 32 32">
     <path d="M3.5 26h25" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.55"/><path d="M3.5 25.4c4.5 0 6.3-1.6 8.3-6.8C13.9 12.8 14.8 6 16 6s2.1 6.8 4.2 12.6c2 5.2 3.8 6.8 8.3 6.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
+  <symbol id="market" viewBox="0 0 32 32">
+    <g transform="translate(16 16) scale(0.46) translate(-50 -48)"><path d="M28 46V80" stroke="currentColor" stroke-width="5.4" stroke-linecap="round"/><rect x="21" y="54" width="14" height="18" rx="2.6" fill="currentColor"/><path d="M50 26V66" stroke="currentColor" stroke-width="5.4" stroke-linecap="round"/><rect x="43" y="34" width="14" height="22" rx="2.6" fill="currentColor"/><path d="M72 16V58" stroke="currentColor" stroke-width="5.4" stroke-linecap="round"/><rect x="65" y="22" width="14" height="24" rx="2.6" fill="currentColor"/></g>
+  </symbol>
+  <symbol id="chess" viewBox="0 0 32 32">
+    <g transform="translate(16 16.4) scale(0.36) translate(-51 -51)"><path fill="currentColor" fill-rule="evenodd" d="M33 80 C34 70 40 63 47 58 L41 57 C35 60 29 58 26 54 L24 50 C23 46 26 42 30 40 L45 27 C47 22 50 18 53 13 L57 20 C68 23 75 34 75 49 C75 61 71 70 72 80 Z M55.2 33a3.2 3.2 0 1 0-6.4 0a3.2 3.2 0 1 0 6.4 0Z"/><rect x="25" y="79" width="54" height="10" rx="3" fill="currentColor"/></g>
+  </symbol>
+  <symbol id="book" viewBox="0 0 32 32">
+    <path d="M16 9.5C13 7.4 8.8 6.8 4.5 7.4v17c4.3-.6 8.5 0 11.5 2.1 3-2.1 7.2-2.7 11.5-2.1v-17c-4.3-.6-8.5 0-11.5 2.1Zm0 0v17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
 </svg>

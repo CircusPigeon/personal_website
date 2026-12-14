@@ -694,7 +694,7 @@ video.pub-media { height: 176px; cursor: pointer; }   /* click toggles playback 
 .feature-media video { width: 100%; height: 100%; object-fit: cover; }
 
 /* The smaller projects: each one's app icon, its name and a line. */
-.shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
 .app {
     display: flex;
@@ -734,9 +734,10 @@ footer.site .email-copy:hover { color: var(--ink); }
 footer.site .email-copy svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
 
 /* Faint marks on the right, shortcuts from any page: the 20x20 times-table
-   drill, the card counting trainer, Ballpark, Hardness and Toolkit. They stay
-   quiet until hovered, and name themselves when they are. */
-.marks { display: flex; align-items: center; }
+   drill, the card counting trainer, Ballpark, Hardness, Toolkit, Market Maker,
+   Chess and the book. They stay quiet until hovered, and name themselves when
+   they are. On a narrow screen they drop below the email rather than squeeze it. */
+.marks { display: flex; flex-wrap: wrap; align-items: center; }
 
 .marks a {
     display: inline-flex;
@@ -832,7 +833,8 @@ footer.site .email-copy svg { width: 15px; height: 15px; fill: none; stroke: cur
     .shelf { grid-template-columns: 1fr 1fr; gap: 12px; }
     .app { padding: 14px; }
 
-    footer.site .wrap { padding: 16px 0 22px; }
+    footer.site .wrap { padding: 16px 0 22px; flex-wrap: wrap; row-gap: 6px; }
+    .marks { margin-left: -0.4rem; }
 }
 
 /* Everything that moves here is decoration. For visitors who have asked their
