@@ -201,7 +201,6 @@
       ul.appendChild(li);
     });
     var after = 'Fair value was ' + fmt(rec.fair) + '; the middle of your market was ' + fmt(rec.mid) + '.';
-    if (rec.risk > 0.004) after += ' Holding ' + lots(Math.abs(rec.position)) + ' into the ' + (rec.reveal ? 'reveal' : 'settlement') + ' cost ' + fmt(rec.risk) + ' in risk charge.';
     if (rec.reveal) {
       var vals = rec.reveal.values.map(mode.label);
       after += ' Turned over: ' + vals.join(', ') + '.';
@@ -220,9 +219,8 @@
     pnl.className = 'end-pnl' + (p > 0.004 ? ' good' : p < -0.004 ? ' bad' : '');
     var skill = $('end-skill');
     skill.textContent = '';
-    skill.appendChild(document.createTextNode('Skill score '));
+    skill.appendChild(document.createTextNode('With the luck taken out: '));
     skill.appendChild(el('b', '', money(b.skill)));
-    skill.appendChild(document.createTextNode(': your score with the luck taken out.'));
     skill.title = 'Buying low, selling high, plus what traders who knew more were expected to take from you, minus the risk charge. Same average as your score, far less noise.';
     var ul = $('end-lines');
     ul.innerHTML = '';
@@ -236,7 +234,8 @@
     line('Buying low, selling high', b.edge, 'Each trade at your price against the fair value at the time.');
     line('Traders who knew more', b.informed, 'What your counterparties\' private information said the trades were worth to them, at your expense.');
     line('Luck of the draw', b.luck, 'How the hidden pieces fell beyond what anyone in each trade knew. Zero on average.');
-    line('Risk charge for holding inventory', -b.risk, 'Charged each time pieces turned over while you held a position: grows with the square of the position and with how much was still hidden.');
+    line('Risk charge', -b.risk, 'Charged each time pieces turned over while you held a position: grows with the square of the position and with how much was still hidden.');
+    document.querySelector('.end-details').open = false;
     renderChart(S);
     $('tip').textContent = MM.tip(game);
     renderBest(p);
@@ -277,7 +276,7 @@
       g.appendChild(svg('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', class: 'axis' }, 'Round ' + r.round));
     });
     wrap.appendChild(g);
-    wrap.appendChild(el('p', 'chart-note', 'Bars are your market each round, dots the fair value at the time, and the dashed line the answer (' + fmt(S) + ').'));
+    wrap.appendChild(el('p', 'chart-note', 'Bar: your market. Dot: fair value. Dashed line: the answer, ' + fmt(S) + '.'));
   }
 
   /* Best result per mode, kept on this device. A replayed deal doesn't count,
@@ -296,7 +295,7 @@
     if (prev == null || p > prev + 0.004) {
       store[game.mode] = Math.round(p * 100) / 100;
       try { localStorage.setItem('mm-best-score', JSON.stringify(store)); } catch (e) { /* full or private */ }
-      out.textContent = prev == null ? 'Your first ' + mode.name + ' game on this device.' : 'A new best in ' + mode.name + '. Your old best was ' + money(prev) + '.';
+      out.textContent = prev == null ? '' : 'A new best in ' + mode.name + '. Your old best was ' + money(prev) + '.';
     } else {
       out.textContent = 'Your best in ' + mode.name + ' is ' + money(prev) + '.';
     }

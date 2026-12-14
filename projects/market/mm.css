@@ -150,6 +150,10 @@ body:has(> .back) .app { padding-top: max(46px, env(safe-area-inset-top)); }
 .end-chart .fair { fill: var(--ink); }
 .chart-note { color: var(--soft); font-size: 0.85rem; margin: 4px 0 0; }
 .end-best { color: var(--soft); font-size: 0.9rem; margin: -6px 0 14px; }
+.end-details { margin: 0 0 14px; }
+.end-details summary { cursor: pointer; color: var(--soft); font-size: 0.9rem; padding: 4px 0; }
+.end-details[open] summary { margin-bottom: 6px; }
+.end-details .end-lines { margin-bottom: 10px; }
 .end-best:empty { display: none; }
 
 /* round result */
