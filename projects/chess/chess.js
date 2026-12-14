@@ -299,6 +299,35 @@ dash.draw('num', (el) => {
   el.textContent = v == null || v === '' ? '—' : CR.fmt(el.dataset.fmt)(v);
 });
 
+// The all-time record as a donut: won, drawn and lost, with the score in the middle and each part labeled beside it.
+dash.draw('wld', (el) => {
+  const d = dash.data('summary');
+  const get = (m) => { const r = d.status === 'ok' ? CR.findRow(d.data, 'metric=' + m) : null; return r ? +r.value : null; };
+  const parts = [['Won', get('wins'), 'var(--c0)'], ['Drawn', get('draws'), 'var(--muted-mark)'], ['Lost', get('losses'), 'var(--c1)']];
+  const total = parts.reduce((t, p) => t + (p[1] || 0), 0);
+  el.replaceChildren();
+  if (!total) { el.textContent = '—'; return; }
+  const S = 96, r0 = 30, r1 = 46;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${S} ${S}`).attr('class', 'cr-wld-donut').attr('role', 'img')
+    .attr('aria-label', parts.map(([l, v]) => `${l} ${CR.F.int(v)}`).join(', '));
+  const g = svg.append('g').attr('transform', `translate(${S / 2},${S / 2})`);
+  const arcs = d3.pie().sort(null).value((p) => p[1] || 0).padAngle(0.02)(parts);
+  g.selectAll('path').data(arcs).join('path').attr('d', d3.arc().innerRadius(r0).outerRadius(r1).cornerRadius(1.5)).style('fill', (a) => a.data[2]);
+  const score = get('score_pct');
+  g.append('text').attr('class', 'cr-wld-score').attr('text-anchor', 'middle').attr('dy', '0.05em').text(score == null ? '' : CR.F.pct0(score));
+  g.append('text').attr('class', 'cr-wld-cap').attr('text-anchor', 'middle').attr('dy', '1.45em').text('score');
+  const list = document.createElement('div'); list.className = 'cr-wld-list';
+  parts.forEach(([label, v, color]) => {
+    const row = document.createElement('div'); row.className = 'cr-wld-row';
+    const dot = document.createElement('span'); dot.className = 'cr-wld-dot'; dot.style.background = color;
+    const name = document.createElement('span'); name.className = 'cr-wld-name'; name.textContent = label;
+    const n = document.createElement('span'); n.className = 'cr-wld-n'; n.textContent = CR.F.int(v || 0);
+    const pc = document.createElement('span'); pc.className = 'cr-wld-pct'; pc.textContent = CR.F.pct0(100 * (v || 0) / total);
+    row.append(dot, name, n, pc); list.append(row);
+  });
+  el.append(list);
+});
+
 dash.draw('rating', (el) => {
   const rows = CR.rowsOr(el, 'rating'); if (!rows) return;
   CR.lines(el, {rows, x: 'month', xType: 'month', series: [{key: 'rating', label: 'Rating'}], label: 'Bullet rating at the end of each month',

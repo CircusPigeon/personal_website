@@ -155,3 +155,17 @@ a.cr-game { transition: border-color 0.15s ease, transform 0.15s ease; }
 .cr-buttons button:disabled { color: var(--soft); opacity: 0.55; cursor: default; }
 .cr-pz-done { font-size: var(--small); line-height: 1.5; color: var(--soft); margin: 0; }
 .cr-pz .cr-meta { margin-top: 0; }
+
+/* The won, drawn, lost tile: a donut with the score inside and a labeled row for each part. */
+.cr-tile-wide { grid-column: span 2; }
+.cr-wld { display: flex; align-items: center; gap: 18px; margin-top: 8px; }
+.cr-wld-donut { width: 96px; height: 96px; flex: none; }
+.cr-wld-score { font-family: var(--serif); font-weight: 600; font-size: 17px; fill: var(--ink); }
+.cr-wld-cap { font-size: 10px; fill: var(--soft); }
+.cr-wld-list { display: grid; gap: 6px; flex: 1; min-width: 0; }
+.cr-wld-row { display: grid; grid-template-columns: 10px auto 1fr auto; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.cr-wld-dot { width: 10px; height: 10px; border-radius: 50%; }
+.cr-wld-name { color: var(--soft); font-size: var(--small); }
+.cr-wld-n { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; text-align: right; }
+.cr-wld-pct { color: var(--soft); font-size: var(--small); min-width: 3ch; text-align: right; }
+@media (max-width: 380px) { .cr-tile-wide { grid-column: auto; } }
