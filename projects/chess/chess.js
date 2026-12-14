@@ -33,6 +33,7 @@ window.CR = (() => {
     pct0: (v) => loc.format('.0f')(v) + '%',
     pct1: (v) => loc.format('.1f')(v) + '%',
     signed1: (v) => (v > 0 ? '+' : '') + loc.format('.1f')(v),
+    signed0: (v) => (v > 0 ? '+' : '') + loc.format(',.0f')(v),
     s1: (v) => loc.format('.1f')(v) + 's',
     date: (v) => { const p = String(v).split('-'); return p.length === 3 ? `${MONTHS[+p[1] - 1]} ${+p[2]}, ${p[0]}` : String(v); },
     raw: (v) => String(v),
@@ -287,7 +288,7 @@ window.CR = (() => {
   }
   const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u) ? u : null);
   const tcName = (t) => ({'60': '1+0', '60+1': '1+1', '120+1': '2+1', '30': '30 seconds', '120': '2+0'}[t] || t);
-  return {F, fmt, MUTED, findRow, rowsOr, tip, groupedBars, lines, dotCI, hbars, stacked, board, safeUrl, tcName, colors};
+  return {F, fmt, MUTED, findRow, rowsOr, tip, svgIn, groupedBars, lines, dotCI, hbars, stacked, board, safeUrl, tcName, colors};
 })();
 
 // Any single number in the text: data-source, data-field, data-where and data-fmt say which cell and how.
@@ -428,32 +429,127 @@ dash.draw('mateCards', (el) => {
   });
 });
 
+function moveCard(r, puzzle) {
+  const card = document.createElement('article');
+  card.className = 'cr-card cr-move';
+  CR.board(card, r.fen, puzzle ? null : r.played, r.color === 'black', puzzle ? `Puzzle position, ${r.color} to move` : `Position before ${r.label}`);
+  const h = document.createElement('h3'); h.textContent = r.title; card.append(h);
+  const s = document.createElement('div'); s.className = 'cr-san';
+  s.textContent = puzzle ? `${r.color === 'white' ? 'White' : 'Black'} to move` : r.label;
+  card.append(s);
+  const meta = document.createElement('div'); meta.className = 'cr-meta';
+  const clk = r.clock == null ? '' : `, with ${CR.F.f1(r.clock)} seconds left`;
+  meta.textContent = `Against ${r.opp_name} (${r.opp_rating}) on ${CR.F.date(r.date)}, ${CR.tcName(r.time_control)}${clk}`;
+  card.append(meta);
+  if (puzzle) {
+    const det = document.createElement('details'); det.className = 'cr-answer';
+    const sm = document.createElement('summary'); sm.textContent = 'Show the answer'; det.append(sm);
+    const p = document.createElement('p'); p.textContent = r.note; det.append(p);
+    card.append(det);
+  } else {
+    const p = document.createElement('p'); p.className = 'cr-note'; p.textContent = r.note; card.append(p);
+  }
+  const u = CR.safeUrl(r.url);
+  if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.className = 'cr-meta'; a.textContent = 'Open the game on chess.com'; card.append(a); }
+  return card;
+}
 function moveCards(el, id, puzzle) {
   const rows = CR.rowsOr(el, id); if (!rows) return;
   el.replaceChildren();
-  rows.slice().sort((a, b) => a.rank - b.rank).forEach((r) => {
-    const card = document.createElement('article');
-    card.className = 'cr-card cr-move';
-    CR.board(card, r.fen, puzzle ? null : r.played, r.color === 'black', puzzle ? `Puzzle position, ${r.color} to move` : `Position before ${r.label}`);
-    const h = document.createElement('h3'); h.textContent = r.title; card.append(h);
-    const s = document.createElement('div'); s.className = 'cr-san';
-    s.textContent = puzzle ? `${r.color === 'white' ? 'White' : 'Black'} to move` : r.label;
-    card.append(s);
-    const meta = document.createElement('div'); meta.className = 'cr-meta';
-    meta.textContent = `Against ${r.opp_name} (${r.opp_rating}) on ${CR.F.date(r.date)}, ${CR.tcName(r.time_control)}, with ${CR.F.f1(r.clock)} seconds left`;
-    card.append(meta);
-    if (puzzle) {
-      const det = document.createElement('details'); det.className = 'cr-answer';
-      const sm = document.createElement('summary'); sm.textContent = 'Show the answer'; det.append(sm);
-      const p = document.createElement('p'); p.textContent = r.note; det.append(p);
-      card.append(det);
-    } else {
-      const p = document.createElement('p'); p.className = 'cr-note'; p.textContent = r.note; card.append(p);
-    }
-    const u = CR.safeUrl(r.url);
-    if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.className = 'cr-meta'; a.textContent = 'Open the game on chess.com'; card.append(a); }
-    el.append(card);
-  });
+  rows.slice().sort((a, b) => a.rank - b.rank).forEach((r) => el.append(moveCard(r, puzzle)));
 }
 dash.draw('topMoves', (el) => moveCards(el, 'top_moves', false));
 dash.draw('puzzles', (el) => moveCards(el, 'puzzles', true));
+
+// ---------------------------------------------------------------- lately
+// A tile value turns green or red with the sign of a summary number.
+dash.draw('sign', (el) => {
+  const d = dash.data('summary');
+  const row = d.status === 'ok' ? CR.findRow(d.data, 'metric=' + el.dataset.metric) : null;
+  el.classList.remove('cr-good', 'cr-bad');
+  if (row && row.value > 0) el.classList.add('cr-good');
+  if (row && row.value < 0) el.classList.add('cr-bad');
+});
+
+dash.draw('recentCards', (el) => {
+  el.replaceChildren();
+  dash.data('recent_best').data.forEach((r) => el.append(moveCard(r, false)));
+  dash.data('recent_puzzle').data.forEach((r) => el.append(moveCard(r, true)));
+  el.hidden = !el.children.length;
+});
+
+// Each recent game as a small chart of my winning chances, shaded blue above 50% and orange below.
+dash.draw('recentGames', (el) => {
+  const rows = CR.rowsOr(el, 'recent_games'); if (!rows) return;
+  el.replaceChildren();
+  const W = 120, H = 44, mid = H / 2;
+  const said = {W: 'Won', L: 'Lost', D: 'Drew'};
+  const how = {timeout: 'on time', checkmated: 'by mate', resigned: 'by resignation', abandoned: 'by abandonment',
+    repetition: 'by repetition', stalemate: 'by stalemate', insufficient: 'on material', timevsinsufficient: 'on time vs material', agreed: 'by agreement'};
+  rows.forEach((r) => {
+    const u = CR.safeUrl(r.url);
+    const box = document.createElement(u ? 'a' : 'div');
+    box.className = 'cr-game cr-game-' + r.outcome;
+    if (u) { box.href = u; box.target = '_blank'; box.rel = 'noopener'; }
+    const result = `${said[r.outcome] || r.outcome} ${how[r.how] || ''}`.trim();
+    box.title = `${result} as ${r.color} against ${r.opp_name} (${r.opp_rating}), ${r.moves} moves, ${CR.F.date(r.date)}`;
+    const c = r.curve || [];
+    const x = d3.scaleLinear().domain([0, Math.max(1, c.length - 1)]).range([1, W - 1]);
+    const y = d3.scaleLinear().domain([0, 100]).range([H - 2, 2]);
+    const id = 'g' + String(r.uuid).replace(/[^a-z0-9]/gi, '').slice(0, 12);
+    const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none')
+      .attr('role', 'img').attr('aria-label', `${result} against ${r.opp_name}: my winning chances over the game`);
+    const defs = svg.append('defs');
+    defs.append('clipPath').attr('id', id + 'u').append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', mid);
+    defs.append('clipPath').attr('id', id + 'd').append('rect').attr('x', 0).attr('y', mid).attr('width', W).attr('height', mid);
+    const area = d3.area().x((v, i) => x(i)).y0(mid).y1((v) => y(v)).curve(d3.curveMonotoneX);
+    svg.append('path').attr('d', area(c)).attr('clip-path', `url(#${id}u)`).style('fill', 'var(--c0)').attr('opacity', 0.55);
+    svg.append('path').attr('d', area(c)).attr('clip-path', `url(#${id}d)`).style('fill', 'var(--c1)').attr('opacity', 0.55);
+    svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', mid).attr('y2', mid).attr('class', 'cr-ref').attr('stroke-dasharray', '2 3')
+      .attr('vector-effect', 'non-scaling-stroke');
+    svg.append('path').attr('d', d3.line().x((v, i) => x(i)).y((v) => y(v)).curve(d3.curveMonotoneX)(c))
+      .attr('fill', 'none').style('stroke', 'var(--ink)').attr('stroke-width', 1.3).attr('vector-effect', 'non-scaling-stroke').attr('opacity', 0.8);
+    const t1 = document.createElement('div'); t1.className = 'cr-game-res'; t1.textContent = result; box.append(t1);
+    const t2 = document.createElement('div'); t2.className = 'cr-game-opp'; t2.textContent = `${r.opp_name} (${r.opp_rating})`; box.append(t2);
+    const t3 = document.createElement('div'); t3.className = 'cr-game-opp'; t3.textContent = `${CR.F.date(r.date).replace(/, \d{4}$/, '')}, ${CR.tcName(r.time_control)}`; box.append(t3);
+    el.append(box);
+  });
+});
+
+// ---------------------------------------------------------------- when I play best
+dash.draw('when', (el) => {
+  const rows = CR.rowsOr(el, 'when'); if (!rows) return;
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const blocks = ['0-6', '6-9', '9-12', '12-15', '15-18', '18-21', '21-24'];
+  const names = {'0-6': '12-6a', '6-9': '6-9a', '9-12': '9a-12p', '12-15': '12-3p', '15-18': '3-6p', '18-21': '6-9p', '21-24': '9p-12a'};
+  const long = {'0-6': 'midnight to 6 am', '6-9': '6 to 9 am', '9-12': '9 am to noon', '12-15': 'noon to 3 pm', '15-18': '3 to 6 pm', '18-21': '6 to 9 pm', '21-24': '9 pm to midnight'};
+  const MIN = 40, rowH = 32, top = 22;
+  const height = top + days.length * rowH + 2;
+  const {svg, w} = CR.svgIn(el, height, 'Score against the rating prediction by weekday and time of day');
+  const lw = 38, cw = (w - lw) / blocks.length;
+  const solid = rows.filter((r) => r.games >= MIN);
+  const ext = Math.min(15, d3.max(solid, (r) => Math.abs(r.over_per100)) || 1);
+  const tt = CR.tip(el);
+  blocks.forEach((b, j) => svg.append('text').attr('class', 'cr-lab-muted').attr('x', lw + j * cw + cw / 2).attr('y', 12)
+    .attr('text-anchor', 'middle').style('font-size', cw < 46 ? '10px' : '12px').text(names[b]));
+  days.forEach((d, i) => {
+    const cy = top + i * rowH;
+    svg.append('text').attr('class', 'cr-lab').attr('x', 0).attr('y', cy + rowH / 2).attr('dy', '0.35em').text(d);
+    blocks.forEach((b, j) => {
+      const r = rows.find((q) => q.weekday === d && q.block === b);
+      const x = lw + j * cw;
+      const thin = !r || r.games < MIN;
+      const v = r ? r.over_per100 : 0;
+      svg.append('rect').attr('x', x + 1.5).attr('y', cy + 1.5).attr('width', Math.max(0, cw - 3)).attr('height', rowH - 3).attr('rx', 4)
+        .style('fill', thin ? 'var(--muted-mark)' : v >= 0 ? 'var(--c0)' : 'var(--c1)')
+        .attr('opacity', thin ? 0.25 : 0.18 + 0.82 * Math.min(1, Math.abs(v) / ext))
+        .on('pointerenter pointermove', (ev) => tt.show(ev, r ? [[`${d}, ${long[b]}`, null],
+          [`${CR.F.signed1(v)} per 100 games against my rating`, 'cr-muted'], [`Scored ${CR.F.pct0(r.score_pct)} in ${CR.F.int(r.games)} games`, 'cr-muted']]
+          : [[`${d}, ${long[b]}`, null], ['No games', 'cr-muted']]))
+        .on('pointerleave', () => tt.hide());
+      if (r && cw > 30) svg.append('text').attr('class', 'cr-lab-on').attr('x', x + cw / 2).attr('y', cy + rowH / 2).attr('dy', '0.35em')
+        .attr('text-anchor', 'middle').style('fill', 'var(--ink)').style('font-weight', 500).style('font-size', '11px')
+        .attr('opacity', thin ? 0.55 : 0.9).text(CR.F.int(r.games));
+    });
+  });
+});

@@ -121,3 +121,16 @@ table.cr-table { border-collapse: collapse; width: 100%; font-variant-numeric: t
 .cr-details li { margin: 6px 0; }
 .cr-foot { font-size: var(--small); color: var(--faint); }
 @media print { .cr-card { break-inside: avoid; } .back { display: none; } }
+
+/* Lately: the last 30 days, and the newest games as small win-chance charts. */
+.cr-tiles-tight { margin-top: 4px; }
+.cr-tile-value.cr-good { color: var(--ok); } .cr-tile-value.cr-bad { color: var(--bad); }
+.cr-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.cr-game { display: flex; flex-direction: column; gap: 1px; padding: 8px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sunk); color: inherit; text-decoration: none; min-width: 0; }
+.cr-game svg { display: block; width: 100%; height: 44px; margin-bottom: 5px; }
+a.cr-game { transition: border-color 0.15s ease, transform 0.15s ease; }
+@media (hover: hover) { a.cr-game:hover { border-color: var(--faint); transform: translateY(-2px); } }
+.cr-game-res { font-size: 0.85rem; font-weight: 600; line-height: 1.3; }
+.cr-game-W .cr-game-res { color: var(--ok); } .cr-game-L .cr-game-res { color: var(--bad); } .cr-game-D .cr-game-res { color: var(--soft); }
+.cr-game-opp { font-size: 0.78rem; color: var(--soft); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-moves[hidden] { display: none; }

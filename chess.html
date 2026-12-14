@@ -18,10 +18,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
-    <link rel="stylesheet" href="projects/chess/chess.css?v=398d840c">
+    <link rel="stylesheet" href="projects/chess/chess.css?v=886d6e4b">
     <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-    <script defer src="projects/chess/data.js?v=4f11b79c"></script>
-    <script defer src="projects/chess/chess.js?v=4731fbac"></script>
+    <script defer src="projects/chess/data.js?v=0fa13553"></script>
+    <script defer src="projects/chess/chess.js?v=5a51a2ce"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
@@ -61,15 +61,48 @@
   </div>
 </header>
 
+<section class="cr-section" id="lately">
+  <h2>Lately</h2>
+  <p>The last 30 days of play, from <span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_from" data-fmt="date">—</span> to <span data-draw="num" data-source="summary" data-field="value" data-where="metric=last_date" data-fmt="date">—</span>. This part updates by itself a few hours after I play.</p>
+  <div class="cr-tiles cr-tiles-tight">
+    <div class="cr-card">
+      <div class="cr-tile-label">Games</div>
+      <div class="cr-tile-value"><span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_games" data-fmt="int">—</span></div>
+      <div class="cr-tile-sub"><span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_wins" data-fmt="int">—</span> won, <span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_losses" data-fmt="int">—</span> lost, <span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_draws" data-fmt="int">—</span> drawn</div>
+    </div>
+    <div class="cr-card">
+      <div class="cr-tile-label">Rating</div>
+      <div class="cr-tile-value" data-draw="sign" data-metric="r30_rating_change"><span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_rating_change" data-fmt="signed0">—</span></div>
+      <div class="cr-tile-sub"><span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_rating_start" data-fmt="int">—</span> to <span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_rating_end" data-fmt="int">—</span></div>
+    </div>
+    <div class="cr-card">
+      <div class="cr-tile-label">Against my rating</div>
+      <div class="cr-tile-value" data-draw="sign" data-metric="r30_over_per100"><span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_over_per100" data-fmt="signed1">—</span></div>
+      <div class="cr-tile-sub">points per 100 games (<span data-draw="num" data-source="summary" data-field="value" data-where="metric=over_per100" data-fmt="signed1">—</span> all time)</div>
+    </div>
+    <div class="cr-card">
+      <div class="cr-tile-label">Blunders per 100 moves</div>
+      <div class="cr-tile-value"><span data-draw="num" data-source="summary" data-field="value" data-where="metric=r30_blunders_per100" data-fmt="f1">—</span></div>
+      <div class="cr-tile-sub"><span data-draw="num" data-source="summary" data-field="value" data-where="metric=my_blunders_per100" data-fmt="f1">—</span> all time</div>
+    </div>
+  </div>
+  <div class="cr-card" style="margin-top: 12px">
+    <h3>My last games, move by move</h3>
+    <p class="cr-sub">My winning chances after every move, newest game first. Above the line I was better. Tap a game to open it on chess.com.</p>
+    <div class="cr-strip" data-draw="recentGames"></div>
+  </div>
+  <div class="cr-moves cr-after" data-draw="recentCards"></div>
+</section>
+
 <section class="cr-section" id="best">
   <h2>Best moves</h2>
-  <p>Moves where everything else was much worse, or where I gave up material and stayed winning. These nine were picked by hand from about 5,000 candidates and checked again with a much deeper search.</p>
+  <p>Moves where everything else was much worse, or where I gave up material and stayed winning. These nine were picked by hand from <span data-draw="num" data-source="summary" data-field="value" data-where="metric=top_candidates" data-fmt="int">—</span> candidates and checked again with a much deeper search.</p>
   <div class="cr-moves" data-draw="topMoves"></div>
 </section>
 
 <section class="cr-section" id="mates">
   <h2>Checkmates</h2>
-  <p>Half of my checkmates were given by the queen and about a quarter on the back rank.</p>
+  <p>I have given <span data-draw="num" data-source="summary" data-field="value" data-where="metric=mates_given" data-fmt="int">—</span> checkmates. <span data-draw="num" data-source="summary" data-field="value" data-where="metric=mate_queen_pct" data-fmt="pct0">—</span> were given by the queen and <span data-draw="num" data-source="summary" data-field="value" data-where="metric=mate_backrank_pct" data-fmt="pct0">—</span> on the back rank.</p>
   <h3 class="cr-group">Mates with a sacrifice</h3>
   <p class="cr-group-sub">Short forced mates where I gave up material on the way.</p>
   <div class="cr-moves" data-draw="mateCards"></div>
@@ -84,13 +117,13 @@
 
 <section class="cr-section" id="puzzles">
   <h2>Missed chances</h2>
-  <p>Stockfish found about 4,500 moves where I was clearly winning and gave most of it back in one move. In 139 of them a forced mate was on the board. Here are six to try. Each answer stays hidden until you open it.</p>
+  <p>Stockfish found <span data-draw="num" data-source="summary" data-field="value" data-where="metric=missed_total" data-fmt="int">—</span> moves where I was clearly winning and gave most of it back in one move. In <span data-draw="num" data-source="summary" data-field="value" data-where="metric=missed_mates" data-fmt="int">—</span> of them a forced mate was on the board. Here are six to try. Each answer stays hidden until you open it.</p>
   <div class="cr-moves" data-draw="puzzles"></div>
 </section>
 
 <section class="cr-section" id="slip">
   <h2>Where the points go</h2>
-  <p>My opponents and I blunder at nearly the same rate, about 7.5 times per 100 moves. I am slightly worse in the opening and with under three seconds left, and I get there more often, because I fall a second or two behind on the clock between moves 20 and 35. One loss in three came after I had a 90% chance of winning. The clock still works for me overall. I won 548 lost positions on time and lost 342 won ones.</p>
+  <p>My opponents and I blunder at nearly the same rate: <span data-draw="num" data-source="summary" data-field="value" data-where="metric=my_blunders_per100" data-fmt="f1">—</span> times per 100 moves for me and <span data-draw="num" data-source="summary" data-field="value" data-where="metric=opp_blunders_per100" data-fmt="f1">—</span> for them. I am slightly worse in the opening and with under three seconds left, and I get there more often, because I fall a second or two behind on the clock between moves 20 and 35. <span data-draw="num" data-source="summary" data-field="value" data-where="metric=thrown_share_pct" data-fmt="pct0">—</span> of my losses came after I had a 90% chance of winning. The clock still works for me overall. I won <span data-draw="num" data-source="summary" data-field="value" data-where="metric=flag_win_losing" data-fmt="int">—</span> lost positions on time and lost <span data-draw="num" data-source="summary" data-field="value" data-where="metric=flagged_winning" data-fmt="int">—</span> won ones.</p>
   <div class="cr-grid2">
     <div class="cr-card">
       <h3>Blunders per 100 moves, by phase</h3>
@@ -131,7 +164,7 @@
 
 <section class="cr-section" id="openings">
   <h2>Openings</h2>
-  <p>Most openings land within a few points of what the ratings predict, so none of them is costing me much. The clear exception is 1.b3 answered with g6. I score 30% there over 42 games, and Stockfish already has me at 22% after ten moves. As White, the Giuoco Piano is my weakest line, at 36% over 42 games.</p>
+  <p>Most openings land within a few points of what the ratings predict, so none of them is costing me much. The clear exception is 1.b3 answered with g6. I score <span data-draw="num" data-source="first_moves" data-field="score_pct" data-where="setup=1.b3 g6" data-fmt="pct0">—</span> there over <span data-draw="num" data-source="first_moves" data-field="games" data-where="setup=1.b3 g6" data-fmt="int">—</span> games, and Stockfish already has me at <span data-draw="num" data-source="first_moves" data-field="wp10" data-where="setup=1.b3 g6" data-fmt="pct0">—</span> after ten moves. As White, the Giuoco Piano is my weakest line, at <span data-draw="num" data-source="openings" data-field="score_pct" data-where="opening=Giuoco Piano Game&amp;side=white" data-fmt="pct0">—</span> over <span data-draw="num" data-source="openings" data-field="games" data-where="opening=Giuoco Piano Game&amp;side=white" data-fmt="int">—</span> games.</p>
   <div class="cr-grid2">
     <div class="cr-card">
       <h3>As White</h3>
@@ -158,7 +191,7 @@
 
 <section class="cr-section" id="habits">
   <h2>Sessions and tilt</h2>
-  <p>No sign of tilt. After a loss I score a little above what the ratings predict, not below. I do need to warm up, though. The first game of a session is my weakest and games from the eleventh on are my best, about 5 points per 100 apart.</p>
+  <p>No sign of tilt. After a loss I score a little above what the ratings predict, not below. I do need to warm up, though. The first game of a session is my weakest, at <span data-draw="num" data-source="sessions" data-field="over_per100" data-where="game_in_session=1st" data-fmt="signed1">—</span> points per 100 games against my rating, and games from the eleventh on are my best, at <span data-draw="num" data-source="sessions" data-field="over_per100" data-where="game_in_session=11th+" data-fmt="signed1">—</span>.</p>
   <div class="cr-grid2">
     <div class="cr-card">
       <h3>By game number in a session</h3>
@@ -170,6 +203,11 @@
       <p class="cr-sub">The next game in the same session, by the same measure.</p>
       <div class="cr-chart" data-draw="tilt" style="min-height: 120px"></div>
     </div>
+  </div>
+  <div class="cr-card" style="margin-top: 12px">
+    <h3>When I play best</h3>
+    <p class="cr-sub">Points per 100 games above or below what the ratings predict, by day and time of day (Indiana time). Blue is better than my rating, orange worse, and the number in each square is how many games it holds. Faint squares have under 40 games.</p>
+    <div class="cr-chart" data-draw="when" style="min-height: 260px"></div>
   </div>
 </section>
 
