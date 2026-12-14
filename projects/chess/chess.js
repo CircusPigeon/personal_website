@@ -706,7 +706,7 @@ function puzzleCard(card, spec) {
       const branch = node.m[node.main];
       play(node.main);
       say(lineText());
-      if (game.isCheckmate() || !branch.r) { timer = setTimeout(() => { finish(lineText() + (game.isCheckmate() ? ', checkmate.' : '.')); status.className = 'cr-status'; }, 500); return; }
+      if (game.isCheckmate() || !branch.r) { timer = setTimeout(() => { finish(lineText() + (game.isCheckmate() ? ' Checkmate.' : '.')); status.className = 'cr-status'; }, 500); return; }
       timer = setTimeout(() => {
         play(branch.r); say(lineText());
         node = branch.n;
