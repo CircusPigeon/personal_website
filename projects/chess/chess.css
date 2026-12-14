@@ -146,8 +146,9 @@ a.cr-game { transition: border-color 0.15s ease, transform 0.15s ease; }
 .cr-pz-board .cr-board { border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
 .cr-status { font-size: var(--small); line-height: 1.4; min-height: 2.6em; display: flex; align-items: center;
   padding: 7px 11px; border-radius: 8px; background: color-mix(in srgb, var(--soft) 10%, transparent); color: var(--ink); }
-.cr-status.cr-ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); font-weight: 600; }
-.cr-status.cr-bad { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); font-weight: 600; }
+.cr-status { border-left: 3px solid transparent; font-variant-numeric: tabular-nums; }
+.cr-status.cr-ok { background: color-mix(in srgb, var(--ok) 12%, transparent); border-left-color: var(--ok); color: var(--ink); font-weight: 600; }
+.cr-status.cr-bad { background: color-mix(in srgb, var(--bad) 12%, transparent); border-left-color: var(--bad); color: var(--ink); font-weight: 600; }
 .cr-buttons { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
 .cr-buttons button { font: inherit; font-size: var(--small); padding: 8px 4px; border: 0; border-left: 1px solid var(--rule); background: transparent; color: inherit; cursor: pointer; }
 .cr-buttons button:first-child { border-left: 0; }

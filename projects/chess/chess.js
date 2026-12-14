@@ -505,10 +505,10 @@ function playBoard(container, flip, label) {
       svg.append('rect').attr('x', x).attr('y', y).attr('width', S).attr('height', S).attr('fill', (f + r) % 2 ? '#ece3d3' : '#b29a7c');
     }
     const mark = (sq, fill) => { if (!sq) return; const [x, y] = xy(sq); svg.append('rect').attr('x', x).attr('y', y).attr('width', S).attr('height', S).attr('fill', fill); };
-    if (st.last) { mark(st.last[0], 'rgba(240, 200, 40, 0.45)'); mark(st.last[1], 'rgba(240, 200, 40, 0.45)'); }
-    mark(st.hint, 'rgba(30, 110, 200, 0.45)');
-    mark(st.bad, 'rgba(210, 60, 50, 0.5)');
-    mark(st.sel, 'rgba(90, 160, 90, 0.55)');
+    if (st.last) { mark(st.last[0], 'rgba(235, 195, 50, 0.38)'); mark(st.last[1], 'rgba(235, 195, 50, 0.5)'); }
+    mark(st.hint, 'rgba(40, 120, 210, 0.42)');
+    (st.bad || []).forEach((sq, i) => mark(sq, i ? 'rgba(215, 55, 45, 0.55)' : 'rgba(215, 55, 45, 0.3)'));
+    mark(st.sel, 'rgba(70, 140, 60, 0.5)');
     for (let i = 0; i < 8; i++) {
       const [fx, fy] = xy(sqName(i, flip ? 7 : 0));
       svg.append('text').attr('x', fx + S - 3).attr('y', fy + S - 3).attr('text-anchor', 'end').attr('font-size', 8).attr('fill', '#5a4a36').attr('font-family', 'sans-serif').text(String.fromCharCode(97 + i));
@@ -518,8 +518,8 @@ function playBoard(container, flip, label) {
     if (!st.game) return;
     if (st.sel) st.game.moves({square: st.sel, verbose: true}).forEach((m) => {
       const [x, y] = xy(m.to);
-      if (m.captured) svg.append('circle').attr('cx', x + S / 2).attr('cy', y + S / 2).attr('r', S * 0.44).attr('fill', 'none').attr('stroke', 'rgba(40, 90, 40, 0.45)').attr('stroke-width', 3.5);
-      else svg.append('circle').attr('cx', x + S / 2).attr('cy', y + S / 2).attr('r', S * 0.15).attr('fill', 'rgba(40, 90, 40, 0.45)');
+      if (m.captured) svg.append('circle').attr('cx', x + S / 2).attr('cy', y + S / 2).attr('r', S * 0.43).attr('fill', 'none').attr('stroke', 'rgba(20, 30, 20, 0.24)').attr('stroke-width', S * 0.1);
+      else svg.append('circle').attr('cx', x + S / 2).attr('cy', y + S / 2).attr('r', S * 0.16).attr('fill', 'rgba(20, 30, 20, 0.24)');
     });
     st.game.board().forEach((row) => row.forEach((pc) => {
       if (!pc) return;
@@ -635,8 +635,18 @@ function puzzleCard(card, spec) {
   const uci = (m) => m.from + m.to + (m.promotion || '');
   const sanOf = (u) => { try { const g = new Chess(game.fen()); return g.move({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4]}).san; } catch (e) { return u; } };
 
+  let badTimer = null;
+  // The moves played from the puzzle position, numbered: "Solution: 47...c4 48.Kxb5 c3".
+  function lineText() {
+    const f = spec.fen.split(' '); let n = +f[5] || 1, white = f[1] !== 'b';
+    const parts = game.history().map((san, i) => {
+      const t = white ? `${n}.${san}` : (i === 0 ? `${n}...${san}` : san);
+      if (!white) n++; white = !white; return t;
+    });
+    return 'Solution: ' + parts.join(' ');
+  }
   function reset() {
-    clearTimeout(timer);
+    clearTimeout(timer); clearTimeout(badTimer);
     game = new Chess(spec.fen); node = root; busy = false; solved = false; hints = 0;
     pb.set(game, {mover: side, last: null}); pb.lock(false);
     say(spec.prompt);
@@ -656,14 +666,14 @@ function puzzleCard(card, spec) {
   // After the reader's move: the defender answers, or the puzzle is over.
   function answer(branch, m) {
     const over = game.isCheckmate() || !branch || !branch.r;
-    if (over) { finish(game.isCheckmate() ? `${m.san}. Checkmate!` : `${m.san}. Solved!`); return; }
+    if (over) { finish(game.isCheckmate() ? `${m.san} is checkmate. Solved!` : `${m.san} wins. Solved!`); return; }
     busy = true; pb.lock(true);
     timer = setTimeout(() => {
       const r = play(branch.r);
       node = branch.n; busy = false;
       if (!node) { finish('Solved!'); return; }
       pb.lock(false); hints = 0;
-      say(`${r.san}. Your move.`);
+      say(`${r.san} was the reply. Your move.`);
     }, 450);
   }
   function tryMove(from, to) {
@@ -674,32 +684,33 @@ function puzzleCard(card, spec) {
     if (key || game.isCheckmate()) {
       pb.set(game, {last: [m.from, m.to], hint: null});
       const alt = key && key !== node.main;
-      if (!game.isCheckmate()) say(alt ? `${m.san} works too.` : `${m.san} is right.`, 'cr-ok');
+      if (!game.isCheckmate()) say(alt ? `${m.san} works too. Good.` : `${m.san} is right. Good.`, 'cr-ok');
       answer(key ? node.m[key] : null, m);
       return;
     }
     game.undo();
-    pb.set(game, {bad: to, hint: null});
-    say(`${m.san} isn't it. Try again.`, 'cr-bad');
+    pb.set(game, {bad: [from, to], hint: null});
+    clearTimeout(badTimer); badTimer = setTimeout(() => pb.mark({bad: null}), 1400);
+    say(`${m.san} doesn't work. Try again.`, 'cr-bad');
   }
   function hint() {
     if (solved || busy || !node) return;
     hints++;
     pb.mark({hint: node.main.slice(0, 2), bad: null});
-    say(hints > 1 ? `Play ${sanOf(node.main)}.` : 'Move the highlighted piece.');
+    say(hints > 1 ? `The move is ${sanOf(node.main)}.` : 'Move the highlighted piece. Tap Hint again for the move.');
   }
   function solution() {
     if (solved || busy || !node) return;
     busy = true; pb.lock(true); bHint.disabled = true; bSol.disabled = true;
     const step = () => {
       const branch = node.m[node.main];
-      const m = play(node.main);
-      say(m.san);
-      if (game.isCheckmate() || !branch.r) { timer = setTimeout(() => { finish(game.isCheckmate() ? 'Checkmate. That was the line.' : 'That was the line.'); status.className = 'cr-status'; }, 500); return; }
+      play(node.main);
+      say(lineText());
+      if (game.isCheckmate() || !branch.r) { timer = setTimeout(() => { finish(lineText() + (game.isCheckmate() ? ', checkmate.' : '.')); status.className = 'cr-status'; }, 500); return; }
       timer = setTimeout(() => {
-        const r = play(branch.r); say(r.san);
+        play(branch.r); say(lineText());
         node = branch.n;
-        if (!node) { timer = setTimeout(() => { finish('That was the line.'); status.className = 'cr-status'; }, 500); return; }
+        if (!node) { timer = setTimeout(() => { finish(lineText() + '.'); status.className = 'cr-status'; }, 500); return; }
         timer = setTimeout(step, 700);
       }, 700);
     };
