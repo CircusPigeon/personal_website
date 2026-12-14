@@ -300,7 +300,7 @@
         var noise = (ctx.rng() + ctx.rng() + ctx.rng() - 1.5) * 4 * ctx.unit; // sd 2 units
         var est = trueValue(ctx.game) + noise;
         var t = edgeTrade(est, ctx.bid, ctx.ask, 1.5 * ctx.unit, ctx.unit);
-        var saw = 'Heard a rumour that put it near ' + fx(est);
+        var saw = 'Heard a rumor that put it near ' + fx(est);
         if (!t) return { side: 0, why: saw + ', close enough to your market. Passed.' };
         return { side: t.side, qty: Math.min(t.qty, 2), why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
       }
@@ -477,7 +477,7 @@
     if (worstMiss > 1.5 * mode.unit) {
       var r = miss.indexOf(worstMiss) + 1;
       return 'In round ' + r + ' the middle of your market was ' + fx(worstMiss) +
-        ' away from fair value. After every reveal, recentre on the new expected value first, then pick a width.';
+        ' away from fair value. After every reveal, recenter on the new expected value first, then pick a width.';
     }
     if (b.lots === 0) return 'Nobody traded with you. Your market was too wide: tighten until hedgers want to trade, and widen only when you fear someone knows more.';
     if (informed < -3 * mode.unit) return 'Better-informed traders cost you ' + fx(-informed) + '. Early on, when most pieces are hidden, a wider market protects you; tighten as pieces turn over.';

@@ -1,5 +1,5 @@
 /* Market Maker. Dark unless the browser asks for light, like the rest of the site.
-   Colour tokens follow projects/chess/chess.css so the pages read as one site. */
+   Color tokens follow projects/chess/chess.css so the pages read as one site. */
 :root {
     --bg: #0f1114;
     --surface: #161a1f;
