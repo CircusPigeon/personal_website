@@ -413,12 +413,9 @@ dash.draw('mateCards', (el) => {
   rows.forEach((r) => {
     const card = document.createElement('article');
     card.className = 'cr-card cr-move';
-    const first = `${r.move_no}${r.color === 'white' ? '.' : '...'} ${r.line.split(' ')[0]}`;
-    CR.board(card, r.start_fen, r.played, r.color === 'black', `Position before ${first}`);
-    const h = document.createElement('h3'); h.textContent = `Mate in ${r.forced_len}`; card.append(h);
-    const s = document.createElement('div'); s.className = 'cr-san cr-line';
-    s.textContent = `${r.move_no}${r.color === 'white' ? '.' : '...'} ${r.line}`;
-    card.append(s);
+    puzzleCard(card, {fen: r.start_fen, tokens: r.line.split(' ').filter(Boolean), side: r.color,
+      title: `Mate in ${r.forced_len}`, prompt: `Find the mate in ${r.forced_len}.`,
+      done: `I played ${r.move_no}${r.color === 'white' ? '.' : '...'} ${r.line}`});
     const meta = document.createElement('div'); meta.className = 'cr-meta';
     const clk = r.clock_at_start == null ? '' : `, with ${CR.F.f1(r.clock_at_start)} seconds left`;
     meta.textContent = `Against ${r.opp_name} (${r.opp_rating}) on ${CR.F.date(r.date)}, ${CR.tcName(r.time_control)}${clk}`;
@@ -429,24 +426,238 @@ dash.draw('mateCards', (el) => {
   });
 });
 
+// ---------------------------------------------------------------- playable puzzles
+// The rules come from chess.js (vendor/chess-rules.js), loaded the first time a puzzle is drawn.
+const loadRules = (() => {
+  let p = null;
+  return () => p || (p = import('./vendor/chess-rules.js?v=1.4.0').then((m) => m.Chess));
+})();
+const PIECE_FONT = '"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols2","DejaVu Sans",serif';
+const sqName = (f, r) => String.fromCharCode(97 + f) + (r + 1);
+
+// An SVG board you can move pieces on, by tapping a piece and then a square, or by dragging.
+// game is a chess.js game; onTry(from, to) is called for every legal-looking attempt.
+function playBoard(container, flip, label) {
+  const S = 40, N = 8 * S;
+  const svg = d3.select(container).append('svg').attr('class', 'cr-board cr-play').attr('viewBox', `0 0 ${N} ${N}`)
+    .attr('role', 'application').attr('aria-label', label);
+  const xy = (sq) => { const f = sq.charCodeAt(0) - 97, r = +sq[1] - 1; return [(flip ? 7 - f : f) * S, (flip ? r : 7 - r) * S]; };
+  const at = (ev) => {
+    const b = svg.node().getBoundingClientRect();
+    const x = (ev.clientX - b.left) / b.width * N, y = (ev.clientY - b.top) / b.height * N;
+    if (x < 0 || y < 0 || x >= N || y >= N) return null;
+    const c = Math.floor(x / S), rr = Math.floor(y / S);
+    return sqName(flip ? 7 - c : c, flip ? rr : 7 - rr);
+  };
+  const st = {game: null, sel: null, last: null, hint: null, bad: null, mover: null, locked: true, onTry: null, drag: null};
+  function draw() {
+    svg.selectAll('*').remove();
+    for (let f = 0; f < 8; f++) for (let r = 0; r < 8; r++) {
+      const [x, y] = xy(sqName(f, r));
+      svg.append('rect').attr('x', x).attr('y', y).attr('width', S).attr('height', S).attr('fill', (f + r) % 2 ? '#ece3d3' : '#b29a7c');
+    }
+    const mark = (sq, fill) => { if (!sq) return; const [x, y] = xy(sq); svg.append('rect').attr('x', x).attr('y', y).attr('width', S).attr('height', S).attr('fill', fill); };
+    if (st.last) { mark(st.last[0], 'rgba(240, 200, 40, 0.45)'); mark(st.last[1], 'rgba(240, 200, 40, 0.45)'); }
+    mark(st.hint, 'rgba(30, 110, 200, 0.45)');
+    mark(st.bad, 'rgba(210, 60, 50, 0.5)');
+    mark(st.sel, 'rgba(90, 160, 90, 0.55)');
+    for (let i = 0; i < 8; i++) {
+      const [fx, fy] = xy(sqName(i, flip ? 7 : 0));
+      svg.append('text').attr('x', fx + S - 3).attr('y', fy + S - 3).attr('text-anchor', 'end').attr('font-size', 8).attr('fill', '#5a4a36').attr('font-family', 'sans-serif').text(String.fromCharCode(97 + i));
+      const [rx, ry] = xy(sqName(flip ? 7 : 0, i));
+      svg.append('text').attr('x', rx + 3).attr('y', ry + 9).attr('font-size', 8).attr('fill', '#5a4a36').attr('font-family', 'sans-serif').text(String(i + 1));
+    }
+    if (!st.game) return;
+    if (st.sel) st.game.moves({square: st.sel, verbose: true}).forEach((m) => {
+      const [x, y] = xy(m.to);
+      if (m.captured) svg.append('circle').attr('cx', x + S / 2).attr('cy', y + S / 2).attr('r', S * 0.44).attr('fill', 'none').attr('stroke', 'rgba(40, 90, 40, 0.45)').attr('stroke-width', 3.5);
+      else svg.append('circle').attr('cx', x + S / 2).attr('cy', y + S / 2).attr('r', S * 0.15).attr('fill', 'rgba(40, 90, 40, 0.45)');
+    });
+    st.game.board().forEach((row) => row.forEach((pc) => {
+      if (!pc) return;
+      const [x, y] = xy(pc.square);
+      const dragging = st.drag && st.drag.moved && st.drag.from === pc.square;
+      pieceText(x + S / 2, y + S / 2, pc).style('opacity', dragging ? 0.25 : 1);
+    }));
+    if (st.drag && st.drag.moved) {
+      const pc = st.game.get(st.drag.from);
+      if (pc) pieceText(st.drag.x, st.drag.y, pc).attr('font-size', S * 1.15).style('pointer-events', 'none');
+    }
+  }
+  function pieceText(cx, cy, pc) {
+    const white = pc.color === 'w';
+    return svg.append('text').attr('x', cx).attr('y', cy).attr('dy', '0.36em').attr('text-anchor', 'middle')
+      .attr('font-size', S * 0.98).attr('font-family', PIECE_FONT)
+      .attr('fill', white ? '#fbfaf7' : '#1d1a16').attr('stroke', white ? '#1d1a16' : 'none').attr('stroke-width', white ? 1.1 : 0)
+      .attr('paint-order', 'stroke').text(GLYPH2[pc.type] + '︎');
+  }
+  const mine = (sq) => { const pc = sq && st.game.get(sq); return pc && pc.color === st.game.turn() && pc.color === st.mover; };
+  function attempt(from, to) {
+    st.sel = null;
+    if (from !== to && st.game.moves({square: from, verbose: true}).some((m) => m.to === to)) st.onTry(from, to);
+    draw();
+  }
+  const node = svg.node();
+  node.addEventListener('pointerdown', (ev) => {
+    if (st.locked || !st.game) return;
+    const sq = at(ev); if (!sq) return;
+    if (st.sel && !mine(sq)) { ev.preventDefault(); attempt(st.sel, sq); return; }
+    if (mine(sq)) {
+      ev.preventDefault();
+      st.sel = sq; st.bad = null;
+      st.drag = {from: sq, moved: false, x: 0, y: 0, id: ev.pointerId};
+      node.setPointerCapture(ev.pointerId);
+      draw();
+    }
+  });
+  node.addEventListener('pointermove', (ev) => {
+    if (!st.drag || ev.pointerId !== st.drag.id) return;
+    const b = node.getBoundingClientRect();
+    st.drag.x = (ev.clientX - b.left) / b.width * N; st.drag.y = (ev.clientY - b.top) / b.height * N;
+    st.drag.moved = true;
+    draw();
+  });
+  const end = (ev) => {
+    if (!st.drag || ev.pointerId !== st.drag.id) return;
+    const d = st.drag; st.drag = null;
+    const sq = at(ev);
+    if (d.moved && sq && sq !== d.from) attempt(d.from, sq); else draw();
+  };
+  node.addEventListener('pointerup', end);
+  node.addEventListener('pointercancel', (ev) => { st.drag = null; draw(); });
+  draw();
+  return {
+    set(game, opts = {}) { Object.assign(st, {game, sel: null, hint: null, bad: null}, opts); draw(); },
+    lock(v) { st.locked = v; st.sel = null; draw(); },
+    mark(opts) { Object.assign(st, opts); draw(); },
+  };
+}
+const GLYPH2 = {k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟'};
+
+// Turn a list of moves, written either way (e2e4 or Nf3), into chess.js moves from a position.
+function readLine(Chess, fen, tokens) {
+  const g = new Chess(fen), out = [];
+  for (const t of tokens) {
+    let m = null;
+    try { m = /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(t) ? g.move({from: t.slice(0, 2), to: t.slice(2, 4), promotion: t[4] || 'q'}) : g.move(t); }
+    catch (e) { break; }
+    if (!m) break;
+    out.push(m);
+  }
+  return out;
+}
+
+// A puzzle on a card: the reader plays one side, the other side answers from the line.
+// spec: {fen, tokens, side, title, done (text shown once solved), mateOnly}
+function puzzleCard(card, spec) {
+  const flip = spec.side === 'black';
+  const holder = document.createElement('div'); card.append(holder);
+  const pb = playBoard(holder, flip, `${spec.side === 'white' ? 'White' : 'Black'} to move. Tap or drag a piece to move it.`);
+  const h = document.createElement('h3'); h.textContent = spec.title; card.append(h);
+  const status = document.createElement('div'); status.className = 'cr-status'; status.setAttribute('aria-live', 'polite'); card.append(status);
+  const bar = document.createElement('div'); bar.className = 'cr-buttons'; card.append(bar);
+  const btn = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', fn); bar.append(b); return b; };
+  const done = document.createElement('p'); done.className = 'cr-note'; done.hidden = true; card.append(done);
+  const side = spec.side === 'white' ? 'w' : 'b';
+  const say = (t, cls) => { status.textContent = t; status.className = 'cr-status' + (cls ? ' ' + cls : ''); };
+  let Chess = null, line = [], game = null, idx = 0, busy = false, solved = false, hints = 0;
+  const bHint = btn('Hint', () => hint());
+  const bSol = btn('Show the solution', () => solution());
+  const bReset = btn('Start over', () => reset());
+  const toMove = `${spec.side === 'white' ? 'White' : 'Black'} to move`;
+  function reset() {
+    game = new Chess(spec.fen); idx = 0; busy = false; solved = false; hints = 0;
+    pb.set(game, {mover: side, last: null}); pb.lock(false);
+    say(`${toMove}. ${spec.prompt}`);
+    done.hidden = true; bHint.disabled = false; bSol.disabled = false;
+  }
+  function finish(text) {
+    solved = true; pb.lock(true);
+    say(text, 'cr-ok');
+    done.textContent = spec.done; done.hidden = !spec.done;
+    bHint.disabled = true; bSol.disabled = true;
+  }
+  function reply() {
+    if (idx >= line.length) { finish(game.isCheckmate() ? 'Checkmate. Solved!' : 'Solved!'); return; }
+    busy = true; pb.lock(true);
+    setTimeout(() => {
+      const m = line[idx++];
+      game.move({from: m.from, to: m.to, promotion: m.promotion});
+      pb.mark({last: [m.from, m.to]});
+      busy = false;
+      if (idx >= line.length) { finish('Solved!'); return; }
+      pb.lock(false);
+      say(`${m.san}. Your move again.`);
+    }, 450);
+  }
+  function tryMove(from, to) {
+    if (busy || solved) return;
+    const want = line[idx];
+    const promo = want && want.from === from && want.to === to ? (want.promotion || 'q') : 'q';
+    const m = game.move({from, to, promotion: promo});
+    const right = (want && m.from === want.from && m.to === want.to && (m.promotion || '') === (want.promotion || '')) || game.isCheckmate();
+    if (!right) {
+      game.undo();
+      pb.set(game, {bad: to});
+      say(`${m.san} isn't it. Try again.`, 'cr-bad');
+      return;
+    }
+    idx++;
+    pb.set(game, {last: [m.from, m.to]});
+    if (game.isCheckmate()) { finish(`${m.san}. Checkmate. Solved!`); return; }
+    if (idx >= line.length) { finish(`${m.san}. Solved!`); return; }
+    say(`${m.san}. Correct. Wait for the reply.`, 'cr-ok');
+    reply();
+  }
+  function hint() {
+    if (solved || busy || !line[idx]) return;
+    hints++;
+    pb.mark({hint: line[idx].from, bad: null});
+    say(hints > 1 ? `Move the highlighted piece. The answer is ${line[idx].san}.` : 'Move the highlighted piece.');
+  }
+  function solution() {
+    if (solved || busy) return;
+    busy = true; pb.lock(true); bHint.disabled = true; bSol.disabled = true;
+    const step = () => {
+      if (idx >= line.length) { finish('That was the line.'); status.className = 'cr-status'; return; }
+      const m = line[idx++];
+      game.move({from: m.from, to: m.to, promotion: m.promotion});
+      pb.set(game, {last: [m.from, m.to]});
+      say(m.san);
+      setTimeout(step, 700);
+    };
+    step();
+  }
+  say('Loading the board…');
+  loadRules().then((C) => {
+    Chess = C;
+    line = readLine(Chess, spec.fen, spec.tokens);
+    // A line that doesn't end in mate stops after the reader's third move.
+    const ends = line.length && (() => { const g = new Chess(spec.fen); line.forEach((m) => g.move(m.san)); return g.isCheckmate(); })();
+    if (!ends) { line = line.slice(0, 5); if (line.length % 2 === 0) line = line.slice(0, -1); }
+    if (!line.length) { say('This puzzle could not be loaded.'); return; }
+    reset();
+  }).catch(() => say('The board could not load. The answer: ' + (spec.done || '')));
+  pb.mark({onTry: (f, t) => tryMove(f, t)});
+}
+
 function moveCard(r, puzzle) {
   const card = document.createElement('article');
   card.className = 'cr-card cr-move';
-  CR.board(card, r.fen, puzzle ? null : r.played, r.color === 'black', puzzle ? `Puzzle position, ${r.color} to move` : `Position before ${r.label}`);
-  const h = document.createElement('h3'); h.textContent = r.title; card.append(h);
-  const s = document.createElement('div'); s.className = 'cr-san';
-  s.textContent = puzzle ? `${r.color === 'white' ? 'White' : 'Black'} to move` : r.label;
-  card.append(s);
   const meta = document.createElement('div'); meta.className = 'cr-meta';
   const clk = r.clock == null ? '' : `, with ${CR.F.f1(r.clock)} seconds left`;
   meta.textContent = `Against ${r.opp_name} (${r.opp_rating}) on ${CR.F.date(r.date)}, ${CR.tcName(r.time_control)}${clk}`;
-  card.append(meta);
   if (puzzle) {
-    const det = document.createElement('details'); det.className = 'cr-answer';
-    const sm = document.createElement('summary'); sm.textContent = 'Show the answer'; det.append(sm);
-    const p = document.createElement('p'); p.textContent = r.note; det.append(p);
-    card.append(det);
+    const mate = /mate in (\d)/i.exec(r.title);
+    puzzleCard(card, {fen: r.fen, tokens: (r.pv || '').split(' ').filter(Boolean), side: r.color,
+      title: r.title.replace(/^Puzzle of the month: f/, 'Puzzle of the month: F'),
+      prompt: mate ? `Find the mate in ${mate[1]}.` : 'Find the best move.', done: r.note});
+    card.append(meta);
   } else {
+    CR.board(card, r.fen, r.played, r.color === 'black', `Position before ${r.label}`);
+    const h = document.createElement('h3'); h.textContent = r.title; card.append(h);
+    const s = document.createElement('div'); s.className = 'cr-san'; s.textContent = r.label; card.append(s);
+    card.append(meta);
     const p = document.createElement('p'); p.className = 'cr-note'; p.textContent = r.note; card.append(p);
   }
   const u = CR.safeUrl(r.url);
