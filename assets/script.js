@@ -65,30 +65,13 @@ document.querySelectorAll('video.pub-media').forEach(function (v) {
     syncLabel();
 });
 
-// ---------- Email click-to-copy ----------
-// Reassemble the email at click time so the raw "@" never appears in the
-// served HTML. Bots scraping for emails come up empty; humans get a one-
-// click copy with a toast confirmation.
+// ---------- Email link ----------
+// The address is put together at click time and opened in the visitor's mail
+// app. It used to be copied to the clipboard with a "Copied" toast, which was
+// shown even when the copy had silently failed.
 document.querySelectorAll('.email-copy').forEach(function (btn) {
     btn.addEventListener('click', function () {
-        var email = btn.dataset.user + '@' + btn.dataset.domain;
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(email);
-        } else {
-            // Fallback for very old browsers: temp textarea + execCommand
-            var ta = document.createElement('textarea');
-            ta.value = email;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'absolute';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(ta);
-        }
-
-        showToast('Copied to clipboard');
+        window.location.href = 'mailto:' + btn.dataset.user + '@' + btn.dataset.domain;
     });
 });
 
