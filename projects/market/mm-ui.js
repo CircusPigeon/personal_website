@@ -2,20 +2,16 @@
 (function () {
   'use strict';
   var MM = window.MM;
-  var CFG = MM.CONFIG;
   var $ = function (id) { return document.getElementById(id); };
 
-  var game, bid, ask, startedAt, timerId;
+  var game, mode, bid, ask, lastRec;
+  var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
-  /* ---------------- formatting ---------------- */
+  /* ---------------- helpers ---------------- */
   function fmt(x) { return String(Math.round(x * 100) / 100); }
-  function signed(x) {
+  function money(x) {
     var v = Math.round(x * 100) / 100;
     return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  }
-  function tone(el, x) {
-    el.classList.toggle('pos', x > 0.004);
-    el.classList.toggle('neg', x < -0.004);
   }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -23,299 +19,283 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  function botName(id) { return MM.botById(id).name; }
-  function clock(ms) {
-    var s = Math.floor(ms / 1000);
-    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  }
+  function lots(n) { return n + (n === 1 ? ' lot' : ' lots'); }
+  function snap(x) { return Math.round(x / mode.tick) * mode.tick; }
 
-  /* ---------------- seed handling ---------------- */
+  /* ---------------- seed and mode in the URL ---------------- */
   function randomSeed() {
-    var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = '';
-    var buf = new Uint32Array(6);
-    (window.crypto || window.msCrypto).getRandomValues(buf);
+    var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = '', buf = new Uint32Array(6);
+    window.crypto.getRandomValues(buf);
     for (var i = 0; i < 6; i++) s += a[buf[i] % a.length];
     return s;
   }
-  function seedFromURL() {
-    var p = new URLSearchParams(location.search).get('seed');
-    return p && /^[\w-]{1,40}$/.test(p) ? p : null;
+  function fromURL() {
+    var p = new URLSearchParams(location.search);
+    var seed = p.get('seed'), m = p.get('mode');
+    return {
+      seed: seed && /^[\w-]{1,40}$/.test(seed) ? seed : null,
+      mode: m && MM.MODES[m] ? m : null
+    };
   }
-  function setURLSeed(seed) {
+  function toURL() {
     var u = new URL(location.href);
-    u.searchParams.set('seed', seed);
+    u.searchParams.set('mode', game.mode);
+    u.searchParams.set('seed', game.seed);
     history.replaceState(null, '', u);
   }
 
   /* ---------------- game flow ---------------- */
-  function start(seed) {
-    game = MM.newGame(seed || randomSeed());
-    setURLSeed(game.seed);
-    bid = 9.5; ask = 11.5;
-    startedAt = Date.now();
-    clearInterval(timerId);
-    timerId = setInterval(function () { $('mm-clock').textContent = clock(Date.now() - startedAt); }, 250);
-    $('mm-seed').textContent = game.seed;
-    $('mm-log').innerHTML = '';
-    $('mm-end').hidden = true;
-    $('mm-table').hidden = false;
-    $('mm-bots-card').hidden = false;
-    $('mm-error').textContent = '';
-    renderAll();
-    $('mm-bid').focus();
+  function start(modeId, seed) {
+    game = MM.newGame(seed || randomSeed(), modeId || (game && game.mode) || 'dice');
+    mode = MM.MODES[game.mode];
+    toURL();
+    var s = MM.suggestQuote(game);
+    bid = s.bid; ask = s.ask;
+    $('seed').textContent = game.mode + '/' + game.seed;
+    $('question').textContent = 'Make a market on ' + mode.question + '.';
+    show('quote');
+    renderModes(); renderStatus(); renderPieces(); renderQuote();
+  }
+
+  function show(which) {
+    $('quote').hidden = which !== 'quote';
+    $('result').hidden = which !== 'result';
+    $('end').hidden = which !== 'end';
   }
 
   function submit() {
     if (game.done) return;
     readInputs();
-    var err = MM.validateQuote(bid, ask);
-    if (err) { $('mm-error').textContent = err; return; }
-    $('mm-error').textContent = '';
-    var events = MM.submitQuote(game, bid, ask);
-    logEvents(events);
-    if (game.done) {
-      clearInterval(timerId);
-      renderAll();
-      showEnd(Date.now() - startedAt);
-    } else {
-      renderAll();
-    }
+    var err = MM.validateQuote(game, bid, ask);
+    if (err) { $('error').textContent = err; return; }
+    $('error').textContent = '';
+    blurInputs();
+    lastRec = MM.submitQuote(game, bid, ask);
+    renderResult(lastRec);
+    show('result');
+    renderStatus(); renderPieces();
+    $('next').focus({ preventScroll: true });
   }
 
+  function next() {
+    if (game.done) { renderEnd(); show('end'); $('again').focus({ preventScroll: true }); return; }
+    show('quote');
+    renderQuote();
+  }
+
+  /* ---------------- quote editing ---------------- */
   function readInputs() {
-    var b = parseFloat($('mm-bid').value), a = parseFloat($('mm-ask').value);
+    var b = parseFloat(String($('bid').value).replace(',', '.'));
+    var a = parseFloat(String($('ask').value).replace(',', '.'));
     if (!isNaN(b)) bid = b;
     if (!isNaN(a)) ask = a;
   }
-
-  function snap(x) { return Math.round(x / CFG.tick) * CFG.tick; }
-
-  function nudge(dMid, dWidth) {
-    readInputs();
-    var nb = snap(bid + dMid - dWidth), na = snap(ask + dMid + dWidth);
-    if (na - nb < CFG.tick) return;                 // can't cross or lock
-    if (nb < CFG.minPrice - 1 || na > CFG.maxPrice + 1) return;
+  function blurInputs() {
+    var a = document.activeElement;
+    if (a && (a.id === 'bid' || a.id === 'ask')) a.blur();
+  }
+  function setQuote(nb, na) {
+    nb = snap(nb); na = snap(na);
+    if (na - nb < mode.tick) return false;
     bid = nb; ask = na;
     renderQuote();
+    return true;
   }
+  function stepSide(side, dir) {
+    readInputs();
+    if (side === 'bid') setQuote(bid + dir * mode.tick, ask);
+    else setQuote(bid, ask + dir * mode.tick);
+  }
+  function shift(dir) { readInputs(); setQuote(bid + dir * mode.tick, ask + dir * mode.tick); }
+  function widen(dir) { readInputs(); setQuote(bid - dir * mode.tick, ask + dir * mode.tick); }
 
   /* ---------------- rendering ---------------- */
-  function renderAll() {
-    renderDice();
-    renderStatus();
-    renderQuote();
-    renderChart();
+  function renderModes() {
+    var nav = $('modes');
+    nav.innerHTML = '';
+    Object.keys(MM.MODES).forEach(function (id) {
+      var b = el('button', id === game.mode ? 'on' : '', MM.MODES[id].name);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', id === game.mode ? 'true' : 'false');
+      b.addEventListener('click', function () { if (id !== game.mode || game.rounds.length) start(id); });
+      nav.appendChild(b);
+    });
   }
 
-  function renderDice() {
-    var wrap = $('mm-dice');
+  function renderStatus() {
+    var r = game.done ? 4 : game.round;
+    $('round-label').textContent = game.done ? 'Settled' : 'Round ' + r + ' of 4';
+    var dots = $('dots');
+    dots.innerHTML = '';
+    for (var i = 1; i <= 4; i++) dots.appendChild(el('i', i < r || game.done ? 'done' : i === r ? 'now' : ''));
+    var p = game.position;
+    var pos = $('pos');
+    pos.textContent = p > 0 ? 'Long ' + p : p < 0 ? 'Short ' + (-p) : 'Flat';
+    pos.className = 'pos' + (p > 0 ? ' long' : p < 0 ? ' short' : '');
+    pos.title = 'Your position: you can hold at most 10 either way';
+  }
+
+  var SUITS = ['♠', '♥', '♦', '♣'];
+  function renderPieces() {
+    var wrap = $('pieces');
     wrap.innerHTML = '';
-    var shown = {};
-    var revealedCount = game.done ? CFG.dice : game.round - 1;
-    for (var k = 0; k < revealedCount; k++) shown[game.revealOrder[k]] = true;
-    for (var i = 0; i < CFG.dice; i++) {
-      var d = el('div', 'mm-die' + (shown[i] ? ' up' : ''));
-      d.setAttribute('role', 'img');
-      if (shown[i]) {
-        d.appendChild(pips(game.dice[i]));
-        d.setAttribute('aria-label', 'Die showing ' + game.dice[i]);
+    wrap.className = 'pieces ' + game.mode;
+    var shown = {}, fresh = {};
+    var pub = game.done ? game.pieces.map(function (_, i) { return i; }) : MM.publicIdx(game, game.round);
+    pub.forEach(function (i) { shown[i] = true; });
+    if (lastRec && lastRec.reveal && !game.done) lastRec.reveal.idx.forEach(function (i) { fresh[i] = true; });
+    var suitUse = {};
+    game.pieces.forEach(function (v, i) {
+      var up = !!shown[i];
+      var d = el('div', 'piece' + (up ? ' up' : '') + (fresh[i] ? ' fresh' : ''));
+      if (game.mode === 'dice') {
+        if (up) d.appendChild(pips(v)); else d.appendChild(el('span', 'q', '?'));
+        d.setAttribute('aria-label', up ? 'die showing ' + v : 'hidden die');
+      } else if (game.mode === 'cards') {
+        var k = suitUse[v] = (suitUse[v] || 0) + 1;
+        var suit = SUITS[(v + k) % 4];
+        if (up) {
+          d.appendChild(el('span', 'rank', mode.label(v)));
+          d.appendChild(el('span', 'suit' + (suit === '♥' || suit === '♦' ? ' red' : ''), suit));
+        } else d.appendChild(el('span', 'q', '?'));
+        d.setAttribute('aria-label', up ? 'card ' + mode.label(v) : 'hidden card');
       } else {
-        d.appendChild(el('span', 'mm-q', '?'));
-        d.setAttribute('aria-label', 'Hidden die');
+        d.textContent = up ? mode.label(v) : '';
+        if (up && v) d.classList.add('heads');
+        d.setAttribute('aria-label', up ? (v ? 'heads' : 'tails') : 'hidden coin');
       }
+      d.setAttribute('role', 'img');
       wrap.appendChild(d);
-    }
+    });
   }
 
   var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   function pips(n) {
-    var g = el('div', 'mm-pips');
+    var g = el('div', 'pips');
     for (var i = 0; i < 9; i++) g.appendChild(el('span', PIPS[n].indexOf(i) >= 0 ? 'on' : ''));
     return g;
   }
 
-  function renderStatus() {
-    $('mm-round').textContent = game.done ? 'Settled' : 'Round ' + game.round + ' of ' + CFG.rounds;
-    var hint = game.done ? '' :
-      game.round === 1 ? 'Nothing revealed yet.' :
-      game.round === CFG.rounds ? 'All three dice are up.' :
-      (game.round - 1) + (game.round === 2 ? ' die' : ' dice') + ' revealed.';
-    if (!game.done && game.round >= MM.botById('insider').from && game.round < CFG.rounds)
-      hint += ' The late insider is trading now.';
-    $('mm-hint').textContent = hint;
-    $('mm-pos').textContent = signed(game.position);
-    tone($('mm-pos'), game.position);
-    $('mm-cash').textContent = signed(game.cash);
-    var bar = $('mm-posbar');
-    var pct = Math.abs(game.position) / CFG.positionLimit * 50;
-    bar.style.left = (game.position >= 0 ? 50 : 50 - pct) + '%';
-    bar.style.width = pct + '%';
-    bar.classList.toggle('neg', game.position < 0);
-    $('mm-submit').disabled = game.done;
-  }
-
   function renderQuote() {
-    $('mm-bid').value = fmt(bid);
-    $('mm-ask').value = fmt(ask);
-    $('mm-mid').textContent = fmt((bid + ask) / 2);
-    $('mm-width').textContent = fmt(ask - bid);
+    $('bid').value = fmt(bid);
+    $('ask').value = fmt(ask);
+    $('go').textContent = game.round === 4 ? 'Open the last round' : 'Open the market';
   }
 
-  function logEvents(events) {
-    var log = $('mm-log');
-    events.forEach(function (e) {
-      var li;
-      if (e.type === 'quote') {
-        li = el('li', 'q', 'Round ' + e.round + ': you quote ' + fmt(e.bid) + ' @ ' + fmt(e.ask));
-      } else if (e.type === 'fill') {
-        var verb = e.q > 0 ? 'sells you ' : 'buys from you ';
-        li = el('li', 'f ' + (e.q > 0 ? 'buy' : 'sell'),
-          botName(e.bot) + ' ' + verb + Math.abs(e.q) + (Math.abs(e.q) > 1 ? ' lots' : ' lot') +
-          ' at ' + fmt(e.price) + (e.cut ? ' (cut at your limit)' : ''));
-      } else if (e.type === 'pass') {
-        li = el('li', 'p', botName(e.bot) + ' passes');
-      } else if (e.type === 'blocked') {
-        li = el('li', 'p', botName(e.bot) + ' wanted to ' + (e.wanted > 0 ? 'sell' : 'buy') +
-          ', but you are at your limit');
-      } else if (e.type === 'reveal') {
-        li = el('li', 'r', 'A die is turned over: ' + e.value);
-      } else if (e.type === 'settle') {
-        li = el('li', 'r', 'Settles at ' + e.sum + '. Your profit: ' + signed(e.pnl));
-      }
-      if (li) log.appendChild(li);
+  function renderResult(rec) {
+    var traded = rec.trades.filter(function (t) { return t.q; });
+    $('result-title').textContent = traded.length === 0 ? 'Nobody traded with you' :
+      traded.length === 1 ? 'One trade' : traded.length + ' trades';
+    var ul = $('trades');
+    ul.innerHTML = '';
+    rec.trades.forEach(function (t) {
+      var li = el('li', t.q > 0 ? 'bought' : t.q < 0 ? 'sold' : 'passed');
+      var head = el('div', 'head');
+      head.appendChild(el('span', 'what', t.q > 0 ? 'You bought ' + lots(t.q) + ' at ' + fmt(t.price) :
+        t.q < 0 ? 'You sold ' + lots(-t.q) + ' at ' + fmt(t.price) :
+        t.wanted ? 'Blocked by your limit' : 'Passed'));
+      head.appendChild(el('span', 'who', t.name));
+      li.appendChild(head);
+      li.appendChild(el('p', 'why', t.why));
+      ul.appendChild(li);
     });
-    log.scrollTop = log.scrollHeight;
+    var after = 'Fair value was ' + fmt(rec.fair) + '; the middle of your market was ' + fmt(rec.mid) + '.';
+    if (rec.reveal) {
+      var vals = rec.reveal.values.map(mode.label);
+      after += ' Turned over: ' + vals.join(', ') + '.';
+      $('next').textContent = 'Next round';
+    } else {
+      $('next').textContent = 'See how you did';
+    }
+    $('after').textContent = after;
   }
 
-  /* Chart: x = round, y = price. Shows your bid/ask band and mid for each
-   * round played, the public conditional mean in force while you quoted it,
-   * and the true sum once the game settles. */
-  function renderChart() {
-    var svg = $('mm-chart');
-    var W = 560, H = 240, L = 40, R = 16, T = 14, B = 30;
-    var hist = game.history;
-    var lo = 3, hi = 18;
-    hist.forEach(function (h) { lo = Math.min(lo, h.bid); hi = Math.max(hi, h.ask); });
-    var x = function (r) { return L + (r - 0.5) / CFG.rounds * (W - L - R); };
-    var y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
-    var s = '';
-    for (var v = Math.ceil(lo / 3) * 3; v <= hi; v += 3) {
-      s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>';
-      s += '<text class="tick" x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+  function renderEnd() {
+    var b = MM.breakdown(game), S = MM.trueValue(game), p = MM.pnl(game);
+    var parts = game.pieces.map(mode.label);
+    $('end-value').textContent = game.mode === 'coins'
+      ? 'It was ' + S + ' heads.'
+      : 'It was ' + parts.join(' + ') + ' = ' + S + '.';
+    var pnl = $('end-pnl');
+    pnl.textContent = Math.abs(p) < 0.004 ? 'You broke even' : (p > 0 ? 'You made ' : 'You lost ') + fmt(Math.abs(p));
+    pnl.className = 'end-pnl' + (p > 0.004 ? ' good' : p < -0.004 ? ' bad' : '');
+    var ul = $('end-lines');
+    ul.innerHTML = '';
+    function line(label, v, note) {
+      var li = el('li');
+      li.appendChild(el('span', '', label));
+      li.appendChild(el('b', v > 0.004 ? 'good' : v < -0.004 ? 'bad' : '', money(v)));
+      if (note) li.title = note;
+      ul.appendChild(li);
     }
-    for (var r = 1; r <= CFG.rounds; r++) {
-      s += '<text class="tick" x="' + x(r) + '" y="' + (H - 8) + '" text-anchor="middle">R' + r + '</text>';
-    }
-    var bw = (W - L - R) / CFG.rounds * 0.34;
-    hist.forEach(function (h) {
-      s += '<rect class="band" x="' + (x(h.round) - bw / 2) + '" width="' + bw + '" y="' + y(h.ask) +
-        '" height="' + Math.max(1, y(h.bid) - y(h.ask)) + '"><title>Round ' + h.round + ': ' +
-        fmt(h.bid) + ' @ ' + fmt(h.ask) + '</title></rect>';
-    });
-    function path(key) {
-      return hist.map(function (h, i) { return (i ? 'L' : 'M') + x(h.round) + ' ' + y(h[key]); }).join(' ');
-    }
-    if (hist.length) {
-      s += '<path class="fair" d="' + path('publicMean') + '"/>';
-      s += '<path class="mid" d="' + path('mid') + '"/>';
-      hist.forEach(function (h) {
-        s += '<circle class="fair-pt" cx="' + x(h.round) + '" cy="' + y(h.publicMean) + '" r="4"><title>Fair value ' + fmt(h.publicMean) + '</title></circle>';
-        s += '<circle class="mid-pt" cx="' + x(h.round) + '" cy="' + y(h.mid) + '" r="4"><title>Your mid ' + fmt(h.mid) + '</title></circle>';
-      });
-    }
-    if (game.done) {
-      var S = MM.trueSum(game);
-      s += '<line class="truth" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(S) + '" y2="' + y(S) + '"/>';
-      s += '<text class="truth-lbl" x="' + (W - R - 4) + '" y="' + (y(S) - 6) + '" text-anchor="end">true sum ' + S + '</text>';
-    }
-    svg.innerHTML = s;
-  }
-
-  function showEnd(ms) {
-    var b = MM.breakdown(game);
-    var S = MM.trueSum(game);
-    var pnl = MM.pnl(game);
-    $('mm-table').hidden = true;
-    $('mm-bots-card').hidden = true;
-    $('mm-end').hidden = false;
-    $('mm-end-sum').textContent = game.dice.join(' + ') + ' = ' + S;
-    var p = $('mm-end-pnl');
-    p.textContent = signed(pnl);
-    tone(p, pnl);
-    $('mm-end-meta').textContent = b.lots + ' lots traded in ' + clock(ms) +
-      (game.position ? ', settled ' + signed(game.position) + ' lots at ' + S : ', finished flat');
-
-    var rows = [
-      ['Half-spread captured', b.halfSpread, 'What you earn by buying below and selling above your own mid.'],
-      ['Mid placement', b.midError, 'Your mid against the fair value on the revealed dice when you traded.'],
-      ['Spread earned', b.spread, 'The two lines above: your edge on each trade at the moment you made it.', true],
-      ['Adverse selection', b.adverse, 'How the dice moved against your fills afterwards. Informed traders make this negative.', true],
-      ['Total', b.total, '', true]
-    ];
-    var tb = $('mm-break');
-    tb.innerHTML = '';
-    rows.forEach(function (r) {
-      var tr = el('tr', r[3] ? 'strong' : '');
-      tr.appendChild(el('th', '', r[0]));
-      var td = el('td', 'num', signed(r[1]));
-      tone(td, r[1]);
-      tr.appendChild(td);
-      tr.appendChild(el('td', 'note', r[2]));
-      tb.appendChild(tr);
-    });
-
-    var bt = $('mm-bybot');
-    bt.innerHTML = '';
-    MM.BOTS.forEach(function (bot) {
-      var x = b.byBot[bot.id];
-      var tr = el('tr');
-      tr.appendChild(el('th', '', bot.name));
-      tr.appendChild(el('td', 'num', String(x.lots)));
-      [x.spread, x.adverse, x.total].forEach(function (v) {
-        var td = el('td', 'num', signed(v));
-        tone(td, v);
-        tr.appendChild(td);
-      });
-      bt.appendChild(tr);
-    });
-    $('mm-again').focus();
+    line('Buying low, selling high', b.edge, 'Each trade at your price against the fair value at the time.');
+    line('Traders who knew more', b.informed, 'How the hidden pieces moved after you traded with someone who had private information.');
+    line('Luck of the draw', b.luck, 'How the hidden pieces moved after your other trades. Zero on average.');
+    $('tip').textContent = MM.tip(game);
   }
 
   /* ---------------- wiring ---------------- */
   function init() {
-    var bots = $('mm-bots');
-    MM.BOTS.forEach(function (b) {
-      var li = el('li');
-      li.appendChild(el('strong', '', b.name));
-      li.appendChild(document.createTextNode(' ' + b.blurb +
-        (b.edge != null ? ' Trades when it sees more than ' + b.edge + ' of value past your quote.' : '')));
-      bots.appendChild(li);
+    $('quote').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+    $('next').addEventListener('click', next);
+    $('again').addEventListener('click', function () { start(game.mode); });
+    $('replay').addEventListener('click', function () { start(game.mode, game.seed); });
+    $('both-up').addEventListener('click', function () { shift(1); });
+    $('both-down').addEventListener('click', function () { shift(-1); });
+    Array.prototype.forEach.call(document.querySelectorAll('.step'), function (b) {
+      b.addEventListener('click', function () { stepSide(b.dataset.side, +b.dataset.dir); });
     });
-
-    $('mm-form').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
-    ['mm-bid', 'mm-ask'].forEach(function (id) {
-      $(id).addEventListener('change', function () { readInputs(); renderQuote(); });
+    ['bid', 'ask'].forEach(function (id) {
+      var inp = $(id);
+      inp.addEventListener('focus', function () { inp.select(); });
+      inp.addEventListener('blur', function () { readInputs(); renderQuote(); });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          // On a phone, Enter/Done just closes the keyboard. On a desktop it trades.
+          if (touch) inp.blur(); else submit();
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          stepSide(id, e.key === 'ArrowUp' ? 1 : -1);
+          inp.select();
+        } else if (e.key === 'Escape') inp.blur();
+      });
     });
-    $('mm-up').addEventListener('click', function () { nudge(CFG.tick, 0); });
-    $('mm-down').addEventListener('click', function () { nudge(-CFG.tick, 0); });
-    $('mm-wider').addEventListener('click', function () { nudge(0, CFG.tick); });
-    $('mm-tighter').addEventListener('click', function () { nudge(0, -CFG.tick); });
-    $('mm-again').addEventListener('click', function () { start(); });
-    $('mm-replay').addEventListener('click', function () { start(game.seed); });
-    $('mm-new').addEventListener('click', function () { start(); });
-
+    // Tapping anywhere outside the price boxes closes the keyboard.
+    document.addEventListener('pointerdown', function (e) {
+      var a = document.activeElement;
+      if (a && (a.id === 'bid' || a.id === 'ask') && e.target !== a) a.blur();
+    });
     document.addEventListener('keydown', function (e) {
-      if (!game || game.done || e.altKey || e.ctrlKey || e.metaKey) return;
-      var k = e.key, handled = true;
-      if (k === 'ArrowUp') nudge(CFG.tick, 0);
-      else if (k === 'ArrowDown') nudge(-CFG.tick, 0);
-      else if (k === 'ArrowRight') nudge(0, CFG.tick);
-      else if (k === 'ArrowLeft') nudge(0, -CFG.tick);
-      else handled = false;
-      if (handled) e.preventDefault();
+      if (!game || e.altKey || e.ctrlKey || e.metaKey) return;
+      var a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || $('guide').open)) return;
+      if (!$('quote').hidden) {
+        var k = e.key, done = true;
+        if (k === 'ArrowUp') shift(1);
+        else if (k === 'ArrowDown') shift(-1);
+        else if (k === 'ArrowRight') widen(1);
+        else if (k === 'ArrowLeft') widen(-1);
+        else if (k === 'Enter' && !(a && a.tagName === 'BUTTON')) submit();
+        else done = false;
+        if (done) e.preventDefault();
+      }
     });
+    $('guide-open').addEventListener('click', function () {
+      var d = $('guide');
+      if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    });
+    $('guide').addEventListener('click', function (e) { if (e.target === $('guide')) $('guide').close(); });
 
-    start(seedFromURL());
+    var u = fromURL();
+    start(u.mode || 'dice', u.seed);
+    // First visit: open the guide once.
+    try {
+      if (!localStorage.getItem('mm-seen-guide')) {
+        localStorage.setItem('mm-seen-guide', '1');
+        $('guide-open').click();
+      }
+    } catch (e) { /* private mode: skip */ }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -1,9 +1,10 @@
 /* Market Maker: game engine (no DOM).
  *
- * The hidden value is the sum of three d6. You quote a bid and an ask for
- * four rounds; after rounds 1, 2 and 3 one die is turned over for everyone.
- * Three bots with different private information trade against your quote.
- * At the end everything settles at the true sum.
+ * A hidden number is built from a few hidden pieces (dice, cards or coins).
+ * You quote a bid and an ask for four rounds; after rounds 1, 2 and 3 some
+ * pieces are turned over for everyone. Each round three traders arrive from
+ * a hidden pool. You don't see who they are until the round is over. At the
+ * end everything settles at the true value.
  *
  * Runs in the browser (window.MM) and in Node (require), the same way
  * knights.js does, so the tests exercise exactly the code the page runs.
@@ -44,6 +45,7 @@
     }
     for (var i = 0; i < 15; i++) rng();
     rng.int = function (n) { return Math.floor(rng() * n); };
+    rng.pick = function (arr) { return arr[rng.int(arr.length)]; };
     rng.shuffle = function (arr) {
       for (var i = arr.length - 1; i > 0; i--) {
         var j = rng.int(i + 1), t = arr[i]; arr[i] = arr[j]; arr[j] = t;
@@ -54,15 +56,10 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Exact distributions.
-   *
-   * sumCounts(known, hidden) gives integer counts over sums 0..18: the
-   * number of ways the hidden dice can land so that the total is s, with
-   * the known dice fixed. Divide by 6^hidden for probabilities. Counts are
-   * built by convolving the uniform d6 kernel, so every number is exact.
+   * Exact distributions. Each returns integer counts: counts[s - lo] is the
+   * number of equally likely ways the hidden pieces can make the value s.
    * ------------------------------------------------------------------ */
-  var DIE = [0, 1, 1, 1, 1, 1, 1]; // ways for a single die to show 0..6
-  var MAX_SUM = 18;
+  function sum(arr) { var s = 0; for (var i = 0; i < arr.length; i++) s += arr[i]; return s; }
 
   function convolve(a, b) {
     var out = new Array(a.length + b.length - 1).fill(0);
@@ -73,251 +70,428 @@
     return out;
   }
 
-  function sumCounts(known, hidden) {
-    var base = 0;
-    for (var i = 0; i < known.length; i++) base += known[i];
+  function choose(n, k) {
+    if (k < 0 || k > n) return 0;
+    var r = 1;
+    for (var i = 1; i <= k; i++) r = r * (n - k + i) / i;
+    return Math.round(r);
+  }
+
+  // Sum of `hidden` fair dice, shifted by the known sum.
+  function diceCounts(knownVals, hidden) {
     var counts = [1];
-    for (var k = 0; k < hidden; k++) counts = convolve(counts, DIE);
-    var out = new Array(MAX_SUM + 1).fill(0);
-    for (var s = 0; s < counts.length; s++) if (counts[s]) out[base + s] = counts[s];
-    return out;
+    for (var k = 0; k < hidden; k++) counts = convolve(counts, [0, 1, 1, 1, 1, 1, 1]);
+    return { lo: sum(knownVals), counts: counts };
   }
 
-  function sumDistribution(known, hidden) {
-    var counts = sumCounts(known, hidden);
-    var total = Math.pow(6, hidden);
-    return counts.map(function (c) { return c / total; });
+  // Number of heads among `hidden` fair coins, shifted by known heads.
+  function coinCounts(knownVals, hidden) {
+    var counts = [];
+    for (var k = 0; k <= hidden; k++) counts.push(choose(hidden, k));
+    return { lo: sum(knownVals), counts: counts };
   }
 
-  // Mean of a distribution over 0..18 (exact here: counts are integers).
-  function distMean(known, hidden) {
-    var counts = sumCounts(known, hidden), num = 0, den = 0;
-    for (var s = 0; s < counts.length; s++) { num += s * counts[s]; den += counts[s]; }
+  // Sum of ranks of `hidden` cards drawn without replacement from a 52-card
+  // deck (ranks 1..13, four of each) with the known cards taken out.
+  function cardCounts(knownVals, hidden) {
+    var mult = [];
+    for (var r = 0; r <= 13; r++) mult.push(r ? 4 : 0);
+    knownVals.forEach(function (v) { mult[v]--; });
+    var maxS = 13 * hidden;
+    // dp[j][s]: ways to choose j cards with rank sum s
+    var dp = [];
+    for (var j = 0; j <= hidden; j++) dp.push(new Array(maxS + 1).fill(0));
+    dp[0][0] = 1;
+    for (r = 1; r <= 13; r++) {
+      var m = mult[r];
+      if (!m) continue;
+      var next = dp.map(function (row) { return row.slice(); });
+      for (j = 0; j <= hidden; j++) {
+        for (var s = 0; s <= maxS; s++) {
+          var w = dp[j][s];
+          if (!w) continue;
+          for (var t = 1; t <= m && j + t <= hidden && s + r * t <= maxS; t++) {
+            next[j + t][s + r * t] += w * choose(m, t);
+          }
+        }
+      }
+      dp = next;
+    }
+    return { lo: sum(knownVals), counts: dp[hidden] };
+  }
+
+  function distMean(d) {
+    var num = 0, den = 0;
+    for (var i = 0; i < d.counts.length; i++) { num += (d.lo + i) * d.counts[i]; den += d.counts[i]; }
     return num / den;
   }
 
-  // Closed form, used by bots and as a cross-check in the tests.
-  function conditionalMean(known, hidden) {
-    var s = 0;
-    for (var i = 0; i < known.length; i++) s += known[i];
-    return s + 3.5 * hidden;
-  }
-
   /* ------------------------------------------------------------------ *
-   * Rules
+   * Modes. Every mode has four rounds and three reveals.
+   *   pieces   how many hidden pieces
+   *   reveal   how many pieces turn over after rounds 1, 2, 3
+   *   unit     a typical "one point of edge" in this market, which scales
+   *            the traders' thresholds
+   *   tick     price step
+   *   mean     closed-form conditional mean (cross-checked in the tests)
    * ------------------------------------------------------------------ */
-  var CONFIG = {
-    dice: 3,
-    rounds: 4,
-    positionLimit: 10,
-    tick: 0.5,      // quotes move in half points
-    minPrice: 3,
-    maxPrice: 18
+  var MODES = {
+    dice: {
+      id: 'dice', name: 'Dice', pieces: 3, reveal: [1, 1, 1],
+      question: 'the sum of three dice', lo: 3, hi: 18, unit: 1, tick: 0.5,
+      deal: function (rng) { return [1 + rng.int(6), 1 + rng.int(6), 1 + rng.int(6)]; },
+      counts: diceCounts,
+      mean: function (known, hidden) { return sum(known) + 3.5 * hidden; },
+      label: function (v) { return String(v); }
+    },
+    cards: {
+      id: 'cards', name: 'Cards', pieces: 4, reveal: [1, 1, 1],
+      question: 'the sum of four cards (A=1, J=11, Q=12, K=13)', lo: 4, hi: 52, unit: 3, tick: 1,
+      deal: function (rng) {
+        var deck = [];
+        for (var r = 1; r <= 13; r++) for (var s = 0; s < 4; s++) deck.push(r);
+        rng.shuffle(deck);
+        return deck.slice(0, 4);
+      },
+      counts: cardCounts,
+      mean: function (known, hidden) {
+        var left = 52 - known.length;
+        return sum(known) + hidden * (364 - sum(known)) / left;
+      },
+      label: function (v) { return ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[v] || String(v); }
+    },
+    coins: {
+      id: 'coins', name: 'Coins', pieces: 12, reveal: [3, 3, 3],
+      question: 'the number of heads in twelve coin flips', lo: 0, hi: 12, unit: 0.5, tick: 0.5,
+      deal: function (rng) { var c = []; for (var i = 0; i < 12; i++) c.push(rng() < 0.5 ? 1 : 0); return c; },
+      counts: coinCounts,
+      mean: function (known, hidden) { return sum(known) + 0.5 * hidden; },
+      label: function (v) { return v ? 'H' : 'T'; }
+    }
   };
 
-  // Bots. "sees" says which dice a bot knows privately, by reveal slot:
-  // slot k is the die turned over after round k+1. from = first round
-  // the bot has that knowledge.
-  var BOTS = [
-    { id: 'informed', name: 'Informed trader', edge: 0.75, sees: [1], from: 1,
-      blurb: 'Sees one die from the start (the one revealed after round 2).' },
-    { id: 'noise', name: 'Noise trader', edge: null, sees: [], from: 1,
-      blurb: 'Trades at random. Pure spread for you.' },
-    { id: 'insider', name: 'Late insider', edge: 0.5, sees: [1, 2], from: 3,
-      blurb: 'From round 3 sees two dice, so it knows the sum before you do.' }
-  ];
-
-  function botById(id) {
-    for (var i = 0; i < BOTS.length; i++) if (BOTS[i].id === id) return BOTS[i];
-    return null;
-  }
+  var CONFIG = { rounds: 4, positionLimit: 10, arrivals: 3 };
 
   /* ------------------------------------------------------------------ *
    * Game state. Plain data, so a game can be logged and replayed.
    * ------------------------------------------------------------------ */
-  function newGame(seed) {
+  function newGame(seed, modeId) {
     seed = seed == null ? String(Date.now()) : String(seed);
-    var rng = makeRNG(seed);
-    var dice = [];
-    for (var i = 0; i < CONFIG.dice; i++) dice.push(1 + rng.int(6));
-    // revealOrder[k] = index of the die revealed after round k+1.
-    var revealOrder = rng.shuffle([0, 1, 2]);
+    var mode = MODES[modeId || 'dice'];
+    if (!mode) throw new Error('Unknown mode: ' + modeId);
+    var rng = makeRNG(mode.id + ':' + seed);
+    var pieces = mode.deal(rng);
+    var order = rng.shuffle(pieces.map(function (_, i) { return i; }));
+    // revealAfter[r-1] = indices turned over after round r
+    var revealAfter = [], at = 0;
+    mode.reveal.forEach(function (n) { revealAfter.push(order.slice(at, at + n)); at += n; });
     return {
-      seed: seed,
-      dice: dice,
-      revealOrder: revealOrder,
-      round: 1,                // the round now being quoted, 1..rounds
-      done: false,
-      position: 0,
-      cash: 0,
-      quotes: [],              // { round, bid, ask }
-      fills: [],               // see executeRound
-      events: [],              // everything that happened, for the log
-      history: [],             // per round: { round, publicMean, bid, ask, mid }
+      seed: seed, mode: mode.id,
+      pieces: pieces, revealAfter: revealAfter,
+      round: 1, done: false,
+      position: 0, cash: 0,
+      quotes: [], fills: [], rounds: [],
       _rng: rng
     };
   }
 
-  // Dice everyone can see while quoting round r.
-  function publicDice(game, r) {
+  function modeOf(game) { return MODES[game.mode]; }
+
+  // Indices everyone can see while quoting round r.
+  function publicIdx(game, r) {
     var out = [];
-    for (var k = 0; k < r - 1 && k < game.revealOrder.length; k++) out.push(game.dice[game.revealOrder[k]]);
+    for (var k = 0; k < r - 1 && k < game.revealAfter.length; k++) out = out.concat(game.revealAfter[k]);
     return out;
   }
 
-  function publicMean(game, r) {
-    var pub = publicDice(game, r);
-    return conditionalMean(pub, CONFIG.dice - pub.length);
+  function hiddenIdx(game, r) {
+    var pub = publicIdx(game, r), out = [];
+    for (var i = 0; i < game.pieces.length; i++) if (pub.indexOf(i) < 0) out.push(i);
+    return out;
   }
 
-  // Indices of dice a bot knows in round r (public plus private).
-  function botKnownIdx(game, bot, r) {
-    var known = {};
-    for (var k = 0; k < r - 1 && k < game.revealOrder.length; k++) known[game.revealOrder[k]] = true;
-    if (r >= bot.from) bot.sees.forEach(function (slot) { known[game.revealOrder[slot]] = true; });
-    return Object.keys(known).map(Number);
+  // Exact conditional mean of the value given that the pieces in idx are known.
+  function meanGiven(game, idx) {
+    var m = modeOf(game);
+    var vals = idx.map(function (i) { return game.pieces[i]; });
+    return distMean(m.counts(vals, game.pieces.length - idx.length));
   }
 
-  function botEV(game, bot, r) {
-    var idx = botKnownIdx(game, bot, r);
-    var vals = idx.map(function (i) { return game.dice[i]; });
-    return conditionalMean(vals, CONFIG.dice - vals.length);
+  function distributionGiven(game, idx) {
+    var m = modeOf(game);
+    var vals = idx.map(function (i) { return game.pieces[i]; });
+    return m.counts(vals, game.pieces.length - idx.length);
   }
 
-  function trueSum(game) {
-    return game.dice.reduce(function (a, b) { return a + b; }, 0);
+  function publicMean(game, r) { return meanGiven(game, publicIdx(game, r)); }
+
+  function trueValue(game) { return sum(game.pieces); }
+
+  function snap(x, tick) { return Math.round(x / tick) * tick; }
+
+  // A sensible opening quote for the round: fair value plus or minus one unit.
+  function suggestQuote(game) {
+    var m = modeOf(game), f = publicMean(game, game.round);
+    var bid = snap(f - m.unit, m.tick), ask = snap(f + m.unit, m.tick);
+    if (ask - bid < m.tick) ask = bid + m.tick;
+    return { bid: bid, ask: ask };
   }
 
-  function validateQuote(bid, ask) {
+  function validateQuote(game, bid, ask) {
+    var m = modeOf(game);
     if (typeof bid !== 'number' || typeof ask !== 'number' || !isFinite(bid) || !isFinite(ask))
       return 'Enter a number for both sides.';
-    var t = CONFIG.tick;
-    if (Math.abs(bid / t - Math.round(bid / t)) > 1e-9 || Math.abs(ask / t - Math.round(ask / t)) > 1e-9)
-      return 'Prices move in steps of ' + t + '.';
-    if (bid >= ask) return 'The bid has to be below the ask.';
-    if (bid < CONFIG.minPrice - 1 || ask > CONFIG.maxPrice + 1) return 'Keep quotes between 2 and 19.';
+    if (Math.abs(bid / m.tick - Math.round(bid / m.tick)) > 1e-9 ||
+        Math.abs(ask / m.tick - Math.round(ask / m.tick)) > 1e-9)
+      return 'Prices move in steps of ' + m.tick + '.';
+    if (bid >= ask) return 'Your bid has to be below your ask.';
+    var pad = 4 * m.unit;
+    if (bid < m.lo - pad || ask > m.hi + pad)
+      return 'Keep your prices between ' + (m.lo - pad) + ' and ' + (m.hi + pad) + '.';
     return null;
   }
 
-  /* One round: you post bid/ask, the bots arrive in a seeded order and each
-   * may hit your bid or lift your offer. Fills are one or two lots and are
-   * cut at the position limit. Returns the list of new events.
+  /* ------------------------------------------------------------------ *
+   * Traders. The player is never told this list. Each kind decides from
+   * what it knows and returns { side, qty, why } (side +1 = it buys from
+   * you at your ask, -1 = it sells to you at your bid, 0 = passes).
+   * ------------------------------------------------------------------ */
+  function fx(x) { return String(Math.round(x * 100) / 100); }
+
+  function edgeTrade(ev, bid, ask, edge, unit) {
+    var up = ev - ask, down = bid - ev;
+    if (up > edge) return { side: 1, qty: up > 4 * unit ? 3 : up > 2 * unit ? 2 : 1 };
+    if (down > edge) return { side: -1, qty: down > 4 * unit ? 3 : down > 2 * unit ? 2 : 1 };
+    return null;
+  }
+
+  var TRADERS = [
+    {
+      id: 'insider', informed: true, name: 'Insider', weight: 2, from: 1,
+      what: 'Has seen one hidden piece and trades when your price is wrong given it.',
+      act: function (ctx) {
+        if (!ctx.hidden.length) return { side: 0, why: 'Had nothing you didn\'t already know, so passed.' };
+        var peek = ctx.rng.pick(ctx.hidden);
+        var ev = meanGiven(ctx.game, ctx.pub.concat([peek]));
+        var t = edgeTrade(ev, ctx.bid, ctx.ask, 0.5 * ctx.unit, ctx.unit);
+        var saw = 'Had seen a hidden ' + ctx.mode.label(ctx.game.pieces[peek]) + ', so valued it at ' + fx(ev);
+        if (!t) return { side: 0, why: saw + ', inside your market. Passed.' };
+        return { side: t.side, qty: t.qty, why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
+      }
+    },
+    {
+      id: 'sharp', informed: true, name: 'Sharp', weight: 1, from: 1,
+      what: 'Has seen every hidden piece but one. Rare and dangerous.',
+      act: function (ctx) {
+        if (ctx.hidden.length < 2) return { side: 0, why: 'Knew no more than you, so passed.' };
+        var miss = ctx.rng.pick(ctx.hidden);
+        var known = ctx.pub.concat(ctx.hidden.filter(function (i) { return i !== miss; }));
+        var ev = meanGiven(ctx.game, known);
+        var t = edgeTrade(ev, ctx.bid, ctx.ask, 0.5 * ctx.unit, ctx.unit);
+        var saw = 'Had seen all but one hidden piece and valued it at ' + fx(ev);
+        if (!t) return { side: 0, why: saw + ', inside your market. Passed.' };
+        return { side: t.side, qty: t.qty, why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
+      }
+    },
+    {
+      id: 'tipster', informed: true, name: 'Tipster', weight: 1.5, from: 1,
+      what: 'Has a rough, noisy read on the answer.',
+      act: function (ctx) {
+        var noise = (ctx.rng() + ctx.rng() + ctx.rng() - 1.5) * 4 * ctx.unit; // sd 2 units
+        var est = trueValue(ctx.game) + noise;
+        var t = edgeTrade(est, ctx.bid, ctx.ask, 1.5 * ctx.unit, ctx.unit);
+        var saw = 'Heard a rumour that put it near ' + fx(est);
+        if (!t) return { side: 0, why: saw + ', close enough to your market. Passed.' };
+        return { side: t.side, qty: Math.min(t.qty, 2), why: saw + (t.side > 0 ? ', above your ask.' : ', below your bid.') };
+      }
+    },
+    {
+      id: 'value', name: 'Value trader', weight: 2, from: 1,
+      what: 'Knows only what you know, but picks off quotes that are off fair value.',
+      act: function (ctx) {
+        var t = edgeTrade(ctx.fair, ctx.bid, ctx.ask, ctx.unit, ctx.unit);
+        var saw = 'Worked out fair value from the open pieces: ' + fx(ctx.fair);
+        if (!t) return { side: 0, why: saw + '. Your market covered it, so passed.' };
+        return { side: t.side, qty: Math.min(t.qty, 2), why: saw + (t.side > 0 ? '. Your ask was cheap.' : '. Your bid was rich.') };
+      }
+    },
+    {
+      id: 'hedger', name: 'Hedger', weight: 3, from: 1,
+      what: 'Needs to trade one way to offset a position elsewhere; only cares that the price is fair-ish.',
+      act: function (ctx) {
+        var side = ctx.rng() < 0.5 ? 1 : -1, qty = 1 + ctx.rng.int(2);
+        var cost = side > 0 ? ctx.ask - ctx.fair : ctx.fair - ctx.bid;
+        var need = 'Needed to ' + (side > 0 ? 'buy ' : 'sell ') + qty + ' to hedge another position';
+        if (cost > 2 * ctx.unit) return { side: 0, why: need + ', but your ' + (side > 0 ? 'ask' : 'bid') + ' was too far from fair. Passed.' };
+        return { side: side, qty: qty, why: need + ' and your price was close enough to fair.' };
+      }
+    },
+    {
+      id: 'whale', name: 'Big hedger', weight: 1, from: 1,
+      what: 'Has a large hedge to do, but only in a tight market.',
+      act: function (ctx) {
+        var side = ctx.rng() < 0.5 ? 1 : -1, qty = 3 + ctx.rng.int(2);
+        var cost = side > 0 ? ctx.ask - ctx.fair : ctx.fair - ctx.bid;
+        var need = 'Had ' + qty + ' to ' + (side > 0 ? 'buy' : 'sell');
+        if (cost > ctx.unit) return { side: 0, why: need + ' and only trades tight markets. Yours was too wide. Passed.' };
+        return { side: side, qty: qty, why: need + ' and your market was tight enough to do it all with you.' };
+      }
+    },
+    {
+      id: 'momentum', name: 'Momentum trader', weight: 1.5, from: 2,
+      what: 'Chases the last reveal: buys after good news, sells after bad.',
+      act: function (ctx) {
+        var d = ctx.lastMove;
+        if (!d) return { side: 0, why: 'The last reveal didn\'t move fair value, so passed.' };
+        var side = d > 0 ? 1 : -1;
+        var cost = side > 0 ? ctx.ask - ctx.fair : ctx.fair - ctx.bid;
+        var saw = 'The last reveal moved fair value ' + (d > 0 ? 'up ' : 'down ') + fx(Math.abs(d)) + ' and it chases moves';
+        if (cost > 1.5 * ctx.unit) return { side: 0, why: saw + ', but your price had already moved too far. Passed.' };
+        return { side: side, qty: 1, why: saw + ', so it ' + (side > 0 ? 'bought.' : 'sold.') };
+      }
+    },
+    {
+      id: 'contrarian', name: 'Contrarian', weight: 1, from: 2,
+      what: 'Bets that big moves overshoot and trades against the last reveal.',
+      act: function (ctx) {
+        var d = ctx.lastMove;
+        if (!d) return { side: 0, why: 'Nothing to fade this round, so passed.' };
+        var side = d > 0 ? -1 : 1;
+        var cost = side > 0 ? ctx.ask - ctx.fair : ctx.fair - ctx.bid;
+        var saw = 'Thought the last reveal (' + (d > 0 ? 'up ' : 'down ') + fx(Math.abs(d)) + ') was an overreaction';
+        if (cost > 1.5 * ctx.unit) return { side: 0, why: saw + ', but your price was too far from fair. Passed.' };
+        return { side: side, qty: 1, why: saw + ', so it ' + (side > 0 ? 'bought.' : 'sold.') };
+      }
+    }
+  ];
+
+  function traderById(id) {
+    for (var i = 0; i < TRADERS.length; i++) if (TRADERS[i].id === id) return TRADERS[i];
+    return null;
+  }
+
+  function drawTrader(rng, r) {
+    var pool = TRADERS.filter(function (t) { return r >= t.from; });
+    var total = pool.reduce(function (a, t) { return a + t.weight; }, 0);
+    var u = rng() * total;
+    for (var i = 0; i < pool.length; i++) { u -= pool[i].weight; if (u < 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
+
+  /* One round: you post bid/ask, three traders arrive and each may hit your
+   * bid or lift your ask. Fills are cut at the position limit. Returns the
+   * round record: { round, bid, ask, fair, trades: [...], reveal }.
    *
-   * A fill records q from your side: q > 0 means you bought q lots at the
-   * bid, q < 0 means you sold at the ask. */
+   * A trade records q from your side: q > 0 means you bought q at your bid,
+   * q < 0 means you sold at your ask. */
   function submitQuote(game, bid, ask) {
     if (game.done) throw new Error('Game is over.');
-    var err = validateQuote(bid, ask);
+    var err = validateQuote(game, bid, ask);
     if (err) throw new Error(err);
-    var r = game.round, rng = game._rng;
+    var mode = modeOf(game), r = game.round, rng = game._rng;
+    var pub = publicIdx(game, r), hidden = hiddenIdx(game, r);
     var fair = publicMean(game, r);
+    var lastMove = r > 1 ? fair - publicMean(game, r - 1) : 0;
     var mid = (bid + ask) / 2;
-    var newEvents = [];
-    game.quotes.push({ round: r, bid: bid, ask: ask });
-    game.history.push({ round: r, publicMean: fair, bid: bid, ask: ask, mid: mid });
-    newEvents.push({ type: 'quote', round: r, bid: bid, ask: ask });
+    var rec = { round: r, bid: bid, ask: ask, mid: mid, fair: fair, trades: [] };
+    game.quotes.push({ bid: bid, ask: ask });
 
-    // Arrivals: the informed trader once, the noise trader twice, the insider
-    // once from its first round. Order is shuffled by the seed.
-    var arrivals = ['informed', 'noise', 'noise'];
-    if (r >= botById('insider').from) arrivals.push('insider');
-    rng.shuffle(arrivals);
-
-    arrivals.forEach(function (id) {
-      var bot = botById(id);
-      var side = 0, qty = 0, ev = null;
-      if (bot.edge == null) {
-        // Noise: trades 60% of the time, either side, 1 or 2 lots.
-        var u = rng(), v = rng(), w = rng();
-        if (u < 0.6) { side = v < 0.5 ? 1 : -1; qty = w < 0.7 ? 1 : 2; }
-      } else {
-        ev = botEV(game, bot, r);
-        if (ev - ask > bot.edge) { side = 1; qty = (ev - ask > 2 * bot.edge + 1) ? 2 : 1; }      // bot buys
-        else if (bid - ev > bot.edge) { side = -1; qty = (bid - ev > 2 * bot.edge + 1) ? 2 : 1; } // bot sells
+    for (var a = 0; a < CONFIG.arrivals; a++) {
+      var tr = drawTrader(rng, r);
+      var d = tr.act({ game: game, mode: mode, rng: rng, unit: mode.unit, bid: bid, ask: ask,
+        fair: fair, pub: pub, hidden: hidden, lastMove: lastMove });
+      var entry = { trader: tr.id, name: tr.name, why: d.why, q: 0, price: null };
+      if (d.side) {
+        var want = -d.side * d.qty; // the trader buying means you sell
+        var lim = CONFIG.positionLimit;
+        var q = want > 0 ? Math.min(want, lim - game.position) : Math.max(want, -lim - game.position);
+        entry.wanted = want;
+        if (q === 0) {
+          entry.why += ' You were at your position limit, so nothing traded.';
+        } else {
+          if (q !== want) entry.why += ' Cut to ' + Math.abs(q) + ' by your position limit.';
+          entry.q = q;
+          entry.price = q > 0 ? bid : ask;
+          game.position += q;
+          game.cash -= q * entry.price;
+          game.fills.push({ round: r, trader: tr.id, q: q, price: entry.price, fair: fair, mid: mid });
+        }
       }
-      if (!side) { newEvents.push({ type: 'pass', round: r, bot: id }); return; }
-
-      // From your side: the bot buying means you sell (q < 0) at the ask.
-      var q = -side * qty;
-      var lim = CONFIG.positionLimit;
-      var allowed = q > 0 ? Math.min(q, lim - game.position) : Math.max(q, -lim - game.position);
-      if (allowed === 0) {
-        newEvents.push({ type: 'blocked', round: r, bot: id, wanted: q });
-        return;
-      }
-      var price = allowed > 0 ? bid : ask;
-      var fill = {
-        type: 'fill', round: r, bot: id, q: allowed, price: price,
-        fair: fair, mid: mid, botEV: ev, cut: allowed !== q
-      };
-      game.position += allowed;
-      game.cash -= allowed * price;
-      game.fills.push(fill);
-      newEvents.push(fill);
-    });
+      rec.trades.push(entry);
+    }
 
     if (r < CONFIG.rounds) {
-      var slot = r - 1;
-      var dieIdx = game.revealOrder[slot];
-      newEvents.push({ type: 'reveal', round: r, die: dieIdx, value: game.dice[dieIdx],
-        newMean: publicMean(game, r + 1) });
+      var idx = game.revealAfter[r - 1];
+      rec.reveal = { idx: idx, values: idx.map(function (i) { return game.pieces[i]; }),
+        fairBefore: fair, fairAfter: publicMean(game, r + 1) };
       game.round = r + 1;
     } else {
       game.done = true;
-      newEvents.push({ type: 'settle', sum: trueSum(game), pnl: pnl(game) });
+      rec.settle = { value: trueValue(game), pnl: pnl(game) };
     }
-    Array.prototype.push.apply(game.events, newEvents);
-    return newEvents;
+    game.rounds.push(rec);
+    return rec;
   }
 
-  // Mark-to-market at a price (default: settlement at the true sum).
   function pnl(game, mark) {
-    if (mark == null) mark = trueSum(game);
+    if (mark == null) mark = trueValue(game);
     return game.cash + game.position * mark;
   }
 
   /* Profit breakdown. For a fill of q lots at price p, with public fair
-   * value f (conditional mean on revealed dice at that moment), your mid m
-   * and true sum S:
+   * value f when you traded and true value S:
    *
-   *   q (S - p) = q (m - p) + q (f - m) + q (S - f)
-   *               half-spread  mid error   adverse selection
+   *   q (S - p) = q (f - p) + q (S - f)
+   *               edge         adverse selection
    *
-   * The first two together are "spread earned" against the public fair
-   * value. The last is what the dice did after you traded; against the
-   * noise trader it averages zero, against the informed bots it is the
-   * cost of trading with someone who knows more. The parts sum exactly
-   * to the settled profit, since cash and position come only from fills. */
+   * "Edge" is what the trade was worth on what everyone could see; it is
+   * positive when you buy below fair or sell above it. "Adverse selection"
+   * is how the hidden pieces moved against you afterwards. It splits into
+   * the part from traders with private information (negative on average:
+   * they pick you off) and the rest (zero on average: luck). Everything
+   * adds up to the settled profit exactly. */
   function breakdown(game) {
-    var S = trueSum(game);
-    var out = {
-      halfSpread: 0, midError: 0, spread: 0, adverse: 0, total: 0,
-      byBot: {}, lots: 0
-    };
-    BOTS.forEach(function (b) { out.byBot[b.id] = { lots: 0, spread: 0, adverse: 0, total: 0 }; });
+    var S = trueValue(game);
+    var out = { edge: 0, adverse: 0, informed: 0, luck: 0, total: 0, lots: 0, byTrader: {} };
     game.fills.forEach(function (f) {
-      var hs = f.q * (f.mid - f.price);
-      var me = f.q * (f.fair - f.mid);
-      var ad = f.q * (S - f.fair);
-      out.halfSpread += hs; out.midError += me; out.adverse += ad;
-      var b = out.byBot[f.bot];
-      b.lots += Math.abs(f.q); b.spread += hs + me; b.adverse += ad; b.total += hs + me + ad;
-      out.lots += Math.abs(f.q);
+      var e = f.q * (f.fair - f.price), ad = f.q * (S - f.fair);
+      out.edge += e; out.adverse += ad; out.lots += Math.abs(f.q);
+      // Adverse selection against traders with private information is the
+      // cost of being picked off; against everyone else it is just luck.
+      if (traderById(f.trader).informed) out.informed += ad; else out.luck += ad;
+      var b = out.byTrader[f.trader] || (out.byTrader[f.trader] = { lots: 0, edge: 0, adverse: 0, total: 0 });
+      b.lots += Math.abs(f.q); b.edge += e; b.adverse += ad; b.total += e + ad;
     });
-    out.spread = out.halfSpread + out.midError;
-    out.total = out.spread + out.adverse;
+    out.total = out.edge + out.adverse;
     return out;
   }
 
-  // Replay a game from its seed and quote list. Same seed, same quotes,
-  // same game, fill for fill.
-  function replay(seed, quotes) {
-    var g = newGame(seed);
+  // One short, specific tip from how the game went.
+  function tip(game) {
+    var b = breakdown(game), mode = modeOf(game);
+    var widths = game.quotes.map(function (q) { return q.ask - q.bid; });
+    var avgW = sum(widths) / widths.length;
+    var miss = game.rounds.map(function (r) { return Math.abs(r.mid - r.fair); });
+    var worstMiss = Math.max.apply(null, miss);
+    var informed = b.informed;
+    if (worstMiss > 1.5 * mode.unit) {
+      var r = miss.indexOf(worstMiss) + 1;
+      return 'In round ' + r + ' the middle of your market was ' + fx(worstMiss) +
+        ' away from fair value. After every reveal, recentre on the new expected value first, then pick a width.';
+    }
+    if (b.lots === 0) return 'Nobody traded with you. Your market was too wide: tighten until hedgers want to trade, and widen only when you fear someone knows more.';
+    if (informed < -3 * mode.unit) return 'Better-informed traders cost you ' + fx(-informed) + '. Early on, when most pieces are hidden, a wider market protects you; tighten as pieces turn over.';
+    if (Math.abs(game.position) >= 6) return 'You finished with a big position (' + game.position + '). When you get filled on one side, shift your whole market the other way so the next trade evens you out.';
+    if (avgW > 3 * mode.unit) return 'Your market averaged ' + fx(avgW) + ' wide. Hedgers skip wide markets, and they are the traders you make money from.';
+    return 'Solid game. Next time try tightening by a step in the last round, when almost nothing is left hidden.';
+  }
+
+  function replay(seed, modeId, quotes) {
+    var g = newGame(seed, modeId);
     quotes.forEach(function (q) { submitQuote(g, q.bid, q.ask); });
     return g;
   }
 
-  // Strip the RNG so a game can be serialised.
   function snapshot(game) {
     var out = {};
     Object.keys(game).forEach(function (k) { if (k !== '_rng') out[k] = game[k]; });
@@ -325,24 +499,13 @@
   }
 
   return {
-    CONFIG: CONFIG,
-    BOTS: BOTS,
-    makeRNG: makeRNG,
-    sumCounts: sumCounts,
-    sumDistribution: sumDistribution,
-    distMean: distMean,
-    conditionalMean: conditionalMean,
-    newGame: newGame,
-    publicDice: publicDice,
-    publicMean: publicMean,
-    botEV: botEV,
-    botById: botById,
-    trueSum: trueSum,
-    validateQuote: validateQuote,
-    submitQuote: submitQuote,
-    pnl: pnl,
-    breakdown: breakdown,
-    replay: replay,
-    snapshot: snapshot
+    CONFIG: CONFIG, MODES: MODES, TRADERS: TRADERS,
+    makeRNG: makeRNG, choose: choose,
+    diceCounts: diceCounts, coinCounts: coinCounts, cardCounts: cardCounts, distMean: distMean,
+    newGame: newGame, publicIdx: publicIdx, hiddenIdx: hiddenIdx,
+    meanGiven: meanGiven, distributionGiven: distributionGiven, publicMean: publicMean,
+    trueValue: trueValue, suggestQuote: suggestQuote, validateQuote: validateQuote,
+    submitQuote: submitQuote, pnl: pnl, breakdown: breakdown, tip: tip,
+    traderById: traderById, replay: replay, snapshot: snapshot
   };
 }));

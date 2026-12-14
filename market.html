@@ -3,11 +3,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
     <title>Market Maker - Ethan Mader</title>
-    <meta name="description" content="Make a market on the sum of three hidden dice while bots with private information trade against your quotes.">
+    <meta name="description" content="Make a market on a hidden number while traders you can't see trade against your prices.">
 
     <!-- Personal practice page: reachable by link, kept out of search results. -->
     <meta name="robots" content="noindex, nofollow">
@@ -17,119 +17,107 @@
     <meta property="og:site_name" content="Ethan Mader">
     <meta property="og:title" content="Market Maker | Ethan Mader">
     <meta property="og:url" content="https://ethan-mader.com/market">
-    <meta property="og:description" content="A market-making trainer: quote hidden dice against informed bots.">
+    <meta property="og:description" content="A market-making game: quote hidden dice, cards and coins against traders you can't see.">
 
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="/projects/market/mm.css?v=927f5dd4">
-    <script src="/projects/market/mm-engine.js?v=f56bd98c" defer></script>
-    <script src="/projects/market/mm-ui.js?v=8bc3511f" defer></script>
+    <link rel="stylesheet" href="/projects/market/mm.css?v=28ce45f9">
+    <script src="/projects/market/mm-engine.js?v=ca61fbaf" defer></script>
+    <script src="/projects/market/mm-ui.js?v=fceb4131" defer></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
 <body>
-    <a class="mm-back" href="/projects">&larr; back to site</a>
-    <main class="mm-wrap">
-        <header class="mm-head">
+    <main class="app">
+        <header class="top">
             <h1>Market Maker</h1>
-            <p class="mm-tag">Make a two-sided market on the sum of three hidden dice. One die turns over after each of the first three rounds. Three bots with different information trade against you.</p>
+            <button type="button" class="link" id="guide-open">How to play</button>
         </header>
 
-        <section id="mm-end" class="mm-end" hidden>
-            <div class="mm-card">
-                <div class="mm-end-top">
-                    <div>
-                        <div class="lbl">The dice</div>
-                        <div class="mm-end-sum" id="mm-end-sum"></div>
+        <nav class="modes" id="modes" aria-label="Game mode"></nav>
+
+        <section class="table" id="table">
+            <div class="status">
+                <span id="round-label">Round 1 of 4</span>
+                <span class="dots" id="dots" aria-hidden="true"></span>
+                <span class="pos" id="pos">Flat</span>
+            </div>
+            <p class="question" id="question"></p>
+            <div class="pieces" id="pieces" aria-live="polite"></div>
+
+            <!-- Quoting -->
+            <form id="quote" class="quote" autocomplete="off" novalidate>
+                <div class="sides">
+                    <div class="side bid">
+                        <label for="bid">You buy at</label>
+                        <div class="stepper">
+                            <button type="button" class="step" data-side="bid" data-dir="-1" aria-label="Lower bid">&minus;</button>
+                            <input id="bid" type="text" inputmode="decimal" enterkeyhint="done" spellcheck="false">
+                            <button type="button" class="step" data-side="bid" data-dir="1" aria-label="Raise bid">+</button>
+                        </div>
                     </div>
-                    <div class="right">
-                        <div class="lbl">Your profit</div>
-                        <div class="mm-end-pnl" id="mm-end-pnl"></div>
+                    <div class="side ask">
+                        <label for="ask">You sell at</label>
+                        <div class="stepper">
+                            <button type="button" class="step" data-side="ask" data-dir="-1" aria-label="Lower ask">&minus;</button>
+                            <input id="ask" type="text" inputmode="decimal" enterkeyhint="done" spellcheck="false">
+                            <button type="button" class="step" data-side="ask" data-dir="1" aria-label="Raise ask">+</button>
+                        </div>
                     </div>
                 </div>
-                <p class="mm-end-meta" id="mm-end-meta"></p>
-                <table class="mm-table-break"><tbody id="mm-break"></tbody></table>
-                <h3>By counterparty</h3>
-                <table class="mm-table-bot">
-                    <thead><tr><th></th><th class="num">Lots</th><th class="num">Spread</th><th class="num">Adverse</th><th class="num">Total</th></tr></thead>
-                    <tbody id="mm-bybot"></tbody>
-                </table>
-                <div class="mm-end-actions">
-                    <button type="button" id="mm-again" class="mm-go">New game</button>
-                    <button type="button" id="mm-replay">Replay this seed</button>
+                <div class="both">
+                    <button type="button" id="both-down">&darr; both down</button>
+                    <button type="button" id="both-up">&uarr; both up</button>
+                </div>
+                <button type="submit" class="go" id="go">Open the market</button>
+                <p class="error" id="error" role="alert"></p>
+            </form>
+
+            <!-- What happened in the round -->
+            <div class="result" id="result" hidden>
+                <h2 id="result-title"></h2>
+                <ul class="trades" id="trades"></ul>
+                <p class="after" id="after"></p>
+                <button type="button" class="go" id="next">Next round</button>
+            </div>
+
+            <!-- Game over -->
+            <div class="end" id="end" hidden>
+                <p class="end-value" id="end-value"></p>
+                <p class="end-pnl" id="end-pnl"></p>
+                <ul class="end-lines" id="end-lines"></ul>
+                <p class="tip" id="tip"></p>
+                <div class="end-actions">
+                    <button type="button" class="go" id="again">Play again</button>
+                    <button type="button" id="replay">Same deal again</button>
                 </div>
             </div>
         </section>
 
-        <section id="mm-play" class="mm-grid">
-            <div class="mm-card mm-table" id="mm-table">
-                <div class="mm-row-top">
-                    <div>
-                        <div class="mm-round" id="mm-round">Round 1 of 4</div>
-                        <div class="mm-hint" id="mm-hint"></div>
-                    </div>
-                    <div class="mm-clock" id="mm-clock" aria-label="Elapsed time">0:00</div>
-                </div>
-                <div class="mm-dice" id="mm-dice" aria-live="polite"></div>
-
-                <form id="mm-form" class="mm-quote" autocomplete="off">
-                    <label class="mm-side bid">
-                        <span>Bid</span>
-                        <input id="mm-bid" type="number" inputmode="decimal" step="0.5" min="2" max="19">
-                    </label>
-                    <div class="mm-nudges" aria-label="Move quote">
-                        <button type="button" id="mm-up" title="Move up (Up arrow)">&uarr; up</button>
-                        <button type="button" id="mm-down" title="Move down (Down arrow)">&darr; down</button>
-                        <button type="button" id="mm-tighter" title="Tighter (Left arrow)">&rarr;&larr; tighter</button>
-                        <button type="button" id="mm-wider" title="Wider (Right arrow)">&larr;&rarr; wider</button>
-                    </div>
-                    <label class="mm-side ask">
-                        <span>Ask</span>
-                        <input id="mm-ask" type="number" inputmode="decimal" step="0.5" min="2" max="19">
-                    </label>
-                    <div class="mm-quote-meta">mid <b id="mm-mid"></b> &middot; width <b id="mm-width"></b></div>
-                    <button type="submit" id="mm-submit" class="mm-go">Post quote <kbd>Enter</kbd></button>
-                    <div class="mm-error" id="mm-error" role="alert"></div>
-                </form>
-                <p class="mm-keys">Arrow keys: <kbd>&uarr;</kbd><kbd>&darr;</kbd> move the quote, <kbd>&larr;</kbd><kbd>&rarr;</kbd> tighten or widen it. Prices move in steps of 0.5.</p>
-
-                <div class="mm-book">
-                    <div><span class="lbl">Position</span><b id="mm-pos">0</b><span class="lbl"> lots (limit &plusmn;10)</span></div>
-                    <div><span class="lbl">Cash</span><b id="mm-cash">0</b></div>
-                </div>
-                <div class="mm-posbar" aria-hidden="true"><span class="zero"></span><span id="mm-posbar" class="fill"></span></div>
-            </div>
-
-            <div class="mm-card">
-                <h2>Trades</h2>
-                <ol class="mm-log" id="mm-log" aria-live="polite"></ol>
-            </div>
-
-            <div class="mm-card mm-chart-card">
-                <h2>Your mid against fair value</h2>
-                <svg id="mm-chart" viewBox="0 0 560 240" role="img" aria-label="Chart of your quotes, your mid and the fair value each round"></svg>
-                <div class="mm-legend">
-                    <span><i class="sw band"></i>your bid&ndash;ask</span>
-                    <span><i class="sw mid"></i>your mid</span>
-                    <span><i class="sw fair"></i>fair value on revealed dice</span>
-                </div>
-            </div>
-
-            <div class="mm-card" id="mm-bots-card">
-                <h2>Who you're trading with</h2>
-                <ul class="mm-bots" id="mm-bots"></ul>
-            </div>
-        </section>
-
-
-        <footer class="mm-foot">
-            Seed <code id="mm-seed"></code> &middot; same seed and same quotes give the same game &middot;
-            <button type="button" id="mm-new" class="link">new seed</button>
+        <footer class="foot">
+            <a href="/projects">ethan-mader.com</a> &middot; game <code id="seed"></code>
         </footer>
     </main>
+
+    <dialog id="guide" aria-labelledby="guide-title">
+        <form method="dialog">
+            <h2 id="guide-title">How to play</h2>
+            <p>There's a hidden number: the sum of some dice, cards or coins. You're the market maker. Each round you set a price you'll <b>buy</b> at and a higher price you'll <b>sell</b> at, and a few traders decide whether to trade with you. After rounds 1 to 3 some pieces turn over. At the end every trade settles at the real number.</p>
+            <h3>Playing well</h3>
+            <ol>
+                <li><b>Centre on the expected value.</b> A hidden die is worth 3.5, a hidden card about 7, a hidden coin 0.5 heads. Add what's showing to what's hidden. Do this again after every reveal: moving your market is the most important thing you do.</li>
+                <li><b>Width is your protection.</b> You don't know who you're trading with. Some traders know more than you; some just need to trade. A tight market brings more trades but gets picked off by people who know more. Wide early, tighter as the pieces turn over.</li>
+                <li><b>Watch which side gets hit.</b> If people keep buying from you, maybe they know the number is high. Move up.</li>
+                <li><b>Mind your position.</b> If you've bought a lot, shift your prices down a little so the next trade sells some back. You can hold at most 10 either way.</li>
+                <li><b>Read the reasons.</b> After each round you see who traded and why. Learn which kinds of flow are worth chasing.</li>
+            </ol>
+            <p class="keys">Keyboard: <kbd>&uarr;</kbd> <kbd>&darr;</kbd> move both prices, <kbd>&larr;</kbd> <kbd>&rarr;</kbd> narrow or widen, <kbd>Enter</kbd> to trade.</p>
+            <button class="go" value="close">Got it</button>
+        </form>
+    </dialog>
     <noscript><p style="text-align:center">Market Maker needs JavaScript to run.</p></noscript>
 </body>
 </html>
