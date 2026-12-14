@@ -684,7 +684,7 @@ function moveCard(r, puzzle) {
     const mate = /mate in (\d)/i.exec(r.title);
     puzzleCard(card, {fen: r.fen, tokens: (r.pv || '').split(' ').filter(Boolean), side: r.color,
       title: r.title.replace(/^Puzzle of the month: f/, 'Puzzle of the month: F'),
-      prompt: mate ? `Find the mate in ${mate[1]}.` : 'Find the best move.', done: r.note, tree: r.tree});
+      prompt: mate ? `Find the mate in ${mate[1]}.` : /line/i.test(r.title) ? 'Find the winning line.' : 'Find the only winning move.', done: r.note, tree: r.tree});
     card.append(meta);
   } else {
     CR.board(card, r.fen, r.played, r.color === 'black', `Position before ${r.label}`);
