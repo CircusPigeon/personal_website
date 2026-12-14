@@ -790,6 +790,11 @@
       return stageLength(text) > 60 ? 3000 : 2400;
     }
 
+    // The last stage does not need a reading hold of its own: it stays on the
+    // screen while the hint waits for its move, so the board only has to stay
+    // shut long enough that a press already on its way does not land on it.
+    var LAST_STAGE_MS = 600;
+
     // The interval only writes elapsed every 250ms, so stopping has to take a
     // final reading. Without it the time banked is whatever the last tick
     // happened to say -- up to a quarter second early, and exactly 0:00 for a
@@ -1621,10 +1626,13 @@
 
     // Escape is the other way out, for anyone whose hands are on the keyboard.
     container.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && hinting) { e.preventDefault(); endHint(); }
+      if (e.key === 'Escape' && hinting && hintDone) { e.preventDefault(); endHint(); }
     });
 
     undoBtn.addEventListener('click', function () {
+      // Undo with nothing to undo would only close the hint, which made it a
+      // second "Got it" that worked before the hint was done.
+      if (hinting && !hintDone) return;
       endHint();
       var last = history.pop();
       if (!last) return;
@@ -1663,6 +1671,9 @@
     // arrives a step at a time, one short line each, so the argument can be
     // followed rather than decoded.
     var hintStages = null, hintAt = 0, hinting = false;
+    // True once every stage has been shown. Only then can the hint be closed
+    // with "Got it" or Escape.
+    var hintDone = false;
     // What the hint is asking for, so it can tell when the asking is done:
     // { cells: [...], want: MARK | KNIGHT }.
     var hintAsk = null, hintWaiting = null;
@@ -1821,13 +1832,15 @@
       if (!stage) return;
       setStatus(stage.text, !!stage.bad);
       paintStage(stage);
-      // Every stage is given its time, the last one included, and none of it
-      // can be skipped. A hint that could be pressed through was a way to
-      // solve the daily without thinking at about the speed of clicking, and
-      // a time posted that way stood on the same leaderboard as one worked
-      // out. Now a hint costs what it takes to read.
-      hintTimer = setTimeout(hintAt < hintStages.length ? playStage : waitForMove,
-                             stage.hold || stageMs(stage.text));
+      // Every stage but the last is given its time, and none of it can be
+      // skipped: "Got it" stays disabled until the argument has been made. A
+      // hint that could be pressed through was a way to solve the daily
+      // without thinking at about the speed of clicking, and a time posted
+      // that way stood on the same leaderboard as one worked out. The last
+      // stage stays up while the hint waits, so it only gets a short hold.
+      var last = hintAt >= hintStages.length;
+      hintTimer = setTimeout(last ? waitForMove : playStage,
+                             stage.hold || (last ? LAST_STAGE_MS : stageMs(stage.text)));
     }
 
     // Once the last stage has had its time, the board opens again and the hint
@@ -1837,6 +1850,9 @@
     // raced by a timer.
     function waitForMove() {
       hintTimer = null;
+      hintDone = true;
+      hintBtn.disabled = false;
+      hintBtn.title = '';
       hintWaiting = hintAsk;
       container.classList.remove('kn-hinting');
       // The squares that answer a press, marked so they are the only ones
@@ -1851,6 +1867,9 @@
     function endHint() {
       if (!hinting) return;
       hinting = false;
+      hintDone = false;
+      hintBtn.disabled = false;
+      hintBtn.title = '';
       hintAsk = null;
       hintWaiting = null;
       hintStages = null;
@@ -1881,6 +1900,7 @@
     // region is for the player to notice -- that noticing is the deduction.
     function startGuess() {
       if (guessing || solved || gated || !puzzle) return;
+      if (hinting && !hintDone) return;   // same reason as Undo
       endHint();
       guessSnap = { cells: cellState.slice(), history: history.slice() };
       guessing = true;
@@ -1928,7 +1948,7 @@
 
     hintBtn.addEventListener('click', function () {
       if (gated) return;
-      if (hinting) { endHint(); return; }
+      if (hinting) { if (hintDone) endHint(); return; }
       // Your rings come off before the hint draws its own -- two sets of marks
       // on one board read as a single confused argument, and leaving
       // highlight mode on meant the first square you pressed afterwards drew
@@ -1965,7 +1985,8 @@
           marks: all.reduce(function (acc, st) {
             return acc.concat(st.marks || []);
           }, []),
-          hold: all.reduce(function (ms, st) { return ms + stageMs(st.text); }, 0)
+          hold: all.slice(0, -1).reduce(function (ms, st) { return ms + stageMs(st.text); },
+                                        LAST_STAGE_MS)
         }];
       }
 
@@ -1986,6 +2007,9 @@
       hintAt = 0;
       hintBtn.textContent = 'Got it';
       hintBtn.classList.add('kn-on');
+      hintDone = false;
+      hintBtn.disabled = true;           // until the last stage is up
+      hintBtn.title = 'Available once the hint has finished';
       container.classList.add('kn-hinting');
       sfx.hintTone();
       playStage();
