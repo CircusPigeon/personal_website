@@ -201,6 +201,7 @@
       ul.appendChild(li);
     });
     var after = 'Fair value was ' + fmt(rec.fair) + '; the middle of your market was ' + fmt(rec.mid) + '.';
+    if (rec.risk > 0.004) after += ' Holding ' + lots(Math.abs(rec.position)) + ' into the ' + (rec.reveal ? 'reveal' : 'settlement') + ' cost ' + fmt(rec.risk) + ' in risk charge.';
     if (rec.reveal) {
       var vals = rec.reveal.values.map(mode.label);
       after += ' Turned over: ' + vals.join(', ') + '.';
@@ -212,17 +213,17 @@
   }
 
   function renderEnd() {
-    var b = MM.breakdown(game), S = MM.trueValue(game), p = MM.pnl(game);
+    var b = MM.breakdown(game), S = MM.trueValue(game), p = MM.score(game);
     $('end-value').textContent = mode.describe(game.pieces, S);
     var pnl = $('end-pnl');
-    pnl.textContent = Math.abs(p) < 0.004 ? 'You broke even' : (p > 0 ? 'You made ' : 'You lost ') + fmt(Math.abs(p));
+    pnl.textContent = 'You scored ' + money(p);
     pnl.className = 'end-pnl' + (p > 0.004 ? ' good' : p < -0.004 ? ' bad' : '');
     var skill = $('end-skill');
     skill.textContent = '';
     skill.appendChild(document.createTextNode('Skill score '));
     skill.appendChild(el('b', '', money(b.skill)));
-    skill.appendChild(document.createTextNode(': your result with the luck taken out.'));
-    skill.title = 'Buying low, selling high, plus what traders who knew more were expected to take from you. Same average as your profit, far less noise.';
+    skill.appendChild(document.createTextNode(': your score with the luck taken out.'));
+    skill.title = 'Buying low, selling high, plus what traders who knew more were expected to take from you, minus the risk charge. Same average as your score, far less noise.';
     var ul = $('end-lines');
     ul.innerHTML = '';
     function line(label, v, note) {
@@ -235,8 +236,49 @@
     line('Buying low, selling high', b.edge, 'Each trade at your price against the fair value at the time.');
     line('Traders who knew more', b.informed, 'What your counterparties\' private information said the trades were worth to them, at your expense.');
     line('Luck of the draw', b.luck, 'How the hidden pieces fell beyond what anyone in each trade knew. Zero on average.');
+    line('Risk charge for holding inventory', -b.risk, 'Charged each time pieces turned over while you held a position: grows with the square of the position and with how much was still hidden.');
+    renderChart(S);
     $('tip').textContent = MM.tip(game);
     renderBest(p);
+  }
+
+  /* Round-by-round review: your market (bar) against fair value (dot) each
+   * round, with the answer as a dashed line. */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function renderChart(S) {
+    var wrap = $('end-chart');
+    wrap.innerHTML = '';
+    var W = 320, H = 150, L = 34, R = 12, T = 10, B = 26;
+    var ys = [S];
+    game.rounds.forEach(function (r) { ys.push(r.bid, r.ask, r.fair); });
+    var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    var pad = Math.max((hi - lo) * 0.12, mode.unit * 0.5);
+    lo -= pad; hi += pad;
+    var y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+    var n = game.rounds.length;
+    var x = function (i) { return L + (i + 0.5) * (W - L - R) / n; };
+    var g = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+      'aria-label': 'Your market and fair value in each round, and the answer' });
+    [lo + pad, (lo + hi) / 2, hi - pad].forEach(function (v) {
+      g.appendChild(svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' }));
+      g.appendChild(svg('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, fmt(Math.round(v * 4) / 4)));
+    });
+    g.appendChild(svg('line', { x1: L, x2: W - R, y1: y(S), y2: y(S), class: 'answer' }));
+    g.appendChild(svg('text', { x: W - R, y: y(S) - 5, 'text-anchor': 'end', class: 'axis' }, 'answer ' + fmt(S)));
+    game.rounds.forEach(function (r, i) {
+      var top = y(r.ask), bot = y(r.bid);
+      g.appendChild(svg('rect', { x: x(i) - 9, y: top, width: 18, height: Math.max(bot - top, 2), rx: 3, class: 'bar' }));
+      g.appendChild(svg('circle', { cx: x(i), cy: y(r.fair), r: 4.5, class: 'fair' }));
+      g.appendChild(svg('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', class: 'axis' }, 'Round ' + r.round));
+    });
+    wrap.appendChild(g);
+    wrap.appendChild(el('p', 'chart-note', 'Bars are your market each round, dots the fair value at the time.'));
   }
 
   /* Best result per mode, kept on this device. A replayed deal doesn't count,
@@ -246,7 +288,7 @@
     var out = $('end-best');
     out.textContent = '';
     var store;
-    try { store = JSON.parse(localStorage.getItem('mm-best') || '{}') || {}; } catch (e) { return; }
+    try { store = JSON.parse(localStorage.getItem('mm-best-score') || '{}') || {}; } catch (e) { return; }
     var prev = store[game.mode];
     if (replayed) {
       if (prev != null) out.textContent = 'Replays don\'t count toward your best (' + money(prev) + ' in ' + mode.name + ').';
@@ -254,7 +296,7 @@
     }
     if (prev == null || p > prev + 0.004) {
       store[game.mode] = Math.round(p * 100) / 100;
-      try { localStorage.setItem('mm-best', JSON.stringify(store)); } catch (e) { /* full or private */ }
+      try { localStorage.setItem('mm-best-score', JSON.stringify(store)); } catch (e) { /* full or private */ }
       out.textContent = prev == null ? 'Your first ' + mode.name + ' game on this device.' : 'A new best in ' + mode.name + '. Your old best was ' + money(prev) + '.';
     } else {
       out.textContent = 'Your best in ' + mode.name + ' is ' + money(prev) + '.';

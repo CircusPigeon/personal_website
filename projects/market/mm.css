@@ -141,6 +141,14 @@ body:has(> .back) .app { padding-top: max(46px, env(safe-area-inset-top)); }
 .go:active { filter: brightness(0.92); }
 .error { color: var(--bad); font-size: 0.9rem; text-align: center; margin: 8px 0 0; }
 .error:empty { display: none; }
+.end-chart { margin: 0 0 14px; }
+.end-chart svg { width: 100%; height: auto; display: block; }
+.end-chart .grid { stroke: var(--rule); stroke-width: 1; }
+.end-chart .axis { fill: var(--soft); font-size: 10px; font-family: var(--mono); }
+.end-chart .answer { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.end-chart .bar { fill: color-mix(in srgb, var(--accent) 30%, transparent); stroke: var(--accent); stroke-width: 1; }
+.end-chart .fair { fill: var(--ink); }
+.chart-note { color: var(--soft); font-size: 0.85rem; margin: 4px 0 0; }
 .end-best { color: var(--soft); font-size: 0.9rem; margin: -6px 0 14px; }
 .end-best:empty { display: none; }
 

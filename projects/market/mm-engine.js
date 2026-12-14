@@ -204,7 +204,8 @@
     }
   };
 
-  var CONFIG = { rounds: 4, positionLimit: 10, arrivals: 3 };
+  // risk: the risk charge's rate (see riskCharge below).
+  var CONFIG = { rounds: 4, positionLimit: 10, arrivals: 3, risk: 0.02 };
 
   /* ------------------------------------------------------------------ *
    * Game state. Plain data, so a game can be logged and replayed.
@@ -224,7 +225,7 @@
       pieces: pieces, revealAfter: revealAfter,
       round: 1, done: false,
       position: 0, cash: 0,
-      quotes: [], fills: [], rounds: [],
+      quotes: [], fills: [], rounds: [], riskTotal: 0,
       _rng: rng
     };
   }
@@ -501,6 +502,11 @@
       rec.trades.push(entry);
     }
 
+    // Risk charge for the position you carry into the next reveal.
+    rec.position = game.position;
+    rec.risk = riskCharge(game, r, game.position);
+    game.riskTotal = (game.riskTotal || 0) + rec.risk;
+
     if (r < CONFIG.rounds) {
       var idx = game.revealAfter[r - 1];
       rec.reveal = { idx: idx, values: idx.map(function (i) { return game.pieces[i]; }),
@@ -508,11 +514,40 @@
       game.round = r + 1;
     } else {
       game.done = true;
-      rec.settle = { value: trueValue(game), pnl: pnl(game) };
+      rec.settle = { value: trueValue(game), pnl: pnl(game), score: score(game) };
     }
     game.rounds.push(rec);
     return rec;
   }
+
+  /* Risk charge. A real market maker can't hold unlimited inventory through
+   * news, so the score charges for it. Holding q lots into a reveal that
+   * turns over k of the h hidden pieces costs
+   *
+   *   risk * q^2 * Var(value | open pieces) * k / h / unit
+   *
+   * Var * k / h is the expected squared move in fair value over that reveal
+   * (exact for sums of independent pieces, close for the others), so the
+   * charge grows with the square of the position and with how much is still
+   * unknown. The last round's reveal turns over everything left. */
+  function variance(d) {
+    var m = distMean(d), num = 0, den = 0;
+    for (var i = 0; i < d.counts.length; i++) {
+      var x = d.lo + i - m; num += d.counts[i] * x * x; den += d.counts[i];
+    }
+    return num / den;
+  }
+  function riskCharge(game, r, q) {
+    if (!q) return 0;
+    var hidden = hiddenIdx(game, r).length;
+    if (!hidden) return 0;
+    var k = r < CONFIG.rounds ? game.revealAfter[r - 1].length : hidden;
+    var v = variance(distributionGiven(game, publicIdx(game, r)));
+    return CONFIG.risk * q * q * v * k / hidden / modeOf(game).unit;
+  }
+
+  // Score: profit at settlement minus the risk charges.
+  function score(game) { return pnl(game) - (game.riskTotal || 0); }
 
   function pnl(game, mark) {
     if (mark == null) mark = trueValue(game);
@@ -549,7 +584,9 @@
       b.lots += Math.abs(f.q); b.edge += e; b.adverse += ad; b.informed += inf; b.luck += lk; b.total += e + ad;
     });
     out.total = out.edge + out.adverse;
-    out.skill = out.edge + out.informed;
+    out.risk = game.riskTotal || 0;
+    out.score = out.total - out.risk;
+    out.skill = out.edge + out.informed - out.risk;
     return out;
   }
 
@@ -568,6 +605,7 @@
     }
     if (b.lots === 0) return 'Nobody traded with you. Your market was too wide: tighten until hedgers want to trade, and widen only when you fear someone knows more.';
     if (informed < -3 * mode.unit) return 'Better-informed traders cost you ' + fx(-informed) + '. Early on, when most pieces are hidden, a wider market protects you; tighten as pieces turn over.';
+    if (b.risk > 2 * mode.unit) return 'Holding inventory cost you ' + fx(b.risk) + ' in risk charges. When you get filled on one side, shift your whole market the other way so the next trade evens you out.';
     if (Math.abs(game.position) >= 6) return 'You finished with a big position (' + game.position + '). When you get filled on one side, shift your whole market the other way so the next trade evens you out.';
     if (avgW > 3 * mode.unit) return 'Your market averaged ' + fx(avgW) + ' wide. Hedgers skip wide markets, and they are the traders you make money from.';
     return 'Solid game. Next time try tightening by a step in the last round, when almost nothing is left hidden.';
@@ -592,7 +630,7 @@
     newGame: newGame, publicIdx: publicIdx, hiddenIdx: hiddenIdx,
     meanGiven: meanGiven, distributionGiven: distributionGiven, publicMean: publicMean,
     trueValue: trueValue, rumorMean: rumorMean, suggestQuote: suggestQuote, validateQuote: validateQuote,
-    submitQuote: submitQuote, pnl: pnl, breakdown: breakdown, tip: tip,
+    submitQuote: submitQuote, pnl: pnl, score: score, riskCharge: riskCharge, variance: variance, breakdown: breakdown, tip: tip,
     traderById: traderById, replay: replay, snapshot: snapshot
   };
 }));

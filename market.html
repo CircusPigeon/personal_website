@@ -26,9 +26,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="/projects/market/mm.css?v=8589a492">
-    <script src="/projects/market/mm-engine.js?v=ce042ff1" defer></script>
-    <script src="/projects/market/mm-ui.js?v=67f51c33" defer></script>
+    <link rel="stylesheet" href="/projects/market/mm.css?v=d9da5c13">
+    <script src="/projects/market/mm-engine.js?v=9afa2691" defer></script>
+    <script src="/projects/market/mm-ui.js?v=6325fc13" defer></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
@@ -93,6 +93,7 @@
                 <p class="end-pnl" id="end-pnl"></p>
                 <p class="end-skill" id="end-skill"></p>
                 <ul class="end-lines" id="end-lines"></ul>
+                <div class="end-chart" id="end-chart"></div>
                 <p class="end-best" id="end-best"></p>
                 <p class="tip" id="tip"></p>
                 <div class="end-actions">
@@ -118,7 +119,8 @@
                 <li><b>Watch which side gets hit.</b> If people keep buying from you, maybe they know the number is high. Move up.</li>
                 <li><b>Tighten as the end gets near.</b> In the last round some traders have to trade before the market closes, and a fair price gets their business.</li>
                 <li><b>Mind your position.</b> If you've bought a lot, shift your prices down a little so the next trade sells some back. You can hold at most 10 either way.</li>
-                <li><b>Know when to give up a little average.</b> A real market maker can't afford one huge loss, so when the outcomes are lopsided it quotes around a safer value than the plain average. High die is the lopsided mode: the answer is usually 5 or 6 but now and then much lower, so holding a lot of it carries a long tail of losses. There, set your buy price a bit lower than the average alone says and keep your position small. Your score counts only the average, so this trades a little profit for a steadier result.</li>
+                <li><b>Your score charges for risk.</b> Each time pieces turn over while you hold a position, you pay a risk charge. It grows with the square of your position and with how much is still hidden, so a few lots cost little and a full 10 early on costs a lot. Your score is your profit minus these charges.</li>
+                <li><b>Know when to give up a little average.</b> A real market maker can't afford one huge loss, so when the outcomes are lopsided it quotes around a safer value than the plain average. High die is the lopsided mode: the answer is usually 5 or 6 but now and then much lower, so holding a lot of it carries a long tail of losses. There, set your buy price a bit lower than the average alone says and keep your position small. The risk charge rewards this: a smaller position can be worth a little lost profit.</li>
                 <li><b>Read the reasons.</b> After each round you see who traded and why. Learn which kinds of flow are worth chasing.</li>
             </ol>
             <p class="keys">Keyboard: <kbd>&uarr;</kbd> <kbd>&darr;</kbd> move both prices, <kbd>&larr;</kbd> <kbd>&rarr;</kbd> narrow or widen, <kbd>Enter</kbd> to trade.</p>
