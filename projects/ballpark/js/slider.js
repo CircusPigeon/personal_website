@@ -5,8 +5,8 @@
 // current selection, grows to fit typed values, and on reveal it widens to
 // show the true answer and drops a pin on it.
 
-import { T, Tinv, tickCandidates, snap, clampWindow, kind } from "./scale.js?v=9e9088d114d8";
-import { shortValue, formatValue } from "./format.js?v=9e9088d114d8";
+import { T, Tinv, tickCandidates, snap, clampWindow, kind } from "./scale.js?v=ae8e746f2df6";
+import { shortValue, formatValue } from "./format.js?v=ae8e746f2df6";
 
 const el = (tag, cls, parent) => {
   const e = document.createElement(tag);
@@ -14,6 +14,10 @@ const el = (tag, cls, parent) => {
   if (parent) parent.appendChild(e);
   return e;
 };
+
+// What a thumb reports: the exact value the player typed, or, once the thumb
+// has been dragged, its position snapped to a round number for the window.
+export const thumbValue = (exact, x, code, width) => exact ?? snap(Tinv(x, code), code, width);
 
 export class Slider {
   constructor(root, opts) {
@@ -27,6 +31,7 @@ export class Slider {
     this.onTick = opts.onTick || (() => {});
     this.locked = false;
     this.pin = null;
+    this.exact = this.range ? [null, null] : [null]; // typed values, shown and scored as typed
 
     this.root = el("div", "slider" + (this.range ? " is-range" : ""), root);
     const bar = el("div", "sl-bar", this.root);
@@ -79,19 +84,22 @@ export class Slider {
   }
 
   destroy() {
+    cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.edgeRaf);
     this.resizeObs.disconnect();
     this.root.remove();
   }
 
   get values() {
-    return this.x.map((x) => snap(Tinv(x, this.code), this.code, this.win.hi - this.win.lo));
+    return this.x.map((x, i) => thumbValue(this.exact[i], x, this.code, this.win.hi - this.win.lo));
   }
 
   // Set a thumb from a typed (canonical) value, growing the window if needed.
   setValue(i, v, animate = true) {
     const x = T(v, this.code);
     this.x[i] = x;
-    if (this.range && this.x[0] > this.x[1]) this.x.reverse();
+    this.exact[i] = v;
+    if (this.range && this.x[0] > this.x[1]) { this.x.reverse(); this.exact.reverse(); }
     const pad = 0.08 * (this.win.hi - this.win.lo);
     if (x < this.win.lo + pad / 2 || x > this.win.hi - pad / 2) {
       const lo = Math.min(this.win.lo, x - pad), hi = Math.max(this.win.hi, x + pad);
@@ -172,6 +180,7 @@ export class Slider {
   }
 
   moveTo(i, x) {
+    this.exact[i] = null; // dragging returns to snapped values
     const w = this.win.hi - this.win.lo;
     x = Math.min(this.win.hi, Math.max(this.win.lo, x));
     const v = snap(Tinv(x, this.code), this.code, w);
@@ -182,6 +191,8 @@ export class Slider {
         // Thumbs pass each other: swap roles so dragging stays smooth.
         this.x[i] = other;
         this.x[1 - i] = nx;
+        this.exact[i] = this.exact[1 - i];
+        this.exact[1 - i] = null;
         this.drag = 1 - i;
         this.thumbs[1 - i].focus({ preventScroll: true });
         this.emit(1 - i);

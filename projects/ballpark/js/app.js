@@ -1,17 +1,20 @@
 // Ballpark: screens and game modes.
 
-import { Bank, AiSource, CATEGORIES, store } from "./bank.js?v=9e9088d114d8";
-import { Slider } from "./slider.js?v=9e9088d114d8";
-import { sfx, unlock, isMuted, setMuted } from "./sound.js?v=9e9088d114d8";
+import { Bank, AiSource, CATEGORIES, store } from "./bank.js?v=ae8e746f2df6";
+import { Slider } from "./slider.js?v=ae8e746f2df6";
+import { sfx, unlock, isMuted, setMuted } from "./sound.js?v=ae8e746f2df6";
 import {
   settings, localize, formatValue, unitLabel, unitInfo, toDisplay, fromDisplay, parseInput,
   describeError, friendlyNumber, plainNumber, formatYear, toBase,
-} from "./format.js?v=9e9088d114d8";
+} from "./format.js?v=ae8e746f2df6";
 import {
   T, Tinv, kind, standardWindow, guessScore, rangeScore, rangePoints, inRange,
   threshold,
-} from "./scale.js?v=9e9088d114d8";
-import { AI_ENDPOINT } from "./config.js?v=9e9088d114d8";
+} from "./scale.js?v=ae8e746f2df6";
+import { AI_ENDPOINT } from "./config.js?v=ae8e746f2df6";
+import {
+  CalibrationLog, ROTATION, intervalScore, calibPoints, makeRecord, chartSVG, advice, byCategory,
+} from "./calibration.js?v=ae8e746f2df6";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const screen = $("#screen");
@@ -39,12 +42,20 @@ const MODES = {
     blurb: "Two statistics. Figure out which one is bigger.",
     rules: "3 lives",
   },
+  calib: {
+    name: "Calibrate", short: "Calibrate", color: "calib",
+    blurb: "Give a 50%, 80% or 90% range. Learn whether your 90% really means 90%.",
+    rules: "5 questions",
+  },
 };
+// Modes played as five questions with a 0-100 score each.
+const counted = (mode) => mode === "guess" || mode === "range" || mode === "calib";
 
 const ICONS = {
   guess: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" class="fill"/></svg>',
   range: '<svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M7 7v10M17 7v10"/><path d="M4 9l-1 3 1 3M20 9l1 3-1 3"/></svg>',
   hilo: '<svg viewBox="0 0 24 24"><path d="M8 20V5M4 9l4-4 4 4"/><path d="M16 4v15M12 15l4 4 4-4"/></svg>',
+  calib: '<svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M4 20 20 4" stroke-dasharray="2 3"/><circle cx="8" cy="15" r="1.6" class="fill"/><circle cx="13" cy="12" r="1.6" class="fill"/><circle cx="17" cy="6" r="1.6" class="fill"/></svg>',
   compare: '<svg viewBox="0 0 24 24"><path d="M12 4v16M6 20h12"/><path d="M4 8h16"/><path d="M4 8l-2.5 6a3 3 0 0 0 5 0L4 8zM20 8l-2.5 6a3 3 0 0 0 5 0L20 8z"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.5 6.6 4.5c2.1 0 3.6 1.2 5.4 3.2 1.8-2 3.3-3.2 5.4-3.2 3.6 0 5.4 3.8 3.8 6.9C19 15.6 12 20 12 20z"/></svg>',
@@ -66,7 +77,8 @@ const prefs = {
 settings.imperial = store.get("imperial", /^en-US$/i.test(navigator.language || ""));
 
 // Keyed by round length, so old 10-question bests do not linger.
-const bestKey = (mode) => (mode === "guess" || mode === "range" ? `best.${mode}.${ROUND}` : `best.${mode}`);
+const bestKey = (mode) => (counted(mode) ? `best.${mode}.${ROUND}` : `best.${mode}`);
+const calibLog = new CalibrationLog(store);
 const best = (mode) => store.get(bestKey(mode), 0);
 const setBest = (mode, v) => store.set(bestKey(mode), v);
 
@@ -82,7 +94,7 @@ async function boot() {
   try {
     // Relative to this script, not the page, so the game also works when the
     // page lives elsewhere (the website serves it from /ballpark).
-    const res = await fetch(new URL("/projects/ballpark/data/bank.json?v=9e9088d114d8", import.meta.url));
+    const res = await fetch(new URL("/projects/ballpark/data/bank.json?v=ae8e746f2df6", import.meta.url));
     bank = new Bank(await res.json());
   } catch (e) {
     screen.innerHTML = '<div class="loading">Could not load the question bank. If you opened this file directly, serve the folder over http instead (for example <code>python -m http.server</code>).</div>';
@@ -145,6 +157,8 @@ function onKey(e) {
 // ------------------------------------------------------------ home
 
 function renderHome() {
+  // Leaving mid-question: tear down the slider and its ResizeObserver.
+  if (view && view.destroy) view.destroy();
   view = null;
   document.body.dataset.mode = "";
   screen.innerHTML = `
@@ -169,6 +183,7 @@ function renderHome() {
         </div>
         <p class="topics-count" id="topics-count" aria-live="polite"></p>
       </div>
+      ${calibLog.records.length ? `<p class="calib-link"><button class="link" id="calib-stats">Your calibration (${calibLog.records.length} ranges)</button></p>` : ""}
       ${ai ? `
       <label class="ai-toggle">
         <input type="checkbox" id="ai-on" ${prefs.ai ? "checked" : ""}>
@@ -205,6 +220,8 @@ function renderHome() {
     store.set("cats", []);
     renderHome();
   });
+  const statsBtn = $("#calib-stats");
+  if (statsBtn) statsBtn.addEventListener("click", () => { sfx.click(); renderCalibStats(); });
   const aiBox = $("#ai-on");
   if (aiBox) aiBox.addEventListener("change", () => {
     prefs.ai = aiBox.checked;
@@ -242,7 +259,7 @@ function nextQuestion() {
   if (view && view.destroy) view.destroy();
   view = null;
   const m = game.mode;
-  if ((m === "guess" || m === "range") && game.index >= ROUND) return finishRound();
+  if (counted(m) && game.index >= ROUND) return finishRound();
   if ((m === "hilo" || m === "compare") && game.lives <= 0) return finishRound();
   let q = null, partner = null;
   if (m === "compare") {
@@ -330,12 +347,12 @@ function renderPlay(q, partner) {
     sfx.click();
     if (game.history.length && !confirm("Quit this round? Your progress will be lost.")) return;
     game = null;
-    if (view && view.destroy) view.destroy();
     renderHome();
   });
   const area = $("#area");
   if (m === "guess") view = guessView(q, area);
   else if (m === "range") view = rangeView(q, area);
+  else if (m === "calib") view = rangeView(q, area, { conf: ROTATION[game.index % ROTATION.length] });
   else if (m === "hilo") view = hiloView(q, area);
   else view = compareView(q, partner, area);
   $("#qcard").classList.add("enter");
@@ -437,12 +454,13 @@ function guessView(q, area) {
   go.addEventListener("click", async () => {
     if (busy || !touched) return;
     busy = true;
-    const g = guess;
+    const g = guess, round = game;
     input.disabled = true;
     sfx.submit();
     const score = guessScore(g, q.a, code);
     const tier = tierClass(score);
     await slider.reveal(q.a, tier);
+    if (game !== round) return; // the round was left during the animation
     record({ q, guess: g, score });
     const off = describeError(g, q.a, code);
     showReveal(q, {
@@ -456,7 +474,7 @@ function guessView(q, area) {
     refreshUnits() {
       const u = $("[data-unit]", area);
       if (u) u.textContent = unitLabel(code);
-      if (touched) input.value = inputText(slider.values[0], code);
+      if (touched && guess != null) input.value = inputText(guess, code);
       slider.render();
     },
     onKey(e) {
@@ -468,9 +486,14 @@ function guessView(q, area) {
 
 // ---------------------------------------------------------- range
 
-function rangeView(q, area) {
+// Range, or with opts.conf (Calibrate) a range at a stated confidence,
+// scored by the interval score (js/calibration.js) instead of rangePoints.
+function rangeView(q, area, opts = {}) {
   const code = q.u;
+  const conf = opts.conf || null;
+  const pct = conf ? Math.round(conf * 100) : 0;
   area.innerHTML = `
+    ${conf ? `<p class="level-chip">Give a <b>${pct}%</b> range: you think there is a ${pct}% chance the answer is inside.</p>` : ""}
     <div class="slider-host" id="sl"></div>
     <div class="range-entry">
       ${numberField(code, "lo-in", "Low")}
@@ -494,6 +517,12 @@ function rangeView(q, area) {
   hi.value = inputText(slider.values[1], code);
   const update = () => {
     const [a, b] = slider.values;
+    if (conf) {
+      const mid = Tinv((T(a, code) + T(b, code)) / 2, code);
+      const pts = calibPoints(intervalScore(a, b, mid, code, conf));
+      info.innerHTML = `<b>${pts}</b> point${pts === 1 ? "" : "s"} if the answer is inside. Outside, points fall ${Math.round(2 / (1 - conf))}× as fast as widening costs.`;
+      return;
+    }
     const pts = rangePoints(a, b, code);
     info.innerHTML = `<b>${pts}</b> point${pts === 1 ? "" : "s"} if the answer is inside`;
   };
@@ -519,14 +548,20 @@ function rangeView(q, area) {
     lo.disabled = hi.disabled = true;
     sfx.submit();
     const [a, b] = slider.values;
-    const score = rangeScore(a, b, q.a, code);
-    const hit = inRange(a, b, q.a, code);
+    let score = rangeScore(a, b, q.a, code);
+    if (conf) {
+      const rec = makeRecord(q, a, b, conf);
+      score = calibPoints(rec.is);
+      if (!q.ai) calibLog.add(rec);
+    }
+    const hit = inRange(a, b, q.a, code), round = game;
     await slider.reveal(q.a, hit ? "hit" : "miss");
-    record({ q, lo: a, hi: b, score, hit });
+    if (game !== round) return; // the round was left during the animation
+    record({ q, lo: a, hi: b, score, hit, conf });
     const where = hit ? "Inside" : q.a < a ? "Below" : "Above";
     showReveal(q, {
       score, tier: hit ? tierClass(Math.max(score, 40)) : "t-bad", from: hit ? (a + b) / 2 : q.a < a ? a : b,
-      detail: `${where} your range of ${esc(formatValue(a, code))} to ${esc(formatValue(b, code))}`,
+      detail: `${where} your ${conf ? pct + "% " : ""}range of ${esc(formatValue(a, code))} to ${esc(formatValue(b, code))}`,
     });
   });
 
@@ -705,7 +740,7 @@ function showReveal(q, r) {
     ? `<div class="verdict ${r.tier}"><span class="verdict-text">${r.verdict}</span></div>
        ${r.noNumber ? "" : `<div class="truth"><span class="truth-lbl">Answer</span><span class="truth-num" id="truth-num"></span></div>`}`
     : `<div class="truth ${r.tier}"><span class="truth-lbl">Answer</span><span class="truth-num" id="truth-num"></span>
-         <span class="pts">+<span id="pts">0</span></span></div>`;
+         <span class="pts">${r.score < 0 ? "" : "+"}<span id="pts">0</span></span></div>`;
   box.innerHTML = `
     ${head}
     ${r.detail ? `<p class="detail">${r.detail}</p>` : ""}
@@ -737,7 +772,7 @@ function showReveal(q, r) {
 }
 
 function isLast() {
-  if (game.mode === "guess" || game.mode === "range") return game.index + 1 >= ROUND;
+  if (counted(game.mode)) return game.index + 1 >= ROUND;
   return game.lives <= 0;
 }
 
@@ -799,7 +834,7 @@ function recapRow(h) {
   const q = h.q;
   let yours = "", score = "";
   if (h.lo !== undefined) {
-    yours = `${formatValue(h.lo, q.u)} to ${formatValue(h.hi, q.u)}`;
+    yours = `${h.conf ? Math.round(h.conf * 100) + "%: " : ""}${formatValue(h.lo, q.u)} to ${formatValue(h.hi, q.u)}`;
     score = h.score;
   } else if (h.guess !== undefined) {
     yours = formatValue(h.guess, q.u);
@@ -831,7 +866,8 @@ function finishRound() {
   view = null;
   const m = game.mode;
   const streakMode = m === "hilo" || m === "compare";
-  const total = streakMode ? game.history.filter((h) => h.right).length : game.score;
+  // Calibrate can lose points on a question; the round total stops at 0.
+  const total = streakMode ? game.history.filter((h) => h.right).length : Math.max(0, game.score);
   const bestRun = total;
   const prev = best(m);
   const isBest = bestRun > prev;
@@ -848,6 +884,7 @@ function finishRound() {
       ${headline}
       ${bestLine ? `<p class="best-line">${bestLine}</p>` : ""}
       <ol class="recap">${recap.join("")}</ol>
+      ${m === "calib" ? calibPanel() : ""}
       <div class="actions">
         <button class="btn ghost" id="share">${ICONS.share} Share</button>
         <button class="btn primary" id="again">Play again</button>
@@ -866,6 +903,62 @@ function finishRound() {
       : `Ballpark · ${MODES[mode].name}: ${total}/${ROUND * 100}\n${grid}`;
     share(text);
   });
+}
+
+// ------------------------------------------------------------ calibration
+
+const pctText = (x) => Math.round(x * 100) + "%";
+
+function calibPanel(withCategories = false) {
+  const sum = calibLog.summary();
+  const tip = advice(sum);
+  const rows = sum.rows.map((r) => `<tr><td>${pctText(r.level)}</td>
+      <td>${r.n ? `${r.hits} of ${r.n}` : "–"}</td>
+      <td>${r.n ? `${pctText(r.lo)} to ${pctText(r.hi)}` : "–"}</td>
+      <td>${r.n ? `${Math.pow(10, r.meanWidth).toFixed(1)}×` : "–"}</td></tr>`).join("");
+  const cats = withCategories ? byCategory(calibLog.records) : [];
+  return `
+    <section class="calib-panel">
+      <h3>Your calibration</h3>
+      <div class="calib-body">
+        <figure class="calib-fig">${chartSVG(sum)}<figcaption>Stated confidence (across) against how often the answer was inside (up). On the dashed line is calibrated; below it is overconfident.</figcaption></figure>
+        <table class="calib-table">
+          <thead><tr><th>Stated</th><th>Inside</th><th>True rate, 95% range</th><th>Typical spread</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      ${tip ? `<p class="calib-advice">${esc(tip)}</p>` : ""}
+      ${cats.length ? `<table class="calib-table calib-cats"><thead><tr><th>Topic</th><th>Ranges</th><th>Inside</th><th>Stated</th></tr></thead><tbody>
+        ${cats.map((c) => `<tr><td>${esc(c.cat)}</td><td>${c.n}</td><td>${pctText(c.rate)}</td><td>${pctText(c.stated)}</td></tr>`).join("")}</tbody></table>` : ""}
+    </section>`;
+}
+
+function renderCalibStats() {
+  if (view && view.destroy) view.destroy();
+  view = null;
+  document.body.dataset.mode = "calib";
+  screen.innerHTML = `
+    <section class="summary">
+      <p class="eyebrow">Calibrate</p>
+      ${calibPanel(true)}
+      <div class="actions">
+        <button class="btn ghost" id="csv">Copy CSV</button>
+        <button class="btn primary" id="play">Play Calibrate</button>
+        <button class="btn ghost" id="reset">Reset</button>
+        <button class="btn ghost" id="home">Home</button>
+      </div>
+    </section>`;
+  $("#csv").addEventListener("click", async () => {
+    sfx.click();
+    try { await navigator.clipboard.writeText(calibLog.csv()); toast("CSV copied"); } catch (e) { toast("Could not copy"); }
+  });
+  $("#play").addEventListener("click", () => { sfx.click(); startRound("calib"); });
+  $("#reset").addEventListener("click", () => {
+    if (!confirm("Delete your calibration history in this browser?")) return;
+    calibLog.clear();
+    renderHome();
+  });
+  $("#home").addEventListener("click", () => { sfx.click(); renderHome(); });
 }
 
 async function share(text) {

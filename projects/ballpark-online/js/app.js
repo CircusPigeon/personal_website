@@ -1,9 +1,10 @@
-import { Bank, CATEGORIES, store } from "/projects/ballpark/js/bank.js?v=9e9088d114d8";
-import { settings, formatValue, unitLabel, parseInput, fromDisplay, localize, describeError } from "/projects/ballpark/js/format.js?v=9e9088d114d8";
-import { guessScore, rangeScore, threshold } from "/projects/ballpark/js/scale.js?v=9e9088d114d8";
-import { sfx, unlock, isMuted, setMuted } from "/projects/ballpark/js/sound.js?v=9e9088d114d8";
-import { CUSTOM_TOPIC_ENDPOINT } from "./config.js?v=9e9088d114d8";
-import { findSavedTopic, researchTopic } from "./topics.js?v=9e9088d114d8";
+import { Bank, CATEGORIES, store } from "/projects/ballpark/js/bank.js?v=ae8e746f2df6";
+import { settings, formatValue, unitLabel, parseInput, fromDisplay, localize, describeError } from "/projects/ballpark/js/format.js?v=ae8e746f2df6";
+import { guessScore, rangeScore, threshold, kind } from "/projects/ballpark/js/scale.js?v=ae8e746f2df6";
+import { sfx, unlock, isMuted, setMuted } from "/projects/ballpark/js/sound.js?v=ae8e746f2df6";
+import { CUSTOM_TOPIC_ENDPOINT } from "./config.js?v=ae8e746f2df6";
+import { findSavedTopic, researchTopic } from "./topics.js?v=ae8e746f2df6";
+import { acceptState, sanitizeState, localDeadline, ANSWER_GRACE_MS } from "./protocol.js?v=ae8e746f2df6";
 
 const $ = (s, root = document) => root.querySelector(s);
 const screen = $("#screen");
@@ -38,6 +39,7 @@ let stateAction = null, intentAction = null;
 let localRevision = 0, toastTimer = 0, questionTimer = 0;
 let topicDraft = "", topicRequest = null, topicPack = null, topicBank = null;
 let confidenceArmed = false, confidenceRound = -1, topicPanelOpen = false;
+let sentRound = -1, sentTime = 0;
 settings.imperial = store.get("imperial", /^en-US$/i.test(navigator.language || ""));
 
 function esc(v) {
@@ -78,8 +80,10 @@ function lobbyReady(p) { return p.ready && (activeTopic() || p.vote.length > 0);
 function answerStatus() {
   return answeredCount() + " of " + state.players.length + " answered" + (isCoop() ? " · talk it through, then lock in" : state.question.speedBonus ? " · a good early answer earns a small bonus" : " · take time to reason it out");
 }
+// localDeadline is the host's deadline moved onto this client's clock.
+function questionDeadline(q) { return q.localDeadline ?? q.deadline; }
 function questionTimeLeft(q) {
-  return q.duration ? Math.max(0, Math.ceil((q.deadline - Date.now()) / 1000)) : null;
+  return q.duration ? Math.max(0, Math.ceil((questionDeadline(q) - Date.now()) / 1000)) : null;
 }
 function resetLobbyReadiness() {
   state.selectionRevision = (state.selectionRevision || 0) + 1;
@@ -179,13 +183,18 @@ async function connect(code, host) {
   screen.innerHTML = '<div class="loading"><div class="spinner"></div>Connecting to room ' + esc(roomCode) + '...</div>';
   try {
     if (!bank) {
-      const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=9e9088d114d8", import.meta.url));
+      const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=ae8e746f2df6", import.meta.url));
       if (!response.ok) throw new Error("Question bank did not load");
       bank = new Bank(await response.json());
     }
     if (!trystero) trystero = await import("https://esm.run/trystero@0.25.4");
     selfId = trystero.selfId;
-    hostId = host ? selfId : "";
+    // An invite link names its host (?h=), so a joiner trusts only that peer.
+    const invite = new URLSearchParams(location.search);
+    const invitedHost = invite.get("room") && invite.get("room").toUpperCase() === roomCode ? (invite.get("h") || "") : "";
+    hostId = host ? selfId : invitedHost;
+    // The password is a fixed app-wide value, not a credential: it only keeps
+    // this app's rooms apart from other Trystero apps. The room code is the secret.
     room = trystero.joinRoom(
       { appId: "com.ballpark.online", password: "ballpark-friends-v1" },
       roomId(roomCode),
@@ -205,11 +214,26 @@ async function connect(code, host) {
         if (name) { name.focus(); name.select(); }
         return;
       }
-      if (!msg.hostId || msg.hostId !== meta.peerId || (msg.revision || 0) <= localRevision) return;
-      hostId = msg.hostId;
-      localRevision = msg.revision || 0;
+      // Bind to one host and ignore state from anyone else in the room.
+      if (!acceptState(msg, meta.peerId, hostId, localRevision)) return;
+      const clean = sanitizeState(msg, CATEGORIES.map(c => c.id));
+      if (!clean) return;
+      hostId = clean.hostId;
+      localRevision = clean.revision;
       const oldStatus = state && state.status;
-      state = msg;
+      if (clean.question) clean.question.localDeadline = localDeadline(clean.question.deadline, clean.sentAt, Date.now());
+      if (sentRound === clean.round && state && state.phase === "question") {
+        if (clean.answers[selfId]) { showToast("Answer locked in!"); sentRound = -1; }
+        else if (clean.phase !== "question") { showToast("Your answer arrived after the reveal."); sentRound = -1; }
+      }
+      const oldPhase = state && state.phase;
+      state = clean;
+      // The host marks questions as seen in its own browser; joiners do it
+      // at the reveal, for questions from the shared bank.
+      if (state.phase === "reveal" && oldPhase === "question" && state.history.length) {
+        const h = state.history.at(-1);
+        for (const id of [h.id, h.pairId]) if (id && bank && bank.byId.has(id)) bank.markSeen({ id });
+      }
       if (state.status === "lobby" && oldStatus === "finished") {
         draftReady = false; draftTouched = false; draftVote = new Set();
         confidenceArmed = false; confidenceRound = -1;
@@ -256,6 +280,8 @@ async function connect(code, host) {
     }
     const url = new URL(location.href);
     url.searchParams.set("room", roomCode);
+    if (host || !invitedHost) url.searchParams.delete("h");
+    if (host) url.searchParams.set("h", selfId);
     history.replaceState({}, "", url);
   } catch (error) {
     room = null;
@@ -269,6 +295,7 @@ function broadcast() {
   if (!isHost || !state || !stateAction) return;
   state.revision = ++localRevision;
   const shared = JSON.parse(JSON.stringify(state));
+  shared.sentAt = Date.now(); // lets each client move the deadline onto its own clock
   if (state.phase === "question") {
     shared.answers = Object.fromEntries(Object.keys(state.answers).map(id => [id, { locked: true }]));
   }
@@ -336,29 +363,30 @@ function hostIntent(peerId, message) {
     launchQuestion(); return;
   }
   if (message.type === "answer" && state.status === "game" && state.phase === "question") {
-    if (state.question.duration && Date.now() >= state.question.deadline) { revealQuestion(); return; }
+    // A little grace for answers sent just before the deadline that arrive after it.
+    if (state.question.duration && Date.now() >= state.question.deadline + ANSWER_GRACE_MS) { revealQuestion(); return; }
     if (message.round !== state.round) return;
     const p = player(peerId);
     if (!p || state.answers[peerId]) return;
     const a = message.answer || {};
-    let base = 0, correct = false, display = "";
+    let base = 0, correct = false, display = "", input = null;
     if (secret.mode === "guess") {
       const v = Number(a.value);
       if (!Number.isFinite(v)) return;
-      base = guessScore(v, secret.q.a, secret.q.u); correct = base >= 99; display = formatValue(v, secret.q.u);
+      base = guessScore(v, secret.q.a, secret.q.u); correct = base >= 99; display = formatValue(v, secret.q.u); input = { value: v };
     } else if (secret.mode === "range") {
       const lo = Number(a.lo), hi = Number(a.hi);
       if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi < lo) return;
-      base = rangeScore(lo, hi, secret.q.a, secret.q.u); correct = base > 0; display = formatValue(lo, secret.q.u) + " – " + formatValue(hi, secret.q.u);
+      base = rangeScore(lo, hi, secret.q.a, secret.q.u); correct = base > 0; display = formatValue(lo, secret.q.u) + " – " + formatValue(hi, secret.q.u); input = { lo, hi };
     } else if (secret.mode === "hilo") {
       if (a.choice !== "higher" && a.choice !== "lower") return;
       correct = (secret.q.a > secret.line) === (a.choice === "higher");
-      base = correct ? 100 : 0; display = a.choice === "higher" ? "Higher" : "Lower";
+      base = correct ? 100 : 0; display = a.choice === "higher" ? "Higher" : "Lower"; input = { choice: a.choice };
     } else {
       if (a.choice !== "left" && a.choice !== "right") return;
       const leftWins = secret.q.u === "year" ? secret.q.a <= secret.pair.a : secret.q.a >= secret.pair.a;
       correct = leftWins === (a.choice === "left");
-      base = correct ? 100 : 0; display = a.choice === "left" ? "Left" : "Right";
+      base = correct ? 100 : 0; display = a.choice === "left" ? "Left" : "Right"; input = { choice: a.choice };
     }
     const elapsed = Math.max(0, (Date.now() - state.question.startedAt) / 1000);
     const speed = state.question.speedBonus && base > 0 ? Math.max(0, Math.round(10 * (1 - elapsed / state.question.duration))) : 0;
@@ -366,7 +394,7 @@ function hostIntent(peerId, message) {
     const bonus = confidence ? base : 0;
     if (confidence) p.confidenceUsed = true;
     const points = base + bonus + speed;
-    state.answers[peerId] = { display, points, base, bonus, confidence, speed, correct, input: a, mode: secret.mode };
+    state.answers[peerId] = { display, points, base, bonus, confidence, speed, correct, input, mode: secret.mode };
     if (state.players.every(x => state.answers[x.id])) revealQuestion();
     else broadcast();
   }
@@ -393,7 +421,8 @@ function hostIntent(peerId, message) {
   }
 }
 function publicQuestion(q) {
-  return { id: q.id, c: q.c, f: q.f, q: q.q, l: q.l, u: q.u, reasoning: !!q.ai || !!(q.n && q.n.startsWith("Calculation:")) };
+  // No bank id: it would let anyone look the answer up in bank.json.
+  return { c: q.c, f: q.f, q: q.q, l: q.l, u: q.u, reasoning: !!q.ai || !!(q.n && q.n.startsWith("Calculation:")) };
 }
 function launchQuestion() {
   clearTimeout(questionTimer);
@@ -412,7 +441,11 @@ function launchQuestion() {
     else source.markSeen(pair);
   }
   if (gameMode === "hilo") {
-    line = threshold(q.a, q.u);
+    // Round the line in metric, not in whatever units the host's toggle shows:
+    // most of the bank is metric, and every player sees the same line.
+    const imperial = settings.imperial;
+    settings.imperial = false;
+    try { line = threshold(q.a, q.u); } finally { settings.imperial = imperial; }
   }
   secret = { q, pair, line, mode: gameMode };
   const pace = PACES[state.pace] || PACES.relaxed, startedAt = Date.now();
@@ -424,7 +457,7 @@ function launchQuestion() {
   };
   state.phase = "question"; state.answers = {};
   broadcast();
-  if (pace.seconds) questionTimer = setTimeout(revealQuestion, pace.seconds * 1000);
+  if (pace.seconds) questionTimer = setTimeout(revealQuestion, pace.seconds * 1000 + ANSWER_GRACE_MS);
 }
 function revealQuestion() {
   if (!isHost || !state || state.phase !== "question" || !secret) return;
@@ -461,11 +494,12 @@ function render() {
 function playerRows() {
   return state.players.slice().sort((a, b) => b.score - a.score).map(p =>
     '<div class="player-row"><span class="player-dot"></span><span class="player-name">' + esc(p.name) + (p.id === state.hostId ? ' <span class="player-meta">HOST</span>' : "") + '</span>' +
-    '<span class="player-meta">' + p.score + ' pts</span></div>'
+    '<span class="player-meta">' + esc(p.score) + ' pts</span></div>'
   ).join("");
 }
 function shareRoom() {
   const url = new URL(location.href); url.searchParams.set("room", roomCode);
+  if (state && state.hostId) url.searchParams.set("h", state.hostId);
   if (navigator.share) navigator.share({ title: "Join my Ballpark room", text: "Let's play Ballpark Online. Room code: " + roomCode, url: url.href }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(url.href).then(() => showToast("Invite link copied.")).catch(() => showToast("Room code: " + roomCode));
   else showToast("Room code: " + roomCode);
@@ -520,7 +554,7 @@ function renderLobby() {
           '<section class="settings-block"><div class="settings-heading"><h3>Thinking time</h3></div><div class="mode-picker">' + paces + '</div></section>' +
           '<button class="online-btn full" data-action="start"' + (!everyoneReady ? " disabled" : "") + '>' + (isCoop() ? 'Start the team challenge' : 'Start 5-question showdown') + '</button>' +
           '<p class="inline-note">' + (everyoneReady ? "Everyone’s in. Let’s play!" : "At least two players must be ready. Everyone in the room needs to confirm.") + '</p><p class="inline-note">If no fair comparison is available, that question uses Closest Guess.</p>'
-          : '<section class="waiting-card"><div class="waiting-ball">⚾</div><b>' + (isCoop() ? 'One team · ' + state.teamTarget + '-point target' : 'Competitive showdown') + '</b><p>' + esc(modeLabel(state.mode)) + ' · ' + esc(paceDescription(state.pace)) + '</p><p>' + (isCoop() ? 'Discuss each question together. Everyone’s score helps the team.' : 'One confidence token each. Save it for a guess you believe in.') + '</p></section>') +
+          : '<section class="waiting-card"><div class="waiting-ball">⚾</div><b>' + (isCoop() ? 'One team · ' + esc(state.teamTarget) + '-point target' : 'Competitive showdown') + '</b><p>' + esc(modeLabel(state.mode)) + ' · ' + esc(paceDescription(state.pace)) + '</p><p>' + (isCoop() ? 'Discuss each question together. Everyone’s score helps the team.' : 'One confidence token each. Save it for a guess you believe in.') + '</p></section>') +
       '</section><aside class="lobby-side panel"><h2>Players</h2><div class="player-list">' +
         state.players.map(p => '<div class="player-row"><span class="player-dot"></span><span class="player-name">' + esc(p.name) + (p.id === state.hostId ? ' <span class="player-meta">HOST</span>' : "") + '</span><span class="player-meta">' + (p.ready ? "Ready" : "Picking") + '</span></div>').join("") +
       '</div><button class="online-btn secondary full" data-action="share" style="margin-top:16px">Invite friends</button>' +
@@ -542,15 +576,16 @@ function confidenceControl(answered) {
   return '<button type="button" id="confidence-toggle" class="confidence-card' + (armed ? ' armed' : '') + (spent && !played ? ' spent' : '') + (answered ? ' locked' : '') + '" data-action="confidence" aria-pressed="' + armed + '" aria-describedby="confidence-hint"' + (spent || answered ? ' disabled' : '') + '><span class="confidence-coin">' + icon("token", "") + '</span><span class="confidence-copy"><b>' + title + '</b><small>' + detail + '</small></span><span class="confidence-state">' + (armed ? '×2' : spent ? 'Used' : '1 left') + '</span></button><p class="confidence-hint" id="confidence-hint">' + (armed && !answered ? 'Your token is spent only when this answer locks in. A miss can still earn zero.' : 'Once per match · accuracy only · no extra speed points') + '</p>';
 }
 function teamProgress(compact = false) {
-  const score = state.teamScore || 0, target = state.teamTarget, won = score >= target;
+  // Numbers only: these are written into the page unescaped below.
+  const score = Number(state.teamScore) || 0, target = Number(state.teamTarget) || 400, won = score >= target;
   const percent = Math.min(100, score / target * 100);
   const left = ROUND_COUNT - state.history.length;
   const caption = won ? (left ? "Target reached! Keep going and see how high you can score." : (score - target) + " points beyond your target · all five questions complete") : left ? (target - score) + ' points to go · ' + left + ' question' + (left === 1 ? '' : 's') + ' left' : (target - score) + " points short of the target. Ready for another try?";
-  return '<section class="team-progress' + (compact ? ' compact' : '') + (won ? ' won' : '') + '" aria-label="Team progress"><div class="team-progress-head"><span>' + (won ? 'Goal achieved' : 'Our team target') + '</span><strong>' + score + '<small>/ ' + target + '</small></strong></div><div class="team-meter" role="progressbar" aria-label="Team score" aria-valuemin="0" aria-valuemax="' + target + '" aria-valuenow="' + Math.min(target, score) + '" aria-valuetext="' + score + ' of ' + target + ' team points"><span style="width:' + percent + '%"></span></div><p class="team-progress-caption">' + caption + '</p><div class="team-round-dots" aria-label="Points per question">' + Array.from({ length: ROUND_COUNT }, (_, i) => '<span' + (state.history[i] ? ' class="' + (state.history[i].teamPoints >= target / ROUND_COUNT ? 'achieved' : 'missed') + '"' : '') + '>Q' + (i + 1) + (state.history[i] ? ' · +' + state.history[i].teamPoints : '') + '</span>').join('') + '</div></section>';
+  return '<section class="team-progress' + (compact ? ' compact' : '') + (won ? ' won' : '') + '" aria-label="Team progress"><div class="team-progress-head"><span>' + (won ? 'Goal achieved' : 'Our team target') + '</span><strong>' + score + '<small>/ ' + target + '</small></strong></div><div class="team-meter" role="progressbar" aria-label="Team score" aria-valuemin="0" aria-valuemax="' + target + '" aria-valuenow="' + Math.min(target, score) + '" aria-valuetext="' + score + ' of ' + target + ' team points"><span style="width:' + percent + '%"></span></div><p class="team-progress-caption">' + caption + '</p><div class="team-round-dots" aria-label="Points per question">' + Array.from({ length: ROUND_COUNT }, (_, i) => '<span' + (state.history[i] ? ' class="' + (state.history[i].teamPoints >= target / ROUND_COUNT ? 'achieved' : 'missed') + '"' : '') + '>Q' + (i + 1) + (state.history[i] ? ' · +' + esc(state.history[i].teamPoints) : '') + '</span>').join('') + '</div></section>';
 }
 function liveScores() {
   if (!isCoop()) return scoreRows(false);
-  return '<div class="team-contributions">' + state.players.map(p => '<div class="score-row"><span class="score-name">' + esc(p.name) + '<small class="result-detail">' + (state.answers[p.id] ? 'Locked in' : 'Thinking…') + '</small></span><span class="score-total">' + p.score + ' pts</span></div>').join('') + '</div>';
+  return '<div class="team-contributions">' + state.players.map(p => '<div class="score-row"><span class="score-name">' + esc(p.name) + '<small class="result-detail">' + (state.answers[p.id] ? 'Locked in' : 'Thinking…') + '</small></span><span class="score-total">' + esc(p.score) + ' pts</span></div>').join('') + '</div>';
 }
 function resultFeedback(answer) {
   if (!answer) return "No answer";
@@ -565,7 +600,7 @@ function roundWinners() {
   const best = Math.max(...results.map(p => state.answers[p.id].points));
   if (!best) return "No points this round. A fresh chance is next.";
   const names = results.filter(p => state.answers[p.id].points === best).map(p => p.name);
-  return names.join(" & ") + (names.length > 1 ? " share this round · " : " wins this round · ") + best + " pts";
+  return names.join(" & ") + (names.length > 1 ? " share this round · " : " wins this round · ") + best + " pts"; // escaped by the caller
 }
 function scoreRows(reveal) {
   const roster = isCoop() && reveal ? state.question.players : state.players.slice().sort((a, b) => b.score - a.score);
@@ -578,19 +613,30 @@ function scoreRows(reveal) {
       if (answer && answer.input && answer.mode === "range") guess = formatValue(Number(answer.input.lo), state.question.q.u) + " – " + formatValue(Number(answer.input.hi), state.question.q.u);
     }
     return '<div class="score-row"><span class="score-name">' + esc(p.name) + (reveal && answer?.confidence ? '<span class="token-badge">×2 confidence</span>' : '') + '</span>' +
-      '<span class="result-guess">' + esc(guess) + (reveal ? '<small class="result-detail">' + esc(resultFeedback(answer)) + '</small>' : '') + (reveal && answer ? '<small class="result-detail">' + answer.base + ' accuracy' + (answer.confidence ? ' + ' + answer.bonus + ' confidence' : '') + (answer.speed ? ' + ' + answer.speed + ' speed' : '') + '</small>' : '') + '</span>' +
-      '<span class="score-total">' + (reveal ? (answer ? "+" + answer.points : "—") : p.score + " pts") + '</span></div>';
+      '<span class="result-guess">' + esc(guess) + (reveal ? '<small class="result-detail">' + esc(resultFeedback(answer)) + '</small>' : '') + (reveal && answer ? '<small class="result-detail">' + esc(answer.base) + ' accuracy' + (answer.confidence ? ' + ' + esc(answer.bonus) + ' confidence' : '') + (answer.speed ? ' + ' + esc(answer.speed) + ' speed' : '') + '</small>' : '') + '</span>' +
+      '<span class="score-total">' + esc(reveal ? (answer ? "+" + answer.points : "—") : p.score + " pts") + '</span></div>';
   }).join("");
 }
 function answerField(id, label) {
-  return '<label class="entry-label" for="' + id + '">' + label + '</label><input class="number-entry" id="' + id + '" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 2.5 million" required>';
+  return '<label class="entry-label" for="' + id + '">' + label + '</label><input class="number-entry" id="' + id + '" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 2.5 million" required>' + previewLine(id);
+}
+// Echoes what a typed answer will be read as ("= 330 m"), as Solo does.
+function previewLine(id) { return '<div class="preview" id="' + id + '-preview" aria-live="polite"></div>'; }
+function updatePreview(input) {
+  const out = document.getElementById(input.id + "-preview");
+  if (!out || !state || !state.question) return;
+  const unit = state.question.q.u, text = input.value.trim();
+  if (!text) { out.textContent = ""; return; }
+  const v = parseDisplay(text, unit);
+  if (!Number.isFinite(v) || (kind(unit) === "log" && v <= 0)) { out.textContent = "Can't read that number"; return; }
+  out.textContent = /[a-z:]/i.test(text) ? "= " + formatValue(v, unit) : "";
 }
 function renderQuestion() {
   const q = state.question;
   if (!q) return renderWaiting();
   const answered = !!state.answers[selfId];
   if (confidenceRound !== state.round) { confidenceRound = state.round; confidenceArmed = false; }
-  const viewKey = q.q.id + ":" + state.round + ":" + settings.imperial;
+  const viewKey = state.round + ":" + q.q.q + ":" + settings.imperial;
   // Peer answers update the status without replacing anyone's in-progress input.
   if (screen.dataset.question === viewKey && screen.dataset.answered === String(answered) && $("#timer-value")) {
     $("#answered-status").textContent = answerStatus();
@@ -607,8 +653,8 @@ function renderQuestion() {
         '<button class="online-btn full" style="margin-top:12px">Lock in my guess</button></form>';
     } else if (q.mode === "range") {
       controls = '<form id="answer-form" data-mode="range" class="entry-block"><span class="entry-label">Set your range' + unitHint(q.q.u) + '</span><div class="range-inputs">' +
-        '<div><label class="entry-label" for="range-low">Low</label><input class="number-entry" id="range-low" type="text" inputmode="decimal" autocomplete="off" placeholder="Low" required></div>' +
-        '<span class="range-dash">to</span><div><label class="entry-label" for="range-high">High</label><input class="number-entry" id="range-high" type="text" inputmode="decimal" autocomplete="off" placeholder="High" required></div></div>' +
+        '<div><label class="entry-label" for="range-low">Low</label><input class="number-entry" id="range-low" type="text" inputmode="decimal" autocomplete="off" placeholder="Low" required>' + previewLine("range-low") + '</div>' +
+        '<span class="range-dash">to</span><div><label class="entry-label" for="range-high">High</label><input class="number-entry" id="range-high" type="text" inputmode="decimal" autocomplete="off" placeholder="High" required>' + previewLine("range-high") + '</div></div>' +
         '<button class="online-btn full" style="margin-top:12px">Lock in my range</button></form>';
     } else if (q.mode === "hilo") {
       controls = '<p class="line-value">' + esc(formatValue(q.line, q.q.u)) + '</p><div class="choice-grid">' +
@@ -623,7 +669,7 @@ function renderQuestion() {
   }
   const prompt = q.mode === "compare" ? (q.q.u === "year" ? "Which Happened Earlier?" : "Which Is Bigger?") : esc(localize(q.q.q));
   screen.innerHTML =
-    '<div class="online-shell"><div class="room-topline"><div class="qprogress">Question ' + (state.round + 1) + ' of ' + ROUND_COUNT + ' · ' + esc(modeLabel(q.mode)) + (isCoop() ? '<span class="match-kicker">Co-op</span>' : '') + '</div>' +
+    '<div class="online-shell"><div class="room-topline"><div class="qprogress">Question ' + esc(state.round + 1) + ' of ' + ROUND_COUNT + ' · ' + esc(modeLabel(q.mode)) + (isCoop() ? '<span class="match-kicker">Co-op</span>' : '') + '</div>' +
       '<div class="timer-pill' + (timeLeft !== null && timeLeft <= 8 ? " low" : "") + '" id="timer-pill">⏱ <span id="timer-value">' + (timeLeft === null ? "No timer" : timeLeft + "s") + '</span></div></div>' +
       '<div class="lobby-grid"><section class="question-card"><span class="question-category">' + esc(q.q.c) + '</span><h1 class="question-title">' + prompt + '</h1>' +
         (q.mode === "hilo" ? '<p class="question-hint">Is the answer higher or lower than this number?</p>' : "") +
@@ -639,14 +685,14 @@ function renderReveal() {
     ? '<button class="online-btn full" data-action="next" style="margin-top:18px">' + (last ? (isCoop() ? "See team result" : "See final scores") : "Next question") + '</button><p class="inline-note">Take your time. Everyone moves on when you click.</p>'
     : '<p class="inline-note" style="margin-top:18px">Waiting for ' + esc(player(state.hostId).name) + ' to ' + (last ? "show the final scores" : "start the next question") + '.</p>';
   screen.innerHTML =
-    '<div class="online-shell"><div class="room-topline"><div class="qprogress">Question ' + (state.round + 1) + ' revealed · ' + esc(modeLabel(q.mode)) + '</div><div class="room-status">' + (state.round + 1) + ' / ' + ROUND_COUNT + '</div></div>' +
+    '<div class="online-shell"><div class="room-topline"><div class="qprogress">Question ' + esc(state.round + 1) + ' revealed · ' + esc(modeLabel(q.mode)) + '</div><div class="room-status">' + esc(state.round + 1) + ' / ' + ROUND_COUNT + '</div></div>' +
       '<div class="lobby-grid"><section class="question-card"><span class="question-category">' + esc(q.q.c) + '</span><h2 class="question-title">' + esc(localize(q.q.q)) + '</h2>' +
         '<div class="reveal-answer"><strong>' + esc(formatValue(r.answer, q.q.u)) + '</strong><span>' + esc(localize(q.q.l)) + '</span></div>' +
         (r.note ? '<p class="question-hint">' + esc(localize(r.note)) + '</p>' : "") +
         '<p class="inline-note">Source: ' + sourceMarkup(r.source) + '</p>' +
         (r.pairAnswer != null ? '<p class="question-hint">' + esc(localize(q.pair.l)) + ': ' + esc(formatValue(r.pairAnswer, q.pair.u)) + '</p>' +
           (r.pairNote ? '<p class="question-hint">' + esc(localize(r.pairNote)) + '</p>' : "") + '<p class="inline-note">Source: ' + sourceMarkup(r.pairSource) + '</p>' : "") + advance + '</section>' +
-        '<aside class="scoreboard-card">' + (isCoop() ? teamProgress(true) + '<h3>Everyone’s estimates</h3><p class="round-winner">+' + state.history.at(-1).teamPoints + ' team points this round</p>' : '<h3>Round results</h3><p class="round-winner">' + esc(roundWinners()) + '</p>') + scoreRows(true) + '</aside></div></div>';
+        '<aside class="scoreboard-card">' + (isCoop() ? teamProgress(true) + '<h3>Everyone’s estimates</h3><p class="round-winner">+' + esc(state.history.at(-1).teamPoints) + ' team points this round</p>' : '<h3>Round results</h3><p class="round-winner">' + esc(roundWinners()) + '</p>') + scoreRows(true) + '</aside></div></div>';
 }
 function renderPodium(ranked) {
   const places = [];
@@ -667,7 +713,7 @@ function renderPodium(ranked) {
     '<li class="podium-place podium-' + colors[g.place - 1] + '">' +
       '<span class="podium-medal" aria-hidden="true">' + medals[g.place - 1] + '</span>' +
       '<div class="podium-players">' + g.players.map(p => '<span class="podium-name' + (p.id === selfId ? ' me' : '') + '">' + esc(p.name) + (p.id === selfId ? ' <small>(you)</small>' : '') + '</span>').join('') + '</div>' +
-      '<span class="podium-score">' + g.score + ' pts</span>' +
+      '<span class="podium-score">' + esc(g.score) + ' pts</span>' +
       '<div class="podium-step"><strong>' + (g.players.length > 1 ? 'Tied ' : '') + labels[g.place - 1] + '</strong></div>' +
     '</li>'
   ).join('') + '</ol>';
@@ -680,15 +726,15 @@ function rematchActions() {
 }
 function renderCoopFinished() {
   const won = state.teamScore >= state.teamTarget;
-  screen.innerHTML = '<div class="online-shell"><section class="final-card"><div class="team-finish-banner ' + (won ? 'achieved' : 'close') + '">' + icon(won ? 'trophy' : 'team', 'team-trophy') + '<p class="eyebrow-online">Five questions · one team</p><h2>' + (won ? 'Your team nailed it!' : 'One more try?') + '</h2><p>' + (won ? 'You cleared your ' + state.teamTarget + '-point target together. Every guess counted.' : 'You earned ' + state.teamScore + ' team points—' + (state.teamTarget - state.teamScore) + ' short of the target. Bring those new instincts into the rematch.') + '</p><div class="team-members">' + state.matchPlayers.map(p => '<span' + (p.id === selfId ? ' class="me"' : '') + '>' + esc(p.name) + '</span>').join('') + '</div></div>' + teamProgress() + '<section class="team-contributions"><h3>Everyone helped</h3><p class="inline-note">Individual points before the team average. Confidence tokens doubled accuracy points.</p>' + state.matchPlayers.map(p => '<div class="score-row"><span class="score-name">' + esc(p.name) + '</span><span class="score-total">' + state.history.reduce((sum, h) => sum + (h.scores[p.id]?.points || 0), 0) + ' pts</span></div>').join('') + '</section>' + matchRecap() + rematchActions() + '</section></div>';
+  screen.innerHTML = '<div class="online-shell"><section class="final-card"><div class="team-finish-banner ' + (won ? 'achieved' : 'close') + '">' + icon(won ? 'trophy' : 'team', 'team-trophy') + '<p class="eyebrow-online">Five questions · one team</p><h2>' + (won ? 'Your team nailed it!' : 'One more try?') + '</h2><p>' + (won ? 'You cleared your ' + esc(state.teamTarget) + '-point target together. Every guess counted.' : 'You earned ' + esc(state.teamScore) + ' team points—' + esc(state.teamTarget - state.teamScore) + ' short of the target. Bring those new instincts into the rematch.') + '</p><div class="team-members">' + state.matchPlayers.map(p => '<span' + (p.id === selfId ? ' class="me"' : '') + '>' + esc(p.name) + '</span>').join('') + '</div></div>' + teamProgress() + '<section class="team-contributions"><h3>Everyone helped</h3><p class="inline-note">Individual points before the team average. Confidence tokens doubled accuracy points.</p>' + state.matchPlayers.map(p => '<div class="score-row"><span class="score-name">' + esc(p.name) + '</span><span class="score-total">' + state.history.reduce((sum, h) => sum + (Number(h.scores[p.id]?.points) || 0), 0) + ' pts</span></div>').join('') + '</section>' + matchRecap() + rematchActions() + '</section></div>';
 }
 function renderFinished() {
   if (isCoop()) return renderCoopFinished();
   const ranked = state.players.slice().sort((a, b) => b.score - a.score);
   const winner = ranked[0], tied = ranked.length > 1 && ranked[1].score === winner.score;
   const rows = ranked.map(p => '<div class="final-row' + (p.id === selfId ? " me" : "") + '"><b>' + (ranked.findIndex(other => other.score === p.score) + 1) + '. ' + esc(p.name) + '</b>' +
-    state.history.map(h => '<span class="final-mark">' + (h.scores[p.id] ? h.scores[p.id].points : 0) + '</span>').join("") +
-    '<strong class="final-total">' + p.score + ' pts</strong></div>').join("");
+    state.history.map(h => '<span class="final-mark">' + esc(h.scores[p.id] ? h.scores[p.id].points : 0) + '</span>').join("") +
+    '<strong class="final-total">' + esc(p.score) + ' pts</strong></div>').join("");
   screen.innerHTML =
     '<div class="online-shell"><section class="final-card"><div class="champion"><div class="champion-emoji">' + (tied ? "🤝" : "🏆") + '</div>' +
       '<p class="eyebrow-online">Five-question showdown · ' + esc(modeLabel(state.mode)) + '</p><h2>' + (tied ? "It’s a tie!" : esc(winner.name) + " takes the crown!") + '</h2>' +
@@ -706,9 +752,11 @@ function parseDisplay(text, unit) {
 }
 function submitAnswer(answer) {
   if (!state || state.phase !== "question" || state.answers[selfId]) return;
-  if (state.question.duration && Date.now() >= state.question.deadline) { showToast("Time is up. Waiting for the reveal."); return; }
+  if (state.question.duration && Date.now() >= questionDeadline(state.question)) { showToast("Time is up. Waiting for the reveal."); return; }
+  if (sentRound === state.round && Date.now() - sentTime < 3000) return; // already on its way
   sendIntent({ type: "answer", answer, round: state.round, confidence: confidenceArmed });
-  showToast("Answer locked in!");
+  if (isHost) showToast("Answer locked in!");
+  else { sentRound = state.round; sentTime = Date.now(); showToast("Sent…"); }
   render();
 }
 screen.addEventListener("submit", event => {
@@ -794,6 +842,7 @@ screen.addEventListener("click", event => {
 });
 screen.addEventListener("input", event => {
   if (event.target.id === "custom-topic") topicDraft = event.target.value;
+  if (["guess-value", "range-low", "range-high"].includes(event.target.id)) updatePreview(event.target);
 });
 screen.addEventListener("toggle", event => {
   if (event.target.id === "custom-topic-options") topicPanelOpen = event.target.open;
@@ -805,10 +854,10 @@ function leaveRoom(goHome) {
   confidenceArmed = false; confidenceRound = -1; topicPanelOpen = false;
   if (room) { try { room.leave(); } catch (_) {} }
   room = null; stateAction = null; intentAction = null;
-  state = null; secret = null; isHost = false; hostId = "";
+  state = null; secret = null; isHost = false; hostId = ""; sentRound = -1;
   draftReady = false; draftVote = new Set(); draftTouched = false; localRevision = 0;
   if (goHome) {
-    const url = new URL(location.href); url.searchParams.delete("room"); history.replaceState({}, "", url);
+    const url = new URL(location.href); url.searchParams.delete("room"); url.searchParams.delete("h"); history.replaceState({}, "", url);
     renderHome();
   }
 }
@@ -823,7 +872,7 @@ setInterval(() => {
 
 async function boot() {
   try {
-  const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=9e9088d114d8", import.meta.url));
+  const response = await fetch(new URL("/projects/ballpark/data/bank.json?v=ae8e746f2df6", import.meta.url));
     bank = new Bank(await response.json());
     renderHome();
   } catch (_) {

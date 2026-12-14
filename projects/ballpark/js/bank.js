@@ -8,8 +8,8 @@
 // Seen questions are remembered per browser so repeats only come once a
 // topic is exhausted.
 
-import { toBase, localize } from "./format.js?v=9e9088d114d8";
-import { error, kind } from "./scale.js?v=9e9088d114d8";
+import { toBase, localize } from "./format.js?v=ae8e746f2df6";
+import { error, kind, NOW } from "./scale.js?v=ae8e746f2df6";
 
 export const CATEGORIES = [
   { id: "Mental Math", icon: "calc" },
@@ -35,6 +35,8 @@ const store = {
   set(k, v) { try { localStorage.setItem("ballpark." + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
 };
 export { store };
+
+const SEEN_LIMIT = 6000;
 
 const CATEGORY_WEIGHT = { "Mental Math": 2.2, "Wildcard": 1.8 };
 // "Boxed" questions have answers everyone knows lie in a narrow band
@@ -75,12 +77,19 @@ export class Bank {
     return this.items.filter((q) => cats.has(q.c)).length;
   }
 
+  // Another Bank (Online keeps one per custom topic) or another tab may have
+  // added ids since this one loaded, so merge with what is stored rather
+  // than overwriting it.
   markSeen(q) {
-    if (q.ai) return;
+    if (!q || q.ai || q.id == null) return;
     this.seen.add(q.id);
+    const stored = new Set(store.get("seen", []));
+    for (const id of this.seen) stored.add(id);
     // Keep the stored list bounded.
-    const arr = [...this.seen];
-    store.set("seen", arr.length > 6000 ? arr.slice(-6000) : arr);
+    let arr = [...stored];
+    if (arr.length > SEEN_LIMIT) arr = arr.slice(-SEEN_LIMIT);
+    store.set("seen", arr);
+    this.seen = new Set(arr);
   }
 
   // Pick one question matching `accept`, from enabled categories.
@@ -90,8 +99,11 @@ export class Bank {
     let fresh = pool.filter((q) => !this.seen.has(q.id));
     if (!fresh.length) {
       // Everything here has been seen: forget these and start over.
-      pool.forEach((q) => this.seen.delete(q.id));
-      store.set("seen", [...this.seen]);
+      const stored = new Set(store.get("seen", []));
+      for (const id of this.seen) stored.add(id);
+      pool.forEach((q) => stored.delete(q.id));
+      this.seen = stored;
+      store.set("seen", [...stored]);
       fresh = pool;
     }
     const byCat = new Map();
@@ -218,7 +230,7 @@ function validateAi(x) {
   if (k === "log" && x.answer <= 0) return null;
   if ((k === "log" || k === "pct") && x.answer < 4) return null; // tiny answers make poor questions
   if (k === "pct" && (x.answer <= 0 || x.answer >= 100)) return null;
-  if (k === "year" && (x.answer < -3000 || x.answer > 2026)) return null;
+  if (k === "year" && (x.answer < -3000 || x.answer > NOW)) return null;
   const cat = CATEGORIES.some((c) => c.id === x.category) ? x.category : "Everyday";
   return {
     id: "ai-" + Math.random().toString(36).slice(2, 10),

@@ -17,6 +17,7 @@
   --range: #0f9bb0;
   --hilo: #f0a500;
   --compare: #7b61ff;
+  --calib: #2f8f5b;
   --on-hilo: #2a1d00;
 
   --great: #13a355;
@@ -54,6 +55,7 @@
     --range: #22b8cf;
     --hilo: #ffc234;
     --compare: #9b87ff;
+    --calib: #4fc988;
     --great: #34d17f;
     --good: #f2c230;
     --meh: #ff9a3d;
@@ -70,6 +72,7 @@ body[data-mode="guess"] { --accent: var(--guess); }
 body[data-mode="range"] { --accent: var(--range); }
 body[data-mode="hilo"] { --accent: var(--hilo); --on-accent: var(--on-hilo); }
 body[data-mode="compare"] { --accent: var(--compare); }
+body[data-mode="calib"] { --accent: var(--calib); }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -196,6 +199,7 @@ svg { display: block; }
 .mode-card.c-range { --c: var(--range); }
 .mode-card.c-hilo { --c: var(--hilo); }
 .mode-card.c-compare { --c: var(--compare); }
+.mode-card.c-calib { --c: var(--calib); grid-column: 1 / -1; }
 .mode-icon {
   width: 46px; height: 46px;
   border-radius: 14px;
@@ -802,6 +806,34 @@ svg { display: block; }
   text-align: right;
 }
 .summary .actions { margin-top: 24px; }
+
+/* ------------------------------------------------------------ calibrate */
+
+.level-chip { text-align: center; color: var(--ink-2); font-size: 0.92rem; margin: 0 0 10px; }
+.level-chip b {
+  font-family: var(--display); color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  padding: 2px 8px; border-radius: 999px;
+}
+.calib-link { margin: 14px 0 0; }
+.calib-panel {
+  margin: 22px auto 0; padding: 16px; text-align: left;
+  border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+}
+.calib-panel h3 { font-family: var(--display); font-size: 1.05rem; margin: 0 0 10px; }
+.calib-body { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.calib-fig { margin: 0; flex: 0 1 240px; }
+.calib-fig figcaption { color: var(--ink-3); font-size: 0.75rem; line-height: 1.4; margin-top: 4px; }
+.calib-chart { width: 100%; max-width: 240px; display: block; }
+.calib-chart text { fill: var(--ink-3); font-size: 10px; font-family: var(--body); }
+.calib-ideal { stroke: var(--ink-3); stroke-dasharray: 4 4; }
+.calib-bar { stroke: var(--calib); stroke-width: 2; opacity: 0.6; }
+.calib-dot { fill: var(--calib); }
+.calib-table { border-collapse: collapse; font-size: 0.85rem; flex: 1 1 220px; font-variant-numeric: tabular-nums; }
+.calib-table th { text-align: left; color: var(--ink-3); font-weight: 500; padding: 4px 8px 4px 0; }
+.calib-table td { padding: 4px 8px 4px 0; border-top: 1px solid var(--line); }
+.calib-cats { margin-top: 14px; width: 100%; }
+.calib-advice { margin: 12px 0 0; font-weight: 500; }
 
 /* ------------------------------------------------------------ misc */
 

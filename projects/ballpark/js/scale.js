@@ -3,7 +3,7 @@
 // Every question is scored and drawn in a transformed space T(v) where equal
 // distances mean equally good or bad guesses:
 //   * most quantities: log10(v), so 2x too high is as bad as 2x too low;
-//   * years: -log10(2036 - year), i.e. log "years ago" -- being 5 years off
+//   * years: -log10(NOW + 10 - year), i.e. log "years ago" -- being 5 years off
 //     for the iPhone matters more than for the pyramids;
 //   * percentages: a softened logit, so 1% vs 5% is a big miss but 50 vs 55
 //     is small;
@@ -11,9 +11,10 @@
 //     and logarithmic for extreme heat (the Sun's core is 15 million °C).
 // Sliders are linear in T, so the same maths drives drawing and scoring.
 
-import { toDisplay, fromDisplay, sig, unitInfo } from "./format.js?v=9e9088d114d8";
+import { toDisplay, fromDisplay, sig, unitInfo } from "./format.js?v=ae8e746f2df6";
 
-export const NOW = 2026;
+// The current year: the year slider ends here and no year question can be later.
+export const NOW = new Date().getFullYear();
 const YEAR_REF = NOW + 10;
 const MIN_YEAR = -3000;
 
@@ -63,6 +64,13 @@ export function error(g, a, code) {
 // off ten.  An error counts divided by this leniency, which is 1 up to 10 and
 // grows by 0.1 per further digit (1.2 at a thousand, 1.5 at a million, 1.8 at
 // a billion, 2.7 at a quintillion).  Years and percentages have their own scales.
+//
+// Leniency follows the number as stored, in the question's own unit, not the
+// physical size: Everest 2x off scores 76 stored as 8,849 m but 68 as 8.8 km.
+// That is deliberate (the number the player sees is the one they estimate),
+// but it means build_bank.py's small_answers, which moves answers below 4
+// into a smaller unit, also makes those questions a little more lenient.
+// It uses |log10 v|, so numbers well below 1 are treated leniently too.
 export function leniency(v, code) {
   const k = kind(code);
   if (k !== "log" && k !== "temp") return 1;
@@ -108,7 +116,7 @@ const isCount = (code) => !!unitInfo(code).noun || code === "years old";
 
 // The slider's range depends only on the question's unit, never on its
 // answer: every "people" question gets the same 1-to-a-trillion slider, every
-// year question the same 3000 BC-2026 timeline.  So where the slider starts
+// year question the same 3000 BC-to-now timeline.  So where the slider starts
 // and ends says nothing about where the answer is.  The ranges below are
 // log10 bounds in the stored unit and were chosen to cover the everyday span
 // of each unit; a few extreme answers (atoms in a body) lie beyond them, and

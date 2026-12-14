@@ -212,6 +212,17 @@ const WORDS = {
   octillion: 1e27, hundred: 100, dozen: 12,
 };
 
+// Words that name the question's own unit in either system ("m", "mm", "t",
+// "km", "ft", "tonnes"): these must never act as k/m/b/t multipliers.
+function unitWords(code) {
+  const u = unitInfo(code);
+  const out = new Set([String(code).toLowerCase()]);
+  for (const lab of [u.metric, u.imp && u.imp.u]) {
+    if (lab) String(localize(lab)).toLowerCase().split(/\s+/).forEach((w) => out.add(w));
+  }
+  return out;
+}
+
 // Parse what a player typed into a number in the *display* unit.
 // Accepts "8.2b", "8,200,000,000", "8.2 billion", "8.2e9", "3.5x10^6",
 // "44 BC", "2:00:35", "$4 million", "71%".  Returns NaN if it cannot.
@@ -236,6 +247,8 @@ export function parseInput(text, code) {
   if (!m) return NaN;
   let v = parseFloat(m[1]);
   const word = m[2];
+  // "330 m" on a metres question is 330 metres, not 330 million.
+  if (word && unitWords(code).has(word)) return v;
   if (word && WORDS[word] !== undefined) {
     v *= WORDS[word];
     const more = m[3].trim().split(" ")[0];
