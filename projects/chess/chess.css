@@ -1,6 +1,9 @@
 /* ethan-mader.com/chess. Dark unless the browser asks for light, like the rest of the site.
    Colours are tokens here, so the light block is the only place the two schemes differ.
    Chart colours are the dataviz reference palette's first two slots, validated on --surface. */
+/* No double-tap zoom (fast taps on the puzzles zoomed the page). Pinch-zoom still works. */
+html { touch-action: manipulation; }
+
 :root {
     --bg: #0f1114;
     --surface: #161a1f;
