@@ -6,8 +6,8 @@
   "start_url": "/400",
   "scope": "/400",
   "display": "standalone",
-  "background_color": "#090B1E",
-  "theme_color": "#090B1E",
+  "background_color": "#0B0B0E",
+  "theme_color": "#0B0B0E",
   "icons": [
     {
       "src": "/projects/400/icon-192.png",
