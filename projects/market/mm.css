@@ -91,6 +91,8 @@ body:has(> .back) .app { padding-top: max(46px, env(safe-area-inset-top)); }
 
 /* pieces */
 .pieces { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 20px; }
+.reveal-note { text-align: center; color: var(--soft); font-size: 0.85rem; margin: -10px 0 16px; }
+.reveal-note:empty { display: none; }
 .piece {
     display: grid; place-items: center; background: var(--sunk); border: 1.5px dashed var(--faint);
     border-radius: 12px; transition: transform .3s, border-color .3s;

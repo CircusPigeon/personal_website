@@ -216,7 +216,9 @@
     if (!mode) throw new Error('Unknown mode: ' + modeId);
     var rng = makeRNG(mode.id + ':' + seed);
     var pieces = mode.deal(rng);
-    var order = rng.shuffle(pieces.map(function (_, i) { return i; }));
+    // Pieces turn over left to right. They were dealt at random, so this
+    // order is as random as any other and easy to follow.
+    var order = pieces.map(function (_, i) { return i; });
     // revealAfter[r-1] = indices turned over after round r
     var revealAfter = [], at = 0;
     mode.reveal.forEach(function (n) { revealAfter.push(order.slice(at, at + n)); at += n; });

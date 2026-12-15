@@ -26,9 +26,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="/projects/market/mm.css?v=b324568a">
-    <script src="/projects/market/mm-engine.js?v=8156a84b" defer></script>
-    <script src="/projects/market/mm-ui.js?v=1cbc4e85" defer></script>
+    <link rel="stylesheet" href="/projects/market/mm.css?v=a95d839d">
+    <script src="/projects/market/mm-engine.js?v=7f553a5f" defer></script>
+    <script src="/projects/market/mm-ui.js?v=cefb7d27" defer></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
@@ -50,6 +50,7 @@
             </div>
             <p class="question" id="question"></p>
             <div class="pieces" id="pieces" aria-live="polite"></div>
+            <p class="reveal-note" id="reveal-note"></p>
 
             <!-- Quoting -->
             <form id="quote" class="quote" autocomplete="off" novalidate>
@@ -114,7 +115,7 @@
     <dialog id="guide" aria-labelledby="guide-title">
         <form method="dialog">
             <h2 id="guide-title">How to play</h2>
-            <p>There's a hidden number, like the sum of four dice or the highest of four. You're the market maker. Each round you set a price you'll <b>buy</b> at and a higher price you'll <b>sell</b> at, and a few traders decide whether to trade with you. After rounds 1 to 3 some pieces turn over. At the end every trade settles at the real number.</p>
+            <p>There's a hidden number, like the sum of four dice or the highest of four. You're the market maker. Each round you set a price you'll <b>buy</b> at and a higher price you'll <b>sell</b> at, and a few traders decide whether to trade with you. After rounds 1 to 3 the next pieces turn over, left to right. They were dealt at random, so what comes up is luck; what you control is your prices. At the end every trade settles at the real number.</p>
             <h3>Playing well</h3>
             <ol>
                 <li><b>Center on the expected value.</b> A hidden die is worth 3.5, a hidden card about 7, a hidden coin 0.5 heads. For a sum, add what's showing to what's hidden. For the highest die, ask how likely the hidden dice are to beat the best one showing. Do this again after every reveal: moving your market is the most important thing you do.</li>

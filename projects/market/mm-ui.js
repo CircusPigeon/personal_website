@@ -71,6 +71,7 @@
     $('error').textContent = '';
     blurInputs();
     lastRec = MM.submitQuote(game, bid, ask);
+    showFresh = true;
     renderResult(lastRec);
     show('result');
     renderStatus(); renderPieces();
@@ -79,7 +80,9 @@
 
   function next() {
     if (game.done) { renderEnd(); show('end'); $('again').focus({ preventScroll: true }); return; }
+    showFresh = false;
     show('quote');
+    renderPieces();
     renderQuote();
   }
 
@@ -137,6 +140,24 @@
   }
 
   var SUITS = ['♠', '♥', '♦', '♣'];
+  var showFresh = false; // highlight just-turned pieces on the result screen only
+  var NOUN = { dice: ['die', 'dice'], high: ['die', 'dice'], cards: ['card', 'cards'], coins: ['coin', 'coins'] };
+
+  // One line under the pieces on what turns over next, and that it's luck.
+  function renderRevealNote() {
+    var note = $('reveal-note');
+    if (game.done || $('quote').hidden) { note.textContent = ''; return; }
+    var r = game.round, n = NOUN[game.mode] || ['piece', 'pieces'];
+    var k = r < MM.CONFIG.rounds ? mode.reveal[r - 1] : 0;
+    var next = k === 1 ? 'the next ' + n[0] : 'the next ' + k + ' ' + n[1];
+    var left = game.pieces.length - MM.publicIdx(game, r).length;
+    var text = r === MM.CONFIG.rounds ?
+      'Last round. ' + (left === 1 ? 'The last ' + n[0] + ' turns' : 'The last ' + left + ' ' + n[1] + ' turn') + ' over when the game settles.' :
+      'After this round ' + next + ' from the left turn' + (k === 1 ? 's' : '') + ' over.';
+    if (r === 1) text = { dice: 'Fair dice, rolled at random. ', high: 'Fair dice, rolled at random. ',
+      cards: 'Dealt at random from one deck. ', coins: 'Fair coins, flipped at random. ' }[game.mode] + text;
+    note.textContent = text;
+  }
   function renderPieces() {
     var wrap = $('pieces');
     wrap.innerHTML = '';
@@ -144,7 +165,7 @@
     var shown = {}, fresh = {};
     var pub = game.done ? game.pieces.map(function (_, i) { return i; }) : MM.publicIdx(game, game.round);
     pub.forEach(function (i) { shown[i] = true; });
-    if (lastRec && lastRec.reveal && !game.done) lastRec.reveal.idx.forEach(function (i) { fresh[i] = true; });
+    if (showFresh && lastRec && lastRec.reveal && !game.done) lastRec.reveal.idx.forEach(function (i) { fresh[i] = true; });
     var suitUse = {};
     game.pieces.forEach(function (v, i) {
       var up = !!shown[i];
@@ -168,6 +189,7 @@
       d.setAttribute('role', 'img');
       wrap.appendChild(d);
     });
+    renderRevealNote();
   }
 
   var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -187,6 +209,8 @@
     var traded = rec.trades.filter(function (t) { return t.q; });
     $('result-title').textContent = traded.length === 0 ? 'Nobody traded with you' :
       traded.length === 1 ? 'One trade' : traded.length + ' trades';
+    var passed = rec.trades.length - traded.length;
+    if (traded.length && passed) $('result-title').textContent += ', ' + passed + ' passed';
     var ul = $('trades');
     ul.innerHTML = '';
     rec.trades.forEach(function (t) {
