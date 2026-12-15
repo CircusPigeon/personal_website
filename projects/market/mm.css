@@ -221,3 +221,8 @@ dialog .keys { color: var(--faint); font-size: 0.88rem; }
     .stepper input { font-size: 1.35rem; }
     .dice .piece { width: 54px; height: 54px; }
 }
+
+.confirm { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; margin: -6px 0 14px; }
+.confirm p { margin: 0 0 10px; }
+.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.confirm-actions button:not(.go) { border: 1px solid var(--rule); background: none; border-radius: 12px; color: var(--soft); min-height: 44px; }

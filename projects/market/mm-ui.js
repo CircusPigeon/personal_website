@@ -46,6 +46,7 @@
 
   /* ---------------- game flow ---------------- */
   function start(modeId, seed) {
+    closeConfirm();
     game = MM.newGame(seed || randomSeed(), modeId || (game && game.mode) || 'dice');
     mode = MM.MODES[game.mode];
     toURL();
@@ -121,10 +122,25 @@
       var b = el('button', id === game.mode ? 'on' : '', MM.MODES[id].name);
       b.type = 'button';
       b.setAttribute('aria-pressed', id === game.mode ? 'true' : 'false');
-      b.addEventListener('click', function () { if (id !== game.mode || game.rounds.length) { replayed = false; start(id); } });
+      b.addEventListener('click', function () {
+        if (id === game.mode && !game.rounds.length) return;
+        if (game.rounds.length && !game.done) return askSwitch(id);
+        replayed = false; start(id);
+      });
       nav.appendChild(b);
     });
   }
+
+  // A game is under way: ask in the page before throwing it away.
+  function askSwitch(id) {
+    var box = $('confirm');
+    $('confirm-text').textContent = (id === game.mode ? 'Start a new ' : 'Leave this game and start ') +
+      MM.MODES[id].name + (id === game.mode ? ' game? This one will be lost.' : '? This game will be lost.');
+    box.dataset.mode = id;
+    box.hidden = false;
+    $('confirm-yes').focus({ preventScroll: true });
+  }
+  function closeConfirm() { $('confirm').hidden = true; }
 
   function renderStatus() {
     var R = MM.CONFIG.rounds, r = game.done ? R : game.round;
@@ -344,6 +360,8 @@
   function init() {
     $('quote').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
     $('next').addEventListener('click', next);
+    $('confirm-yes').addEventListener('click', function () { replayed = false; start($('confirm').dataset.mode); });
+    $('confirm-no').addEventListener('click', closeConfirm);
     $('again').addEventListener('click', function () { replayed = false; start(game.mode); });
     $('replay').addEventListener('click', function () { replayed = true; start(game.mode, game.seed); });
     $('both-up').addEventListener('click', function () { shift(1); });
@@ -377,6 +395,7 @@
       if (!game || e.altKey || e.ctrlKey || e.metaKey) return;
       var a = document.activeElement;
       if (a && (a.tagName === 'INPUT' || $('guide').open)) return;
+      if (!$('confirm').hidden) { if (e.key === 'Escape') closeConfirm(); return; }
       if (!$('quote').hidden) {
         var k = e.key, done = true;
         if (k === 'ArrowUp') shift(1);
