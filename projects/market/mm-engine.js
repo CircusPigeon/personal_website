@@ -149,9 +149,9 @@
    * ------------------------------------------------------------------ */
   var MODES = {
     dice: {
-      id: 'dice', name: 'Dice', pieces: 3, reveal: [1, 1, 1],
-      question: 'the sum of three dice', lo: 3, hi: 18, unit: 1, tick: 0.5,
-      deal: function (rng) { return [1 + rng.int(6), 1 + rng.int(6), 1 + rng.int(6)]; },
+      id: 'dice', name: 'Dice', pieces: 4, reveal: [1, 1, 1],
+      question: 'the sum of four dice', lo: 4, hi: 24, unit: 1, tick: 0.5,
+      deal: function (rng) { return [1 + rng.int(6), 1 + rng.int(6), 1 + rng.int(6), 1 + rng.int(6)]; },
       counts: diceCounts,
       mean: function (known, hidden) { return sum(known) + 3.5 * hidden; },
       label: function (v) { return String(v); },
@@ -479,7 +479,7 @@
       var tr = drawTrader(rng, r);
       var d = tr.act({ game: game, mode: mode, rng: rng, unit: mode.unit, bid: bid, ask: ask,
         fair: fair, pub: pub, hidden: hidden, lastMove: lastMove });
-      var entry = { trader: tr.id, name: tr.name, why: d.why, q: 0, price: null };
+      var entry = { trader: tr.id, name: tr.name, knows: tr.informed ? 'more' : tr.id === 'stale' ? 'less' : 'same', why: d.why, q: 0, price: null };
       if (d.side) {
         var want = -d.side * d.qty; // the trader buying means you sell
         var lim = CONFIG.positionLimit;

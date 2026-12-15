@@ -26,9 +26,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="/projects/market/mm.css?v=99dbec0b">
-    <script src="/projects/market/mm-engine.js?v=9afa2691" defer></script>
-    <script src="/projects/market/mm-ui.js?v=a789a2cf" defer></script>
+    <link rel="stylesheet" href="/projects/market/mm.css?v=b324568a">
+    <script src="/projects/market/mm-engine.js?v=8156a84b" defer></script>
+    <script src="/projects/market/mm-ui.js?v=1cbc4e85" defer></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
@@ -114,7 +114,7 @@
     <dialog id="guide" aria-labelledby="guide-title">
         <form method="dialog">
             <h2 id="guide-title">How to play</h2>
-            <p>There's a hidden number, like the sum of three dice or the highest of four. You're the market maker. Each round you set a price you'll <b>buy</b> at and a higher price you'll <b>sell</b> at, and a few traders decide whether to trade with you. After rounds 1 to 3 some pieces turn over. At the end every trade settles at the real number.</p>
+            <p>There's a hidden number, like the sum of four dice or the highest of four. You're the market maker. Each round you set a price you'll <b>buy</b> at and a higher price you'll <b>sell</b> at, and a few traders decide whether to trade with you. After rounds 1 to 3 some pieces turn over. At the end every trade settles at the real number.</p>
             <h3>Playing well</h3>
             <ol>
                 <li><b>Center on the expected value.</b> A hidden die is worth 3.5, a hidden card about 7, a hidden coin 0.5 heads. For a sum, add what's showing to what's hidden. For the highest die, ask how likely the hidden dice are to beat the best one showing. Do this again after every reveal: moving your market is the most important thing you do.</li>
@@ -124,7 +124,13 @@
                 <li><b>Mind your position.</b> If you've bought a lot, shift your prices down a little so the next trade sells some back. You can hold at most 10 either way.</li>
                 <li><b>Your score charges for risk.</b> Each time pieces turn over while you hold a position, you pay a risk charge. It grows with the square of your position and with how much is still hidden, so a few lots cost little and a full 10 early on costs a lot. Your score is your profit minus these charges.</li>
                 <li><b>Know when to give up a little average.</b> A real market maker can't afford one huge loss, so when the outcomes are lopsided it quotes around a safer value than the plain average. High die is the lopsided mode: the answer is usually 5 or 6 but now and then much lower, so holding a lot of it carries a long tail of losses. There, set your buy price a bit lower than the average alone says and keep your position small. The risk charge rewards this: a smaller position can be worth a little lost profit.</li>
-                <li><b>Read the reasons.</b> After each round you see who traded and why. Learn which kinds of flow are worth chasing.</li>
+                <li><b>Not every trader knows the same thing.</b> You only learn who traded after the round.
+                    <ul class="who-list">
+                        <li><b>Knows more than you:</b> Insider (has seen one hidden piece), Sharp (has seen all but one), Tipster (a rough, noisy read on the answer). They trade when your price is wrong, so they cost you.</li>
+                        <li><b>Knows what you know:</b> Value trader, Hedger, Big hedger, Momentum trader, Contrarian, Closer. They trade for their own reasons, and you earn your width from them.</li>
+                        <li><b>Knows less:</b> Slow trader, who hasn't caught up with the last reveal.</li>
+                    </ul>
+                </li>
             </ol>
             <p class="keys">Keyboard: <kbd>&uarr;</kbd> <kbd>&darr;</kbd> move both prices, <kbd>&larr;</kbd> <kbd>&rarr;</kbd> narrow or widen, <kbd>Enter</kbd> to trade.</p>
             <button class="go" value="close">Got it</button>

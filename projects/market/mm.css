@@ -168,6 +168,11 @@ body:has(> .back) .app { padding-top: max(46px, env(safe-area-inset-top)); }
 .trades .passed .what { font-weight: 600; }
 .trades .who { font-size: 0.85rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .trades .passed .who { color: var(--faint); }
+.trades .knows { display: block; font-size: 0.75rem; font-weight: 500; text-align: right; }
+.trades .knows-more { color: var(--bad); }
+.trades .knows-same, .trades .knows-less { color: var(--soft); }
+.who-list { padding-left: 1.1em; margin: 6px 0 0; }
+.who-list li { margin: 4px 0; }
 .trades .why { margin: 2px 0 0; font-size: 0.9rem; color: var(--soft); }
 .trades .passed .why { color: var(--faint); }
 .after { font-size: 0.92rem; color: var(--soft); margin: 0 0 14px; }

@@ -195,7 +195,9 @@
       head.appendChild(el('span', 'what', t.q > 0 ? 'You bought ' + lots(t.q) + ' at ' + fmt(t.price) :
         t.q < 0 ? 'You sold ' + lots(-t.q) + ' at ' + fmt(t.price) :
         t.wanted ? 'Blocked by your limit' : 'Passed'));
-      head.appendChild(el('span', 'who', t.name));
+      var who = el('span', 'who', t.name);
+      who.appendChild(el('span', 'knows knows-' + t.knows, t.knows === 'more' ? 'knows more' : t.knows === 'less' ? 'knows less' : 'knows what you know'));
+      head.appendChild(who);
       li.appendChild(head);
       li.appendChild(el('p', 'why', t.why));
       ul.appendChild(li);
