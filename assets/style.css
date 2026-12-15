@@ -119,6 +119,13 @@ img { height: auto; }
 
 .wordmark:hover { text-decoration: none; }
 
+/* Hover cue: the mark lifts and darkens, the name takes the brand colour, so it reads as the way home. */
+.wordmark .mark { transition: transform .15s ease, filter .15s ease, box-shadow .15s ease; }
+.wordmark .name { transition: color .15s ease; }
+.wordmark:hover .mark, .wordmark:focus-visible .mark { transform: translateY(-1px); filter: brightness(1.12); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.wordmark:hover .name, .wordmark:focus-visible .name { color: var(--brand); }
+.wordmark:active .mark { transform: translateY(0); }
+
 .wordmark .mark {
     display: grid;
     place-items: center;
