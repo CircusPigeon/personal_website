@@ -131,6 +131,7 @@ body:has(> .back) .app { padding-top: max(46px, env(safe-area-inset-top)); }
     font-size: 1.55rem;            /* 16px+ so phones don't zoom in */
     padding: 10px 0;
 }
+.mid { text-align: center; color: var(--soft); font-family: var(--mono); font-size: 0.85rem; margin: 8px 0 0; }
 .both { display: flex; justify-content: center; gap: 8px; margin: 10px 0 14px; }
 .both button {
     border: 1px solid var(--rule); background: none; border-radius: 999px; padding: 5px 14px;

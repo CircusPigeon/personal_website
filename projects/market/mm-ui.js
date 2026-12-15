@@ -149,11 +149,11 @@
     if (game.done || $('quote').hidden) { note.textContent = ''; return; }
     var r = game.round, n = NOUN[game.mode] || ['piece', 'pieces'];
     var k = r < MM.CONFIG.rounds ? mode.reveal[r - 1] : 0;
-    var next = k === 1 ? 'the next ' + n[0] : 'the next ' + k + ' ' + n[1];
+    var next = k === 1 ? 'the leftmost hidden ' + n[0] : 'the ' + k + ' leftmost hidden ' + n[1];
     var left = game.pieces.length - MM.publicIdx(game, r).length;
     var text = r === MM.CONFIG.rounds ?
       'Last round. ' + (left === 1 ? 'The last ' + n[0] + ' turns' : 'The last ' + left + ' ' + n[1] + ' turn') + ' over when the game settles.' :
-      'After this round ' + next + ' from the left turn' + (k === 1 ? 's' : '') + ' over.';
+      'After this round ' + next + ' turn' + (k === 1 ? 's' : '') + ' over.';
     if (r === 1) text = { dice: 'Fair dice, rolled at random. ', high: 'Fair dice, rolled at random. ',
       cards: 'Dealt at random from one deck. ', coins: 'Fair coins, flipped at random. ' }[game.mode] + text;
     note.textContent = text;
@@ -202,7 +202,14 @@
   function renderQuote() {
     $('bid').value = fmt(bid);
     $('ask').value = fmt(ask);
+    renderMid();
     $('go').textContent = game.round === MM.CONFIG.rounds ? 'Open the last round' : 'Open the market';
+  }
+
+  // Middle and width of the market, so recentering after a reveal is easy to see.
+  function renderMid() {
+    var b = parseFloat(String($('bid').value).replace(',', '.')), a = parseFloat(String($('ask').value).replace(',', '.'));
+    $('mid').textContent = isNaN(b) || isNaN(a) || a <= b ? '' : 'Middle ' + fmt((a + b) / 2) + ' \u00b7 width ' + fmt(a - b);
   }
 
   function renderResult(rec) {
@@ -213,13 +220,19 @@
     if (traded.length && passed) $('result-title').textContent += ', ' + passed + ' passed';
     var ul = $('trades');
     ul.innerHTML = '';
+    // Identical passes (same trader, same reason) show once with a count.
+    var shownTrades = [];
     rec.trades.forEach(function (t) {
+      var dup = !t.q && shownTrades.filter(function (u) { return !u.q && u.trader === t.trader && u.why === t.why; })[0];
+      if (dup) dup.times = (dup.times || 1) + 1; else shownTrades.push(Object.assign({}, t));
+    });
+    shownTrades.forEach(function (t) {
       var li = el('li', t.q > 0 ? 'bought' : t.q < 0 ? 'sold' : 'passed');
       var head = el('div', 'head');
       head.appendChild(el('span', 'what', t.q > 0 ? 'You bought ' + lots(t.q) + ' at ' + fmt(t.price) :
         t.q < 0 ? 'You sold ' + lots(-t.q) + ' at ' + fmt(t.price) :
         t.wanted ? 'Blocked by your limit' : 'Passed'));
-      var who = el('span', 'who', t.name);
+      var who = el('span', 'who', t.name + (t.times ? ' \u00d7' + t.times : ''));
       who.appendChild(el('span', 'knows knows-' + t.knows, t.knows === 'more' ? 'knows more' : t.knows === 'less' ? 'knows less' : 'knows what you know'));
       head.appendChild(who);
       li.appendChild(head);
@@ -341,6 +354,7 @@
     ['bid', 'ask'].forEach(function (id) {
       var inp = $(id);
       inp.addEventListener('focus', function () { inp.select(); });
+      inp.addEventListener('input', renderMid);
       inp.addEventListener('blur', function () { readInputs(); renderQuote(); });
       inp.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
