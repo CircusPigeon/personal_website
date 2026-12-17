@@ -3,7 +3,7 @@
      page here when you add it to the site. /400 is left out on purpose: that
      page asks search engines not to index it. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ethan-mader.com/</loc></url>
+  <url><loc>https://ethan-mader.com/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://ethan-mader.com/research</loc></url>
   <url><loc>https://ethan-mader.com/projects</loc></url>
   <url><loc>https://ethan-mader.com/resume</loc></url>
