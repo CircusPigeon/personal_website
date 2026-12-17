@@ -410,6 +410,10 @@
     $('guide-open').addEventListener('click', function () {
       var d = $('guide');
       if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+      // showModal focuses the only button, "Got it" at the very bottom, which
+      // scrolls the guide to its end. Start at the title instead.
+      $('guide-title').focus({ preventScroll: true });
+      d.scrollTop = 0;
     });
     $('guide').addEventListener('click', function (e) { if (e.target === $('guide')) $('guide').close(); });
 
