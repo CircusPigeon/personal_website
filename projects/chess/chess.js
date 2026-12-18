@@ -391,7 +391,7 @@ function openingRows(rows, side) {
     label: r.opening, value: r.over_per100, ci: r.ci95, n: r.games,
     tip: [[r.opening, null], [`${CR.F.signed1(r.over_per100)} per 100 games against the rating prediction (±${CR.F.f1(r.ci95)})`, 'cr-muted'],
       [`Won ${CR.F.pct0(r.win_pct)} and lost ${CR.F.pct0(r.loss_pct)} of ${CR.F.int(r.games)} games`, 'cr-muted'],
-      ...(r.wp10 != null ? [[`My winning chances after move 10 average ${CR.F.pct0(r.wp10)}`, 'cr-muted']] : [])]}));
+      ...(r.ev10 != null ? [[`Median eval after move 10 is ${CR.F.signed1(r.ev10)}`, 'cr-muted']] : [])]}));
 }
 ['white', 'black'].forEach((side) => dash.draw(side === 'white' ? 'openWhite' : 'openBlack', (el) => {
   const rows = CR.rowsOr(el, 'openings'); if (!rows) return;
@@ -781,7 +781,7 @@ dash.draw('recentCards', (el) => {
   el.hidden = !el.children.length;
 });
 
-// Each recent game as a small chart of my winning chances, shaded blue above 50% and orange below.
+// Each recent game as a small chart of Stockfish's eval from my side (pawns, capped at 5), blue above 0 and orange below.
 dash.draw('recentGames', (el) => {
   const rows = CR.rowsOr(el, 'recent_games'); if (!rows) return;
   el.replaceChildren();
@@ -798,10 +798,10 @@ dash.draw('recentGames', (el) => {
     box.title = `${result} as ${r.color} against ${r.opp_name} (${r.opp_rating}), ${r.moves} moves, ${CR.F.date(r.date)}`;
     const c = r.curve || [];
     const x = d3.scaleLinear().domain([0, Math.max(1, c.length - 1)]).range([1, W - 1]);
-    const y = d3.scaleLinear().domain([0, 100]).range([H - 2, 2]);
+    const y = d3.scaleLinear().domain([-5, 5]).range([H - 2, 2]);
     const id = 'g' + String(r.uuid).replace(/[^a-z0-9]/gi, '').slice(0, 12);
     const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none')
-      .attr('role', 'img').attr('aria-label', `${result} against ${r.opp_name}: my winning chances over the game`);
+      .attr('role', 'img').attr('aria-label', `${result} against ${r.opp_name}, Stockfish's eval over the game`);
     const defs = svg.append('defs');
     defs.append('clipPath').attr('id', id + 'u').append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', mid);
     defs.append('clipPath').attr('id', id + 'd').append('rect').attr('x', 0).attr('y', mid).attr('width', W).attr('height', mid);

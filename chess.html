@@ -29,8 +29,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
     <link rel="stylesheet" href="projects/chess/chess.css?v=8ca06cd7">
     <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-    <script defer src="projects/chess/data.js?v=fe68cc6f"></script>
-    <script defer src="projects/chess/chess.js?v=cc82b76f"></script>
+    <script defer src="projects/chess/data.js?v=983c865d"></script>
+    <script defer src="projects/chess/chess.js?v=c600a681"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8844517da29c4b6ba8f3bfcebabb63ee"}'></script><!-- End Cloudflare Web Analytics -->
     <!-- Visit counts by state and city (Website/Site_Visits) --><script>try{navigator.sendBeacon("https://site-visits.ethan-mader.workers.dev/v",JSON.stringify({p:location.pathname,r:document.referrer}))}catch(e){}</script>
 </head>
@@ -96,7 +96,7 @@
   </div>
   <div class="cr-card" style="margin-top: 12px">
     <h3>My last games, move by move</h3>
-    <p class="cr-sub">My winning chances after every move, newest game first. Above the line I was better. Tap a game to open it on chess.com.</p>
+    <p class="cr-sub">Stockfish's eval after every move, from my side and capped at ±5, newest game first. Above the line I was better. Tap a game to open it on chess.com.</p>
     <div class="cr-strip" data-draw="recentGames"></div>
   </div>
   <div class="cr-moves cr-after" data-draw="recentCards"></div>
@@ -131,11 +131,11 @@
 
 <section class="cr-section" id="slip">
   <h2>Where the points go</h2>
-  <p>My opponents and I blunder at nearly the same rate: <span data-draw="num" data-source="summary" data-field="value" data-where="metric=my_blunders_per100" data-fmt="f1">—</span> times per 100 moves for me and <span data-draw="num" data-source="summary" data-field="value" data-where="metric=opp_blunders_per100" data-fmt="f1">—</span> for them. I am slightly worse in the opening and with under three seconds left, and I get there more often, because I fall a second or two behind on the clock between moves 20 and 35. <span data-draw="num" data-source="summary" data-field="value" data-where="metric=thrown_share_pct" data-fmt="pct0">—</span> of my losses came after I had a 90% chance of winning. The clock still works for me overall. I won <span data-draw="num" data-source="summary" data-field="value" data-where="metric=flag_win_losing" data-fmt="int">—</span> lost positions on time and lost <span data-draw="num" data-source="summary" data-field="value" data-where="metric=flagged_winning" data-fmt="int">—</span> won ones.</p>
+  <p>My opponents and I blunder at nearly the same rate: <span data-draw="num" data-source="summary" data-field="value" data-where="metric=my_blunders_per100" data-fmt="f1">—</span> times per 100 moves for me and <span data-draw="num" data-source="summary" data-field="value" data-where="metric=opp_blunders_per100" data-fmt="f1">—</span> for them. I am slightly worse in the opening and with under three seconds left, and I get there more often, because I fall a second or two behind on the clock between moves 20 and 35. <span data-draw="num" data-source="summary" data-field="value" data-where="metric=thrown_share_pct" data-fmt="pct0">—</span> of my losses came after I was +6 or better. The clock still works for me overall. I won <span data-draw="num" data-source="summary" data-field="value" data-where="metric=flag_win_losing" data-fmt="int">—</span> lost positions on time and lost <span data-draw="num" data-source="summary" data-field="value" data-where="metric=flagged_winning" data-fmt="int">—</span> won ones.</p>
   <div class="cr-grid2">
     <div class="cr-card">
       <h3>Blunders per 100 moves, by phase</h3>
-      <p class="cr-sub">A blunder costs the player who makes it 15 points or more of winning chances. Opponents means the same players in the same games.</p>
+      <p class="cr-sub">A blunder is a move that swings the eval hard against the player who makes it, like 0.0 to −1.7 or +5 to +2.5. Opponents means the same players in the same games.</p>
       <div class="cr-legend"><span><i class="cr-sw cr-sw-0"></i>Me</span><span><i class="cr-sw cr-sw-1"></i>Opponents</span></div>
       <div class="cr-chart" data-draw="phase"></div>
     </div>
@@ -152,7 +152,7 @@
     </div>
     <div class="cr-card">
       <h3>Who was winning when the flag fell</h3>
-      <p class="cr-sub">Games that ended on time, judged by Stockfish at the last move.</p>
+      <p class="cr-sub">Games that ended on time, judged by Stockfish at the last move. Winning means +2.3 or better.</p>
       <div class="cr-legend"><span><i class="cr-sw cr-sw-0"></i>I was winning</span><span><i class="cr-sw cr-sw-m"></i>About even</span><span><i class="cr-sw cr-sw-1"></i>I was losing</span></div>
       <div class="cr-chart" data-draw="flags" style="min-height: 120px"></div>
     </div>
@@ -224,10 +224,10 @@
   <ul>
     <li>The games are every standard bullet game in chess.com's public archive for my account, YoureToastKid, which means 1+0, 1+1, 2+1 and a few 30 second games. Variants are left out.</li>
     <li>Stockfish 19 looked at every position, for about 36,000 nodes on my moves and 24,000 on my opponents', which is roughly depth 13. That catches bullet tactics but not every deep idea.</li>
-    <li>Evaluations are turned into winning chances with the lichess formula. A move's cost is how much it lowers the mover's winning chances. A blunder costs 15 points or more and a mistake 10 to 15, as on lichess.</li>
+    <li>Blunders and mistakes follow lichess's rule, which asks for a bigger eval drop the further the game is from even. From 0.0, a blunder drops it to −1.7 or below and a mistake to between −1.1 and −1.7. From +5, it takes a drop to +2.5 to count as a blunder.</li>
     <li>"Against rating" is each result minus the score the Elo formula predicts from the two ratings, averaged and shown per 100 games. Opponents are paired to my rating, so this is fairer than a raw win rate.</li>
     <li>Best moves are moves that matched Stockfish where the next best move was much worse, or that gave up two or more points of material and kept the advantage. Plain recaptures and free captures are left out, and the final picks are by hand.</li>
-    <li>A missed tactic is a position where I had at least a 75% chance and my move dropped it to 60% or less.</li>
+    <li>A missed tactic is a position where I was +3.0 or better and my move dropped it to +1.1 or less.</li>
   </ul>
 </details>
 
