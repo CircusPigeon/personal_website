@@ -105,6 +105,11 @@
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  /* A phone flashes grey over whatever it thinks was tapped, and on this board
+     that included squares a hint was holding, which then looked as if they had
+     taken the press. Every control here shows its own state, so the flash only
+     ever said something untrue. */
+  -webkit-tap-highlight-color: transparent;
   max-width: 44rem;
   margin: 0 auto;
   padding: 1.5rem 1rem 3rem;
@@ -469,9 +474,14 @@
    both ways, the box never changes size, and a hint too long for it scrolls
    inside rather than pushing the page around. */
 .kn-status {
-  /* Two full lines, which is what every hint the ladder writes comes to.
-     2.6rem was three pixels short of that, so each one was quietly clipped. */
+  /* Two full lines, which is the most any hint comes to now. Larger than the
+     rest of the small print because it is the thing being read while a hint
+     plays. Balanced, so a line that has to wrap splits into two of about the
+     same length instead of leaving one word alone on the second. */
+  font-size: 1.05rem; line-height: 1.4;
   min-height: 3rem; max-height: 3rem;
+  text-wrap: balance;
+  padding: 0 .5rem;
   overflow-y: auto; overscroll-behavior: contain;
   /* The bar is suppressed the same way the rest of the site suppresses it.
      A scroll bar on two lines of text reads as a broken box, and the line can
@@ -481,8 +491,8 @@
 .kn-status::-webkit-scrollbar { display: none; }
 @media (max-width: 560px) {
   .kn-status {
-    font-size: .82rem; line-height: 1.4;
-    min-height: 3.7rem; max-height: 3.7rem;
+    font-size: .98rem; line-height: 1.4;
+    min-height: 2.8rem; max-height: 2.8rem;
   }
 }
 .kn-subline { margin: .35rem 0 0; }

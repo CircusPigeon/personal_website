@@ -1629,11 +1629,32 @@
       if (e.key === 'Escape' && hinting && hintDone) { e.preventDefault(); endHint(); }
     });
 
+    // While a hint is up, the controls that act on the board do nothing at all:
+    // no click, no hover, no closing the hint on the way past. The hint is
+    // answered by its own move or by "Got it", and left by New puzzle, Today's
+    // puzzle or the other tab, which all start a different board. A stray click
+    // used to undo, reset, open a guess or flip a setting mid-argument.
+    //
+    // inert takes them out of reach for pointer and keyboard alike and changes
+    // nothing about how they look. The guards in the handlers below are for a
+    // browser too old to know the attribute.
+    var heldControls = [clearBtn, guessBtn, undoBtn, hiBtn, hiClearBtn,
+                        autoLab, soundLab, lbBtn];
+    function holdControls(on) {
+      heldControls.forEach(function (c) {
+        if (!c) return;
+        if (on) c.setAttribute('inert', ''); else c.removeAttribute('inert');
+      });
+      container.classList.toggle('kn-hintheld', on);
+    }
+    // A checkbox flips before its change event fires, so refusing it has to
+    // happen on the click.
+    [autoBox, soundBox].forEach(function (box) {
+      box.addEventListener('click', function (e) { if (hinting) e.preventDefault(); });
+    });
+
     undoBtn.addEventListener('click', function () {
-      // Undo with nothing to undo would only close the hint, which made it a
-      // second "Got it" that worked before the hint was done.
-      if (hinting && !hintDone) return;
-      endHint();
+      if (hinting) return;
       var last = history.pop();
       if (!last) return;
       cellState[last.i] = last.from;
@@ -1642,7 +1663,7 @@
     });
 
     clearBtn.addEventListener('click', function () {
-      endHint();
+      if (hinting) return;
       marked = {}; cycle4 = {};
       for (var i = 0; i < cellState.length; i++) cellState[i] = EMPTY;
       history = []; solved = false;
@@ -1699,57 +1720,57 @@
     // that runs out. The sentence can then be read off the board instead of
     // matched to it by position.
     function hintStagesFor(h, piece, lines) {
+      // Each line is kept short enough to sit on one line of a phone, or two
+      // even ones at most. They used to run to seventy and eighty characters,
+      // which on a phone was three lines with a word left over on the last,
+      // and was more reading than the squares on the board needed.
       var many = (h.cells || []).length > 1;
       var these = many ? 'these squares' : 'this square';
       var them = many ? 'them' : 'it';
 
       if (h.type === 'done') {
-        return [{ text: 'That is everything, and all of it is right.' }];
+        return [{ text: 'Every ' + piece + ' is in, and all are right.' }];
       }
       if (h.type === 'remove') {
-        return [{ text: ['The ringed ' + piece + ' is not in the right place. ',
-                         ['Take it off', 'bad'], '.'],
+        return [{ text: ['This ' + piece + ' is wrong. ', ['Take it off', 'bad'], '.'],
                   bad: true, marks: [mark(h.cells, 'kn-hintcell')] }];
       }
       if (h.type === 'uncross') {
-        return [{ text: ['The ringed square is ', ['crossed off', 'bad'],
-                         ', but a ' + piece + ' does belong there. Clear it.'],
+        return [{ text: ['A ' + piece + ' belongs here. ', ['Clear the cross', 'bad'], '.'],
                   bad: true, marks: [mark(h.cells, 'kn-hintcell')] }];
       }
       if (h.type === 'stuck') {
-        return [{ text: 'A region has no squares left, so something already on ' +
-                        'the board is wrong.', bad: true }];
+        return [{ text: 'A region has no squares left, so something is wrong.',
+                  bad: true }];
       }
       if (h.type === 'forced') {
-        return [{ text: ['This region has only one square left, so its ' +
-                         piece + ' ', ['goes there', 'place'], '.'],
+        return [{ text: ['Last square in its region, so ',
+                         ['a ' + piece + ' goes here', 'place'], '.'],
                   marks: [mark(h.cells, 'kn-hintplace')] }];
       }
       if (h.type !== 'eliminate') {
-        return [{ text: 'Nothing follows from the board as it stands.' }];
+        return [{ text: 'Nothing follows from the board as it is.' }];
       }
 
       if (h.reason === 'squeeze') {
         return [
-          { text: [['These squares', 'why'], ' are all one region has left.'],
+          { text: ['One region is down to ', ['these squares', 'why'], '.'],
             marks: [mark(h.because, 'kn-hintwhy')] },
-          { text: ['Every one of them attacks ', [these, 'try'], '.'],
+          { text: ['Each of them attacks ', [these, 'try'], '.'],
             marks: [mark(h.cells, 'kn-hinttry')] },
-          { text: ['So a ' + piece + ' there would leave that region nowhere ' +
-                   'to go. ', ['Cross ' + them + ' off', 'bad'], '.'],
+          { text: ['A ' + piece + ' there empties that region. ',
+                   ['Cross ' + them + ' off', 'bad'], '.'],
             marks: [mark(h.cells, 'kn-hintcell')] }
         ];
       }
 
       if (h.reason === 'count') {
         return [
-          { text: [String(h.count) + ' regions between them can only reach ' +
+          { text: [['These ' + h.count + ' regions', 'why'], ' fit in just ' +
                    h.count + ' ' + lines + '.'],
             marks: [mark(h.because, 'kn-hintwhy')] },
-          { text: [['The outlined squares', 'why'], ' are all those regions ' +
-                   'have left, so those ' + lines + ' are already claimed.'] },
-          { text: ['Which means ', [these, 'bad'], ' can be ',
-                   ['crossed off', 'bad'], '.'],
+          { text: 'So those ' + lines + ' are all theirs.' },
+          { text: ['Nothing else fits there. ', ['Cross ' + these + ' off', 'bad'], '.'],
             marks: [mark(h.cells, 'kn-hintcell')] }
         ];
       }
@@ -1764,32 +1785,29 @@
       // tail arrives together. Every square is still marked either way.
       var chain = h.forced || [];
       var WALK = 3;
-      var out = [{ text: [['Suppose', 'try'], ' a ' + piece + ' went here.'],
+      var out = [{ text: [['Suppose', 'try'], ' a ' + piece + ' goes here.'],
                    marks: [mark(h.cells, 'kn-hinttry')] }];
       chain.slice(0, WALK).forEach(function (c, i) {
         out.push({
           text: i === 0
-            ? ['Then some region has one square left, and a ' + piece + ' is ',
-               ['forced here', 'step'], '.']
-            : ['That ', ['forces another', 'step'], ' there.'],
+            ? ['That ', ['forces a ' + piece + ' here', 'step'], '.']
+            : ['Which ', ['forces another', 'step'], ' here.'],
           marks: [mark([c], 'kn-hintstep')]
         });
       });
       if (chain.length > WALK) {
         out.push({
-          text: ['It keeps going the same way, and all of these are ',
-                 ['forced', 'step'], '.'],
+          text: ['And so on: ', ['all of these', 'step'], ' are forced.'],
           marks: [mark(chain.slice(WALK), 'kn-hintstep')]
         });
       }
       out.push({
         text: h.complete
-          ? ['Now ', ['the outlined region', 'why'], ' has nothing left.']
-          : ['Follow it through and ', ['the outlined region', 'why'],
-             ' ends up with nothing left.'],
+          ? ['Now ', ['this region', 'why'], ' has nothing left.']
+          : ['Follow it through and ', ['this region', 'why'], ' runs out.'],
         marks: [mark(h.because, 'kn-hintwhy')]
       });
-      out.push({ text: ['So no ' + piece + ' can go there. ',
+      out.push({ text: ['So no ' + piece + ' goes there. ',
                         ['Cross ' + them + ' off', 'bad'], '.'],
                  marks: [mark(h.cells, 'kn-hintcell')] });
       return out;
@@ -1867,6 +1885,7 @@
     function endHint() {
       if (!hinting) return;
       hinting = false;
+      holdControls(false);
       hintDone = false;
       hintBtn.disabled = false;
       hintBtn.title = '';
@@ -1900,7 +1919,7 @@
     // region is for the player to notice -- that noticing is the deduction.
     function startGuess() {
       if (guessing || solved || gated || !puzzle) return;
-      if (hinting && !hintDone) return;   // same reason as Undo
+      if (hinting) return;   // held while a hint is up, like Undo
       endHint();
       guessSnap = { cells: cellState.slice(), history: history.slice() };
       guessing = true;
@@ -2011,11 +2030,13 @@
       hintBtn.disabled = true;           // until the last stage is up
       hintBtn.title = 'Available once the hint has finished';
       container.classList.add('kn-hinting');
+      holdControls(true);
       sfx.hintTone();
       playStage();
     });
 
     hiClearBtn.addEventListener('click', function () {
+      if (hinting) return;
       marked = {}; cycle4 = {};
       paintAll();
     });
@@ -2028,7 +2049,10 @@
         : 'Ring the diagonals through a square';
     }
 
-    hiBtn.addEventListener('click', function () { setHighlighting(!highlighting); });
+    hiBtn.addEventListener('click', function () {
+      if (hinting) return;
+      setHighlighting(!highlighting);
+    });
 
     autoBox.addEventListener('change', paintAll);
     soundBox.addEventListener('change', function () { sfx.enabled(soundBox.checked); });
@@ -2036,7 +2060,10 @@
     newBtn.addEventListener('click', function () { newGame(); });
     dailyBtn.addEventListener('click', function () { newGame(null, dayKey()); });
 
-    if (lbBtn) lbBtn.addEventListener('click', openBoard);
+    if (lbBtn) lbBtn.addEventListener('click', function () {
+      if (hinting) return;
+      openBoard();
+    });
 
     /* -------------------------------------------------------- new game */
     // The rules are a single quiet line rather than a panel: there are only
