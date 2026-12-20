@@ -216,7 +216,7 @@ main { width: min(1100px, 100% - 32px); margin-inline: auto; container-type: inl
     max-width: 640px;
     text-align: center;
 }
-.get h2 {
+.get h2, .coop h2 {
     margin: 0;
     font-family: var(--display);
     font-weight: 900;
@@ -227,6 +227,18 @@ main { width: min(1100px, 100% - 32px); margin-inline: auto; container-type: inl
 .get p { margin: 14px 0 0; color: var(--cream-dim); }
 .get .button { margin-top: 26px; }
 .get .small { margin-top: 16px; font-size: 0.92rem; letter-spacing: 0.04em; }
+
+/* ------------------------------------------------------------ co-op: two cows, the same tiles as the collage */
+.coop {
+    margin: 88px auto 0;
+    text-align: center;
+}
+.coop p {
+    margin: 14px auto 0;
+    max-width: 640px;
+    color: var(--cream-dim);
+}
+.coop .collage { margin-top: 34px; }
 
 footer {
     padding: 72px 16px 40px;
@@ -280,7 +292,8 @@ footer a { text-decoration-color: var(--gold); text-underline-offset: 3px; }
         gap: 8px;
         margin-top: 36px;
     }
-    .get { margin-top: 64px; }
+    .get, .coop { margin-top: 64px; }
+    .coop .collage { margin-top: 26px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
