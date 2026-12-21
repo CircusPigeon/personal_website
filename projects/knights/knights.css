@@ -291,7 +291,7 @@
 
 /* ----------------------------------------------------------- notes ---- */
 .kn-status {
-  min-height: 1.5rem; margin: .45rem 0 0; font-size: .9rem;
+  min-height: 1.5rem; margin: .2rem 0 0; font-size: .9rem;
   color: var(--kn-ink-soft); text-align: center;
 }
 .kn-status.kn-err { color: var(--kn-danger); }
@@ -674,6 +674,11 @@ p.kn-wintime {
    the text goes to full ink to show it is the live thing on the screen. */
 .kn-hinting .kn-board { cursor: default; }
 .kn-hinting .kn-status { color: var(--kn-ink); }
+/* And it stays at full ink once the hint has finished playing and is waiting
+   for its move. kn-hinting comes off then (the board opens again), and the
+   text used to drop back to the soft grey with it. kn-hintup lasts until the
+   hint is answered or dismissed. */
+.kn-hintup .kn-status { color: var(--kn-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .kn-cell.kn-hinttry::after,

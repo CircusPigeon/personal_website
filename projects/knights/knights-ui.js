@@ -1897,6 +1897,7 @@
       hintBtn.textContent = 'Hint';
       hintBtn.classList.remove('kn-on');
       container.classList.remove('kn-hinting');
+      container.classList.remove('kn-hintup');
       // Whatever you had ringed before you asked, back where it was. This runs
       // for both ways out: pressing "Got it", and making the move the hint was
       // waiting for.
@@ -2030,6 +2031,7 @@
       hintBtn.disabled = true;           // until the last stage is up
       hintBtn.title = 'Available once the hint has finished';
       container.classList.add('kn-hinting');
+      container.classList.add('kn-hintup');
       holdControls(true);
       sfx.hintTone();
       playStage();
