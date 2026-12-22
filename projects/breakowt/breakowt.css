@@ -225,7 +225,7 @@ main { width: min(1100px, 100% - 32px); margin-inline: auto; container-type: inl
     line-height: 1.05;
 }
 .get p { margin: 14px 0 0; color: var(--cream-dim); }
-.get .button { margin-top: 26px; }
+.get .actions { margin-top: 26px; }
 .get .small { margin-top: 16px; font-size: 0.92rem; letter-spacing: 0.04em; }
 
 /* ------------------------------------------------------------ co-op: two cows, the same tiles as the collage */
