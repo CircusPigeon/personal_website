@@ -795,9 +795,7 @@ footer.site .email-copy svg { width: 15px; height: 15px; fill: none; stroke: cur
 
     .hero { grid-template-columns: 1fr; gap: 0; padding-top: 32px; }
     .portrait { order: -1; display: flex; align-items: center; gap: 14px; }
-    /* The photo faces left, toward the bio beside it on desktop. Here it sits
-       left of the location line, so it is mirrored back to face that. */
-    .portrait img { width: 76px; height: 76px; aspect-ratio: auto; border-radius: 50%; transform: scaleX(-1); }
+    .portrait img { width: 76px; height: 76px; aspect-ratio: auto; border-radius: 50%; }
     .portrait figcaption { gap: 9px; margin: 0; font-size: 1.3rem; }
     .portrait svg { width: 25px; height: 25px; }
     /* The full line wraps to two on a phone, so it gets the short wording,
