@@ -17,14 +17,14 @@
          is right on the page and useless here: the crawlers that build link
          previews do not render SVG, so this is a PNG of the same board at the
          1200 by 630 those cards are laid out for. -->
-    <meta property="og:image" content="https://ethan-mader.com/assets/images/projects/knights-card.png?v=81074">
+    <meta property="og:image" content="https://ethan-mader.com/assets/images/projects/knights-card.png?v=26224">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="A solved board: one piece in each coloured region, none of them attacking">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Knights and Bishops | Ethan Mader">
     <meta name="twitter:description" content="Two daily logic puzzles. Place one piece in every region of the grid so that no two of them attack each other -- as knights, or as bishops.">
-    <meta name="twitter:image" content="https://ethan-mader.com/assets/images/projects/knights-card.png?v=81074">
+    <meta name="twitter:image" content="https://ethan-mader.com/assets/images/projects/knights-card.png?v=26224">
 
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
     <!-- Add to Home Screen: the manifest makes it open full screen as its own
@@ -41,7 +41,7 @@
          lives at /knights/<id>, one directory deep as far as the browser is
          concerned, and a relative path there would look for the engine under
          /knights/projects/ and find nothing. -->
-    <link rel="stylesheet" href="/projects/knights/knights.css?v=hint1221">
+    <link rel="stylesheet" href="/projects/knights/knights.css?v=26224">
 
     <style>
       /* The page holds still. A puzzle played by dragging across a board is
@@ -66,13 +66,15 @@
         display: flex; flex-direction: column;
       }
       /* When the board is capped by width there is height left over, and it
-         all pooled underneath. Auto margins split it above and below so the
-         board sits in the middle of what is left rather than hanging from the
-         controls. The bottom share goes under the hint line rather than
-         between it and the board, so the hint stays tucked under the board
-         instead of drifting down toward the bottom of the screen. */
+         all pooled underneath. Auto margins share it out: one part above the
+         board and two below, so the board sits a little above the middle of
+         what is left. The part below goes under the hint line rather than
+         between it and the board, so the hint stays with the board instead of
+         drifting down toward the bottom of the screen. The empty ::after is
+         only there to carry the second of the two parts. */
       #knights > .kn-boardwrap { margin-top: auto; margin-bottom: 0; }
       #knights > .kn-status { margin-bottom: auto; }
+      #knights::after { content: ''; margin-top: auto; }
       /* The board is capped by the room actually left under the controls, not
          by a guessed fraction of the viewport. A fixed vh cap was wrong on any
          window whose chrome did not happen to match the guess, and with the
@@ -149,7 +151,13 @@
           host = host || document.getElementById('knights');
           wrap = wrap || document.querySelector('.kn-boardwrap');
           if (!host || !wrap) return;
-          var top = wrap.getBoundingClientRect().top;
+          // Measured from the bottom of the controls, not from the board. The
+          // board's own top includes its share of the spare height, and
+          // counting spare height as used made every measurement come out
+          // smaller than the last: the board shrank each time this ran.
+          var bar = wrap.previousElementSibling;
+          var top = bar.getBoundingClientRect().bottom +
+                    (parseFloat(getComputedStyle(bar).marginBottom) || 0) + 8;
           // Everything that sits under the board: the hint line, which keeps
           // its height whether or not it is holding a hint, and the link below.
           // The hint line is bounded, so reserve its ceiling rather than its
@@ -158,13 +166,14 @@
           // offsetHeight excludes margins, and the hint line carries a top
           // margin of its own -- leaving it out made the estimate a few pixels
           // optimistic, which is exactly enough to push the last line of a
-          // bishops hint off a short phone.
+          // bishops hint off a short phone. Its bottom margin is spare height
+          // again, so that one stays out.
           var note = document.querySelector('.kn-status');
           var noteH = 0;
           if (note) {
             var ns = getComputedStyle(note);
             noteH = Math.max(note.offsetHeight, parseFloat(ns.maxHeight) || 0) +
-                    (parseFloat(ns.marginTop) || 0) + (parseFloat(ns.marginBottom) || 0);
+                    (parseFloat(ns.marginTop) || 0);
           }
           var below = noteH + 20;
           var avail = Math.max(200, Math.floor(window.innerHeight - top - below));
@@ -193,16 +202,16 @@
       })();
     </script>
 
-    <script src="/projects/knights/knights.js?v=81074"></script>
-    <script src="/projects/knights/knights-ui.js?v=hint1221"></script>
+    <script src="/projects/knights/knights.js?v=26224"></script>
+    <script src="/projects/knights/knights-ui.js?v=26224"></script>
     <script>
       KnightsUI.mount(document.getElementById('knights'), {
         n: 9,
         preset: 'packing',
         routeFromPath: true, notFound: true,
         leaderboard: 'https://knights-leaderboard.ethan-mader.workers.dev',
-        dailies: '/projects/knights/dailies.json?v=81074',
-        generator: '/projects/knights/knights-worker.js?v=81074'
+        dailies: '/projects/knights/dailies.json?v=26224',
+        generator: '/projects/knights/knights-worker.js?v=26224'
       });
     </script>
 </body>
