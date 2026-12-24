@@ -282,7 +282,6 @@ footer a { text-decoration-color: var(--gold); text-underline-offset: 3px; }
 
 /* ------------------------------------------------------------ narrow screens: two columns */
 @media (max-width: 700px) {
-    .get .wide { display: none; }      /* the Windows warning: no use on a phone, and it keeps each line to one */
     body { font-size: 1.02rem; }
     .hero { min-height: 88svh; }
     .frame { border-radius: 10px; }
