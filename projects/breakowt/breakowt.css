@@ -60,6 +60,11 @@ a { color: var(--cream); }
     object-fit: cover;
     z-index: -2;
 }
+/* A phone that won't start a video by itself (an iPhone in Low Power Mode) draws its own play button on it. So a video isn't
+   there until it's moving: till then you see its picture (behind it here, the tile's background in the collage). */
+video.hero-bg, .tile video.waiting { opacity: 0; }
+video.hero-bg { transition: opacity 0.4s ease; }
+video.hero-bg.moving { opacity: 1; }
 .hero::after {
     content: "";
     position: absolute;
@@ -194,7 +199,7 @@ main { width: min(1100px, 100% - 32px); margin-inline: auto; container-type: inl
     margin: 0;
     overflow: hidden;
     border-radius: 10px;
-    background: var(--tile);
+    background: var(--tile) center / cover no-repeat;
     cursor: zoom-in;
 }
 .tile.big { grid-column: span 2; grid-row: span 2; }

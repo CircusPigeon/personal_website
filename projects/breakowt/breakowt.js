@@ -18,8 +18,13 @@
         });
     }
 
-    var hero = document.querySelector(".hero-bg");
-    if (hero && still) { hero.removeAttribute("autoplay"); hero.pause(); }
+    var hero = document.querySelector("video.hero-bg");
+    if (hero) {
+        // (a phone may never start it: breakowt.css keeps it out of sight until it's moving)
+        hero.addEventListener("timeupdate", function () { if (!hero.paused && hero.currentTime) hero.classList.add("moving"); });
+        hero.addEventListener("pause", function () { hero.classList.remove("moving"); });
+        if (still) { hero.removeAttribute("autoplay"); hero.pause(); }
+    }
 
     var frame = document.querySelector(".frame");
     var trailer = document.getElementById("trailer-video");
@@ -67,6 +72,7 @@
             stage.innerHTML = "";
             stage.appendChild(big);
             box.hidden = false;
+            if (big.play) big.play().catch(function () {});     // (asked for by a tap, a phone allows it)
         });
     });
     if (box) {
@@ -76,6 +82,15 @@
 
     // only the four most visible clips play at once, so a phone isn't decoding the whole collage
     var clips = Array.prototype.slice.call(document.querySelectorAll(".tile video"));
+    clips.forEach(function (v) {
+        v.parentNode.style.backgroundImage = "url('" + v.poster + "')";
+        v.classList.add("waiting");
+        v.addEventListener("timeupdate", function there() {
+            if (!v.currentTime) return;
+            v.classList.remove("waiting");
+            v.removeEventListener("timeupdate", there);
+        });
+    });
     if (still || !("IntersectionObserver" in window)) return;
     var seen = new Map();
     var io = new IntersectionObserver(function (entries) {
